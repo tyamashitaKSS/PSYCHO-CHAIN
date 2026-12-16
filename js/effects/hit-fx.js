@@ -84,3 +84,82 @@ const hitFX=(()=>{
  }
  return {add,draw};
 })();
+
+// Coordinates come from the current viewport so co-op seats can be reordered locally.
+function fractureFX(unit){
+ if(!unit)return;
+ const r=unit.querySelector('.sprite').getBoundingClientRect();
+ for(let j=0;j<6;j++){
+   const shard=document.createElement('div');
+   shard.innerHTML=icon('shield');
+   const a=j*Math.PI/3;
+   const point=t=>(50+80*Math.cos(t))+'% '+(50+80*Math.sin(t))+'%';
+   shard.style.cssText='position:fixed;z-index:12;pointer-events:none;left:'+(r.left+r.width*.5-24)+'px;top:'+(r.top+r.height*.46-24)+'px;color:#ffe6bf;font-size:38px;clip-path:polygon(50% 50%,'+point(a)+','+point(a+Math.PI/3)+');width:50px;height:50px';
+   document.querySelector('#effects').append(shard);
+   shard.animate([{opacity:1,transform:'none'},{offset:.25,opacity:1,transform:'scale(1.12)'},{opacity:0,transform:'translate('+Math.cos(a+.52)*60+'px,'+(40+60*Math.sin(a+.52))+'px) rotate(60deg)'}],{delay:190,duration:460,fill:'both'}).onfinish=()=>shard.remove();
+ }
+}
+function gaiusFX(step,str){
+ const boss=main.querySelector('.gaius .sprite');
+ if(!boss||!motion)return;
+ const rect=main.getBoundingClientRect(),scale=1280/rect.width;
+ const center=node=>{
+   const b=node.getBoundingClientRect();
+   return [(b.left+b.width/2-rect.left)*scale,(b.top+b.height*.53-rect.top)*scale];
+ };
+ const [x,y]=center(boss);
+ const targets=[...main.querySelectorAll('.hero .sprite')].map(center);
+ const canvas=document.createElement('canvas');
+ canvas.width=1280;canvas.height=720;canvas.className='gaiusCanvas';
+ Object.assign(canvas.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+ document.querySelector('#effects').append(canvas);
+ const c=canvas.getContext('2d'),start=performance.now(),speed=effectSpeed();
+ const poses=['translateX(-22%) scale(1.08)','translateX(-12%) rotate(-9deg)','rotate(24deg) translateY(-6%)','scale(1.12)'];
+ boss.animate([{transform:'none'},{offset:.35,transform:poses[step],filter:'brightness(1.55)'},{offset:.58,transform:step===2?'translateX(-15%) rotate(-19deg)':poses[step]},{transform:'none'}],{duration:560/speed});
+ if(step===2)main.animate([{translate:'0 0'},{translate:'-5px 7px'},{translate:'4px -5px'},{translate:'0 3px'},{translate:'0 0'}],{delay:245/speed,duration:230/speed});
+ const tint=['#55ccff','#ffb87c','#ff5020','#ff233b'][step];
+ const line=(width,color,draw)=>{
+   c.beginPath();draw();c.lineWidth=width;c.strokeStyle=color;c.stroke();
+ };
+ function frame(now){
+   const t=(now-start)*speed;
+   if(t>820||!motion||!main.querySelector('.gaius')){canvas.remove();return}
+   c.clearRect(0,0,1280,720);
+   c.shadowColor=tint;c.shadowBlur=14;c.lineCap='round';
+   const p=Math.min(1,t/310),u=Math.max(0,(t-210)/610);
+   c.globalAlpha=1-u;
+   if(step===0||step===3){
+     for(let i=0;i<3;i++){
+       const q=(t-i*85)/640;
+       if(q<0||q>1)continue;
+       c.globalAlpha=1-q;
+       const r=20+q*(step===0?300:245);
+       line(6-i*1.6,i===1?'white':tint,()=>c.ellipse(x-(step===0?q*560:0),y,step===0?r*.3:r,r,0,0,Math.PI*2));
+     }
+     if(step===3)for(let j=0;j<30+Math.min(str,15);j++){
+       const a=j*2.4,d=30+(j%7+2)*t*.037;
+       line(2,tint,()=>{c.moveTo(x+d*Math.cos(a),y+d*Math.sin(a));c.lineTo(x+(d+18)*Math.cos(a),y+(d+18)*Math.sin(a))});
+     }
+   }
+   for(const [a,b] of targets){
+     if(step===3)continue;
+     c.globalAlpha=1-u;
+     if(step===0){
+       if(t<190)continue;
+       line(5,'#c6faff',()=>c.arc(a,b,10+78*u,0,Math.PI*2));
+     }else{
+       const sweep=step===1;
+       const cut=()=>{
+         if(sweep){c.moveTo(x-45,y+30);c.quadraticCurveTo((x+a)/2,b-80,x+(a-125-x)*p,b+20)}
+         else{c.moveTo(a+54,b-156);c.quadraticCurveTo(a-36,b-48,a-12,b-156+265*Math.pow(p,3))}
+       };
+       line(sweep?9:22,tint,cut);line(sweep?2:5,'#fff6ce',cut);
+       if(!sweep&&p===1)for(const d of [-1,1]){
+         line(3,tint,()=>{c.moveTo(a-12,b+109);for(let k=1;k<9;k++)c.lineTo(a-12+d*k*18,b+108+Math.sin(k*4)*8-k*2)});
+       }
+     }
+   }
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}

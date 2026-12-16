@@ -53,7 +53,7 @@ const glossary={
  剣舞:'このターン、刀と居合が命中するたびに表示値分のブロックを得ます。',
  会心:'攻撃の威力が1.5倍。敵の予告にある◇の条件を満たすと、敵ごとに毎ターン1回発生します。',
  抜刀反撃:'次の1ヒットを受けた後、構えを消費して居合で反撃します。ブロックを超えた分はHPが減ります。',
- 弱体:'敵の現在のブロックと新たに得るブロックを25％減らします。同じブロックには1回だけ適用。数字は残りターン数です。',
+ 弱体:'敵には現在と新規のブロックを25％減少。味方には新しく得るブロックだけを25％減少。端数切り捨てで、数字は残りターン数です。',
  脱力:'敵の攻撃力を各ヒットごとに25％減らします。数字は残りターン数。ブロックや強化でも1ターン経過します。',
  看破:'次の攻撃が敵の行動にかかわらず会心になります。',
  看破済:'このターン、この敵への会心は発動済みです。確定会心の効果は引き続き使えます。',
@@ -95,7 +95,10 @@ function setupTooltips(){
    if(!node)return;
    const foe=encounters[node.dataset.foe];
    const item=relics[node.dataset.relic];
-   if(node.dataset.power){
+   if(node.closest('.frailBadge')){
+     heading.textContent='弱体 ／ 残り '+node.closest('.frailBadge').textContent.match(/\d+/)[0]+'ターン';
+     body.textContent='新たに獲得するブロックが25％減少します（端数切り捨て）。既存のブロックと持ち越し分は維持します。';
+   }else if(node.dataset.power){
      heading.textContent=node.dataset.title;
      body.textContent=node.dataset.hint;
    }else if(item){

@@ -198,7 +198,7 @@ class Run extends routeRules.CityRoute {
     if(version!==1||!state||!Object.hasOwn(heroes,state.key)||!Number.isInteger(state.rng?.state)||!Array.isArray(state.map))throw Error('未対応または破損したセーブデータ');
     const g=Object.assign(Object.create(this.prototype),state);
     if(g.stage!=null){g.volleyBase??=1;g.volley??=g.volleyBase}
-    g.difficulty??=0;g.hero=heroes[g.key];g.randomOrder=seededOrder(g.rng);
+    g.frail??=0;g.difficulty??=0;g.hero=heroes[g.key];g.randomOrder=seededOrder(g.rng);
     if(g.stage!=null)g.foe=enemyRules.encounters[g.stage];
     // Old saves already include the effects. Migrate card locations only.
     if(!g.activePowers){
@@ -227,7 +227,7 @@ class Run extends routeRules.CityRoute {
     this.attackBonus=(kind==='boss'?0:bonus)+this.difficulty;
     Object.assign(this,{stage,phase:'battle',turn:0,hand:[],draw:this.randomOrder(this.deck),
       discard:[],gone:[],activePowers:[],power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,nextBlade:false,events:[],
-      blood:0,strength:0,rageCounters:[],roar:0,instinct:0,carry:false,block:0,
+      blood:0,strength:0,rageCounters:[],roar:0,instinct:0,carry:false,block:0,frail:0,
       reserve:[],debt:0,drawDebt:0,blizzard:false,
       stance:0,counter:0,dual:false,see:false,void:false,
       enemies:Array.from({length:count},(_,i)=>({
@@ -289,13 +289,13 @@ class Run extends routeRules.CityRoute {
     this.grow();
     const opening=this.turn===1;
     if(opening){
-      if(this.owns('umbrella'))this.block+=8;
+      if(this.owns('umbrella'))this.gainBlock(8);
       if(this.owns('watch'))this.free=true;
       if(this.owns('soda'))this.energy++;
       if(this.owns('mirror'))this.stance++;
       if(this.owns('globe'))this.give('shard');
     }
-    if(this.owns('key')&&this.hp*2<=this.max)this.block+=3;
+    if(this.owns('key')&&this.hp*2<=this.max)this.gainBlock(3);
     if(this.owns('signal')&&this.turn%3===0)this.energy++;
     this.take(Math.max(0,5-this.drawDebt+(opening&&this.owns('phone')?2:0)));
     this.drawDebt=this.debt=0;
@@ -307,6 +307,8 @@ class Run extends routeRules.CityRoute {
       this.give('shard');this.check();
     }
   }
+  blockGain(n){return this.frail?enemyRules.reduced(n):n}
+  gainBlock(n){this.block+=this.blockGain(n)}
   intent(e){
     return enemyRules.forecast(this,e);
   }
@@ -384,7 +386,7 @@ class Run extends routeRules.CityRoute {
       if(loss&&this.roar)this.pulse('roar');
       if(loss){this.strength+=this.roar;this.advanceRage()}
       if(loss)this.thorn+=this.roar;
-      if(loss&&this.owns('badge'))this.block+=2;
+      if(loss&&this.owns('badge'))this.gainBlock(2);
       this.events.push([-1,'−'+loss,'hit']);
     }
   }
@@ -431,8 +433,8 @@ class Run extends routeRules.CityRoute {
         case 'multi':hit(n,e,2);break;
         case 'five':hit(n,e,5);break;
         case 'all':all(x=>hit(n,x));break;
-        case 'block':this.block+=n;break;
-        case 'beastGuard':if(this.hp*2<=this.max)this.block+=n;break;
+        case 'block':this.gainBlock(n);break;
+        case 'beastGuard':if(this.hp*2<=this.max)this.gainBlock(n);break;
         case 'draw':this.take(n,'card');break;
         case 'energy':this.energy+=n;break;
         case 'bind':this.chain(e,n);break;
@@ -441,7 +443,7 @@ class Run extends routeRules.CityRoute {
         case 'bindBonus':case 'volleyScale':break; // Read by lancePreview.
         case 'charge':this.volley=Math.min(5,this.volley+n);break;
         case 'volleyBase':this.volleyBase=Math.max(this.volleyBase,n);break;
-        case 'boundWall':this.block+=n+e.bind*2;break;
+        case 'boundWall':this.gainBlock(n+e.bind*2);break;
         case 'spent':hit(n+spent.length);break;
         case 'rain':all(x=>hit(n+spent.filter(k=>k==='rock').length*3,x));break;
         case 'boundAll':case 'prison':all(x=>hit(n+x.bind*(op==='prison'?3:2),x));break;
@@ -481,7 +483,7 @@ class Run extends routeRules.CityRoute {
         case 'free':this.free=true;break;
         case 'repeat':this.repeat=true;break;
         case 'grow':for(let j=0;j<n;j++)this.grow();break;
-        case 'heldWall':this.block+=n+6*this.reserve.length;break;
+        case 'heldWall':this.gainBlock(n+6*this.reserve.length);break;
         case 'heldHit':case 'heldSmash':hit(n+(op==='heldHit'?3:5)*this.reserve.length);break;
         case 'frostHit':hit(n+e.frost);break;
         case 'blade':this.strike(e,'刀',n);break;
@@ -538,15 +540,15 @@ class Run extends routeRules.CityRoute {
     const hit=(n,x=e)=>this.bloodHit(id,x,n);
     switch(id){
       case 'claw':this.lose(v.self,true);hit(v.hit);break;
-      case 'skin':this.block+=this.hp*2<=this.max?v.beastBlock:v.block;break;
+      case 'skin':this.gainBlock(this.hp*2<=this.max?v.beastBlock:v.block);break;
       case 'cut':hit(v.hit);e.wound+=v.wound;this.debuff(e,'weak',v.weak);break;
-      case 'thorn':this.block+=v.block;this.thorn+=v.thorn;break;
-      case 'clot':this.blood-=v.pay;this.block+=v.block;break;
+      case 'thorn':this.gainBlock(v.block);this.thorn+=v.thorn;break;
+      case 'clot':this.blood-=v.pay;this.gainBlock(v.block);break;
       case 'rage':this.lose(v.self,true);this.strength+=v.str;break;
       case 'scent':this.take(this.hp*2<=this.max?v.beastDraw:v.draw);break;
       case 'burst':this.lose(v.self,true);this.energy+=v.energy;break;
       case 'roar':this.roar++;break;
-      case 'harden':this.block+=v.block;this.carry=true;break;
+      case 'harden':this.gainBlock(v.block);this.carry=true;break;
       case 'instinct':this.instinct++;this.thorn+=v.thorn;break;
       case 'bite':{
         const old=e.hp;hit(v.hit);
@@ -606,11 +608,11 @@ class Run extends routeRules.CityRoute {
       return;
     }
     switch(id){
-      case 'icewall':this.block+=v.block;addFrost(e,v.freeze);break;
+      case 'icewall':this.gainBlock(v.block);addFrost(e,v.freeze);break;
       case 'spawn':this.give('shard');break;
       case 'lance':this.give('spear');break;
       case 'haste':this.free=true;break;
-      case 'grow':for(let j=0;j<v.grow;j++)this.grow();this.block+=v.block;break;
+      case 'grow':for(let j=0;j<v.grow;j++)this.grow();this.gainBlock(v.block);break;
       case 'merge':{
         const total=this.reserve.splice(0,2).reduce((sum,k)=>sum+cards[k].ice,0);
         this.give(mergedIce(Math.floor(total*1.5)));break;
@@ -618,8 +620,8 @@ class Run extends routeRules.CityRoute {
       case 'borrow':this.energy+=v.energy;this.debt+=v.debt;break;
       case 'future':this.take(v.draw,'card');this.drawDebt+=v.drawDebt;break;
       case 'repeat':this.repeat=true;break;
-      case 'winter':this.block+=v.block+v.scale*this.reserve.length;break;
-      case 'snow':this.block+=v.block;this.give('shard');break;
+      case 'winter':this.gainBlock(v.block+v.scale*this.reserve.length);break;
+      case 'snow':this.gainBlock(v.block);this.give('shard');break;
       case 'blizzard':this.blizzard=true;break;
       case 'leap':this.history.slice(-3).forEach(attack);break;
       case 'zero':this.enemies.forEach(x=>addFrost(x,v.freezeAll));this.grow();break;
@@ -647,7 +649,7 @@ class Run extends routeRules.CityRoute {
       if(!index&&crit)this.events.push([e.i,'会心','crit']);
       for(let hand=0;hand<(dual?2:1)&&e.hp;hand++){
         this.hurt(e,dmg,kind==='体術');
-        if(blade)this.block+=this.dance;
+        if(blade)this.gainBlock(this.dance);
       }
     }
     return crit;
@@ -662,10 +664,10 @@ class Run extends routeRules.CityRoute {
     switch(id){
       case 'slash':hit(v.blade);break;
       case 'palm':hit(v.fist);both();break;
-      case 'sheath':this.block+=v.block;this.stance+=v.stance;break;
-      case 'dodge':this.block+=v.block;break;
+      case 'sheath':this.gainBlock(v.block);this.stance+=v.stance;break;
+      case 'dodge':this.gainBlock(v.block);break;
       case 'drawblade':this.iai(e);break;
-      case 'riposte':this.block+=v.block;this.counter++;break;
+      case 'riposte':this.gainBlock(v.block);this.counter++;break;
       case 'breakdown':hit(v.fist);this.debuff(e,'weak',v.weak);break;
       case 'sweep':hit(v.fist);this.debuff(e,'down',v.down);break;
       case 'vital':if(hit(v.fist))both();this.nextBlade=true;break;
@@ -676,10 +678,10 @@ class Run extends routeRules.CityRoute {
       case 'dual':this.dual=true;break;
       case 'dance':this.dance+=v.dance;break;
       case 'see':this.see=true;this.take(v.draw);break;
-      case 'shadow':this.block+=v.block;this.debuff(e,'weak',v.weak);break;
+      case 'shadow':this.gainBlock(v.block);this.debuff(e,'weak',v.weak);break;
       case 'tempest':this.enemies.forEach(x=>this.strike(x,'刀',v.sweepBlade));break;
       case 'point':both();this.strike(e,'体術',20);break;
-      case 'void':this.block+=v.block;this.void=true;break;
+      case 'void':this.gainBlock(v.block);this.void=true;break;
       case 'twin':this.strike(e,'刀',v.blade,v.hits,true);break;
     }
     this.stance=Math.min(4,this.stance);
@@ -738,7 +740,7 @@ class Run extends routeRules.CityRoute {
     else if(this.key==='eye')this.eyeAction(id,e,v);
     else if(id==='barricade'){
       if(this.power)this.pulse('power','chain_過剰出力','chain_念動王冠');
-      this.block+=this.barricadeBlock(item,c);
+      this.gainBlock(this.barricadeBlock(item,c));
       if(item==='auto')rocks(2);
     } else if(c.atk){
       this.throwObject(id,e);
@@ -750,7 +752,7 @@ class Run extends routeRules.CityRoute {
         this.hurt(e,this.recycleDamage(c));break;
       }
       case 'hit':this.hurt(e,v.hit);break;
-      case 'guard':this.block+=v.block;this.debuff(e,'down',v.down);break;
+      case 'guard':this.gainBlock(v.block);this.debuff(e,'down',v.down);break;
       case 'bind':this.hurt(e,v.hit);this.chain(e,v.bind);break;
       case 'quake':all(v.all);rocks(v.rock);break;
       case 'car':this.give('auto');break;
@@ -772,15 +774,15 @@ class Run extends routeRules.CityRoute {
         break;
       case 'double':this.chain(e,e.bind);break;
       case 'echo':this.echo+=v.echo;break;
-      case 'wall':this.block+=v.block;this.chain(e,v.bind);break;
+      case 'wall':this.gainBlock(v.block);this.chain(e,v.bind);break;
       case 'focus':this.take(v.draw);break;
       case 'unlock':this.energy+=v.energy;this.lose(v.self,true);break;
     }
     if(id==='power')this.boundBonus=v.bound;
-    if(c.bonusBlock)this.block+=c.bonusBlock;
+    if(c.bonusBlock)this.gainBlock(c.bonusBlock);
     delete this.direct;
     this.played++;
-    if(this.played===3&&this.owns('phones'))this.block+=4;
+    if(this.played===3&&this.owns('phones'))this.gainBlock(4);
     if(this.played===4&&this.owns('punch'))this.take(1);
     if(this.block>before)this.events.push([-1,'+'+(this.block-before),'shield']);
     if(c.type==='パワー'){
@@ -825,25 +827,36 @@ class Run extends routeRules.CityRoute {
   end(team=[this]){
     if(this.phase!=='battle')return;
     for(const p of team){
+      p.frail=Math.max(0,(p.frail||0)-1);
       p.events=[];p.breakdown=[];p.discard.push(...p.hand.splice(0));
     }
     // Freeze the displayed intents before block expiry and counterattacks.
     const plans=this.enemies.map(e=>this.intent(e));
     for(const e of this.enemies){
       if(!e.hp)continue;
-      const {value,hits,attack,drain,delay,tax,heal}=plans[e.i];
+      const {value,hits,attack,drain,delay,tax,heal,guard,strength,move,index}=plans[e.i];
       const before=team.map(p=>p.hp);
-      e.block=0;
-      e.blockReduced=value<0&&e.weak>0;
-      if(value<0)e.block=-value;
-      else if(!value)e.str++;
-      else for(let i=0;i<hits&&e.hp;i++){
+      e.block=guard;
+      e.blockReduced=guard>0&&e.weak>0;
+      e.str+=strength;
+      if(this.stage===17){
+        this.events.push([e.i,index,'gaius',e.str]);
+        if(guard)this.events.push([e.i,'＋'+guard,'shield']);
+        if(strength)this.events.push([e.i,'筋力＋'+strength,'strength']);
+      }
+      if(value>0)for(let i=0;i<hits&&e.hp;i++){
         for(const p of team)if(p.hp)p.takeHit(e,attack,hits);
       }
       if(!team.some(p=>p.hp))break;
       const lost=team.reduce((sum,p,index)=>{
         const amount=before[index]-p.hp;
-        if(value>0&&amount){p.drawDebt+=delay;p.debt+=tax}
+        if(value>0&&amount>0){
+          p.drawDebt+=delay;p.debt+=tax;
+          if(move.frail&&p.hp){
+            p.frail=Math.max(p.frail,move.frail);
+            p.events.push([-1,'弱体 '+p.frail+'T','frail']);
+          }
+        }
         return sum+amount;
       },0);
       if(value>0&&this.stage===9)e.charged=lost>0;
@@ -885,6 +898,7 @@ class Run extends routeRules.CityRoute {
     if(this.phase!=='battle')this.clearPowers();
   }
   clearPowers(){
+    this.frail=0;
     this.activePowers=[];
     this.rageCounters=[];
     this.strength=0;

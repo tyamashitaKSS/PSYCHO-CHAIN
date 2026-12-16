@@ -254,3 +254,18 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 #termTip>div{white-space:pre-line;max-height:70vh;overflow-wrap:anywhere}
 .fx.strength{color:#ffe689;font-size:1.5em}
 .powerToken[data-power="rage"] i{color:#ffdc95;right:-.68cqw;padding:.08em .22em;border:1px solid #965195}
+
+.frailBadge,.reducedBlock,.fx.frail{color:#ffab79!important;font-weight:900;font-style:normal}
+.frailBadge{pointer-events:auto;cursor:help}
+.gaius .plate{width:21cqw}
+.gaius .intent{background:#26121af5;border-color:#ffab66;white-space:nowrap;font-size:1.08cqw}
+.gaius.heavy .intent{background:#a50f28;border-color:#ff8064;color:#fff;box-shadow:0 0 1.2em #ff302788}
+.gaius .sprite{width:20cqw;filter:drop-shadow(0 0 var(--aura,.3cqw) #ff471baa)}
+.gaius.aura1{--aura:.65cqw}
+.gaius.aura2{--aura:1cqw}
+.gaius.aura3{--aura:1.5cqw}
+.gaius .tags{flex-wrap:wrap;width:170%;left:-35%}
+.gaius .intent svg{margin-right:.15em}
+.gaius .intent:before{content:"◎"!important}
+.gaius .sprite{transform-origin:50% 90%}
+.gaiusCanvas{position:fixed;pointer-events:none;z-index:9}

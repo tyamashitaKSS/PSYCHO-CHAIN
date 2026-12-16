@@ -35,7 +35,10 @@ const encounters=[
  {kind:'boss',place:'天頂送信塔',name:'日輪天使アウル',hp:180,finalHP:208,trait:'太陽炉',
   moves:[[-18],[28],[6,3],[14]],rule:'ブロック直後の大技は装甲を破壊すると威力が18下がる。HP半分以下ではブロックが24になり、3手目の連撃が1回増える。',tip:'装甲を壊せる攻撃を大技の直前に使おう。'},
  {kind:'boss',place:'月影の聖域',name:'月蝕女王ルナ',hp:180,finalHP:212,trait:'月の満ち欠け',
-  moves:[[11],[6,3],[-12],[23]],rule:'1手目の攻撃でHPを失うと次ターンのエネルギーが1減る。4手目はHPを16以上削ると威力が12下がる。HP半分以下では必要量が22になる。',tip:'初撃を防ぎ、4手目の月蝕を攻撃で弱めよう。'}
+  moves:[[11],[6,3],[-12],[23]],rule:'1手目の攻撃でHPを失うと次ターンのエネルギーが1減る。4手目はHPを16以上削ると威力が12下がる。HP半分以下では必要量が22になる。',tip:'初撃を防ぎ、4手目の月蝕を攻撃で弱めよう。'},
+ {kind:'boss',place:'崩壊した中央大橋',name:'黒鉄の剣聖・ガイウス',hp:220,finalHP:220,trait:'戦鬼の咆哮',
+  moves:[[8,1,{name:'盾撃・鉄壁',guard:16}],[14,1,{name:'牽制斬り',frail:1}],[30,1,{name:'断罪の大剣',heavy:true}],[0,1,{name:'戦鬼の咆哮',strength:3}]],
+  rule:'盾撃は攻撃前にブロックを獲得。牽制斬りでHPを失うと次のターンは弱体。咆哮のたびに筋力が3ずつ上昇する。',tip:'牽制斬りを完全に防ぎ、大振りに備えよう。咆哮中は攻めるチャンス。'}
 ];
 function reduced(value){return Math.floor(value*0.75)}
 function forecast(g,e){
@@ -43,7 +46,7 @@ function forecast(g,e){
  const wounded=e.hp<=e.max/2;
  const solo=spec.pair&&g.enemies.every(other=>other===e||!other.hp);
  const index=(g.turn-1+(id===10?e.i:0))%spec.moves.length;
- let [value,hits=1]=spec.moves[index];
+ let [value,hits=1,move={}]=spec.moves[index];
  let mod=0,notice='',drain=0,delay=0,tax=0,heal=0;
  const threshold=(n)=>Math.max(0,n-e.taken);
  const disrupt=(n,amount)=>{
@@ -76,8 +79,9 @@ function forecast(g,e){
      break;
  }
  const base=value+e.str+g.attackBonus+mod;
- const defense=value<0?-value:0;
- if(defense&&e.weak)value=-reduced(defense);
- return {value,hits,base,defense,attack:Math.max(0,e.down?reduced(base):base),notice,drain,delay,tax,heal,index};
+ const defense=value<0?-value:move.guard||0;
+ const guard=e.weak?reduced(defense):defense;
+ if(value<0)value=-guard;
+ return {value,hits,base,defense,guard,move,strength:!value?(move.strength??1):0,attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }
 if(typeof module!=='undefined')module.exports={encounters,forecast,reduced};

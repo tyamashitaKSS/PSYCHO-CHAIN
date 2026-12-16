@@ -34,7 +34,11 @@ function generateCity(shuffle){
  function drawEncounter(kind,used){
    if(!bags[kind]?.length){
      const ids=enemyCatalog.flatMap((enemy,id)=>enemy.kind===kind?[id]:[]);
-     bags[kind]=shuffle(ids);
+     // Two fair draws preserve the RNG position of the original three-boss shuffle.
+     if(kind==='boss'&&ids.length===4){
+       const pair=shuffle([ids.slice(0,2),ids.slice(2)])[0];
+       bags[kind]=shuffle(pair);
+     }else bags[kind]=shuffle(ids);
    }
    const bag=bags[kind];
    let i=bag.findIndex(id=>!used.has(id)&&!previous.some(n=>n.stage===id));

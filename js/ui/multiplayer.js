@@ -58,7 +58,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
        '<div class="sprite" style="'+portrait(p.key)+'"></div>'+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+'</span>'+
+       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
        (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);

@@ -140,6 +140,16 @@ function lanceArt(c){
  const rays=[...extra,0].map(angle=>'<g transform="rotate('+angle+' 80 55)"><path d="M-10 55H65" stroke="#ce96ff" stroke-width="6" stroke-dasharray="8 2"/><path d="M-10 55H70" stroke="#220e39" stroke-width="2"/><path d="M46 55 78 50 61 42 155 55 61 68 78 60Z" fill="#170924" stroke="#f4d8ff" stroke-width="1.6"/><path d="M72 47 145 55H85L65 62 81 55Z" fill="#b772ff"/></g>');
  return '<svg class="lanceArt" aria-hidden="true" viewBox="0 0 160 110"><g transform="rotate(-28 80 55)">'+rays.join('')+'</g></svg>';
 }
+function weakenedText(c,text){
+ const v=c.tune,base=c.base||c.id;
+ const amount=n=>'<em class="reducedBlock">'+game.blockGain(n)+'</em>';
+ if(base==='barricade')return '物体1枚を廃棄。基礎'+v.block+'と投擲威力の合計の75%をブロック。選択時に数値を表示';
+ if(base==='skin')return amount(v.block)+'ブロック。獣化時は'+amount(v.beastBlock??v.block+v.beastGuard);
+ if(base==='winter')return amount(v.block+game.reserve.length*v.scale)+'ブロック（保留込み）';
+ if(v.heldWall!=null)return amount(v.heldWall+6*game.reserve.length)+'ブロック（保留込み）';
+ if(v.boundWall!=null)return amount(v.boundWall+2*game.enemies[game.target].bind)+'ブロック（拘束込み）';
+ return text.replace(/(\d+)(?=\s*ブロック)/g,n=>amount(Number(n)));
+}
 function tile(id,cmd='',css=''){
  const c=cards[id], obj=c.atk, inHand=cmd.startsWith('play');
  const base=c.base||id;
@@ -156,14 +166,15 @@ function tile(id,cmd='',css=''){
  const forge=picking&&cards[game.hand[selected]].tune.forge;
  const effect=c.timeStop?c.desc.replace("。時間停止 ","<br>時間停止 "):inHand&&base==='recycle'?game.recycleDamage(c)+' ダメージ（廃棄物体から算出）':
    volley?c.desc.replace(/威力\d+の鎖槍(を連射の\d+倍発射)?/, '鎖槍 '+volley.power+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
- const desc=obj?(forge?'廃棄して速射鎖槍を'+forge+'枚生成':picking?'防壁 ＋'+game.barricadeBlock(id,cards[game.hand[selected]])+' ブロック<br>'+(id==='auto'?c.desc:'物体を廃棄'):
-   '投擲 '+game.objectAttack(id)+(c.desc?'<br>'+c.desc:'')):effect+(c.exile?' <i>廃棄</i>':'');
+ const desc=obj?(forge?'廃棄して速射鎖槍を'+forge+'枚生成':picking?'防壁 ＋'+game.blockGain(game.barricadeBlock(id,cards[game.hand[selected]]))+' ブロック<br>'+(id==='auto'?c.desc:'物体を廃棄'):
+   '投擲 '+game.objectAttack(id)+(c.desc?'<br>'+c.desc:'')):(inHand&&game.frail?weakenedText(c,effect):effect)+(c.exile?' <i>廃棄</i>':'');
  return btn(cmd,`<div class="art" data-owner="${c.owner||''}" style="${illustration(c)}">${lanceArt(c)}</div>${cardFace.frame(c)}<b class="cost" data-term="コスト">${picking&&obj?0:inHand?game.cost(index):c.cost}</b>
  ${c.timeStop?'<span class="clockMark" data-term="時間停止"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v7l5 3"/></svg>'+(stopped?'発動中':'時間停止')+'</span>':''}
  <small>${terms(label)}</small><strong>${obj?terms(c.name):c.name}</strong><div class="desc${desc.replace(/<[^>]*>/g,'').length>36?' dense':''}">${terms(desc)}</div>`,
  'card '+(obj?'object ':'')+css,disabled?'disabled':'');
 }
 function foeArt(id){
+ if(Number(id)===17)return 'background:url(assets/images/gaius.png) center / contain no-repeat';
  const cell=id<5?id+1:(id-5)%6;
  const src=id<5?'fighters':id<11?'foes-0':'foes-1';
  // Row boundaries differ slightly between the generated sprite sheets.
@@ -182,8 +193,8 @@ function bestiary(kind='fight'){
 }
 function enemyInfo(id){
  const spec=encounters[id],active=game?.phase==='battle'&&game.stage===id;
- const moves=spec.moves.map(([v,h=1],i)=>{
-   const label=v<0?'ブロック '+(-v):v===0?'強化 ＋1':'攻撃 '+v+(h>1?' × '+h:'');
+ const moves=spec.moves.map(([v,h=1,m],i)=>{
+   const label=m?m.name+'　'+(v?'攻撃 '+v:'筋力 ＋'+m.strength)+(m.guard?' ＋ ブロック '+m.guard:'')+(m.frail?' ＋ 弱体1T':''):v<0?'ブロック '+(-v):v===0?'強化 ＋1':'攻撃 '+v+(h>1?' × '+h:'');
    const solo=active&&id===10&&game.enemies.some(e=>!e.hp);
    const current=active&&!solo&&game.intent(game.enemies[game.target]).index===i;
    return '<b class="'+(current?'current':'')+'">'+(i+1)+'　'+label+'</b>';
@@ -282,8 +293,12 @@ function fighter(e){
  if(!hp&&(!hero||!game.coop))return '';
  let intent='', tags='';
  if(e){
-   const {value,attack,hits,base,defense,notice}=game.intent(e);
-   intent=value<0?icon('shield')+'ブロック '+(e.weak?'<s>'+defense+'</s> ':'')+(-value):!value?'強化 ＋1':icon('sword')+(e.down?'<s>'+base+'</s> ':'')+attack+(hits>1?' × '+hits:'');
+   const {value,attack,hits,base,defense,notice,guard,move,strength}=game.intent(e);
+   intent=value<0?icon('shield')+'ブロック '+(e.weak?'<s>'+defense+'</s> ':'')+(-value):!value?'強化 ＋'+strength:icon('sword')+(e.down?'<s>'+base+'</s> ':'')+attack+(hits>1?' × '+hits:'');
+   if(move.name){
+     intent=move.name+'　'+intent+(move.guard?'　'+icon('shield')+guard:'')+(move.frail?'　弱体1T':'');
+     if(e.str)tags+='<b>筋力 ＋'+e.str+'</b>';
+   }
    if(game.key==='eye')intent+='　◇ '+terms(game.weakness(e));
    if(e.weak)tags+='<b>弱体 '+e.weak+'T</b>';
    if(e.down)tags+='<b>脱力 '+e.down+'T</b>';
@@ -293,6 +308,7 @@ function fighter(e){
    tags=terms(tags);
    if(notice)tags+='<b class="notice" data-foe="'+game.stage+'">'+notice+'</b>';
  }else{
+   if(game.frail)tags+='<b class="frailBadge">弱体 '+game.frail+'T</b>';
    if(game.key==='chain')tags+='<b>連射 '+game.volley+' / 5'+(game.volleyBase>1?'（初期'+game.volleyBase+'）':'')+'</b>';
    if(game.power)tags+='<b>投擲 +'+game.power+'</b>';
    if(game.echo)tags+='<b>拘束威力 +'+game.echo+'</b>';
@@ -300,7 +316,8 @@ function fighter(e){
 
  }
  const aimed=e&&game.target===e.i;
- return `<button id="unit${hero?-1:e.i}" class="unit ${hero?'hero':'foe'} ${aimed?'target':''}" ${hero?'':'aria-pressed="'+aimed+'"'} data-do="${hero?'passive':'enemy:'+e.i}">
+ const boss=e&&game.stage===17?'gaius aura'+Math.min(3,Math.floor(e.str/3))+(game.intent(e).move.heavy?' heavy':''):'';
+ return `<button id="unit${hero?-1:e.i}" class="unit ${hero?'hero':'foe'} ${aimed?'target':''} ${boss}" ${hero?'':'aria-pressed="'+aimed+'"'} data-do="${hero?'passive':'enemy:'+e.i}">
  <span class="intent">${intent}</span>${hero&&game.key==='chain'?throwFX.gates(game.volley):''}<div class="sprite" style="${hero?portrait(game.key):foeArt(game.stage)}"></div>
  ${hero&&game.key==='ice'?game.reserve.map(iceFX.spear).join(''):''}<div class="plate"><div>${hero?game.hero.name:e.name}<strong>${hp} / ${max}</strong></div>
  <div class="health"><div style="width:${hp/max*100}%"></div></div>
@@ -380,6 +397,8 @@ function animate(flight,cast,actor=game,root=main,events=actor.events){
  const count={},hits={};
  for(const event of events){
    const [i,label,kind]=event;
+   if(kind==='gaius'){gaiusFX(label,event[3]);continue}
+   if(kind==='frail')fractureFX(root===main?main.querySelector('#unit-1'):root);
    if(kind==='ragePulse'){
      const token=root.querySelector('[data-power="rage"]');
      const color=event[3]?'#ffcf45':'#ff339a';
@@ -402,7 +421,7 @@ function animate(flight,cast,actor=game,root=main,events=actor.events){
    el.style.top=r.top+r.height*.52+'px';
    el.textContent=label;
    const lance=flight?.lances.has(event);
-   const delay=Math.max(lance?0:count[i]||0,flight?.delays.get(event)||0);
+   const delay=Math.max(lance?0:count[i]||0,flight?.delays.get(event)||0,game.stage===17&&i<0&&actor.played===0?220:0);
    if(lance){
      el.style.color='#e3bcff';
      el.style.left=(r.left+r.width*(.25+.22*((hits[i]||0)%3)))+'px';
