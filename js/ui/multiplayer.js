@@ -175,7 +175,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!item){
      const node=document.createElement('div');node.className='partyPointer';
      node.style.setProperty('--seat',colors[j]);node.dataset.pointer=j;
-     node.innerHTML='<aside hidden></aside><svg viewBox="0 0 24 28"><path d="M2 1L21 15 12 16 7 25Z"/></svg><span></span><i></i>';
+     node.innerHTML='<aside hidden></aside><div class="cursorMark"><svg viewBox="0 0 24 28"><path d="M2 1L21 15 12 16 7 25Z"/></svg><span></span><i></i></div>';
      document.body.append(node);item={node};pointers.set(j,item);
    }
    const {node}=item,rect=main.getBoundingClientRect();
@@ -189,7 +189,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    preview.hidden=!art;
    if(art){
      const src=el(seat(j)+' .sprite').getBoundingClientRect();
-     preview.style.cssText='left:'+(src.left+src.width/2-x)+'px;top:'+(src.top+src.height*.38-y)+'px';
+     preview.style.cssText='left:'+(src.left+src.width/2)+'px;top:'+(src.top+src.height*.88)+'px';
      if(preview.dataset.card!==id){
        preview.dataset.card=id;
        preview.innerHTML='<div class="art" style="'+illustration(art)+'"></div><b></b>';
@@ -200,7 +200,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    label.textContent=(j+1)+'P '+state.members[j].name+(id?'　'+(p.drag?'▶ ':'')+(cards[id]?.name||'氷弾'):'');
    label.style.right=x>innerWidth*.77?'0':'auto';
    label.style.top=y>innerHeight*.90?'-2em':'1.6em';
-   node.style.transform='translate('+x+'px,'+y+'px)';
+   node.querySelector('.cursorMark').style.transform='translate('+x+'px,'+y+'px)';
    const line=node.querySelector('i'),from=el(seat(j))?.querySelector('.sprite');
    line.hidden=!id||!p.drag||!from;
    if(!line.hidden){
