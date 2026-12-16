@@ -118,7 +118,7 @@ window.addEventListener('DOMContentLoaded',()=>{
        if(active!==session||!state||game?.floor!==mine.floor||game?.phase!=='battle')return;
        const root=el(selector);
        if(root){
-         announce(entry);
+         if(entry.i===i)announce(entry);
          animate(flight,cast,player,root,events);
        }
      };
@@ -128,10 +128,10 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  // Cursor packets are ephemeral, use their own topic and never trigger a game sync.
  const pointers=new Map();
- let cursor=null,lastSent=0,dragCard=null,cursorTimer;
+ let cursor=null,lastSent=0,cursorTimer;
  const pointerTopic=()=> 'realtime:cursor-'+state.topic;
  function clearPointers(){
-   cursor=dragCard=null;
+   cursor=null;
    clearTimeout(cursorTimer);
    for(const item of pointers.values())item.node.remove();
    pointers.clear();
@@ -139,7 +139,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  function sendCursor(){
    if(!joined||!state?.room)return;
    lastSent=performance.now();
-   const p={i:state.i,floor:game.floor,phase:game.phase,turn:game.turn,seq:state.room.seq[state.i],...cursor};
+   const p={i:state.i,floor:game.floor,phase:game.phase,turn:game.turn,...cursor};
    emit('broadcast',{type:'broadcast',event:'pointer',payload:p},pointerTopic());
  }
  function track(e){
@@ -147,17 +147,11 @@ window.addEventListener('DOMContentLoaded',()=>{
    const rect=main.getBoundingClientRect();
    const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
    if(x<0||x>1||y<0||y>1)return hideCursor();
-   const hit=document.elementFromPoint(e.clientX,e.clientY);
-   const cmd=hit?.closest('.hand [data-do]')?.dataset.do;
-   if(e.type==='pointerdown')dragCard=cmd;
-   if(e.type==='pointerup'||!e.buttons)dragCard=null;
-   const [type,index]=(dragCard||cmd||'').split(':');
-   const enemy=hit?.closest('.foe');
-   cursor={x,y,held:type==='held',index:index===undefined?-1:Number(index),drag:!!dragCard,target:enemy?Number(enemy.id.slice(4)):-1,seat:Number(hit?.closest('[data-seat]')?.dataset.seat??-1)};
+   cursor={x,y};
    clearTimeout(cursorTimer);
    cursorTimer=setTimeout(sendCursor,Math.max(0,70-performance.now()+lastSent));
  }
- function hideCursor(){if(cursor){cursor=dragCard=null;clearTimeout(cursorTimer);sendCursor()}}
+ function hideCursor(){if(cursor){cursor=null;clearTimeout(cursorTimer);sendCursor()}}
  for(const type of ['pointermove','pointerdown','pointerup'])document.addEventListener(type,track,true);
  window.addEventListener('blur',hideCursor);
  document.addEventListener('pointerleave',hideCursor);
@@ -175,41 +169,13 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!item){
      const node=document.createElement('div');node.className='partyPointer';
      node.style.setProperty('--seat',colors[j]);node.dataset.pointer=j;
-     node.innerHTML='<aside hidden></aside><div class="cursorMark"><svg viewBox="0 0 24 28"><path d="M2 1L21 15 12 16 7 25Z"/></svg><span></span><i></i></div>';
+     node.innerHTML='<div class="cursorMark" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M2 1L21 15 12 16 7 25Z"/></svg></div>';
      document.body.append(node);item={node};pointers.set(j,item);
    }
    const {node}=item,rect=main.getBoundingClientRect();
-   item.last=performance.now();item.packet=p;node.hidden=false;
-   let x=rect.left+p.x*rect.width,y=rect.top+p.y*rect.height;
-   const hero=Number.isInteger(p.seat)&&el(seat(p.seat))?.querySelector('.sprite');
-   if(hero){const r=hero.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
-   const current=game.phase==='battle'&&p.seq===state.room.seq[j]&&Number.isInteger(p.index)&&p.index>=0;
-   const id=current&&(p.held?player.reserve:player.hand)?.[p.index];
-   const preview=node.querySelector('aside'),art=cards[id];
-   preview.hidden=!art;
-   if(art){
-     const src=el(seat(j)+' .sprite').getBoundingClientRect();
-     preview.style.cssText='left:'+(src.left+src.width/2)+'px;top:'+(src.top+src.height*.88)+'px';
-     if(preview.dataset.card!==id){
-       preview.dataset.card=id;
-       preview.innerHTML='<div class="art" style="'+illustration(art)+'"></div><b></b>';
-       preview.querySelector('b').textContent=art.name;
-     }
-   }
-   const label=node.querySelector('span');
-   label.textContent=(j+1)+'P '+state.members[j].name+(id?'　'+(p.drag?'▶ ':'')+(cards[id]?.name||'氷弾'):'');
-   label.style.right=x>innerWidth*.77?'0':'auto';
-   label.style.top=y>innerHeight*.90?'-2em':'1.6em';
+   item.last=performance.now();node.hidden=false;
+   const x=rect.left+p.x*rect.width,y=rect.top+p.y*rect.height;
    node.querySelector('.cursorMark').style.transform='translate('+x+'px,'+y+'px)';
-   const line=node.querySelector('i'),from=el(seat(j))?.querySelector('.sprite');
-   line.hidden=!id||!p.drag||!from;
-   if(!line.hidden){
-     const r=from.getBoundingClientRect();
-     const dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;
-     line.style.width=Math.hypot(dx,dy)+'px';
-     line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
-     line.classList.toggle('locked',Number.isInteger(p.target)&&!!game.enemies[p.target]?.hp);
-   }
  }
  setInterval(()=>{
    if(cursor&&performance.now()-lastSent>950){
@@ -240,8 +206,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
    }
    if(old?.phase!==mine.phase||old?.turn!==mine.turn)clearPointers();
-   for(const [j,item] of pointers)if(item.packet.seq!==room.seq[j]||!connected[j])item.node.hidden=true;
-   if(old?.coop&&cursor&&old.hand?.[cursor.index]!==mine.hand?.[cursor.index])hideCursor();
+   for(const [j,item] of pointers)if(!connected[j])item.node.hidden=true;
    game=mine;
    if(old?.phase!==mine.phase)dialog.close();
    document.body.classList.toggle('partyBattle',mine.phase==='battle');
@@ -261,7 +226,9 @@ window.addEventListener('DOMContentLoaded',()=>{
      b.style.setProperty('--hp',p.hp/p.max*100+'%');
      if(!connected[j]||!p.hp||room.done[j])b.classList.add('inactive');
    });
-   notice(waiting?'一時停止 ／ 再接続待ち':room.log.at(-1)||'全員で進路を投票');
+   const last=room.log.at(-1)||'';
+   const signal=/^\dP　(?:注目　|よろしく！|攻撃します|待って！|防御します|ありがとう！|準備OK)/.test(last);
+   notice(waiting?'一時停止 ／ 再接続待ち':mine.phase!=='battle'||signal||last.startsWith((i+1)+'P　')?last||'全員で進路を投票':'');
    if(mine.phase==='battle'&&(waiting||room.done[i]||!mine.hp)){
      for(const b of main.querySelectorAll('.hand button,[data-do=end]'))b.disabled=true;
      main.querySelector('[data-do=end]').textContent=mine.hp?'味方を待機中':'戦闘不能';

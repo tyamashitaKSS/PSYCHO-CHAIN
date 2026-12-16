@@ -50,9 +50,7 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 .partyPointer{left:0;top:0;width:0;height:0}
 .cursorMark{position:absolute;left:0;top:0;transition:transform 85ms linear;width:0;height:0}
 .partyPointer svg{position:absolute;width:1.55em;height:1.8em;fill:var(--seat);stroke:#120d22;stroke-width:1.6;filter:drop-shadow(0 1px 2px #110822)}
-.partyPointer span,.partyAction{position:absolute;white-space:nowrap;padding:.22em .55em;border:1px solid var(--seat);background:#0d0a21ed;border-radius:.42em;box-shadow:0 .15em .55em #000a}
-.partyPointer i{position:absolute;top:0;left:0;transform-origin:left;border-top:2px dashed var(--seat);opacity:.7;z-index:-1}
-.partyPointer i.locked{border-top:3px solid var(--seat);box-shadow:0 0 6px var(--seat)}
+.partyAction{position:absolute;white-space:nowrap;padding:.22em .55em;border:1px solid var(--seat);background:#0d0a21ed;border-radius:.42em;box-shadow:0 .15em .55em #000a}
 .partyAction{position:fixed;translate:-50% -50%;font-weight:800}
 .votes{display:flex;gap:.25em;pointer-events:none}
 .stop .votes{position:absolute;bottom:108%;left:50%;transform:translateX(-50%);z-index:6}
@@ -60,8 +58,3 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 
 .partyBattle #party button:has(span) span{width:2em;height:2em;margin-right:.32em}
 .partyBattle .ally .seatLabel{white-space:nowrap;pointer-events:none}
-
-.partyPointer aside{position:absolute;translate:-50% -50%;width:7em;padding:.23em;box-shadow:0 2px 12px #000b;border:1px solid var(--seat);border-radius:.5em;background:#0d0a21ea;text-align:center}
-.partyPointer aside .art{clip-path:none;position:static;display:block;width:100%;height:3em;background-image:url(../assets/images/cards.png);background-size:400% 400%;border-radius:.3em;margin:0}
-.partyPointer aside b{display:block;font-size:.87em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.partyPointer i.locked::before{content:"";position:absolute;top:-7px;left:-1px;border:6px solid transparent;border-right:10px solid var(--seat)}
