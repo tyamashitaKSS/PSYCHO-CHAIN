@@ -37,10 +37,190 @@ window.addEventListener('DOMContentLoaded',()=>{
     (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+cards[id].name)).join(''):'')+
     '<p>'+room.log.slice(-10).reverse().join('<br>')+'</p></article>');
  }
- function paint(ack){
+ const colors=['#72e6ff','#ffad67','#86ef94','#ff91cc'];
+ const seat=j=>'[data-seat="'+j+'"]';
+ let seen=0;
+ function formation(){
+   if(!state?.room)return;
+   const {room,i,members}=state,field=el('.field');
+   const others=members.map((_,j)=>j).filter(j=>j!==i);
+   const positions=others.length===1?[[24,3,.82]]:others.length===2?[[26,1,.69],[19,8,.78]]:[[17,1,.59],[27.5,1.6,.65],[21,8,.76]];
+   const me=el('#unit-1');
+   me.dataset.seat=i;me.style.setProperty('--seat',colors[i]);
+   me.classList.toggle('down',!game.hp);
+   for(const [n,j] of others.entries()){
+     const p=room.players[j].state;
+     const [x,y,size]=positions[n],unit=document.createElement('button');
+     unit.className='unit hero ally'+(p.hp?'':' down');
+     unit.dataset.seat=j;unit.dataset.party='member-'+j;
+     unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
+     unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
+     unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
+       '<div class="sprite" style="'+portrait(p.key)+'"></div>'+
+       (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
+       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+'</span>'+
+       (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
+     field.append(unit);
+     if(p.key==='ice')iceFX.sync([],unit,p);
+   }
+   for(const [j,m] of members.entries()){
+     const unit=el(seat(j));
+     if(!room.players[j].state.hp||room.done[j]||!state.connected[j]){
+       const badge=document.createElement('strong');badge.className='seatReady';
+       badge.textContent=!state.connected[j]?'切断':!room.players[j].state.hp?'戦闘不能':'✓ 終了';
+       unit.append(badge);
+     }
+   }
+ }
+ function voteMarks(){
+   state.room.votes.forEach((v,j)=>{
+     if(v==null)return;
+     for(const b of main.querySelectorAll('[data-do="visit:'+v+'"]')){
+       let list=b.querySelector('.votes');
+       if(!list){list=document.createElement('span');list.className='votes';b.append(list)}
+       list.insertAdjacentHTML('beforeend','<b style="--seat:'+colors[j]+'">'+(j+1)+'P</b>');
+     }
+   });
+ }
+ function status(p,j){
+   if(!state.connected[j])return '切断';
+   if(!p.hp)return '戦闘不能';
+   if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
+   if(state.room.votes[j]!=null)return '投票済み';
+   const choice=state.room.choices?.[j];
+   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
+ }
+ function announce(entry){
+   const actor=el(seat(entry.i));
+   if(!actor||!entry.card)return;
+   const rect=actor.querySelector('.sprite').getBoundingClientRect();
+   const note=document.createElement('div');
+   note.className='partyAction';note.dataset.actor=entry.i;
+   note.style.cssText='--seat:'+colors[entry.i]+';left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+rect.height*.17)+'px';
+   note.textContent=(entry.i+1)+'P　'+(cards[entry.card]?.name||'カード');
+   document.querySelector('#effects').append(note);
+   if(motion)note.animate([{opacity:0,translate:'-50% 5px'},{opacity:1,translate:'-50% -10px',offset:.18},{opacity:1,translate:'-50% -19px',offset:.78},{opacity:0,translate:'-50% -30px'}],{duration:1050});
+   setTimeout(()=>note.remove(),1050);
+ }
+ function replay(entries,mine){
+   const {room,i}=state;
+   let finish=0;
+   entries.forEach((entry,k)=>{
+     const selector=seat(entry.i),actor=el(selector);
+     if(!actor)return;
+     const events=entry.events,player=room.players[entry.i].state;
+     const cast=entry.i===i&&capturePower(events);
+     const flight=motion&&throwFX.play(events,selector);
+     const delay=Math.min(k*70,280);
+     if(flight)finish=Math.max(finish,flight.impact+delay);
+     const active=session;
+     const run=()=>{
+       if(active!==session||!state||game?.floor!==mine.floor||game?.phase!=='battle')return;
+       const root=el(selector);
+       if(root){
+         announce(entry);
+         animate(flight,cast,player,root,events);
+       }
+     };
+     if(delay||mine.phase==='battle')setTimeout(run,delay);else run();
+   });
+   return finish;
+ }
+ // Cursor packets are ephemeral, use their own topic and never trigger a game sync.
+ const pointers=new Map();
+ let cursor=null,lastSent=0,dragCard=null,cursorTimer;
+ const pointerTopic=()=> 'realtime:cursor-'+state.topic;
+ function clearPointers(){
+   cursor=dragCard=null;
+   clearTimeout(cursorTimer);
+   for(const item of pointers.values())item.node.remove();
+   pointers.clear();
+ }
+ function sendCursor(){
+   if(!joined||!state?.room)return;
+   lastSent=performance.now();
+   const p={i:state.i,floor:game.floor,phase:game.phase,turn:game.turn,seq:state.room.seq[state.i],...cursor};
+   emit('broadcast',{type:'broadcast',event:'pointer',payload:p},pointerTopic());
+ }
+ function track(e){
+   if(!state?.room||!game||dialog.open)return;
+   const rect=main.getBoundingClientRect();
+   const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+   if(x<0||x>1||y<0||y>1)return hideCursor();
+   const hit=document.elementFromPoint(e.clientX,e.clientY);
+   const cmd=hit?.closest('.hand [data-do]')?.dataset.do;
+   if(e.type==='pointerdown')dragCard=cmd;
+   if(e.type==='pointerup'||!e.buttons)dragCard=null;
+   const [type,index]=(dragCard||cmd||'').split(':');
+   const enemy=hit?.closest('.foe');
+   cursor={x,y,held:type==='held',index:index===undefined?-1:Number(index),drag:!!dragCard,target:enemy?Number(enemy.id.slice(4)):-1,seat:Number(hit?.closest('[data-seat]')?.dataset.seat??-1)};
+   clearTimeout(cursorTimer);
+   cursorTimer=setTimeout(sendCursor,Math.max(0,70-performance.now()+lastSent));
+ }
+ function hideCursor(){if(cursor){cursor=dragCard=null;clearTimeout(cursorTimer);sendCursor()}}
+ for(const type of ['pointermove','pointerdown','pointerup'])document.addEventListener(type,track,true);
+ window.addEventListener('blur',hideCursor);
+ document.addEventListener('pointerleave',hideCursor);
+ document.addEventListener('pointercancel',hideCursor);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCursor()});
+ function receive(p){
+   if(!state?.room||!p||!Number.isInteger(p.i)||p.i===state.i||!state.connected[p.i])return;
+   const j=p.i,player=state.room.players[j]?.state;
+   let item=pointers.get(j);
+   if(!player||!el('.field')&&game.phase==='battle'||p.phase!==game.phase||p.floor!==game.floor||p.turn!==game.turn||
+     !Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.max(p.x,p.y)>1||Math.min(p.x,p.y)<0){
+     if(item)item.node.hidden=true;
+     return;
+   }
+   if(!item){
+     const node=document.createElement('div');node.className='partyPointer';
+     node.style.setProperty('--seat',colors[j]);node.dataset.pointer=j;
+     node.innerHTML='<aside hidden></aside><svg viewBox="0 0 24 28"><path d="M2 1L21 15 12 16 7 25Z"/></svg><span></span><i></i>';
+     document.body.append(node);item={node};pointers.set(j,item);
+   }
+   const {node}=item,rect=main.getBoundingClientRect();
+   item.last=performance.now();item.packet=p;node.hidden=false;
+   let x=rect.left+p.x*rect.width,y=rect.top+p.y*rect.height;
+   const hero=Number.isInteger(p.seat)&&el(seat(p.seat))?.querySelector('.sprite');
+   if(hero){const r=hero.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
+   const current=game.phase==='battle'&&p.seq===state.room.seq[j]&&Number.isInteger(p.index)&&p.index>=0;
+   const id=current&&(p.held?player.reserve:player.hand)?.[p.index];
+   const preview=node.querySelector('aside'),art=cards[id];
+   preview.hidden=!art;
+   if(art){
+     const src=el(seat(j)+' .sprite').getBoundingClientRect();
+     preview.style.cssText='left:'+(src.left+src.width/2-x)+'px;top:'+(src.top+src.height*.38-y)+'px';
+     if(preview.dataset.card!==id){
+       preview.dataset.card=id;
+       preview.innerHTML='<div class="art" style="'+illustration(art)+'"></div><b></b>';
+       preview.querySelector('b').textContent=art.name;
+     }
+   }
+   const label=node.querySelector('span');
+   label.textContent=(j+1)+'P '+state.members[j].name+(id?'　'+(p.drag?'▶ ':'')+(cards[id]?.name||'氷弾'):'');
+   label.style.right=x>innerWidth*.77?'0':'auto';
+   label.style.top=y>innerHeight*.90?'-2em':'1.6em';
+   node.style.transform='translate('+x+'px,'+y+'px)';
+   const line=node.querySelector('i'),from=el(seat(j))?.querySelector('.sprite');
+   line.hidden=!id||!p.drag||!from;
+   if(!line.hidden){
+     const r=from.getBoundingClientRect();
+     const dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;
+     line.style.width=Math.hypot(dx,dy)+'px';
+     line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+     line.classList.toggle('locked',Number.isInteger(p.target)&&!!game.enemies[p.target]?.hp);
+   }
+ }
+ setInterval(()=>{
+   if(cursor&&performance.now()-lastSent>950){
+     if(dialog.open||document.hidden)hideCursor();else sendCursor();
+   }
+   for(const {node,last} of pointers.values())if(performance.now()-last>2400)node.hidden=true;
+ },400);
+ function paint(){
    if(!state)return;
    if(busy||document.body.classList.contains('aiming')){
-     if(!painting){painting=true;setTimeout(()=>{painting=false;paint(ack)},50)}
+     if(!painting){painting=true;setTimeout(()=>{painting=false;paint()},50)}
      return;
    }
    const {i,members,room,connected}=state;
@@ -48,27 +228,46 @@ window.addEventListener('DOMContentLoaded',()=>{
    document.body.classList.add('inParty');
    const old=game,mine=Run.restore(room.players[i]);
    const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
+   const entries=(room.effects||[]).filter(e=>e.id>seen);
+   seen=room.effectId||0;
+   if(old?.phase==='battle'&&old.floor===mine.floor&&entries.length){
+     const duration=replay(entries,mine);
+     if(mine.phase!=='battle'&&motion){
+       busy=true;
+       if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:360,delay:duration,fill:'forwards'});
+       setTimeout(()=>{busy=false;paint()},duration+380);
+       return;
+     }
+   }
+   if(old?.phase!==mine.phase||old?.turn!==mine.turn)clearPointers();
+   for(const [j,item] of pointers)if(item.packet.seq!==room.seq[j]||!connected[j])item.node.hidden=true;
+   if(old?.coop&&cursor&&old.hand?.[cursor.index]!==mine.hand?.[cursor.index])hideCursor();
    game=mine;
-   const impact=ack&&old?.phase==='battle'&&mine.phase==='battle'&&(mine.played>old.played||mine.turn>old.turn);
-   const cast=impact&&capturePower(mine.events);
-   const flight=impact&&motion&&main.querySelector('.hero')?throwFX.play(mine.events):null;
    if(old?.phase!==mine.phase)dialog.close();
+   document.body.classList.toggle('partyBattle',mine.phase==='battle');
    render();
-   if(impact)animate(flight,cast);
+   if(mine.phase==='map')voteMarks();
    if(keep>=0&&mine.phase==='battle'){selected=keep;battle()}
    const waiting=!connected.every(Boolean);
    bar.innerHTML=members.map((m,j)=>{
      const p=room.players[j].state;
-     const status=!connected[j]?'切断':!p.hp?'戦闘不能':room.done[j]?'終了':room.votes[j]!=null?'投票済':p.phase==='battle'?'B '+p.block+'　E '+p.energy:p.phase==='map'?'進路':'選択中';
-     return button('member-'+j,'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b>♥ '+p.hp+'　'+status,i===j?'self':'');
+     const text=status(p,j);
+     return button('member-'+j,'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b>♥ '+p.hp+'　'+text,i===j?'self':'');
    }).join('')+'<output id="partyLog"></output>'+button('pause','中断');
+   members.forEach((_,j)=>{
+     const b=bar.querySelector('[data-party="member-'+j+'"]');
+     b.style.setProperty('--seat',colors[j]);b.title=b.innerText;
+     const p=room.players[j].state;
+     b.style.setProperty('--hp',p.hp/p.max*100+'%');
+     if(!connected[j]||!p.hp||room.done[j])b.classList.add('inactive');
+   });
    notice(waiting?'一時停止 ／ 再接続待ち':room.log.at(-1)||'全員で進路を投票');
    if(mine.phase==='battle'&&(waiting||room.done[i]||!mine.hp)){
      for(const b of main.querySelectorAll('.hand button,[data-do=end]'))b.disabled=true;
      main.querySelector('[data-do=end]').textContent=mine.hp?'味方を待機中':'戦闘不能';
    }
  }
- // Broadcast carries only a wake-up signal. Always read the authoritative state over HTTPS.
+ // Only the update topic requests an authoritative snapshot.
  function emit(event,payload,topic='realtime:'+state.topic){
    if(socket?.readyState===1)socket.send(JSON.stringify({topic,event,payload,ref:String(++ref)}));
  }
@@ -79,8 +278,9 @@ window.addEventListener('DOMContentLoaded',()=>{
    ws.onmessage=e=>{
      if(ws!==socket)return;
      const m=JSON.parse(e.data);
-     if(m.event==='phx_reply'&&m.topic!=='phoenix'&&m.payload.status==='ok'&&!joined){joined=true;broadcast();request('sync')}
-     if(m.event==='broadcast')request('sync');
+     if(m.event==='phx_reply'&&m.topic==='realtime:'+state.topic&&m.payload.status==='ok'&&!joined){joined=true;emit('phx_join',{config:{broadcast:{self:false},presence:{enabled:false},postgres_changes:[]}},pointerTopic());broadcast();request('sync')}
+     if(m.event==='broadcast'&&m.topic===pointerTopic())receive(m.payload?.payload);
+     if(m.event==='broadcast'&&m.topic==='realtime:'+state.topic)request('sync');
    };
    ws.onclose=()=>{if(ws===socket){joined=false;socket=null;schedule()}};
  }
@@ -124,7 +324,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      state={...state,...result};
      if(!socket)connect();
      if(result.changed&&joined)broadcast();
-     if(refresh)paint(op==='act');
+     if(refresh)paint();
      else if(op==='sync'&&el('#partyLog')?.textContent.includes('通信エラー'))notice('接続しました');
    }catch(e){
      if(current===session){notice('通信エラー。'+(state?'再接続中…':'再試行してください'));queued=!!state&&op!=='sync'}
@@ -143,6 +343,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      const ws=socket,topic='realtime:'+state.topic;
      api('pause').then(()=>{if(ws?.readyState===1)ws.send(JSON.stringify({topic,event:'broadcast',payload:{type:'broadcast',event:'update',payload:{}},ref:'exit'}))}).catch(()=>{}).finally(()=>ws?.close());
    }
+   clearPointers();seen=0;document.body.classList.remove('partyBattle');
    session++;state=socket=end=deferred=null;joined=pending=queued=false;clearTimeout(timer);
    document.body.classList.remove('inParty');bar.innerHTML='';dialog.close();title();
  }
@@ -176,6 +377,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:el('#partyHero').value,code});
  });
  window.addEventListener('online',()=>{if(state)request('sync')});
- window.online={titleButton,reset(){},sync(){},get duo(){return !!state?.room},command,leave,send};
+ window.online={formation,titleButton,reset(){},sync(){},get duo(){return !!state?.room},command,leave,send};
  if(el('.title'))title();
 });

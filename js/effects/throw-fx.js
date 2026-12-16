@@ -7,7 +7,7 @@ const throwFX=(()=>{
  const heavy=new Set(['auto','cargo','train']);
  const poses=new Image();
  poses.src='assets/images/reiji-slam.png';
- let activeCast;
+ const activeCasts=new Map();
  function paint(c,id,cars=1){
    const path=(d,fill,line=ink,w=2)=>{
      const p=new Path2D(d);
@@ -239,7 +239,7 @@ const throwFX=(()=>{
    c.restore();
  }
  // Snapshot the units before a lethal hit removes one or shifts the other.
- function play(events){
+ function play(events,selector='.hero'){
    const volleys=events.filter(ev=>ev[2]==='throw');
    if(!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
    const rect=main.getBoundingClientRect(),scale=rect.width/1280;
@@ -247,7 +247,7 @@ const throwFX=(()=>{
      const b=el.querySelector('.sprite').getBoundingClientRect();
      return {x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*.54-rect.top)/scale};
    };
-   const from=point(main.querySelector('.hero'));from.x+=60;
+   const from=point(main.querySelector(selector));from.x+=60;
    const units=[...main.querySelectorAll('.foe')].map(el=>({...point(el),i:Number(el.id.slice(4))}));
    const lanceJobs=[],lances=new Set(),jobs=[],bursts=[],iceJobs=[],strikes=[],bloodJobs=[],delays=new Map();
    let n=0,impact=0;
@@ -296,7 +296,7 @@ const throwFX=(()=>{
      if(kind==='iceShot'){
        const target=units.find(u=>u.i===index);
        if(!target)continue;
-       const job=iceFX.create(label,ev[3],target,rect,scale,impact);
+       const job=iceFX.create(label,ev[3],target,rect,scale,impact,selector);
        iceJobs.push(job);
        impact=job.start+job.duration;
        continue;
@@ -325,14 +325,14 @@ const throwFX=(()=>{
    }
    const flight={impact,delays,lances,hits:[]};
    const cast=jobs.find(job=>heavy.has(job.id));
-   const owner=game;
-   if(cast)activeCast=cast;
+   const owner=game.coop?game.floor:game;
+   if(cast)activeCasts.set(selector,cast);
    function pose(t){
-     if(!cast||cast!==activeCast||owner!==game)return;
-     const sprite=main.querySelector('.hero .sprite');
+     if(!cast||cast!==activeCasts.get(selector)||owner!==(game?.coop?game.floor:game))return;
+     const sprite=main.querySelector(selector+' .sprite');
      if(!sprite)return;
      if(t>1.25){
-       delete sprite.dataset.slam;activeCast=null;
+       delete sprite.dataset.slam;activeCasts.delete(selector);
      }else if(t>=0&&poses.naturalWidth){
        sprite.dataset.slam=t<.46?'up':t<.61?'reach':t<.77?'sweep':'down';
      }

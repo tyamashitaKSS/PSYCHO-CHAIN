@@ -196,29 +196,29 @@ const iceFX=(()=>{
    return `<span aria-hidden="true" class="iceSpear" data-slot="${i}" data-level="${level}"
      style="width:${width(level)}cqw">${blade(level)}</span>`;
  }
- function sync(old){
+ function sync(old,root=main,player=game){
    // Keep surviving spears in place when the hand closes up after a shot or merge.
    const previous=Array.from(old).filter(el=>el.style.visibility!=='hidden');
-   if(previous.length>game.reserve.length)previous.splice(0,2);
+   if(previous.length>player.reserve.length)previous.splice(0,2);
    const free=positions.map((_,i)=>i).filter(i=>!previous.some(el=>+el.dataset.place===i));
-   for(const el of main.querySelectorAll('.iceSpear')){
+   for(const el of root.querySelectorAll('.iceSpear')){
      const i=+el.dataset.slot,level=+el.dataset.level;
      const place=previous[i]?+previous[i].dataset.place:free.shift();
      const [x,y,angle]=positions[place];
      el.dataset.place=place;
      Object.assign(el.style,{left:x+'cqw',top:y+'cqw',rotate:angle+'deg',
        animationDelay:-(performance.now()+place*560)%3000+'ms'});
-     const button=main.querySelector('[data-do="held:'+i+'"]');
+     const button=player===game&&main.querySelector('[data-do="held:'+i+'"]');
      for(const type of ['pointerenter','pointerleave','focus','blur'])
-       button.addEventListener(type,()=>el.classList.toggle('lit',button.matches(':hover,:focus-visible')));
+       if(button)button.addEventListener(type,()=>el.classList.toggle('lit',button.matches(':hover,:focus-visible')));
      const before=Number(previous[i]?.dataset.level);
      if(!motion||before>=level)continue;
      el.animate([{scale:before?width(before)/width(level):0},{scale:1.09,offset:.75},{scale:1}],
        {duration:380,easing:'ease-out'});
    }
  }
- function create(id,slot,to,rect,scale,previous){
-   const source=main.querySelector('.iceSpear[data-slot="'+slot+'"]')||main.querySelector('.hero .sprite');
+ function create(id,slot,to,rect,scale,previous,selector='.hero'){
+   const source=main.querySelector(selector+' .iceSpear[data-slot="'+slot+'"]')||main.querySelector(selector+' .sprite');
    const b=source.getBoundingClientRect();
    const from={x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height/2-rect.top)/scale};
    if(source.classList.contains('iceSpear'))source.style.visibility='hidden';

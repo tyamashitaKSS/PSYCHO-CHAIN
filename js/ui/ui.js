@@ -257,8 +257,8 @@ function capturePower(events){
  document.querySelector('#effects').append(ghost);
  return {ghost,rect};
 }
-function powerFlash(id,cast){
- const token=main.querySelector('[data-power="'+id+'"]');
+function powerFlash(id,cast,root=main){
+ const token=root.querySelector('[data-power="'+id+'"]');
  if(cast){
    const {ghost,rect}=cast;
    const vanish=ghost.animate([{opacity:1},{filter:'brightness(1.8)',offset:.45},{opacity:0,transform:'scale(.36)'}],{duration:360,fill:'both'});
@@ -279,7 +279,7 @@ function powerFlash(id,cast){
 function fighter(e){
  const hero=!e;
  const {hp,block,max}=e||game;
- if(!hp)return '';
+ if(!hp&&(!hero||!game.coop))return '';
  let intent='', tags='';
  if(e){
    const {value,attack,hits,base,defense,notice}=game.intent(e);
@@ -312,7 +312,7 @@ function battle(){
  const compact=count>10&&g.reserve.length>0;
  const stacked=compact?g.hand.length:count;
  const available=compact?77-6.7*g.reserve.length:77;
- const oldSpears=main.querySelectorAll('.iceSpear');
+ const oldSpears=main.querySelectorAll('#unit-1 .iceSpear');
  let prompt='';
  if(c){
    prompt='<b>'+c.name+'</b> '+(c.tune.forge?'錬成に使う':'盾にする')+'物体を選択'+btn('cancel','取消 Esc','plain');
@@ -331,6 +331,7 @@ function battle(){
  ${g.hand.map((id,i)=>tile(id,'play:'+i,i===selected?'chosen':'')).join('')}${g.reserve.map(iceFX.card).join('')}</div>
  <div>${btn('discard',icon('deck')+terms('捨て札')+' '+g.discard.length,'pile')}${btn('gone',terms('廃棄')+' '+g.gone.length,'pile')}</div></div></section>`;
  if(g.key==='ice')iceFX.sync(oldSpears);
+ if(g.coop)window.online?.formation?.();
 }
 function render(){
  selected=-1;
@@ -374,13 +375,13 @@ function help(){
  <h4>カードの種類</h4>赤銅は攻撃、青はスキル、紫はパワー。パワーを使うとカードは消滅し、戦闘終了まで効果が続きます。HP下のアイコンにマウスを合わせると詳細が表示されます。<h4>カード図鑑とレアリティ</h4>ベーシックは初期デッキ専用。初戦から通常戦闘は20%の確率でレアが1枚入り、強敵戦はレアが1枚確定します。生成物は図鑑の対象外です。
  <h4>デッキと報酬</h4>残った手札はターン終了時に捨て札へ。山札が尽きると捨て札を混ぜて補充。手札は最大 10 枚で、あふれた生成物は捨て札へ移動します。廃棄カードは通常の補充対象外です。生成物は戦闘後に消滅。勝利でHPが 5 回復します。通常プレイはこのブラウザに自動保存されます。</article>`));
 }
-function animate(flight,cast){
+function animate(flight,cast,actor=game,root=main,events=actor.events){
  if(!motion)return;
  const count={},hits={};
- for(const event of game.events){
+ for(const event of events){
    const [i,label,kind]=event;
    if(kind==='ragePulse'){
-     const token=main.querySelector('[data-power="rage"]');
+     const token=root.querySelector('[data-power="rage"]');
      const color=event[3]?'#ffcf45':'#ff339a';
      token?.animate([{boxShadow:'0 0 0 transparent'},{
        boxShadow:'0 0 20px 5px '+color,background:color,color:'#240b32',offset:.3
@@ -388,11 +389,11 @@ function animate(flight,cast){
      continue;
    }
    if(kind==='activate'||kind==='pulse'){
-     powerFlash(label,kind==='activate'?cast:null);
+     powerFlash(label,kind==='activate'?cast:null,root);
      continue;
    }
    if(kind==='lanceFX'||kind==='throw'||kind==='iceShot'||kind==='strike'||kind==='bloodFX')continue;
-   const unit=document.getElementById('unit'+i);
+   const unit=i<0&&root!==main?root:document.getElementById('unit'+i);
    if(!unit)continue;
    const r=unit.getBoundingClientRect(), el=document.createElement('div');
    el.className='fx '+kind;
@@ -413,10 +414,10 @@ function animate(flight,cast){
    document.querySelector('#effects').append(el);
    if(kind==='hit'&&i>=0&&event[3]>0){
      const index=hits[i]||0;
-     hitFX.add(unit,game.key,event[3],delay,index,flight);
+     hitFX.add(unit,actor.key,event[3],delay,index,flight);
      hits[i]=index+1;
    }
-   if(kind==='hit'&&i<0)main.animate([{transform:'translateX(4px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:170,delay});
+   if(kind==='hit'&&i<0)root.animate([{transform:'translateX(4px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:170,delay});
    setTimeout(()=>el.remove(),delay+760);
  }
 }
