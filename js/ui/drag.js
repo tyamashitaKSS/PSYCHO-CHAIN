@@ -29,6 +29,44 @@
    d.source.classList.add('castSource');
    document.body.classList.add('aiming');
  }
+ function clearPreview(d){
+   d.layer.querySelectorAll('.damagePreview,.damageSlice').forEach(node=>node.remove());
+ }
+ function preview(d){
+   clearPreview(d);
+   if(!d.target||d.wall)return;
+   const party=window.online?.duo&&online.previewParty?online.previewParty():{player:game};
+   if(!party)return;
+   const {player,allies}=party;
+   const target=Number(d.target.id.slice(4));
+   if((d.held?player.reserve:player.hand)[d.index]!==d.id)return;
+   for(const result of player.previewDamage(d.index,target,d.held,allies)){
+     const unit=document.getElementById('unit'+result.i);
+     if(!unit)continue;
+     const plate=unit.querySelector('.plate').getBoundingClientRect();
+     const health=unit.querySelector('.health').getBoundingClientRect();
+     const badge=document.createElement('div');
+     badge.className='damagePreview'+(result.hp?'':' lethal');
+     badge.style.left=(plate.left+plate.width/2)+'px';
+     badge.style.top=(plate.top-5*d.unit)+'px';
+     const details=[];
+     if(result.hits>1)details.push(result.hits+'ヒット');
+     if(result.block)details.push('ブロック −'+result.block);
+     if(result.after)details.push('敵行動後 −'+result.after);
+     badge.innerHTML='<strong>HP −'+result.damage+'</strong>'+
+       (result.hp?'<b>残り '+result.hp+'</b>':'<b>撃破</b>')+
+       (details.length?'<small>'+details.join(' ／<wbr> ')+'</small>':'');
+     d.layer.append(badge);
+     if(result.damage){
+       const slice=document.createElement('div');
+       slice.className='damageSlice';
+       Object.assign(slice.style,{left:(health.left+health.width*result.hp/result.max)+'px',top:health.top+'px',
+         width:health.width*result.damage/result.max+'px',height:health.height+'px'});
+       d.layer.append(slice);
+     }
+   }
+ }
+ document.addEventListener('party-update',()=>{if(drag?.layer)preview(drag)});
  function move(d,ev){
    const x=ev.clientX,y=ev.clientY;
    const target=document.elementFromPoint(x,y)?.closest('.battle .foe');
@@ -36,6 +74,7 @@
      d.target?.classList.remove('castTarget');
      d.target=target;
      target?.classList.add('castTarget');
+     preview(d);
    }
    const {origin:o,unit:u}=d;
    const end=target?center(target.querySelector('.sprite')):{x,y};
@@ -67,6 +106,7 @@
    ignoreClick=true;
    document.body.classList.remove('aiming');
    d.target?.classList.remove('castTarget');
+   clearPreview(d);
    d.path.remove();d.hint.remove();
    const valid=commit&&d.target&&d.source.isConnected&&game.phase==='battle'&&game.canPlay(d.index,d.held);
    const dest=valid?center(d.target.querySelector('.sprite')):d.origin;
@@ -105,7 +145,7 @@
    const [cmd,arg]=source.dataset.do.split(':');
    const held=cmd==='held',index=Number(arg);
    const card=cards[(held?game.reserve:game.hand)[index]];
-   drag={source,held,index,wall:card.needsObject,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+   drag={source,held,index,id:card.id,wall:card.needsObject,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
  document.addEventListener('pointermove',ev=>{

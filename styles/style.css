@@ -269,3 +269,11 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .gaius .intent:before{content:"◎"!important}
 .gaius .sprite{transform-origin:50% 90%}
 .gaiusCanvas{position:fixed;pointer-events:none;z-index:9}
+
+.damagePreview{position:absolute;transform:translate(-50%,-100%);display:grid;grid-template-columns:auto auto;align-items:center;gap:.13em .8em;white-space:nowrap;text-align:center;padding:.38em .84em;background:#0e0a21f5;border:1px solid #ff8eaa;border-radius:.62em;box-shadow:0 .2em .8em #090313ad;font-size:min(1vw,1.75vh)}
+.damagePreview strong{font-size:1.5em;color:#ff8ea1;line-height:1.2}
+.damagePreview b{color:#fff2fa}
+.damagePreview small{grid-column:1/-1;white-space:normal;max-width:17em;text-wrap:balance;color:#ecdffc;font-size:.94em}
+.damagePreview.lethal{border-color:#ffcd6d;background:#360e20f5}
+.damagePreview.lethal b{color:#ffda81;font-size:1.18em}
+.damageSlice{position:absolute;background:repeating-linear-gradient(115deg,#ffbc76 0 4px,#fff2cf 4px 7px);border-radius:1em}

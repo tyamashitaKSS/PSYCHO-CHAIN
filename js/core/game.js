@@ -706,6 +706,32 @@ class Run extends routeRules.CityRoute {
     if(id==='leap')return this.history.length>0;
     return true;
   }
+  // Preview only the card, never journal actions, settle rewards or advance the live RNG.
+  previewDamage(index,target,held=false,allies=[]){
+    const card=cards[(held?this.reserve:this.hand)?.[index]];
+    if(this.phase!=='battle'||!this.enemies[target]?.hp||!card||card.needsObject||
+       (card.base||card.id)==='merge'||!this.canPlay(index,held))return [];
+    const {hero,foe,randomOrder,record,...battle}=this;
+    const sim=Object.assign(Object.create(Run.prototype),structuredClone(battle),{hero,foe,target});
+    sim.randomOrder=seededOrder(sim.rng);
+    sim.check=()=>{};
+    if(!sim.play(index,undefined,held))return [];
+    const echo=(sim.hp?sim.echo:0)+allies.reduce((n,p)=>n+(p.hp?p.echo:0),0);
+    const results=[];
+    for(const e of sim.enemies){
+      const old=this.enemies[e.i];
+      if(!old.hp)continue;
+      const hits=sim.events.filter(ev=>ev[0]===e.i&&ev[2]==='hit').length;
+      const block=old.block-e.block;
+      const changed=['bind','wound','poison','frost','weak','down'].some(k=>old[k]!==e[k]);
+      if(!hits&&!block&&!changed)continue;
+      const after=e.hp&&(sim.hp||allies.some(p=>p.hp))?
+        Math.min(e.hp,(e.bind?e.bind+echo:0)+(e.poison||sim.intent(e).value>0?e.wound:0)):0;
+      if(!hits&&!block&&!after)continue;
+      results.push({i:e.i,damage:old.hp-e.hp,hp:e.hp,max:e.max,block,hits,after});
+    }
+    return results;
+  }
   play(i,material,held=false){
     const pile=held?this.reserve:this.hand;
     const cardId=pile[i], c=cards[cardId], e=this.enemies[this.target];

@@ -291,7 +291,10 @@ window.addEventListener('DOMContentLoaded',()=>{
      state={...state,...result};
      if(!socket)connect();
      if(result.changed&&joined)broadcast();
-     if(refresh)paint();
+     if(refresh){
+       if(document.body.classList.contains('aiming'))document.dispatchEvent(new Event('party-update'));
+       paint();
+     }
      else if(op==='sync'&&el('#partyLog')?.textContent.includes('通信エラー'))notice('接続しました');
    }catch(e){
      if(current===session){notice('通信エラー。'+(state?'再接続中…':'再試行してください'));queued=!!state&&op!=='sync'}
@@ -344,6 +347,13 @@ window.addEventListener('DOMContentLoaded',()=>{
    request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:el('#partyHero').value,code});
  });
  window.addEventListener('online',()=>{if(state)request('sync')});
- window.online={formation,titleButton,reset(){},sync(){},get duo(){return !!state?.room},command,leave,send};
+ function previewParty(){
+   const {room,i,connected}=state;
+   if(!room||!connected.every(Boolean)||room.done[i])return null;
+   const player=Run.restore(room.players[i]);
+   if(!player.hp||player.phase!=='battle'||player.floor!==game.floor||player.turn!==game.turn)return null;
+   return {player,allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
+ }
+ window.online={previewParty,formation,titleButton,reset(){},sync(){},get duo(){return !!state?.room},command,leave,send};
  if(el('.title'))title();
 });
