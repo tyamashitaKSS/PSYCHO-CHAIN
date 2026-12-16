@@ -3,8 +3,8 @@ const main=document.querySelector('main'), dialog=document.querySelector('dialog
 let game, selected=-1, sound=true, motion=true, audioContext, busy=false;
 let pendingEnd=null;
 function portrait(key){
- return key==='chain'?'background-image:url(fighters.png);background-size:300% 213.33%;background-position:0 0':
- 'background-image:url(heroes.png);background-size:300% 100%;background-position:'+(['blood','ice','eye'].indexOf(key)*50)+'% 0';
+ return key==='chain'?'background-image:url(assets/images/fighters.png);background-size:300% 213.33%;background-position:0 0':
+ 'background-image:url(assets/images/heroes.png);background-size:300% 100%;background-position:'+(['blood','ice','eye'].indexOf(key)*50)+'% 0';
 }
 function levelPicker(){
  const max=window.lab?3:journal.read('level',0);
@@ -110,11 +110,11 @@ function title(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>PROTOTYPE　/　22 <span></span> 異能力者 04　／　全 16 地点</footer></section>`;
 }
-function art(i){return (i>=16?'background-image:url(skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
+function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
 function illustration(c){
  if(c.rarity!=='rare')return art(c.art);
- return 'background-image:url(rare-'+c.owner+'.png);background-size:500% 200%;background-position:'+
+ return 'background-image:url(assets/images/rare-'+c.owner+'.png);background-size:500% 200%;background-position:'+
    (c.artIndex%5*25)+'% '+(c.artIndex<5?0:100)+'%';
 }
 function library(key='chain',tier='rare'){
@@ -170,9 +170,9 @@ function foeArt(id){
  const height=src==='foes-0'?200:cell<3?213.33:188.235;
  if(id>=14&&id<=16){
    const edges=[0,476,1039,1536],left=edges[id-14],width=edges[id-13]-left;
-   return 'background-image:url('+src+'.png);background-size:'+153600/width+'% '+height+'%;background-position:'+100*left/(1536-width)+'% 100%';
+   return 'background-image:url(assets/images/'+src+'.png);background-size:'+153600/width+'% '+height+'%;background-position:'+100*left/(1536-width)+'% 100%';
  }
- return 'background-image:url('+src+'.png);background-size:300% '+height+'%;background-position:'+cell%3*50+'% '+(cell<3?0:100)+'%';
+ return 'background-image:url(assets/images/'+src+'.png);background-size:300% '+height+'%;background-position:'+cell%3*50+'% '+(cell<3?0:100)+'%';
 }
 function bestiary(kind='fight'){
  const tabs=['fight','elite','boss'].map(k=>btn('foes:'+k,routeTypes[k][0]+'　'+encounters.filter(s=>s.kind===k).length,k===kind?'primary':'')).join('');

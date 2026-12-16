@@ -1,4 +1,4 @@
-.city,.market,.venue{background:linear-gradient(#09092178,#06041c51 49%,#060417ef),url(city-map.png) center/cover}
+.city,.market,.venue{background:linear-gradient(#09092178,#06041c51 49%,#060417ef),url(../assets/images/city-map.png) center/cover}
 .city header,.market header,.venue header{background:#08091cd9}
 .life{color:#ff9fac}
 .gold{color:#ffda81}
@@ -42,7 +42,7 @@ dialog .legend{justify-content:space-around;font-size:1em}
 dialog .stop{width:4.45cqw}
 dialog .stop small{font-size:1.3cqw}
 .scene{margin:4.4cqw auto;width:88cqw;height:42cqw;border-radius:1em;overflow:hidden;background:#0d0c23;border:1px solid #918ed06b;box-shadow:0 1em 4em #0009}
-.scene-art,.vendor{background-image:url(venues.png);background-size:200% 200%}
+.scene-art,.vendor{background-image:url(../assets/images/venues.png);background-size:200% 200%}
 .scene-art{width:42cqw;aspect-ratio:1}
 .story{width:46cqw;padding:3.1cqw}
 .story h2{font-size:2.65cqw;letter-spacing:.04em;margin:.65em 0}
@@ -53,7 +53,7 @@ dialog .stop small{font-size:1.3cqw}
 .decision span{display:block;width:95%;font-size:1cqw;color:#c5bef7;margin-top:.35em}
 .decision svg{position:absolute;right:.85em;color:#c4a7ff}
 .story button:disabled,.market button:disabled{opacity:.48;cursor:default}
-.market{background:linear-gradient(#06071b88,#0f0b25e6),url(city.png) center/cover}
+.market{background:linear-gradient(#06071b88,#0f0b25e6),url(../assets/images/city.png) center/cover}
 .store-head{margin:2.25cqw auto 0;width:87%;justify-content:flex-start;gap:1.5em}
 .vendor{width:7.5cqw;aspect-ratio:1;border:2px solid #66e8f7;background-position:100% 0;border-radius:50%}
 .store-head span{margin-left:auto;color:#eee2fd}
@@ -70,7 +70,7 @@ dialog .stop small{font-size:1.3cqw}
 .relicShelf{margin:1.1cqw auto 0;width:87%;justify-content:center}
 .relicRow{border:1px solid #b09a546e;border-radius:.65em;background:linear-gradient(120deg,#382440f5,#100f26f5);padding:.7em 1em;text-align:left;white-space:normal}
 .relicShelf .relicRow{flex:1;min-height:7.5cqw}
-.relicIcon{display:inline-block;flex:none;width:4.8cqw;aspect-ratio:1;background:url(relics.png) 0 0/400% 400%;border-radius:.6em;box-shadow:0 0 .6em #965bcb55}
+.relicIcon{display:inline-block;flex:none;width:4.8cqw;aspect-ratio:1;background:url(../assets/images/relics.png) 0 0/400% 400%;border-radius:.6em;box-shadow:0 0 .6em #965bcb55}
 .relicCopy{flex:1;line-height:1.5}
 .relicCopy strong{color:#ffe299;font-size:1.12em}
 .relicCopy small{color:#d7b8ff;margin-left:1em}

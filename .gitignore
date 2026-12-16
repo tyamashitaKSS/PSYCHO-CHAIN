@@ -3,3 +3,17 @@ node_modules/
 *.sqlite-*
 .env
 .env.*
+
+# Local tools, tests and server are outside the GitHub Pages release.
+/debug.html
+/editor.html
+/start-*.cmd
+/package.json
+/package-lock.json
+/tools/
+/tests/
+/server/
+/docs/
+/dist/
+/outputs/
+*.tmp

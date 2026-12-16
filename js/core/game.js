@@ -155,8 +155,8 @@ function addFrost(e,n){e.frost=Math.min(frostLimit,e.frost+n)}
 for(const [id,text] of Object.entries({
  power:'拘束中の敵に投擲＋2',roar:'自傷時に茨＋1',repeat:'再演後に保留中の氷弾が1段階成長',vital:'次の刀は確定会心'
 }))for(const key of [id,id+'+'])cards[key].desc+='。'+text;
-const tuning=(typeof module!=='undefined'?require('./tuning'):cardTuning)(cards);
-tuning.apply(typeof module!=='undefined'?require('./card-values'):cardValues);
+const tuning=(typeof module!=='undefined'?require('./tuning.js'):cardTuning)(cards);
+tuning.apply(typeof module!=='undefined'?require('./card-values.js'):cardValues);
 function frostMultiplier(level){return (5+level)/5}
 const stanceBonus=[0,5,12,22,35];
 const enemyRules=typeof module!=='undefined'?require('./enemies.js'):{encounters,forecast,reduced};
