@@ -1,0 +1,35 @@
+.framed.attack{--metal:#faa074;--dark:#512322;--window:polygon(11% 2%,89% 2%,99% 38%,89% 75%,11% 75%,1% 38%)}
+.framed.skill{--metal:#79cbff;--dark:#133962;--window:inset(2% 2.6% 25% round 13%)}
+.framed.power{--metal:#dea2ff;--dark:#462074;--window:circle(35.1% at 50% 38.7%)}
+.framed.basic{--stone:#9296a1}
+.framed.common{--stone:#efffff}
+.framed.uncommon{--stone:#368fff;--trim:#84c4ff}
+.framed.rare{--stone:#ffc337;--trim:#ffda7d}
+.card.framed,.miniFrame.framed{
+ --color:var(--metal);position:relative;isolation:isolate;border:1px solid var(--trim,var(--metal));
+ background:radial-gradient(ellipse at 50% 30%,var(--dark) 0 37%,transparent 74%),linear-gradient(160deg,var(--dark),#0e0b1a 83%);
+ box-shadow:0 2px 6px #050318aa,inset 0 0 10px #040511;
+}
+.framed:is(.rare,.uncommon)::before{content:"";position:absolute;inset:2px;border:1px solid var(--trim);border-radius:inherit;opacity:.6;pointer-events:none}
+.framed.rare::before{border-width:2px;opacity:.9;box-shadow:inset 0 0 6px #fbba364a}
+.framed .art{clip-path:var(--window);width:100%;height:auto;aspect-ratio:150/140;top:0;left:0;position:absolute}
+.framed .rim,.framed .gem,.framed .sigil svg{margin:0;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.framed .rim{position:absolute;top:0;left:0;width:100%;height:auto;color:var(--metal);stroke-width:1.6}
+.framed .gem{position:absolute;width:15%;height:auto;right:1.5%;top:1%;color:var(--stone);stroke:none;filter:drop-shadow(0 1px 2px #05020f)}
+.framed .sigil{position:absolute;top:15%;left:1%;width:17%;background:#130e20ef;color:var(--metal);border:1px solid currentColor;border-radius:22%;padding:1%;box-shadow:0 1px 3px #040617}
+.framed .sigil svg{width:100%;height:auto}
+.card.framed .cost{background:radial-gradient(at 38% 22%,var(--dark),#09051e);border-color:var(--metal);color:white}
+.card.framed.stopActive .cost{background:#82ffe2;color:#0a2238}
+.card.framed .clockMark{left:2.12cqw;font-size:.75cqw}
+.card.framed small{background:#0a0819ee;color:var(--metal);border-bottom:1px solid var(--metal);font-size:.76cqw;letter-spacing:0;padding:.15em .4em;top:6.72cqw;right:4%}
+.card.framed.rare small{color:#ffe595;border-color:#ffda7d}
+.card.framed strong{top:8.56cqw;color:#fff4ea;text-shadow:0 1px 3px #000;font-size:1.04cqw}
+.card.framed.enhanced strong{color:#79ffd1}
+.card.framed .desc{top:10.48cqw;font-size:.93cqw;line-height:1.32;left:.58cqw;right:.58cqw}
+.card.framed .desc.dense{font-size:.83cqw;line-height:1.24}
+.card.framed:is(:hover,:focus-visible,.chosen):not(:disabled){border-color:white;box-shadow:0 0 1cqw var(--metal)}
+.detail .card{zoom:1.85;cursor:default}
+.miniFrame{display:block;width:54px;height:43px;border-radius:5px;flex:none}
+.title .miniFrame{width:92px;height:72px}
+.miniFrame .sigil{top:40%;width:24%}
+.miniFrame .art[data-owner="blood"]{filter:saturate(.52) brightness(.8)}

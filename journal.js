@@ -1,0 +1,193 @@
+'use strict';
+// Instrument only committed game actions, independently of the animation clock.
+const journal=(()=>{
+ const slot='pc19.solo',archive='pc19.history';
+ let last=Date.now(),revision=null,stopped=false;
+ function warn(message){
+   let el=document.getElementById('saveAlert');
+   if(!el){el=document.createElement('div');el.id='saveAlert';document.body.append(el)}
+   el.textContent=message;
+ }
+ function read(key,fallback){
+   try{return JSON.parse(localStorage.getItem((window.online?.prefix||'')+key))??fallback}
+   catch{warn('保存データを読み込めません');return fallback}
+ }
+ function write(key,value){
+   try{localStorage.setItem((window.online?.prefix||'')+key,JSON.stringify(value));return true}
+   catch{warn('保存できません。ブラウザの空き容量と設定を確認してください');return false}
+ }
+ const current=()=>read(slot,null);
+ const history=()=>read(archive,[]);
+ function init(g){
+   g.record={id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
+ }
+ function save(g){
+   if(!g.record||g.lab||stopped)return;
+   const r=g.record,now=Date.now();
+   r.ms+=Math.max(0,Math.min(120000,now-last));last=now;
+   Object.assign(r,{phase:g.phase,floor:g.floor,deck:g.deck.slice(),relics:g.relics.slice(),damage:g.stats.damage});
+   if((current()?.revision??null)!==revision){stopped=true;warn('別タブの進行を検出。保存を停止しました。再読み込みしてください');return}
+   const done=['won','lost'].includes(g.phase);
+   if(g.phase==='won')write('level',Math.max(read('level',0),Math.min(3,g.difficulty+1)));
+   if(done&&!write(archive,[r,...history().filter(h=>h.id!==r.id)].slice(0,60)))return;
+   const next=crypto.randomUUID();
+   if(write(slot,{revision:next,save:done?null:g.snapshot()})){
+     revision=next;
+     if(window.online)online.sync();
+   }
+ }
+ function begin(key,seed,difficulty=0){
+   const g=new Solo(key,seed);g.difficulty=difficulty;init(g);last=Date.now();revision=current()?.revision??null;stopped=false;save(g);return g;
+ }
+ function resume(){
+   const entry=current();
+   if(!entry?.save)return;
+   try{const g=Solo.restore(entry.save);last=Date.now();revision=entry.revision;stopped=false;return g}
+   catch(err){warn(err.message)}
+ }
+ const base=id=>cards[id]?.base||id;
+ class Solo extends Run{
+   give(id){
+     const before=this.hand.length;
+     const result=super.give(id);
+     if(this.hand.length>before)this.record?.draws.push(base(id));
+     return result;
+   }
+ }
+ for(const op of ['visit','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','treat','leave']){
+   Solo.prototype[op]=function(...args){
+     const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:null;
+     const before=this.deck.slice(),target=this.target;
+     const result=Run.prototype[op].apply(this,args);
+     if(!r||result===false)return result;
+     const battle=phase==='battle'&&op!=='aim';
+     const action={op,args,turn:op==='visit'?this.turn:turn,floor:this.floor,card,target,details:battle?this.breakdown:[],hp:this.hp};
+     r.actions.push(action);
+     if(card)r.uses.push(base(card));
+     if(op==='upgrade')r.upgrades.push(base(before[i]));
+     if(op==='choose')r.offers.push({ids:this.offers.slice(),choice:i||null});
+     if(this.deck.length>before.length)r.found.push(base(this.deck.at(-1)));
+     if(op==='visit'&&this.phase==='shop')r.seenRelics.push(...this.relicStock);
+     if(op==='visit'&&this.phase==='battle')r.fights.push({stage:this.stage,floor:this.floor});
+     if(this.phase==='battle'||battle){
+       const f=r.fights.at(-1);
+       if(f)Object.assign(f,{turns:this.turn,received:this.received,self:this.selfLoss,result:this.phase});
+     }
+     if(battle&&this.phase==='reward'&&this.drop)r.seenRelics.push(this.drop);
+     if(this.lab&&op==='visit'&&this.phase==='battle')lab.checkpoint(this);
+     save(this);
+     return result;
+   }
+ }
+ function rows(list){
+   const rows=[];
+   const rate=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+   const count=(a,k)=>a.filter(x=>x===k).length;
+   for(const [key,h] of Object.entries(heroes)){
+     const runs=list.filter(r=>r.key===key),wins=runs.filter(r=>r.phase==='won').length;
+     if(!runs.length)continue;
+     rows.push(['勝率',h.name,wins,runs.length,rate(wins,runs.length)]);
+     const offers=runs.flatMap(r=>r.offers),draws=runs.flatMap(r=>r.draws),uses=runs.flatMap(r=>r.uses);
+     for(const id of Object.values(h.tiers).flat()){
+       const name=cards[id].name;
+       const offered=offers.filter(o=>o.ids.includes(id)).length,used=count(uses,id),drawn=count(draws,id);
+       const copies=runs.reduce((sum,r)=>sum+count(h.initial,id)+count(r.found,id),0);
+       const metrics=[[cards[id].rarity==='rare'?'レア取得':'報酬取得',offers.filter(o=>o.choice===id).length,offered],['使用／ドロー',used,drawn],['強化',runs.reduce((n,r)=>n+count(r.upgrades,id),0),copies]];
+       for(const [type,n,d] of metrics)if(d)rows.push([type,name,n,d,rate(n,d)]);
+     }
+   }
+   for(const [id,spec] of encounters.entries()){
+     const fights=list.flatMap(r=>r.fights).filter(f=>f.stage===id),n=fights.length;
+     if(!n)continue;
+     const deaths=fights.filter(f=>f.result==='lost').length;
+     rows.push(['死亡率',spec.name,deaths,n,rate(deaths,n)]);
+     for(const [label,key] of [['平均ターン','turns'],['平均被ダメージ','received']]){
+       const sum=fights.reduce((a,f)=>a+f[key],0);
+       rows.push([label,spec.name,sum,n,(sum/n).toFixed(1)]);
+     }
+   }
+   for(const [id,item] of Object.entries(relics)){
+     const owned=list.filter(r=>r.relics.includes(id)),n=owned.length,seen=list.filter(r=>r.seenRelics.includes(id)).length;
+     const wins=owned.filter(r=>r.phase==='won').length;
+     if(seen)rows.push(['物品取得',item.name,n,seen,rate(n,seen)]);
+     if(n)rows.push(['所持時勝率',item.name,wins,n,rate(wins,n)]);
+   }
+   return rows;
+ }
+ function line(a){
+   const verbs={visit:'移動',end:'ターン終了',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(cards[a.card]?.name||verbs[a.op]||a.op)+'　HP '+a.hp+
+     a.details.map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
+ }
+ function show(){
+   const list=history(),r=game?.record||current()?.save?.state.record;
+   const actions=r?.actions||[];
+   modal('戦闘記録　／　'+(r?'SEED '+r.seed:'全キャラクター'),
+    '<div class="records"><nav>'+btn('export:json','JSON 保存')+btn('export:csv','CSV 保存')+btn('collection','収集記録')+btn('personal','自己記録')+'</nav>'+
+    (r?'<h4>現在のラン　'+heroes[r.key].name+'</h4>'+actions.slice(-80).reverse().map(a=>'<p>'+line(a)+'</p>').join(''):'')+
+    '<h4>完了ラン　'+list.length+' 件（直近60件・検証を除く）</h4>'+
+    list.map((h,index)=>'<details><summary>'+heroes[h.key].name+'　難度 '+(h.difficulty||0)+'　'+(h.phase==='won'?'突破':'敗北')+'　地点 '+h.floor+'　'+Math.round(h.ms/60000)+'分　SEED '+h.seed+'</summary>'+btn('replay:'+index,'操作を再生')+btn('share:'+index,'デッキ保存')+'<br>'+h.deck.map(k=>cards[k]?.name).join(' ／ ')+'<br>'+h.actions.map(line).join('<br>')+'</details>').join('')+
+    '<table><tr><th>指標</th><th>対象</th><th>件数・合計</th><th>母数</th><th>結果</th></tr>'+rows(list).map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>');
+ }
+ function personal(){
+   const completed=history().filter(r=>r.phase==='won').sort((a,b)=>b.difficulty-a.difficulty||a.ms-b.ms);
+   modal('自己記録　／　難度順・同難度はタイム順','<article>'+(completed.slice(0,10).map((r,i)=>'<p>'+(i+1)+'　'+heroes[r.key].name+'　難度 '+r.difficulty+'　'+Math.floor(r.ms/60000)+'分 '+Math.floor(r.ms/1000%60)+'秒　最大一撃 '+r.actions.reduce((max,a)=>Math.max(max,...a.details.filter(d=>d.target!==heroes[r.key].name).map(d=>d.damage)),0)+'</p>').join('')||'クリアするとここに記録されます。')+'</article>'+btn('records','戻る'));
+ }
+ function collection(){
+   const runs=history();
+   const owned=new Set(runs.flatMap(r=>[...heroes[r.key].initial,...r.found]));
+   const items=new Set(runs.flatMap(r=>r.relics));
+   const beaten=new Set(runs.flatMap(r=>r.fights.filter(f=>['reward','won'].includes(f.result)).map(f=>f.stage)));
+   const names=Object.entries(heroes).map(([id,h])=>'<h4>'+h.name+'　'+Object.values(h.tiers).flat().filter(k=>owned.has(k)).length+' / 60</h4>'+
+     Object.values(h.tiers).flat().filter(k=>owned.has(k)).map(k=>cards[k].name).join(' ／ ')).join('');
+   const titles=[runs.length&&'初出撃',runs.some(r=>r.phase==='won')&&'都市突破者',beaten.size===encounters.length&&'異能狩り',Object.keys(heroes).every(k=>runs.some(r=>r.phase==='won'&&r.key===k))&&'四重奏'].filter(Boolean);
+   modal('収集記録　／　完了ランから集計','<article>称号　'+(titles.join(' ・ ')||'未取得')+names+
+     '<h4>異常物品　'+items.size+' / '+Object.keys(relics).length+'</h4>'+Array.from(items,k=>relics[k].name).join(' ／ ')+
+     '<h4>撃破　'+beaten.size+' / '+encounters.length+'</h4>'+Array.from(beaten,k=>encounters[k].name).join(' ／ ')+'</article>'+btn('records','戻る'));
+ }
+ function replay(index){
+   const r=history()[index];if(!r)return;
+   const g=new Run(r.key,r.seed),frames=[];g.difficulty=r.difficulty||0;
+   for(const a of r.actions){
+     if(!['visit','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','treat','leave'].includes(a.op))return;
+     g[a.op](...a.args.map(v=>v===null?undefined:v));
+     const enemies=g.phase==='battle'?g.enemies.map(e=>e.name+'　HP '+e.hp+' / '+e.max).join(' ／ '):'';
+     frames.push('<h4>'+line(a)+'</h4><p>'+enemies+'</p><p>所持金 '+g.gold+' G　デッキ '+g.deck.length+' 枚</p>'+
+       (g.phase==='battle'?'<p>エネルギー '+g.energy+'　ブロック '+g.block+'</p><p>手札　'+[...g.hand,...g.reserve].map(k=>cards[k].name).join(' ／ ')+'</p>':''));
+   }
+   modal('操作リプレイ　／　'+heroes[r.key].name+'　SEED '+r.seed,'<article id="frame"></article><input style="width:100%" type="range" min="1" max="'+frames.length+'" value="1"><nav>'+btn('records','戦績へ')+'<button id="playback">自動再生</button></nav>');
+   const slider=dialog.querySelector('input'),play=dialog.querySelector('#playback');
+   let timer;
+   slider.oninput=()=>dialog.querySelector('#frame').innerHTML=slider.value+' / '+frames.length+frames[slider.value-1];
+   slider.oninput();
+   function stop(){clearInterval(timer);timer=null;play.textContent='自動再生'}
+   play.onclick=()=>{
+     if(timer)return stop();
+     if(+slider.value===frames.length)slider.value=1;
+     play.textContent='一時停止';slider.oninput();
+     timer=setInterval(()=>{
+       if(!play.isConnected||!dialog.open||+slider.value===frames.length)return stop();
+       slider.stepUp();slider.oninput();
+     },700);
+   };
+ }
+ function share(index){
+   const r=history()[index];if(!r)return;
+   const link=document.createElement('a');link.download='deck-'+r.seed+'.txt';
+   link.href=URL.createObjectURL(new Blob(['\ufeff'+heroes[r.key].name+'　SEED '+r.seed+'\r\n'+r.deck.map(k=>cards[k].name).join('\r\n')]));
+   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+ }
+ function download(format){
+   const list=history(),active=game?.record||current()?.save?.state.record;
+   const records=active&&!list.some(r=>r.id===active.id)?[active,...list]:list;
+   const data=format==='json'?JSON.stringify({version:1,runs:records,metrics:rows(list)},null,2):
+    [['指標','対象','件数・合計','母数','結果'],...rows(list),['シード','キャラ','結果','秒','デッキ'],
+    ...records.map(r=>[r.seed,heroes[r.key].name,r.phase,Math.round(r.ms/1000),r.deck.map(k=>cards[k].name).join(' / ')]),
+    ['シード','地点','敵','ターン','被ダメージ','自傷'],...records.flatMap(r=>r.fights.map(f=>[r.seed,f.floor,encounters[f.stage].name,f.turns,f.received,f.self]))]
+    .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+   const a=document.createElement('a');a.download='psycho-chain.'+format;
+   a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:format==='csv'?'text/csv':'application/json'}));
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ }
+ return {slot,archive,read,write,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
+})();
