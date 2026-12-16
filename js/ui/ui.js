@@ -101,7 +101,7 @@ function title(){
  delete main.dataset.seed;
  game=null;
  main.innerHTML=`<section class="title">
- <header><strong>${icon('chain')} PC / 01</strong><span class="line"></span>${!window.lab&&journal.current()?.save?btn('resume','続きから','primary'):''}${btn('records','戦績')}${btn('seed','シード')}${btn('foes',icon('elite')+'敵図鑑')}${toolbar()}</header>
+ <header><strong>${icon('chain')} PC / 01</strong><span class="line"></span>${window.online?.titleButton?.()||''}${!window.lab&&journal.current()?.save?btn('resume','続きから','primary'):''}${btn('records','戦績')}${btn('seed','シード')}${btn('foes',icon('elite')+'敵図鑑')}${toolbar()}</header>
  <div class="brand"><small>異能力デッキ構築ローグライク</small>
  <h1>PSYCHO<br><em>CHAIN</em></h1>
  <div class="sub">封 鎖 都 市</div>
