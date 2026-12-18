@@ -19,7 +19,7 @@ function cityHeader(g){
 }
 function nodeName(node){
  if(node.stage!==null)return encounters[node.stage].name;
- return {rest:'屋上の隠れ家',shop:'路地裏の闇市',event:'未知の遭遇'}[node.type];
+ return {rest:'屋上の隠れ家',shop:'冷泉の個室',event:'未知の遭遇'}[node.type];
 }
 function routeChart(g,preview=false){
  const x=n=>3.5+93*(n.floor-1)/(cityPlans.length-1);
@@ -47,6 +47,7 @@ function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
 }
 function cityMap(g){
+ const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase==='alice'||p.phase==='aliceCards');
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
    const bonus=g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
@@ -55,9 +56,10 @@ function cityMap(g){
  main.innerHTML=`<section class="city">${cityHeader(g)}
  <div class="map-title"><h2>封鎖都市</h2>${btn('foe:'+g.map.at(-1).stage,icon('boss')+'最終ボス　'+encounters[g.map.at(-1).stage].name,'bossIntel')}${legend()}</div>
  ${routeChart(g)}
- <div class="directions"><div><b>${g.floor?'次の行き先を選択':'封鎖交差点から出発'}</b>
+ <div class="directions"><div><b>${waiting?'仲間が贈り物を選択中':g.floor?'次の行き先を選択':'封鎖交差点から出発'}</b>
  <span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
+ if(waiting)for(const b of main.querySelectorAll('[data-do^="visit:"]'))b.disabled=true;
 }
 function scene(g,frame,title,story,options){
  main.innerHTML=`<section class="venue ${g.phase}">${cityHeader(g)}<div class="scene">
@@ -72,10 +74,10 @@ function cityRoom(g){
  if(g.phase==='map')return cityMap(g);
  if(g.phase==='shop')return market(g);
  if(g.phase==='rest'){
-  const n=Math.min(g.max-g.hp,Math.ceil(g.max*.35));
+  const n=Math.min(g.max-g.hp,Math.ceil(g.max*.35)+(g.owns('rx')?5:0));
   const count=g.deck.filter((_,i)=>g.canUpgrade(i)).length;
   return scene(g,0,'屋上の隠れ家','街の喧騒が遠のく。次の戦いに備え、行動を1つ選ぼう。',
-   roomChoice('rest:sleep','身体を休める',n?'HP ＋'+n+'（最大HPの35%）':'HP は満タン',!n)+
+   roomChoice('rest:sleep','身体を休める',n?'HP ＋'+n+'（最大HPの35%'+(g.owns('rx')?'＋5':'')+'）':'HP は満タン',!n)+
    roomChoice('rest:train','肉体を鍛える','最大HP・現在HP ＋5')+
    roomChoice('upgradeList','カードを強化する',count?'デッキから1枚を選択　／　強化可能 '+count+' 枚':'すべて強化済み',!count));
  }
@@ -86,10 +88,49 @@ function cityRoom(g){
    return roomChoice('respond:'+i,c.label,info,!g.allowed(c));
  }).join(''));
 }
+const reizeiLines={
+ enter:[
+   '明日の朝刊には載りまへん。<br>　ここはオフレコにしときましょか',
+   'ようお越しやす。<br>　今夜はどんなネタをお探しで？',
+   'さっきまで財界のお偉いさんが<br>　そこに座ってはったんですわ',
+   '正義も悪も、ここではお客さん。<br>　どうぞ、楽にしとくれやす',
+   'ああ、ちょうどええとこに。<br>　面白いもんが入りましてな'
+ ],
+ purchase:[
+   'おおきに。仕入れ先のことは<br>　聞かんといてくださいな',
+   'やっぱり、それにしはりましたか。<br>　ええ勘してはりますなあ',
+   '毎度おおきに。使い心地は<br>　今度、取材させてもらいましょか',
+   'それ、向こうさんもえらい<br>　欲しがってはったんですわ',
+   '領収書はいりまへんやろ？<br>　足がつきますしなあ'
+ ],
+ remove:[
+   'ほな、この一枚はボツで。<br>　紙面もすっきりしましたな',
+   '初めから、そないなもんは<br>　ありまへんでした。ええですね？',
+   'おおきに。こっちの帳面からも<br>　消しときましたえ',
+   '何を残すかより、何を削るか。<br>　記事もおんなじですわ',
+   'これで身軽になりはりましたな。<br>　後始末はお任せやす'
+ ]
+};
+let lastReizei={};
+function reizeiLine(g){
+ // Each transaction costs gold. Keep the line through redraws and co-op snapshots.
+ const action=g.shopAction||'enter';
+ const key=[g.seed,g.floor,g.gold,action].join(':');
+ if(lastReizei.key!==key){
+   const choices=reizeiLines[action].filter(line=>line!==lastReizei.line);
+   lastReizei={key,line:choices[Math.floor(Math.random()*choices.length)]};
+ }
+ return lastReizei.line;
+}
 function market(g){
  main.innerHTML=`<section class="market">${cityHeader(g)}
- <div class="store-head"><div class="vendor"></div><h2>路地裏の闇市</h2>
- <span>${g.note||'商品を選んで購入　／　治療・削除は各1回'}</span></div>
+ <aside class="vendor">
+ ${btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
+ <p>「${reizeiLine(g)}」</p>
+ </aside>
+ <div class="store">
+ <div class="store-head"><h2>${nodeName(g.node)}</h2>
+ <span role="status">${g.note||'商品を選んで購入　／　削除は1回'}</span></div>
  <div class="relicShelf">${g.relicStock.map(id=>{
    const r=relics[id],sold=g.owns(id);
    return btn('offerRelic:'+id,relicInfo(id)+'<b class="gold">'+(sold?'購入済み':r.price+' G')+'</b>',
@@ -98,9 +139,9 @@ function market(g){
  <div class="shelves">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
  ${tile(s.id,s.sold||s.price>g.gold?'':'buy:'+i)}
  ${btn('buy:'+i,s.sold?'売り切れ':icon('coin')+s.price+' G','',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
- <nav>${btn('treat',g.treated?'治療済み':'HP 15 回復　35 G','',g.hp===g.max||g.treated||g.gold<35?'disabled':'')}
+ <nav>
  ${btn('purge',g.removed?'削除済み':'カード削除　60 G','',g.removed||g.gold<60||g.deck.length<=5?'disabled':'')}
- ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav></section>`;
+ ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav></div></section>`;
 }
 function upgradeList(g){
  const options=g.deck.map((id,i)=>g.canUpgrade(i)?tile(id,'upgradePreview:'+i):'').join('');
@@ -118,8 +159,18 @@ function upgradePreview(g,i){
    '<p class="change">'+terms(change)+'</p><p class="upgrade-note">この1枚だけを強化し、休憩所を出ます。再強化はできません。</p>'+
    '<nav class="upgrade-actions">'+btn('upgradeList','選び直す')+btn('upgrade:'+i,'強化を確定','primary')+'</nav>');
 }
+function showEventCard(g,previousSize){
+ if(g.phase!=='map'||g.deck.length!==previousSize+1)return;
+ modal('カードを獲得しました','<div class="purchase">'+tile(g.deck.at(-1))+
+   btn('close','マップへ戻る','primary')+'</div>');
+}
 function cityCommand(g,cmd,arg){
  switch(cmd){
+ case 'reizei':
+   if(g.phase==='shop')modal('冷泉 規義（れいぜい・のりよし）',
+    '<p>有名経済紙のエリート記者。財界人の懐に入り込み、情報を集めている。</p>'+
+    '<p>その裏の顔は、正義にも悪にも与さない野良能力者。アドヴェントス事件以降、どちらの組織にも属さない立場を活かし、互いの動向を探る両陣営をつなぐ情報屋として活動している。</p>');
+   return;
  case 'upgradeList':if(g.phase==='rest')upgradeList(g);return;
  case 'upgradePreview':upgradePreview(g,+arg);return;
  case 'upgrade':if(g.upgrade(+arg))dialog.close();break;
@@ -133,8 +184,12 @@ function cityCommand(g,cmd,arg){
  case 'payRelic':dialog.close();g.buyRelic(arg);break;
  case 'visit':g.visit(+arg);break;
  case 'rest':g.rest(arg);break;
- case 'respond':g.respond(+arg);break;
- case 'treat':g.treat();break;
+ case 'respond':{
+   const previousSize=g.deck.length;
+   g.respond(+arg);
+   render();
+   return showEventCard(g,previousSize);
+ }
  case 'leave':g.leave();break;
  case 'peek':modal('攻略マップ　／　地点 '+g.floor,legend()+routeChart(g,true));return;
  case 'buy':{
@@ -149,4 +204,5 @@ function cityCommand(g,cmd,arg){
  default:return;
  }
  render();
+ if(cmd==='visit'&&g.phase==='battle')combat.opening([{root:main.querySelector('#unit-1'),actor:g}]);
 }

@@ -32,4 +32,4 @@
 .miniFrame{display:block;width:54px;height:43px;border-radius:5px;flex:none}
 .title .miniFrame{width:92px;height:72px}
 .miniFrame .sigil{top:40%;width:24%}
-.miniFrame .art[data-owner="blood"]{filter:saturate(.52) brightness(.8)}
+.miniFrame .art[data-owner="blood"]:not(.individual){filter:saturate(.52) brightness(.8)}

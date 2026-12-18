@@ -1,4 +1,4 @@
-.city,.market,.venue{background:linear-gradient(#09092178,#06041c51 49%,#060417ef),url(../assets/images/city-map.png) center/cover}
+.city,.venue{background:linear-gradient(#09092178,#06041c51 49%,#060417ef),url(../assets/images/city-map.png) center/cover}
 .city header,.market header,.venue header{background:#08091cd9}
 .life{color:#ff9fac}
 .gold{color:#ffda81}
@@ -42,9 +42,10 @@ dialog .legend{justify-content:space-around;font-size:1em}
 dialog .stop{width:4.45cqw}
 dialog .stop small{font-size:1.3cqw}
 .scene{margin:4.4cqw auto;width:88cqw;height:42cqw;border-radius:1em;overflow:hidden;background:#0d0c23;border:1px solid #918ed06b;box-shadow:0 1em 4em #0009}
-.scene-art,.vendor{background-image:url(../assets/images/venues.png);background-size:200% 200%}
+.scene-art{background-image:url(../assets/images/venues.png);background-size:200% 200%}
 .scene-art{width:42cqw;aspect-ratio:1}
 .story{width:46cqw;padding:3.1cqw}
+.event .story:has(.decision:nth-of-type(3)) .decision{padding:.8em;margin-top:.65em}
 .story h2{font-size:2.65cqw;letter-spacing:.04em;margin:.65em 0}
 .story small{color:#ccaaff;letter-spacing:.14em}
 .story p{color:#d3d1e6;line-height:2;min-height:6.5em;font-size:1.2cqw}
@@ -53,13 +54,26 @@ dialog .stop small{font-size:1.3cqw}
 .decision span{display:block;width:95%;font-size:1cqw;color:#c5bef7;margin-top:.35em}
 .decision svg{position:absolute;right:.85em;color:#c4a7ff}
 .story button:disabled,.market button:disabled{opacity:.48;cursor:default}
-.market{background:linear-gradient(#06071b88,#0f0b25e6),url(../assets/images/city.png) center/cover}
-.store-head{margin:2.25cqw auto 0;width:87%;justify-content:flex-start;gap:1.5em}
-.vendor{width:7.5cqw;aspect-ratio:1;border:2px solid #66e8f7;background-position:100% 0;border-radius:50%}
-.store-head span{margin-left:auto;color:#eee2fd}
-.shelves{justify-content:center;gap:2.2cqw;margin:2.4cqw auto 2.7cqw;text-align:center}
-.shelves .card{zoom:1.26}
-.shelves>div>button:last-child{display:block;width:100%;margin-top:1em;font-size:1.12cqw;color:#ffdc91}
+.market{background:linear-gradient(transparent 35%,#0e08068c),url(../assets/images/private-room.png) center/cover}
+.vendor{position:absolute;inset:5cqw auto 0 0;width:27cqw;padding:0 1.6cqw 2cqw;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 53%,#100c0be8 78%,#100c0b),url(../assets/images/reizei.png) center top/cover;border-right:1px solid #d8ac6e80}
+.vendor button{display:flex;align-items:center;gap:.8em;padding:.65em 0;background:transparent;border:solid #d8ac6e80;border-width:1px 0;border-radius:0;color:#ffdda1}
+.vendor button:hover,.vendor button:focus-visible{background:#c3985826;box-shadow:none;border-color:#ffdda1}
+.vendor strong{font-size:1.8cqw;letter-spacing:.08em;color:#fff6e4}
+.vendor span{margin-left:auto;font-size:.9em}
+.vendor svg{margin:0}
+.vendor p{font-size:1.1cqw;line-height:1.9;color:#fff2de;margin:1.2em 0 0}
+.store{margin:0 2cqw 0 29cqw;padding-top:2cqw}
+.store-head{height:5cqw;color:#fff1d5;text-shadow:0 2px 5px #000}
+.store-head h2{text-shadow:0 2px 5px #000}
+.shelves{justify-content:space-between;margin:2cqw auto;text-align:center}
+.shelves .card{zoom:1.1}
+.shelves:has(>div:nth-child(7)) .card{zoom:.8}
+.shelves>div:nth-child(6){border-left:1px solid #ffe3a455;padding-left:.44cqw}
+.pickConfirm{position:sticky;top:0;background:#111027;padding:.5em 0;z-index:10}
+.hand .card.retainedCard small{color:#79ffd1;border-color:#79ffd1}
+.pickList button[aria-pressed=true]{outline:.25cqw solid #79ffd1;outline-offset:.22cqw}
+.pickList button[aria-pressed=true]::after{content:'✓';position:absolute;right:0;top:0;background:#79ffd1;color:#131529;font-size:1.7cqw;line-height:1.2;padding:0 .3em;border-radius:50%;z-index:6}
+.shelves>div>button:last-child{display:block;width:100%;margin-top:.6em;font-size:1.12cqw;color:#ffdc91}
 .sold .card,.poor .card{cursor:default;filter:saturate(.35)}
 .sold .card{opacity:.42}
 .market nav,.purchase{justify-content:center;gap:1.35em}
@@ -67,7 +81,7 @@ dialog .stop small{font-size:1.3cqw}
 .purchase .card{zoom:1.75;cursor:default}
 .relicButton{color:#ffe69b;border-color:#c79b5580;background:linear-gradient(120deg,#392344,#181529)}
 .relicRow,.relicShelf{display:flex;align-items:center;gap:1em}
-.relicShelf{margin:1.1cqw auto 0;width:87%;justify-content:center}
+.relicShelf{margin:1.1cqw auto 0;width:100%;justify-content:center}
 .relicRow{border:1px solid #b09a546e;border-radius:.65em;background:linear-gradient(120deg,#382440f5,#100f26f5);padding:.7em 1em;text-align:left;white-space:normal}
 .relicShelf .relicRow{flex:1;min-height:7.5cqw}
 .relicIcon{display:inline-block;flex:none;width:4.8cqw;aspect-ratio:1;background:url(../assets/images/relics.png) 0 0/400% 400%;border-radius:.6em;box-shadow:0 0 .6em #965bcb55}
@@ -82,11 +96,6 @@ dialog .stop small{font-size:1.3cqw}
 .withDrop h2{font-size:2.9cqw;margin:.1em 0}
 .withDrop .offers{transform:scale(1.22);margin:3.75cqw auto 4.2cqw}
 .drop{min-width:48cqw;border-color:#f4cc75;box-shadow:0 0 1.4em #efad3829}
-.market .store-head{margin-top:1.2cqw}
-.market .vendor{width:5cqw}
-.market .shelves{margin:1.65cqw auto}
-.market .shelves .card{zoom:1.15}
-.market .shelves>div>button:last-child{margin-top:.6em}
 .battle header{gap:.8em;padding-inline:1.7cqw}
 .battle header button{padding-inline:.8em}
 .relicRail{display:flex;position:absolute;left:1.7cqw;top:6.1cqw;padding:0;border:none;background:none;flex-flow:row nowrap;gap:.45cqw}

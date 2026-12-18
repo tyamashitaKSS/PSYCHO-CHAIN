@@ -199,14 +199,14 @@ const throwFX=(()=>{
      '<path d="M0-29 25 14H-25Z M0 29 25-14H-25Z"/><circle r="13"/><path d="M0-11 4 0 0 11-4 0Z" fill="#fff"/></svg>'
    ).join('');
  }
- function drawLance(c,{origin,target,wave,ultimate,hit},t){
+ function drawLance(c,{intensity,origin,target,wave,ultimate,hit},t){
    const age=t-hit;
    if(age< -270||age>260)return;
    const fade=Math.max(0,age/260);
    c.save();
    c.translate(origin.x,origin.y);
    c.globalAlpha=.88*(1-fade);
-   c.shadowColor='#972dff';c.shadowBlur=9;
+   c.shadowColor='#972dff';c.shadowBlur=6+intensity*2;
    c.strokeStyle='#dbabff';c.lineWidth=1.6;
    if(ultimate){
      c.save();c.rotate(age*.004+wave);
@@ -217,7 +217,7 @@ const throwFX=(()=>{
    const dx=target.x-origin.x,dy=target.y-origin.y;
    const distance=Math.hypot(dx,dy),tip=distance*Math.min(1,1+age/270);
    c.rotate(Math.atan2(dy,dx));
-   c.beginPath();c.moveTo(0,0);c.lineTo(tip,0);c.strokeStyle='#be54ff99';c.lineWidth=5;c.stroke();
+   c.beginPath();c.moveTo(0,0);c.lineTo(tip,0);c.strokeStyle='#be54ff99';c.lineWidth=3+intensity;c.stroke();
    c.shadowBlur=0;
    for(let x=tip-70;x>0;x-=11){
      c.beginPath();c.ellipse(x,0,7.5,((tip-70-x)/11)%2?2:4,0,0,Math.PI*2);
@@ -240,18 +240,21 @@ const throwFX=(()=>{
  }
  // Snapshot the units before a lethal hit removes one or shifts the other.
  function play(events,selector='.hero'){
+   const waves=1+Math.max(0,...events.filter(ev=>ev[2]==='lanceFX').map(ev=>ev[1]));
+   const intensity=Math.min(5,waves);
    const volleys=events.filter(ev=>ev[2]==='throw');
    if(!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
    const rect=main.getBoundingClientRect(),scale=rect.width/1280;
+   const piercing=events.some(ev=>ev[2]==='deathPoint');
    const point=el=>{
      const b=el.querySelector('.sprite').getBoundingClientRect();
-     return {x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*.54-rect.top)/scale};
+     return {x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*(piercing ? .42 : .54)-rect.top)/scale};
    };
    const from=point(main.querySelector(selector));from.x+=60;
    const units=[...main.querySelectorAll('.foe')].map(el=>({...point(el),i:Number(el.id.slice(4))}));
    const lanceJobs=[],lances=new Set(),jobs=[],bursts=[],iceJobs=[],strikes=[],bloodJobs=[],delays=new Map();
-   let n=0,impact=0;
-   const contact=new Map();
+   let n=0,impact=events.some(ev=>ev[2]==='eclipse')?855:piercing?yatoFX.thrustHit:0;
+   const contact=new Map(),throws=[];
    const total=volleys.reduce((v,[,ids])=>v+(Array.isArray(ids)?ids.length:1),0);
    const spacing=Math.min(115,520/Math.max(1,total-1));
    for(const ev of events){
@@ -259,12 +262,13 @@ const throwFX=(()=>{
      if(kind==='lanceFX'){
        const enemy=units.find(u=>u.i===index);
        if(!enemy)continue;
-       const wave=label,ultimate=ev[3],hit=270+wave*80;
+       const wave=label,ultimate=ev[3],hit=270+wave*(105-10*intensity);
        const [x,y]=portals[wave%5],a=wave*2.4-.8;
        const origin=ultimate?{x:enemy.x+164*Math.cos(a),y:enemy.y+116*Math.sin(a)}:
          {x:from.x-60+x,y:from.y-10+y};
        const target={x:enemy.x-12,y:enemy.y+(wave%3-1)*19};
-       lanceJobs.push({origin,target,wave,ultimate,hit});
+       delays.set(ev,Math.max(0,hit-190));
+       lanceJobs.push({intensity,origin,target,wave,ultimate,hit});
        contact.set(index,hit);impact=Math.max(impact,hit);
        continue;
      }
@@ -287,21 +291,25 @@ const throwFX=(()=>{
        impact=Math.max(impact,job.end);
        continue;
      }
-     if(strikes.length&&(kind==='hit'||kind==='crit')&&index>=0){
+     if(strikes.length&&(kind==='hit'||kind==='cut')&&index>=0){
        const job=strikes.at(-1);
-       delays.set(ev,job.hitTimeUsed?job.end:job.hit);
-       if(kind==='hit')job.hitTimeUsed=true;
+       delays.set(ev,job.hit+(job.used||0)*job.gap);
+       if(kind==='hit')job.used=(job.used||0)+1;
        continue;
      }
      if(kind==='iceShot'){
        const target=units.find(u=>u.i===index);
        if(!target)continue;
        const job=iceFX.create(label,ev[3],target,rect,scale,impact,selector);
+       delays.set(ev,job.start);
        iceJobs.push(job);
        impact=job.start+job.duration;
        continue;
      }
-     if(kind!=='throw'){delays.set(ev,contact.get(index)??impact);continue}
+     if(kind!=='throw'){
+       const windup=index>=0&&(kind==='hit'||kind==='ice'||kind==='sfx'&&label==='shatter')?155:0;
+       delays.set(ev,contact.get(index)??(impact||windup));continue;
+     }
      contact.clear();
      const one=units.find(u=>u.i===index)||units[0];
      for(const id of Array.isArray(label)?label:[label]){
@@ -320,10 +328,11 @@ const throwFX=(()=>{
          bursts.push({...target,time,id});
          contact.set(target.i,Math.max(time,contact.get(target.i)||0));
        }
+       throws.push({id,time:start+duration});
        impact=Math.max(impact,start+duration);
      }
    }
-   const flight={impact,delays,lances,hits:[]};
+   const flight={impact,delays,throws,lances,piercing,hits:[]};
    const cast=jobs.find(job=>heavy.has(job.id));
    const owner=game.coop?game.floor:game;
    if(cast)activeCasts.set(selector,cast);
@@ -348,7 +357,9 @@ const throwFX=(()=>{
      if(elapsed>flight.impact+305||!motion||!main.querySelector('.battle')){pose(2);canvas.remove();return}
      if(cast)pose((elapsed-cast.start)/cast.duration);
      c.clearRect(0,0,1280,720);
-     for(const job of lanceJobs)drawLance(c,job,elapsed);
+     for(const job of lanceJobs){
+       drawLance(c,job,elapsed);
+     }
      for(const job of bloodJobs)bloodFX.draw(c,job,elapsed);
      for(const job of strikes)yatoFX.draw(c,job,elapsed);
      for(const job of iceJobs)iceFX.draw(c,job,elapsed);

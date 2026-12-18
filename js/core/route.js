@@ -6,11 +6,15 @@ const routeTypes={
  fight:['通常戦闘','sword','#bfc7ff','カード3択と 35 G'],
  elite:['強敵','elite','#ff8385','異常物品・レアを含む3択・75 G'],
  rest:['休憩所','rest','#6cf6cf','HP回復・最大HP強化・カード強化'],
- shop:['ショップ','shop','#ffd077','異常物品・カード購入・削除・治療'],
+ shop:['ショップ','shop','#ffd077','異常物品・カード購入・削除'],
  event:['イベント','event','#dc9bff','街で起こる異変に対処'],
  boss:['ボス','boss','#ff4c86','都市中枢を支配する異能を撃破']
 };
 const incidents=[
+ ['残留思念','崩壊した研究施設の奥に、淡く輝く結晶が浮かんでいる。触れると、知らない誰かの戦闘の記憶が流れ込んできた。さらに深く同調すれば、その力を自分のものにできそうだ。',3,
+  ['記憶を読み取る','無料 ／ 共通アンコモン',{tier:'sharedUncommon'}],
+  ['深く同調する','HP −10 ／ 共通レア',{hp:-10,tier:'sharedRare'}],
+  ['その場を離れる','何も受け取らない',{}]],
  ['終電の向こう側','無人のホームに電車が滑り込む。開いた扉の先で、もう一人の自分が手を振っている。',2,
   ['車両へ踏み込む','HP −7 ／ レアを獲得',{hp:-7,tier:'rare'}],['忘れ物を探す','45 G 獲得',{gold:45}]],
  ['無人の救護所','停電した診療所で保冷庫だけが動いている。青い薬剤には「臨床試験中」のラベルが貼られていた。',3,
@@ -28,7 +32,7 @@ const cityPlans=[
  ['rest','shop'],['fight','elite','fight'],['event','fight'],['shop','elite','rest'],
  ['fight','fight'],['elite','fight','elite'],['rest'],['boss']
 ];
-function generateCity(shuffle){
+function generateCity(shuffle,legacyReplay){
  const map=[];
  const bags={};
  function drawEncounter(kind,used){
@@ -47,7 +51,7 @@ function generateCity(shuffle){
    used.add(id);
    return id;
  }
- let previous=[],events=shuffle(incidents);
+ let previous=[],events=shuffle(legacyReplay?incidents.slice(1):incidents);
  cityPlans.forEach((types,index)=>{
    const floor=index+1;
    const used=new Set();
@@ -67,8 +71,10 @@ function generateCity(shuffle){
  return map;
 }
 class CityRoute{
- constructor(shuffle){
-   this.map=generateCity(shuffle);this.path=[];this.phase='map';
+ constructor(shuffle,legacyReplay=false){
+   // Replaying pre-expansion runs requires the original number of random draws.
+   if(legacyReplay)this.legacyReplay=true;
+   this.map=generateCity(shuffle,legacyReplay);this.path=[];this.phase='map';
    this.relics=[];this.relicStock=[];this.drop=null;
    this.randomOrder=shuffle;
    this.gold=55;this.boost=0;this.victories=0;this.elites=0;this.note='';
@@ -80,6 +86,7 @@ class CityRoute{
  get first(){return this.floor===1}
  owns(id){return this.relics.includes(id)}
  get dropName(){return relicCatalog[this.drop]?.name}
+ get giftRelicName(){return relicCatalog[this.giftRelic]?.name}
  availableRelics(){
    return this.randomOrder(Object.values(relicCatalog)
      .filter(r=>(!r.owner||r.owner===this.key)&&!this.owns(r.id)).map(r=>r.id));
@@ -96,6 +103,7 @@ class CityRoute{
    const r=relicCatalog[id];
    if(this.gold<r.price||!this.acquire(id))return false;
    this.gold-=r.price;
+   this.shopAction='purchase';
    this.note='「'+r.name+'」を入手';
    return true;
  }
@@ -105,9 +113,12 @@ class CityRoute{
    const {stage,type,incident}=this.node;
    if(type==='rest')this.phase='rest';
    else if(type==='shop'){
-     this.phase='shop';this.removed=false;this.treated=false;
+     this.phase='shop';this.removed=false;
+     this.shopAction='enter';
      this.relicStock=this.availableRelics().slice(0,2);
-     this.stock=this.pickCards(['common','common','uncommon','uncommon','rare']).map((id,i)=>({id,price:[35,35,65,65,115][i],sold:false}));
+     const tiers=['common','common','uncommon','uncommon','rare'];
+     if(!this.legacyReplay)tiers.push('sharedUncommon','sharedRare');
+     this.stock=this.pickCards(tiers).map((id,i)=>({id,price:[35,35,65,65,115,80,140][i],sold:false}));
    }else if(type==='event'){
      this.phase='event';
      this.choices=incident.slice(3).map(([label,desc,change])=>({
@@ -122,7 +133,7 @@ class CityRoute{
  rest(action){
    if(this.phase!=='rest')return;
    if(action==='sleep'){
-     const n=Math.min(this.max-this.hp,Math.ceil(this.max*.35));
+     const n=Math.min(this.max-this.hp,Math.ceil(this.max*.35)+(this.owns('rx')?5:0));
      if(!n)return;
      this.hp+=n;this.finishRoom('休息で HP ＋'+n);
    }else if(action==='train'){
@@ -149,16 +160,13 @@ class CityRoute{
    const item=this.stock[i];
    if(!item||item.sold||this.gold<item.price)return;
    this.gold-=item.price;item.sold=true;this.deck.push(item.id);
+   this.shopAction='purchase';
    this.note='カードをデッキに追加しました';
  }
  remove(i){
    if(this.phase!=='shop'||this.removed||this.gold<60||!this.deck[i]||this.deck.length<=5)return;
    this.gold-=60;this.removed=true;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
- }
- treat(){
-   if(this.phase!=='shop'||this.treated||this.hp>=this.max||this.gold<35)return;
-   const n=Math.min(15,this.max-this.hp);
-   this.hp+=n;this.gold-=35;this.treated=true;this.note='治療で HP ＋'+n;
+   this.shopAction='remove';
  }
  leave(){
    if(this.phase==='shop')this.finishRoom('ショップを出た');

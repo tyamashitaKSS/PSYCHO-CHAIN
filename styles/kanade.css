@@ -1,0 +1,67 @@
+.heroDetails{display:grid;grid-template-columns:36cqw 36cqw;gap:5cqw;justify-content:center;align-items:center;height:38cqw;text-align:left;background:radial-gradient(ellipse at 30% 60%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 52%)}
+.heroImage{height:35cqw;mask-image:linear-gradient(transparent,#000 9%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 11%,#000 86%,transparent);mask-composite:intersect}
+.heroDetails article{font-size:1.4cqw;line-height:1.6}
+.heroDetails small,.heroDetails b,.heroDetails h3{color:var(--accent);letter-spacing:.1em}
+.heroDetails h1{font-size:3.3cqw;margin:0 0 .8cqw;letter-spacing:.06em}
+.heroDetails h3{margin:1.8cqw 0 .3cqw;border-top:1px solid #ffffff48;padding-top:1.2cqw}
+.heroDetails p{margin:0;min-height:8cqw;font-size:1.25cqw}
+.heroDetails .primary{width:18cqw;border-color:var(--accent)}
+.heroDetails h1 small{font-size:1.4cqw;white-space:nowrap;letter-spacing:normal}
+.heroIcons span{position:relative}
+.heroIcons span small:not(:empty){position:absolute;bottom:0;right:0;background:#080b19df;color:var(--tone);font-size:1cqw;line-height:1.6}
+.heroIcons{display:flex;justify-content:center;gap:1.3cqw}
+.heroIcons button{padding:.35cqw .35cqw .6cqw;width:14cqw}
+.heroIcons span{display:block;height:7.5cqw;margin-bottom:.35cqw;border-radius:.2cqw}
+.heroIcons button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);box-shadow:0 0 1cqw color-mix(in srgb,var(--tone) 55%,transparent);transform:translateY(-.45cqw)}
+.musicMeter{display:grid;grid-template-columns:auto repeat(5,1fr);align-items:center;gap:.23cqw;margin-top:.25cqw;color:#bafff7}
+.musicMeter i{background:#3a315e;height:.58cqw;transform:skew(-18deg)}
+.musicMeter .lit{background:linear-gradient(90deg,#65ffef,#bfafff);box-shadow:0 0 .4cqw #71fff1}
+.musicMeter span{grid-column:1/-1;font-size:.9cqw;white-space:nowrap}
+.relayPending,.relayBadge{color:#78fff1}
+.card .relayBadge{position:absolute;left:3%;top:32%;padding:.12em .36em;border:1px solid currentColor;border-radius:.45em;background:#071d2def;font-size:.83cqw;line-height:1.2;white-space:nowrap;pointer-events:none}
+.battle[data-hero=kanade] #unit-1 .sprite{height:16cqw;width:16cqw;scale:1.25;transform-origin:center bottom}
+.hero .sprite.duetTogether{background:url(../assets/images/kanade-moves.png) 100% 0 / 200% 100% no-repeat!important}
+.tags .soundMark{color:#8cfff1;border-color:#61c8be}
+.hand .card:is(.relayGlow,.soloGlow){--glow:#69fff1;box-shadow:inset 0 0 2cqw color-mix(in srgb,var(--glow) 44%,transparent),0 0 1.05cqw var(--glow);border-color:var(--glow);filter:brightness(1.14)}
+.hand .card.soloGlow{--glow:#fb8bea}
+.hand .card:is(.relayGlow,.soloGlow) .desc{color:var(--glow);font-weight:800}
+.relicIcon[data-relic=tape]{background:url(../assets/images/deck-kanade.jpg) 50% 100% / 700% 700% !important}
+dialog:has(.partCompare){width:min(65vw,115vh);padding:1.3em 2em}
+.partCompare{display:grid;grid-template-columns:1fr 1fr;gap:2em;align-items:center;margin:1em auto}
+.partChoice{display:grid;justify-items:center;gap:.65em;--voice:#85fff1}
+.partChoice:last-child{--voice:#ff9dea}
+.partChoice .partName{color:var(--voice);border-color:var(--voice);width:90%;font-size:1.22em}
+.partChoice:focus-within .card,.partChoice:hover .card{box-shadow:0 0 1em var(--voice)}
+.partResult{text-align:center;line-height:1.5;min-height:3em;display:block;font-size:1.08em}
+.partResult b{color:var(--voice)}
+.partCompare .performCard{zoom:1.92;justify-self:center;cursor:pointer}
+.hand .knFinal.needsEnergy{filter:brightness(.76)}
+.hand .knFinal.needsEnergy .cost{color:#ff909e}
+.partCompare+nav{margin:0;color:#c8c6e4}
+.performers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin:1.2em 0;min-width:46vw;max-width:74vw}
+.performers button{white-space:normal;line-height:1.65;padding:1.1em}
+.performers b,.performers small{display:block;color:#85fff1;font-size:1.3em}
+.performers button:nth-child(even) b{color:#ff9dea}
+.performers small{font-size:.9em;margin-top:.4em}
+.duetCut{position:fixed;inset:0;z-index:999;background:#040411bc;display:grid;place-content:center;text-align:center;line-height:1.5;text-shadow:0 2px 5px #030314,0 0 8px black;animation:duetEnter both;cursor:pointer}
+.duetCut:before{content:'';position:absolute;inset:0;margin:auto;width:min(100vw,177vh);aspect-ratio:3;z-index:-1;background:url(../assets/images/kanade-cut.png) center top / 100% 200%;border-block:2px solid #f382d7}
+.duetCut.requiem:before{background-position:center bottom;border-color:#78f6ff}
+.duetCut span{font-size:min(1.65vw,3vh);width:min(85vw,150vh);text-align:left}
+.duetCut span:last-child{text-align:right;animation:reply .4s .7s both}
+.duetCut b{font-size:min(4vw,7vh);padding-top:min(14vw,24vh);letter-spacing:.16em;font-family:serif;animation:reply .4s 1s both}
+.duetCut small{display:block;font-size:.35em;letter-spacing:.35em}
+.concertBand{--tone:#89ffff;position:fixed;pointer-events:none;z-index:990;inset:14% 0 auto;height:min(15vw,27vh);font-size:min(1vw,1.78vh);border-block:.15em solid var(--tone);box-shadow:0 0 2em var(--tone);overflow:hidden;isolation:isolate;animation:concertReveal 2.1s both;background:#090721}
+.concertBand.shion{--tone:#ff92de}
+.concertBand:before{content:"";position:absolute;inset:0;background:url(../assets/images/kanade-cut.png) center 68% / 100% auto no-repeat;animation:concertZoom 2.1s ease-out both;z-index:-2}
+.concertBand.shion:before{background-position:center 8%}
+.concertBand.shion .concertTitle{translate:-16%}
+.concertTitle{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:.45em;color:white;background:linear-gradient(90deg,transparent 12%,#090724de 45% 55%,transparent 88%);text-shadow:0 2px 5px #07031c}
+.concertTitle strong{font:bold 4em/1.2 serif;letter-spacing:.14em;text-shadow:0 0 .35em var(--tone),0 2px 4px #08042c}
+.concertTitle small,.concertTitle em{font:700 1.25em/1.4 sans-serif;letter-spacing:.16em;color:var(--tone)}
+.concertBand .score{position:absolute;inset:35% -10%;transform:rotate(-5deg);background:repeating-linear-gradient(transparent 0 .9em,currentColor .9em 1em);color:var(--tone);opacity:.8}
+.concertBand .score:before{content:"♫　♪　♬　　♪　♫　♬　♪　　♫　♪　♬　　♪　♫　♬　♪";white-space:nowrap;font-size:3em;position:absolute;animation:scoreMove 2.1s linear both;text-shadow:0 0 .4em}
+@keyframes concertReveal{0%,100%{clip-path:inset(49% 0);opacity:0}12%,84%{clip-path:inset(-25% 0);opacity:1}}
+@keyframes concertZoom{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes scoreMove{from{transform:translateX(-25%)}to{transform:translateX(0)}}
+@keyframes reply{from{opacity:0;translate:0 .6em}}
+@keyframes duetEnter{0%,100%{opacity:0}10%,91%{opacity:1}}

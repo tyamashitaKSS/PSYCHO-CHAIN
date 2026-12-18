@@ -165,28 +165,34 @@ const iceFX=(()=>{
    if(time<job.duration)launch(c,job,time/job.duration);
    else shatter(c,job,(time-job.duration)/300);
  }
- function levelOf(id){
-   return iceIds.indexOf(id)+1||Math.min(5,Math.max(3,Math.ceil(Math.sqrt(cards[id].ice/2))));
- }
+ const levelOf=iceLevel;
+ // Faceted shards share silhouettes between the held card and the battlefield.
  function blade(level){
-   return `<svg class="iceBlade" viewBox="0 0 160 44" aria-hidden="true">
-     <path fill="#79efff" d="M0 22 48 10 160 22 48 34Z"/>
-     <path fill="#294bb6" d="M3 22 48 13 63 22 48 32Z"/>
-     <path fill="#f1ffff" d="M0 22 48 10 160 22 54 16Z"/>
-     <path fill="#3285eb" d="M48 34 160 22 61 22Z"/>
-     <path fill="white" d="M18 22 61 19 160 22 61 24Z"/>
-     ${level>=3?'<path fill="#aefaff" d="M15 3 44 9 72 17 34 13ZM15 41 44 35 72 27 34 31Z"/>':''}
-     ${level>=4?'<path fill="#69cdff" d="M46 0 85 12 53 8ZM46 44 85 32 53 36Z"/>':''}
-     <path fill="white" d="M49 2 52 19 71 22 52 25 49 42 46 25 29 22 46 19Z"/>
-   </svg>`;
+   const spike=(x,y,w,h,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+w/20+' '+h/60+')">'+
+     '<path fill="#2584da" stroke="#c5ffff" d="M0 0L-10 -12 -8 -42 0 -60 9 -43 10 -10Z"/>'+
+     '<path fill="#94faff" d="M0 0L-8 -42 0 -60 2 -39Z"/><path fill="#fff" d="M-8 -42L0 -60 9 -43 1 -35Z"/>'+
+     '<path fill="#1357b3" d="M0 0L2 -39 10 -10Z"/><path fill="#d5ffff" d="M0 -60L3 -39 0 0 -1 -35Z"/></g>';
+   const ring=level===5?'<g fill="none" stroke="#fff8bd" stroke-width="1.5"><circle cx="80" cy="45" r="43"/><path d="M80 2L117 24V66L80 88 43 66V24Z M80 2L117 66H43Z M80 88L43 24H117Z"/></g>':'';
+   let shape;
+   if(level===1)shape='<path fill="#47c9ff" stroke="#eaffff" stroke-width="2" d="M80 15L103 45 80 75 57 45Z"/><path fill="#fff" d="M80 15L85 40 57 45Z"/><path fill="#2268dd" d="M80 75L85 40 103 45Z"/>';
+   else if(level===2)shape=spike(5,45,26,150,90);
+   else{
+     shape=spike(80,78,30,53,-42)+spike(80,78,29,58,39)+spike(80,78,35,level===3?66:76,0);
+     if(level>=4)shape+=spike(66,81,20,42,-23)+spike(95,81,24,48,18)+spike(26,39,9,20,-35)+spike(133,39,8,24,44);
+     if(level===5)shape+=spike(49,77,22,52,-40)+spike(112,77,22,52,40)+spike(80,85,30,44,0);
+   }
+   return '<svg class="iceBlade lv'+level+'" viewBox="0 0 160 90" aria-hidden="true">'+ring+shape+'</svg>';
  }
  function card(id,i){
    const c=cards[id],level=levelOf(id),stage=iceIds.indexOf(id)+1;
    const next=stage&&cards[iceIds[stage]];
+   const breaking=selected>=0&&cards[game.hand[selected]].returnFrom==='reserve';
+   const count=Math.min(level,game.handLimit-game.hand.length+1);
+   const detail=breaking?'破壊で'+count+'枚引く':next?'次ターン → '+next.ice:level===5?'発射準備完了':'合成済み';
    return btn('held:'+i,`<div class="art">${blade(level)}</div><b class="cost" data-term="コスト">0</b>
-     <small>${terms('保留')}　${stage?'Lv.'+stage:'合成'}</small><strong>${terms(c.name)}</strong>
-     <div class="desc"><b>威力 ${c.ice}</b><br>${next?'次ターン → '+next.ice:stage?'最大成長':'合成済み'}</div>`,
-     'card iceCard',game.canPlay(i,true)?'':'disabled');
+     <small>${terms('保留')}　${stage?'':'合成 '}${level===5?'MAX Lv.5':'Lv.'+level}</small><strong>${terms(c.name)}</strong>
+     <div class="desc"><b>威力 ${c.ice}</b><br>${detail}</div>`,
+     'card iceCard'+(level===5?' maxIce':'')+(breaking?' breakable':''),game.canPlay(i,true)?'':'disabled');
  }
  // The spear and its retained card share a slot even when two have the same level.
  const positions=[[20,7,-18],[-1,8,-33],[21,16,-7],[0,16,-18],[10,2,-6]];
@@ -199,7 +205,10 @@ const iceFX=(()=>{
  function sync(old,root=main,player=game){
    // Keep surviving spears in place when the hand closes up after a shot or merge.
    const previous=Array.from(old).filter(el=>el.style.visibility!=='hidden');
-   if(previous.length>player.reserve.length)previous.splice(0,2);
+   if(previous.length>player.reserve.length){
+     const broken=player.events?.find(ev=>ev[2]==='breakIce');
+     if(broken)previous.splice(broken[1],1);else previous.splice(0,2);
+   }
    const free=positions.map((_,i)=>i).filter(i=>!previous.some(el=>+el.dataset.place===i));
    for(const el of root.querySelectorAll('.iceSpear')){
      const i=+el.dataset.slot,level=+el.dataset.level;
@@ -213,6 +222,7 @@ const iceFX=(()=>{
        if(button)button.addEventListener(type,()=>el.classList.toggle('lit',button.matches(':hover,:focus-visible')));
      const before=Number(previous[i]?.dataset.level);
      if(!motion||before>=level)continue;
+     if(before&&button)button.querySelector(".iceBlade")?.animate([{scale:.48,filter:"brightness(3)"},{scale:1.13,offset:.7},{scale:1}],{duration:440/effectSpeed()});
      el.animate([{scale:before?width(before)/width(level):0},{scale:1.09,offset:.75},{scale:1}],
        {duration:380,easing:'ease-out'});
    }

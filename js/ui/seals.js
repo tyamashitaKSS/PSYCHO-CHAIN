@@ -1,0 +1,395 @@
+'use strict';
+const seals=(()=>{
+ // Stable IDs in sheet order. Changing a card's tier or display name keeps its art.
+ const sheets={
+   chain1:`
+     hit guard barricade car sign
+     pole box iron tight repel
+     reverse wall release unlock quake
+     chain_念動弾 chain_散弾念波 chain_瓦礫拾い chain_鉄鎖打ち chain_封鎖線
+     chain_鎖の繭 chain_破片の盾 chain_波動返し chain_路面剥離 chain_標識乱舞`,
+   chain2:`
+     chain_牽引 chain_締結 chain_車列遮断 chain_解放衝撃 chain_鎖の一閃
+     bind big lift power jail
+     double echo armor perfect chain_廃材圧縮
+     chain_共振破砕 chain_断層隆起 chain_鎖の共振壁 chain_過剰出力 chain_暴走車列
+     chain_瓦礫の雨 chain_念動解体 chain_磁力反転 chain_電磁網`,
+   blood1:`
+     claw skin clot scent harden
+     bite rash rush rend hunt
+     blood_赤拳 blood_双爪 blood_獣の突撃 blood_採血 blood_血の棘
+     blood_引き裂き blood_血の鞭 blood_骨鎧 blood_血管強化 blood_反動蹴り
+     blood_反撃態勢 blood_血塗れの拳 blood_追い打ち blood_獣の息吹 blood_傷の共鳴`,
+   blood2:`
+     blood_血爪の構え blood_怒れる獣 blood_赤い盾 blood_鮮血の牙 blood_穿孔
+     cut thorn rage burst roar
+     instinct fury blood_紅の代償 blood_結晶装甲 blood_裂傷爆発
+     blood_生命転換 blood_血の沸騰 blood_野性解放 blood_報復の檻 blood_血染めの月
+     blood_反射神経 blood_狩人の刻印 blood_赤い奔流 blood_血の槍 blood_剛腕`,
+   ice1:`
+     frost icewall lance grow future
+     sleet winter pierce snow ice_冬至
+     ice_氷刃 ice_霜の鎧 ice_氷雨の矢 ice_氷晶採取 ice_冷却
+     ice_結晶化 ice_雪崩 ice_針の雨 ice_氷河の壁 ice_秒針
+     ice_底冷え ice_雪隠れ ice_寒波 ice_時の楔 ice_霜柱`,
+   ice2:`
+     ice_反転時計 ice_透氷 ice_吹雪の欠片 ice_氷杭 ice_時の重み
+     spawn chill merge borrow compress
+     repeat shatter ice_凍土形成 ice_白夜 ice_氷結連鎖
+     ice_氷牢 ice_加速結晶 ice_星落とし ice_蒼月の槍 ice_霜の残像
+     ice_時差 ice_早送り ice_氷の棺 ice_時間断裂 ice_氷河落とし`,
+   eye1:`
+     slash sheath palm drawblade dodge
+     breakdown sweep kick flash flurry
+     shadow meditate eye_縦一文字 eye_裏拳 eye_踏み込み
+     eye_息吹 eye_下段払い eye_虎爪 eye_気配断ち eye_霞斬り
+     eye_斬り上げ eye_肩打ち eye_心眼 eye_受け流し eye_月影`,
+   eye2:`
+     eye_残心 eye_金剛掌 eye_鞘打ち eye_横薙ぎ eye_堅守
+     eye_流転 vital dual dance see
+     tempest eye_鳳凰脚 eye_神速抜刀 eye_燕返し eye_明鏡止水
+     eye_先の先 eye_影分身 eye_剣の雨 eye_二段突き eye_秘孔
+     eye_双月 eye_気合溜め eye_死角突き eye_霧隠れ riposte`,
+   mixed:`
+     focus chain_瞬撃鎖槍 chain_守勢鎖槍 chain_追撃鎖槍
+     chain_鎖槍展開 chain_鉄壁鎖槍 chain_連鎖起動 blood_strike
+     ice_時間逆行 ice_氷鏡の盾 ice_逆行斬 ice_記憶の凍結
+     ice_過去への一撃 ice_氷晶再構築 ice_時空障壁 ice_shatterDraw
+     ice_timeFlow eye_月影の守り eye_日輪斬 eye_影縫い・月蝕
+     eye_陽炎 eye_月下流水 eye_日月交代 eye_静寂の構え
+     eye_烈陽一閃 eye_宵闇の刃 eye_日輪の盾 eye_陰陽転換`
+ };
+ const panels=new Map();
+ for(const [sheet,ids] of Object.entries(sheets)){
+   const [cols,rows]=sheet==='mixed'?[4,7]:[5,5];
+   ids.trim().split(/\s+/).forEach((id,i)=>panels.set(id,{sheet,cols,rows,x:i%cols,y:Math.floor(i/cols)}));
+ }
+ // Reuse the retired Winter Solstice panel without changing its old save entry.
+ panels.set('ice_極低温',panels.get('ice_冬至'));
+ // Keep both card variants on the same panel. Row edges follow the artwork.
+ function sharedSheet(sheet,cols,edges,ids){
+   ids.trim().split(/\s+/).forEach((id,i)=>{
+     const row=Math.floor(i/cols);
+     panels.set(id,{sheet,cols,x:i%cols,top:edges[row],bottom:edges[row+1],height:edges.at(-1)});
+   });
+ }
+ sharedSheet('uncommon',3,[0,274,547,821,1094,1368],`
+   shared_衝撃波 shared_破城撃 shared_弱点分析
+   shared_詰めの一手 shared_残響弾 shared_緊急障壁
+   shared_非常用電源 shared_妨害工作 shared_予備弾倉
+   shared_記憶の栞 shared_損切り shared_時限装甲
+   shared_危機察知 shared_戦闘学習 shared_二の矢`);
+ sharedSheet('rare',3,[0,353,683,1060],`
+   shared_零距離射撃 shared_攻防一体 shared_連鎖起爆
+   shared_限界超越 shared_絶対防衛 shared_最適解
+   shared_白紙撤回 shared_覚醒 shared_臨界点`);
+ sharedSheet('relic',2,[0,530,1060],'shared_保険契約 bookmark paperCastle goldenKey');
+ // Single-shot replacement; leave the other eight rare panels untouched.
+ sharedSheet('pointblank',1,[0,1060],'shared_零距離射撃');
+ function panelArt(panel,thumbnail,file){
+   const {cols,x,top,bottom,height}=panel;
+   // The visible frame spans 2–75% vertically. Center the image with a small bleed.
+   const scale=(thumbnail?103:77)/(bottom-top);
+   const width=cols*102,h=height*scale;
+   const left=((x+.5)*102-50)*100/(width-100);
+   const y=((top+bottom)*scale/2-(thumbnail?50:38.5))*100/(h-100);
+   return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
+ }
+ function art(c,thumbnail=false){
+   if(c.owner==='kanade'){
+     if(c.form!=null&&c.ultimate){
+       return panelArt({cols:2,x:c.form,top:0,bottom:1,height:1},thumbnail,'deck-duetFinal.jpg');
+     }
+     if(c.duetArt!=null){
+       const rare=c.rarity==='rare',cols=rare?2:4;
+       const row=rare?0:Math.floor(c.duetArt/cols);
+       return panelArt({cols,x:c.duetArt%cols,top:row,bottom:row+1,height:rare?1:3},
+         thumbnail,rare?'deck-duet1.jpg':'deck-duet0.jpg');
+     }
+     if(c.n<5){
+       const row=Math.floor(c.n/3);
+       return panelArt({cols:3,x:c.n%3,top:row,bottom:row+1,height:2},thumbnail,'deck-kanade1.jpg');
+     }
+     // The print sheet has three rows per tier, with slightly uneven row heights.
+     if(c.n>=5&&c.n<35){
+       const index=c.n-5,row=Math.floor(index/5);
+       const edges=[0,198,396,595,772,967,1161];
+       return panelArt({cols:5,x:index%5,top:edges[row],bottom:edges[row+1],height:1161},
+         thumbnail,'deck-kanade2.jpg');
+     }
+     if(c.rarity==='rare'&&!c.ultimate&&!thumbnail){
+       // Centers in the original 1254px square atlas; the last two rows differ in height.
+       const [cx,cy]=[[87,950],[265,963],[446,947],[627,932],[817,941],
+         [990,933],[1167,969],[87,1114],[265,1144],[446,1146]][c.n-35];
+       // The visible window is centered 38.5% down the 150×140 art layer.
+       const width=c.type==='パワー'?184:172,height=width*140/150;
+       const x=(cx-width/2)/(1254-width),y=(cy-.385*height)/(1254-height);
+       return `background-image:url(assets/images/deck-kanade.jpg);background-size:${125400/width}% auto;background-position:${100*x}% ${100*y}%`;
+     }
+     const h=thumbnail?100:78;
+     return `background-image:url(assets/images/deck-kanade.jpg);background-size:700% ${7*h}%;background-position:${c.n%7*100/6}% ${Math.floor(c.n/7)*100*h/(7*h-100)}%`;
+   }
+   const panel=panels.get(c.base||c.id);
+   if(panel?.top!=null)return panelArt(panel,thumbnail,`shared-${panel.sheet}.png`);
+   if(panel){
+     // The frame exposes the upper 75% of .art. Leave a small bleed around it.
+     const height=thumbnail?100:78;
+     const {sheet,cols,rows,x,y}=panel;
+     const step=100*height/(rows*height-100);
+     return `background-image:url(assets/images/deck-${sheet}.jpg);background-size:${cols*100}% ${rows*height}%;background-position:${x*100/(cols-1)}% ${y*step}%`;
+   }
+   if(c.id==='deathPoint')return 'background:url(assets/images/yato-death-point-crimson.png) 56% 70% / 187% auto no-repeat';
+   if(c.atlas!=null)return 'background-image:url(assets/images/chain-ice.png);background-size:400% 400%;background-position:'+c.atlas%4*100/3+'% '+Math.floor(c.atlas/4)*100/3+'%';
+   if(c.panel!=null)return 'background-image:url(assets/images/ascension.png);background-size:300% 200%;background-position:'+c.panel%3*50+'% '+Math.floor(c.panel/3)*100+'%';
+   if(c.seal!=null)return 'background-image:url(assets/images/yato-arts.png);background-size:400% 400%;background-position:'+c.seal%4*100/3+'% '+Math.floor(c.seal/4)*100/3+'%';
+ }
+ function blood(g){
+   const n=g.blood,beast=g.beast;
+   return `<aside class="bloodSeal${beast?' beast':''}${n===20?' full':''}" data-value="${n}">
+     <div data-term="血液" aria-label="血液 ${n} / 20">
+     <img src="assets/images/heart.png" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
+     <footer>${beast?'<b>◈ 獣化中</b>':''}</footer></aside>`;
+ }
+ function half(key,n){
+   const dark=key==='yin',name=dark?'陰':'陽';
+   const ticks=Array.from({length:combatRules.stanceLimit},(_,i)=>'<i data-step="'+(i+1)+'" class="'+(i<n?'lit':'')+'" style="--deg:'+((dark?-1:1)*(180-(i+.5)*180/combatRules.stanceLimit))+'deg"></i>').join('');
+   return `<div class="half ${key} level${[0,1,3,5,7,9,10].filter(k=>n*10/combatRules.stanceLimit>=k).length}" data-term="${name}の構え">
+     <span class="crest"></span><span class="orb">${dark?'☾':'☀'}</span>${ticks}
+     <b>${name} ${n}</b></div>`;
+ }
+ function eye(g){
+   const badges=[g.counter?'抜刀反撃 '+g.counter:'',g.void?'大居合':'',g.openEye?'天眼開放':'',g.dance?'剣舞 '+g.dance:'',...g.reserve.slice().reverse().map(id=>cards[id].name)].filter(Boolean);
+   return '<aside class="taiji"><div class="wheel">'+half('yin',g.yin)+half('yang',g.yang)+'<span class="core">☯</span></div><div class="sealTags">'+badges.join('　')+'</div></aside>';
+ }
+ function badge(c,g){
+   if(c.owner!=='eye')return '';
+   const v=c.tune,draw=(c.base||c.id)==='drawblade'||c.actions?.some(([op])=>op==='iai');
+   const sign=(k,n,cost)=>'<b class="'+k+(g&&cost&&g[k]<n?' short':'')+'">'+(k==='yin'?'☾':'☀')+(cost?'−':'＋')+n+'</b>';
+   let out='';
+   for(const [side,need,icon] of [['yin',v.needYin,'☾'],['yang',v.needYang,'☀']]){
+     if(need)out+='<b class="'+side+(g&&g[side]<need?' short':'')+'">'+icon+'≧'+need+'</b>';
+   }
+   if(v.spendYin)out+=sign('yin',v.spendYin,true);
+   if(v.spendYang)out+=sign('yang',v.spendYang,true);
+   if(v.yin||v.addYin)out+=sign('yin',v.yin||v.addYin);
+   if(v.yang||v.addYang)out+=sign('yang',v.yang||v.addYang);
+   if(draw)out+='<b class="yang">☀ '+combatRules.iaiNeed+'</b>';
+   if(v.counter||c.id.startsWith('riposte'))out+='<b class="yin">☾ '+combatRules.iaiNeed+'</b>';
+   if(c.actions?.some(([op])=>op==='void')||c.id.startsWith('void'))out+='<b class="yin">☾ '+combatRules.voidNeed+'</b>';
+   if(v.balance||c.ultimate&&c.id!=='deathPoint'||c.actions?.some(([op])=>op==='swap'))out+='☯';
+   return out?'<span class="sealCost">'+out+'</span>':'';
+ }
+ function preview(sim){
+   for(const k of ['yin','yang']){
+     const side=main.querySelector('.half.'+k);
+     if(!side)continue;
+     for(const tick of side.querySelectorAll('i')){
+       const n=Number(tick.dataset.step);
+       tick.classList.toggle('pending',!!sim&&((n<=sim[k])!==(n<=game[k])));
+     }
+     const b=side.querySelector('b');
+     b.dataset.after=sim&&sim[k]!==game[k]?'→'+sim[k]:'';
+   }
+ }
+ function change(before,g){
+   if(!motion)return;
+   if(g.key==='blood'&&before.blood!=null&&+before.blood!==g.blood){
+     const delta=g.blood-before.blood,node=main.querySelector('.bloodSeal');
+     if(!node)return;
+     const label=document.createElement('em');
+     label.textContent=(delta>0?'＋':'−')+Math.abs(delta);
+     node.append(label);
+     node.querySelector('div').animate([{scale:1},{scale:delta>0?1.18:.84},{scale:1}],{duration:300/effectSpeed()});
+     label.animate([{translate:'0 0'},{translate:'0 -2cqw',opacity:0}],{duration:650/effectSpeed()}).onfinish=()=>label.remove();
+   }
+   if(g.key!=='eye')return;
+   if(g.reserve[0]==='eclipse'&&g.events.some(e=>e[2]==='awaken')&&before.yin+before.yang>0){
+     for(const [i,side] of main.querySelectorAll('.wheel .half').entries()){
+       side.animate([{rotate:(i?1:-1)*180+'deg',filter:'brightness(3)'},{rotate:'0deg'}],{duration:620/effectSpeed()});
+     }
+     main.querySelector('.ultimate.eclipse')?.animate([{scale:.3,opacity:0},{scale:1.13,opacity:1},{scale:1}],{duration:520/effectSpeed()});
+   }
+   for(const k of ['yin','yang'])if(before[k]!=null&&+before[k]!==g[k]){
+     const el=main.querySelector('.half.'+k);
+     if(!el)continue;
+     el.animate([{filter:'brightness(2.6)'},{filter:'brightness(1)'}],{duration:440/effectSpeed()});
+     if(before[k]>g[k]){
+       const a=el.getBoundingClientRect(),b=main.querySelector('#unit-1 .sprite').getBoundingClientRect();
+       const spark=document.createElement('i');spark.className='sealSpark '+k;
+       el.append(spark);
+       spark.animate([{translate:'0 0'},{translate:(b.x+b.width*.6-a.x-a.width/2)+'px '+(b.y+b.height*.62-a.y-a.height/2)+'px',opacity:0}],{duration:320/effectSpeed()}).onfinish=()=>spark.remove();
+     }
+   }
+ }
+ const freePath='<path class="free" d="M68 32 57 39 58 43 40 54 36 62 M58 43 64 42"/>';
+ function eyeStatus(g,e){
+   const n=g.lines(e).cuts,first=Math.max(n,3);
+   const hint=['深紅に光るカードで死線を切断できます。3本切断すると「死点穿ち」が使用可能になります。',
+     n<3?'あと'+(3-n)+'本で使用可能':'さらに切断すると威力が上昇します。',
+     [first,first+1,first+2].map(k=>k+'本'+(k===n?'（現在）':'')+'　威力 '+Run.pointPowerAt(k)).join('\n')].join('\n');
+   const title='魔眼　切断数 '+n+'本';
+   return '<b class="eyeStatus'+(n>=3?' exposed':'')+'" tabindex="0" data-eye-cuts="'+n+'" data-title="'+title+'" data-hint="'+hint+'" aria-label="'+title+'">'+
+     '<img src="assets/images/yato-eye-anime.png" alt="" draggable="false">'+
+     '<span>'+n+'</span><em></em></b>';
+ }
+ function previewCuts(sim){
+   for(const badge of main.querySelectorAll('.eyeStatus')){
+     const i=Number(badge.closest('.foe').id.slice(4)),n=Number(badge.dataset.eyeCuts);
+     const next=sim?.sight?.[i]?.cuts;
+     badge.querySelector('em').textContent=next>n?'→'+next:'';
+   }
+ }
+ let guided=false;
+ function guide(g,previous){
+   if(guided||g.lab||!g.reserve.includes('deathPoint'))return;
+   const newlyExposed=g.enemies.some(e=>{
+     const old=previous.get('unit'+e.i);
+     return old&&Number(old.dataset.cuts)<3&&g.pointDamage(e);
+   });
+   if(!newlyExposed)return;
+   guided=true;
+   const key='pc19.eyeGuide';
+   if(journal.read(key,false))return;
+   const notice=document.createElement('aside');
+   notice.className='eyeGuide';
+   notice.setAttribute('role','status');
+   notice.innerHTML='<strong>死点露出</strong><span>「死点穿ち」が使用可能になりました。<br>さらに死線を切断すると威力が上昇します。</span>';
+   document.body.append(notice);
+   journal.write(key,true);
+   setTimeout(()=>notice.remove(),3000);
+ }
+ function pointPower(g){
+   const values=g.enemies.map(e=>g.pointDamage(e)).filter(Boolean);
+   const min=values.length?Math.min(...values):'—';
+   return '<div class="pointPower">威力 <b data-min="'+min+'">'+min+'</b></div>';
+ }
+ function showPower(root,damage){
+   const value=root.querySelector('.pointPower b');
+   if(value){
+     const text=damage==null?value.dataset.min:String(damage||'—');
+     if(value.textContent!==text)value.textContent=text;
+   }
+ }
+ function lines(g,e){
+   const s=g.lines(e),damage=g.pointDamage(e);
+   return '<svg class="sight" data-cuts="'+s.cuts+'" data-line="'+(g.forecastLine(e)||'')+'" data-turn="'+g.turn+'" data-free="'+s.free+'" data-restores="'+(s.restores||0)+'" viewBox="0 0 100 100" aria-hidden="true">'+
+     (!s.spent&&g.forecastLine(e)?'<path class="forecast" d="M36 17 43 34 42 38 56 55 53 59 67 84 M43 34 51 39 54 46 M53 59 50 68"/>':'')+
+     (s.free?freePath:'')+
+     (damage?'<circle class="deathOrb" cx="50" cy="42" r="4.2"/>':'')+'</svg>'+
+     (damage?'<b class="pointValue">死点 '+damage+'</b>':'');
+ }
+ // A forecast may be restored by the same attack that cuts it. Use the
+ // simulated cut event, not the resulting line count or the printed attribute.
+ function highlightCuts(g,hand){
+   const foes=main.querySelectorAll('.enemies .foe');
+   const slots=[...hand.querySelectorAll('.card[data-do^="play:"]:enabled')];
+   function show(foe){
+     const target=Number(foe.id.slice(4));
+     showPower(hand,g.pointDamage(g.enemies[target]));
+     const matches=new Map();
+     for(const slot of slots){
+       const i=Number(slot.dataset.do.split(':')[1]),id=g.hand[i];
+       if(cards[id].type!=='攻撃')continue;
+       if(!matches.has(id)){
+         const sim=g.previewPlay(i,target);
+         matches.set(id,!!sim?.events.some(([enemy,,kind])=>enemy===target&&kind==='cut'));
+       }
+       slot.classList.toggle('canCut',matches.get(id));
+     }
+   }
+   if(foes.length===1)return show(foes[0]);
+   for(const foe of foes){
+     foe.addEventListener('pointerenter',()=>show(foe));
+     foe.addEventListener('pointerleave',()=>{
+       showPower(hand);
+       slots.forEach(slot=>slot.classList.remove('canCut'));
+     });
+     if(foe.matches(':hover'))show(foe);
+   }
+ }
+ // Compare the two rendered boards. Rerendering a hand or syncing a party
+ // must not announce an unchanged line, even when the last action is replayed.
+ function captureLines(){
+   return new Map([...main.querySelectorAll('.foe .sight')].map(svg=>[svg.closest('.foe').id,svg]));
+ }
+ function revealLines(previous){
+   if(!motion)return;
+   for(const [id,svg] of captureLines()){
+     const old=previous.get(id),turn=old?.dataset.turn!==svg.dataset.turn;
+     const restored=old&&!turn&&old.dataset.restores!==svg.dataset.restores;
+     if(svg.querySelector('.forecast')&&(turn||restored||!old?.querySelector('.forecast'))){
+       const line=svg.dataset.line;
+       reveal(svg,'forecast',(restored?'死線復元':'死線出現')+'　'+line,restored?240:0);
+     }
+     if(old&&+svg.dataset.free>+old.dataset.free)reveal(svg,'free','自由死線 ＋'+(svg.dataset.free-old.dataset.free));
+   }
+ }
+ function guardLine(i,total){
+   const svg=main.querySelector('#unit'+i+' .sight');
+   if(!svg)return;
+   svg.dataset.free=total;
+   if(!svg.querySelector('.free'))svg.insertAdjacentHTML('beforeend',freePath);
+   reveal(svg,'free','完全防御　自由死線 ＋1');
+ }
+ function reveal(svg,kind,message,delay=0){
+   const path=svg.querySelector('.'+kind);
+   const note=document.createElement('span');
+   note.className='lineNotice';
+   note.textContent=message;
+   svg.parentElement.append(note);
+   function run(el,frames,duration){
+     const a=el.animate(frames,{duration,delay,fill:'backwards',easing:el===note?'linear':'ease-out'});
+     a.playbackRate=effectSpeed();
+     return a;
+   }
+   const len=path.getTotalLength();
+   run(path,[{strokeDasharray:len+' '+len,strokeDashoffset:len,strokeWidth:2.7},
+     {strokeDasharray:len+' '+len,strokeDashoffset:0,strokeWidth:2.2,filter:'drop-shadow(0 0 4px #ed0038)',offset:.45},
+     {strokeDasharray:len+' '+len,strokeDashoffset:0,strokeWidth:1.1}],740);
+   run(note,[{opacity:0,translate:'0 .7cqw'},{opacity:1,translate:'0 0',offset:.16},
+     {opacity:1,offset:.76},{opacity:0,translate:'0 -.45cqw'}],1450).onfinish=()=>note.remove();
+ }
+ function fracture(i,kind,delay){
+   const sprite=main.querySelector('#unit'+i+' .sprite');
+   if(!sprite)return;
+   const point=kind==='deathPoint';
+   const mark=document.createElement('span');
+   mark.className=point?'cutBurst pierceBurst':'cutBurst';
+   sprite.append(mark);
+   const timing={duration:point?510:275,delay:delay??155,fill:'both'};
+   function run(el,frames){
+     const a=el.animate(frames,timing);
+     a.playbackRate=effectSpeed();
+     return a;
+   }
+   const eye=!point&&sprite.closest('.foe').querySelector('.eyeStatus img');
+   if(eye){
+     const from=sprite.getBoundingClientRect(),to=eye.getBoundingClientRect();
+     const dx=to.left+to.width/2-from.left-from.width/2;
+     const dy=to.top+to.height/2-from.top-from.height*.42;
+     for(let j=0;j<8;j++){
+       const chip=document.createElement('i');
+       chip.className='eyeChip';
+       sprite.append(chip);
+       const angle=Math.PI*j/4;
+       const a=chip.animate([{opacity:0,transform:'scale(.2)'},
+         {opacity:1,offset:.28,transform:'translate('+Math.cos(angle)*from.width*.25+'px,'+Math.sin(angle)*from.height*.22+'px) rotate('+j*45+'deg)'},
+         {opacity:1,offset:.84},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(245deg) scale(.2)'}],
+         {...timing,duration:245+j*8});
+       a.playbackRate=effectSpeed();
+       a.onfinish=()=>chip.remove();
+     }
+     const pulse=eye.animate([{scale:1},{scale:1.45,filter:'brightness(2)'},{scale:1}],{delay:timing.delay+235,duration:220});
+     pulse.playbackRate=effectSpeed();
+   }
+   for(let j=0;j<10;j++){
+     const shard=document.createElement('i');
+     mark.append(shard);
+     run(shard,[{transform:'rotate('+j*137+'deg)',opacity:0},{opacity:1,offset:.13},
+       {transform:'rotate('+j*137+'deg) translateX('+(point?10:5)*(1+j%3*.25)+'cqw)',opacity:0}]);
+   }
+   run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
+ }
+ return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
+   hasPanel:c=>c.owner==="kanade"?c.rarity!=="rare":panels.has(c.base||c.id)};
+})();

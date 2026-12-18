@@ -7,7 +7,7 @@ const cardFace=(()=>{
   パワー:['power','M75 3a51 51 0 1 0 0 102 51 51 0 1 0 0-102','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 4l7 12H5ZM12 20L5 8h14Z']
  };
  function frame(c){
-  if(!c.owner)return '';
+  if(!c.owner&&!c.shared)return '';
   const [kind,edge,mark]=shapes[c.type];
   return '<svg class="rim" viewBox="0 0 150 108" aria-hidden="true"><path d="'+edge+'"/>'+
     (kind==='power'?'<circle cx="75" cy="54" r="53" stroke-dasharray="2 3"/><path d="M19 54 75 1 131 54 75 107Z" opacity=".4"/>':'')+
@@ -15,5 +15,5 @@ const cardFace=(()=>{
     '<span class="sigil" data-term="'+c.type+'"><svg viewBox="0 0 24 24"><path d="'+mark+'"/></svg></span>'+
     '<svg class="gem" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1 23 13 12 29 1 13Z" fill="currentColor" stroke="#151323" stroke-width="2"/><path d="M12 3 6 13 12 23 18 13Z" fill="#ffffff70"/><path d="M12 3 2 13H12Z" fill="white"/><path d="M12 27 22 13H12Z" fill="#16102d80"/></svg>';
  }
- return {frame,kind:c=>c.owner?'framed '+shapes[c.type][0]+' '+c.rarity:'',label:c=>c.type+(c.attribute?'・'+c.attribute:'')};
+ return {frame,kind:c=>c.owner||c.shared?'framed '+shapes[c.type][0]+' '+c.rarity:'',label:c=>c.type+(c.attribute?'・'+c.attribute:'')};
 })();

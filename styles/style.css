@@ -20,6 +20,23 @@ header strong svg{color:#ba8aff;font-size:1.23em}
 .plain:hover{color:white}
 .title{background:linear-gradient(90deg,#030316ad,transparent 72%),url(../assets/images/title.png) center/cover}
 .title header{background:none;border:none;height:6.5cqw}
+.opening{background:#291d18 url(../assets/images/alice-opening.png?v=smile2) center/cover}
+.opening .readOpening{width:100%;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(transparent 60%,#1a0c088c);text-align:left;white-space:normal}
+.aliceDialogue{position:absolute;inset:auto 8% 4%;padding:1.2cqw 3cqw 1cqw;color:#fff6e5;background:linear-gradient(105deg,#1e1413f7,#302021ed);border:1px solid #f0c986;outline:1px solid #d8ab6666;outline-offset:-.42cqw;box-shadow:0 .5cqw 2cqw #21100780;font:600 1.8cqw/1.7 "Yu Mincho","Hiragino Mincho ProN",serif}
+.aliceDialogue strong{display:flex;align-items:center;gap:1em;color:#ffdc9d;letter-spacing:.18em;font-size:1.55cqw;margin-bottom:.35cqw}
+.aliceDialogue strong::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89556,transparent)}
+.aliceDialogue small{display:block;text-align:right;color:#ffdc9d;font-size:1.18cqw}
+.readOpening:is(:hover,:focus-visible) small{color:white;text-shadow:0 0 .6em #ffbc54}
+.opening .skipOpening{position:absolute;top:3%;right:2%;background:#221511cc;border-color:#f0c986;color:#fff6e5}
+.opening .skipOpening:is(:hover,:focus-visible){background:#643f27;outline:1px solid #fff6e5}
+.aliceGifts>button{position:absolute;right:2%;top:3%;background:#221511df;border-color:#f0c986}
+.aliceGifts .aliceDialogue{left:5%;right:5%;padding:1.3cqw 2.4cqw 2cqw}
+.giftChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;margin-top:1cqw}
+.giftChoices button{white-space:normal;color:#ffdc9d;background:linear-gradient(#533626,#2b1d19);border-color:#cca26c;font-size:1.42cqw;padding:.9cqw}
+.giftChoices button:is(:hover,:focus-visible){background:#734827;border-color:#fff2bc;box-shadow:0 0 1cqw #ffcc7266}
+.giftChoices span{display:block;font:600 1.15cqw/1.5 "Yu Gothic UI",sans-serif;color:#fff6e5;margin-top:.45cqw}
+.summary.aliceCards{background:linear-gradient(#24140fd4,#1c1211ef),url(../assets/images/alice-opening.png?v=smile2) center/cover}
+.aliceCards>small{color:#ffdc9d}
 .brand{position:absolute;top:11cqw;left:8cqw;width:35cqw;text-align:center}
 .brand small,.summary small{font-size:1.08cqw;letter-spacing:.38em;color:#d7c4ff}
 h1{font:1000 italic 7.25cqw/.86 "Arial Black",Arial,sans-serif;letter-spacing:-.08em;transform:skew(-6deg) scaleX(1.05);margin:1.65cqw 0 1.2cqw;text-shadow:0 0 3cqw #633cc2}
@@ -48,6 +65,14 @@ s{opacity:.6}
 .plate{width:17.5cqw;background:#08071be8;padding:.42cqw .7cqw;border:1px solid #aaa0df66;border-radius:.4em;position:relative;font-size:1.02cqw}
 .plate>div:first-child{display:flex;justify-content:space-between}
 .health{margin:.35em 0 .1em;height:.52cqw;background:#41334d;border-radius:1em;overflow:hidden}
+.foe .health{position:relative}
+.health i{position:absolute;top:0;bottom:0;pointer-events:none}
+.health .woundRange{left:0;background:#ffbf47;box-shadow:inset -2px 0 #fff2ab}
+.health .bindRange{background:repeating-linear-gradient(120deg,#48147d 0 3px,#ddacff 3px 6px);box-shadow:inset 1px 0 white}
+.health .woundRange:has(+ .bindRange){bottom:45%;z-index:1}
+.health .woundRange + .bindRange{top:45%}
+.foe .tags .woundTag,.fx.woundKill{color:#ffcf62}
+.foe .tags .bindTag{color:#dfbaff}
 .health div{height:100%;background:linear-gradient(90deg,#c93069,#ff797d)}
 .hero .health div{background:linear-gradient(90deg,#17bcad,#7effeb)}
 .tags{position:absolute;top:100%;width:130%;left:-15%;justify-content:center;gap:.25em;font-size:.93em}
@@ -128,7 +153,6 @@ h4{color:#ba9aff;margin:1em 0 0}
 .reservoir meter::-webkit-meter-optimum-value{background:var(--accent)}
 .intent{font-size:1.08cqw}
 .card.rare .desc{font-size:.92cqw}
-.fx.crit{color:#ffcf5a}
 .fx.ice{color:#70ecff}
 .card.basic{--color:#adb1c6}
 .card.common{--color:#f7f7ff}
@@ -137,7 +161,7 @@ h4{color:#ba9aff;margin:1em 0 0}
 .card.rare:before{content:"";position:absolute;inset:.13cqw;border:1px solid #ebc86d80;border-radius:.4cqw}
 .card.rare .art:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffebbf55 50%,transparent 62%);transform:translateX(-100%)}
 .card.rare:hover .art:after{animation:foil .85s ease-out}
-.art[data-owner="blood"],.painting[data-owner="blood"]{
+.art[data-owner="blood"]:not(.individual),.painting[data-owner="blood"]{
  background-color:#10192c;
  background-blend-mode:screen;
  filter:saturate(.52) brightness(.8);
@@ -240,12 +264,12 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 @keyframes chainOrbit{to{transform:rotate(360deg)}}
 .lanceArt{width:100%;height:76%;background:linear-gradient(135deg,#1b082ebb,#41086d55);filter:drop-shadow(0 0 .28cqw #c376ff);pointer-events:none}
 
-.hero:has(.powerRow) .intent{height:.24cqw;min-height:0}
 .hero:has(.powerRow) .tags{width:165%;left:-32.5%;white-space:nowrap}
 .powerRow{display:flex;position:absolute;top:calc(100% + 1.8cqw);left:-20%;width:140%;gap:.65cqw;justify-content:center;z-index:2}
 .powerToken{display:inline-grid;place-items:center;position:relative;vertical-align:middle;width:2.3cqw;aspect-ratio:1;border:1px solid #ffd786;border-radius:30%;background:radial-gradient(#7235a8,#210938);box-shadow:0 0 .45cqw #bb58ff99;color:#fff0c4}
 .powerToken svg{width:72%;height:72%;margin:0;stroke-width:1.8}
 .powerToken i{position:absolute;right:-.48cqw;bottom:-.23cqw;font:800 .89cqw/1.13 Arial;color:#ffecc2;background:#19092c;border-radius:.35em;padding:0 .16em}
+.powerToken sup{position:absolute;top:-.27cqw;left:-.55cqw;padding:0 .18em;border-radius:.3em;background:#61199c;color:white;font:800 .85cqw/1.26 Arial;box-shadow:0 0 .22cqw #060415}
 .powerToken:hover{filter:brightness(1.35)}
 .powerGhost{position:fixed!important;pointer-events:none;z-index:15;box-shadow:0 0 24px #ca69ff!important}
 .castSeal{position:absolute;top:1%;left:16%;width:68%;height:auto;margin:0;stroke:#fff5ff;filter:drop-shadow(0 0 5px #cc52ff);animation:chainOrbit 1s linear infinite}
@@ -277,3 +301,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .damagePreview.lethal{border-color:#ffcd6d;background:#360e20f5}
 .damagePreview.lethal b{color:#ffda81;font-size:1.18em}
 .damageSlice{position:absolute;background:repeating-linear-gradient(115deg,#ffbc76 0 4px,#fff2cf 4px 7px);border-radius:1em}
+
+.volumeRow{display:grid;grid-template-columns:6em minmax(80px,1fr) 4em;gap:12px;align-items:center;margin:18px 0;font-weight:bold}
+.volumeRow input[type=range]{width:100%;min-width:0;padding:0;accent-color:#58e9dc;cursor:pointer}
+.volumeRow output{text-align:right;font-variant-numeric:tabular-nums;color:#58e9dc}

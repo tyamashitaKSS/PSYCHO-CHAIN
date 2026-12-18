@@ -13,13 +13,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
  function menu(){
    modal('協力プレイ　／　2〜4人','<article id="partyMenu"><p>ゲスト名とキャラクターを選び、ルームを作成するか招待コードで参加します。</p>'+
-    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16"><select id="partyHero">'+Object.entries(heroes).map(([k,h])=>'<option value="'+k+'">'+h.name+'</option>').join('')+'</select>'+button('create','ルーム作成','primary')+'</nav>'+
+    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16"><select id="partyHero">'+Object.entries(heroes).map(([k,h])=>'<option value="'+k+'">'+h.name+heroBetaLabel(k)+'</option>').join('')+'</select>'+button('create','ルーム作成','primary')+'</nav>'+
     '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12">'+button('join','参加する')+'</nav>'+
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
    el('#guest').value=journal.read('pc.party.name','');
  }
  function lobby(){
+   gameAudio.scene(null);
    const {members,code,i,connected}=state;
    main.innerHTML='<section class="partyLobby"><small>PSYCHO CHAIN　 /　 ONLINE</small><h2>メンバー募集中　'+members.length+' / 4</h2>'+
     '<div>招待コード　<code>'+code+'</code>　'+button('copy','コピー')+'</div><div class="seats">'+
@@ -31,7 +32,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const {room,members,code}=state,p=Run.restore(room.players[j]);
    modal((j+1)+'P　'+members[j].name+' ／ '+p.hero.name,
     '<article>招待コード　'+code+'　照準 '+(p.enemies?.[p.target]?.name||'—')+
-    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　構え '+(p.stance||0)+'　氷弾 '+(p.reserve?.length||0)+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
+    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0)+(p.duet?'　共鳴 '+p.duet.res+'/5　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
     '<p>パワー　'+(powerIcons(p)||'なし')+'</p><p>手札　'+[...p.hand||[],...p.reserve||[]].map(id=>cards[id].name).join(' ／ ')+'</p>'+
     '<nav>'+['よろしく！','攻撃します','待って！','防御します','ありがとう！','準備OK'].map((x,k)=>button('say-'+k,x)).join('')+'</nav>'+
     (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+cards[id].name)).join(''):'')+
@@ -52,13 +53,13 @@ window.addEventListener('DOMContentLoaded',()=>{
      const p=room.players[j].state;
      const [x,y,size]=positions[n],unit=document.createElement('button');
      unit.className='unit hero ally'+(p.hp?'':' down');
-     unit.dataset.seat=j;unit.dataset.party='member-'+j;
+     unit.dataset.seat=j;unit.dataset.hero=p.key;unit.dataset.party='member-'+j;
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       '<div class="sprite" style="'+portrait(p.key)+'"></div>'+
+       '<div class="sprite'+(p.beast?' beast':'')+'" style="'+(p.duet?'background:url(assets/images/kanade-moves.png) 0 0 / 200% 100% no-repeat':portrait(p.key))+'"></div>'+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
+       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+bloodBuffs(p)+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
        (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);
@@ -88,7 +89,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
    if(state.room.votes[j]!=null)return '投票済み';
    const choice=state.room.choices?.[j];
-   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
+   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
  }
  function announce(entry){
    const actor=el(seat(entry.i));
@@ -109,6 +110,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      const selector=seat(entry.i),actor=el(selector);
      if(!actor)return;
      const events=entry.events,player=room.players[entry.i].state;
+     finish=Math.max(finish,combat.attack(actor,player,events));
      const cast=entry.i===i&&capturePower(events);
      const flight=motion&&throwFX.play(events,selector);
      const delay=Math.min(k*70,280);
@@ -195,9 +197,26 @@ window.addEventListener('DOMContentLoaded',()=>{
    const old=game,mine=Run.restore(room.players[i]);
    const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
    const entries=(room.effects||[]).filter(e=>e.id>seen);
-   seen=room.effectId||0;
+   seen=Math.max(seen,room.effectId||0);
    if(old?.phase==='battle'&&old.floor===mine.floor&&entries.length){
-     const duration=replay(entries,mine);
+     const round=entries.filter(e=>e.events.some(ev=>ev[2]==='enemyAction'));
+     const duration=replay(entries.filter(e=>!round.includes(e)),mine);
+     if(round.length&&!motion)combat.quickRound(round.map(e=>({actor:room.players[e.i].state,events:e.events})));
+     if(round.length&&motion){
+       const streams=round.map(e=>({
+         events:e.events,actor:room.players[e.i].state,root:el(seat(e.i)),
+         status:bar.querySelector('[data-party="member-'+e.i+'"] .partyVitals')
+       })).filter(s=>s.root);
+       busy=true;
+       notice('敵の行動中');
+       setTimeout(()=>{busy=false;combat.round(streams,mine,paint)},duration/effectSpeed());
+       return;
+     }
+     if(duration&&mine.phase==='battle'){
+       busy=true;
+       setTimeout(()=>{busy=false;paint();flushEnd()},duration/effectSpeed());
+       return;
+     }
      if(mine.phase!=='battle'&&motion){
        busy=true;
        if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:360,delay:duration,fill:'forwards'});
@@ -210,14 +229,24 @@ window.addEventListener('DOMContentLoaded',()=>{
    game=mine;
    if(old?.phase!==mine.phase)dialog.close();
    document.body.classList.toggle('partyBattle',mine.phase==='battle');
-   render();
+   render(!old&&mine.phase==='battle');
+   if(old?.phase==='event')showEventCard(mine,old.deck.length);
+   if(old?.phase==='map'&&mine.phase==='battle'){
+     combat.opening(room.players.map(({state:actor},j)=>({root:el(seat(j)),actor})));
+   }
    if(mine.phase==='map')voteMarks();
-   if(keep>=0&&mine.phase==='battle'){selected=keep;battle()}
+   if(keep>=0&&mine.phase==='battle'&&!room.done[i]){
+     const card=cards[mine.hand[keep]];
+     if(card.targetMode!=='single'||mine.enemies[old.target]?.hp){
+       if(card.targetMode==='single')mine.target=old.target;
+       selected=keep;battle();
+     }
+   }
    const waiting=!connected.every(Boolean);
    bar.innerHTML=members.map((m,j)=>{
      const p=room.players[j].state;
      const text=status(p,j);
-     return button('member-'+j,'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b>♥ '+p.hp+'　'+text,i===j?'self':'');
+     return button('member-'+j,'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">♥ '+p.hp+'　'+text+'</output>',i===j?'self':'');
    }).join('')+'<output id="partyLog"></output>'+button('pause','中断');
    members.forEach((_,j)=>{
      const b=bar.querySelector('[data-party="member-'+j+'"]');
@@ -231,7 +260,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    notice(waiting?'一時停止 ／ 再接続待ち':mine.phase!=='battle'||signal||last.startsWith((i+1)+'P　')?last||'全員で進路を投票':'');
    if(mine.phase==='battle'&&(waiting||room.done[i]||!mine.hp)){
      for(const b of main.querySelectorAll('.hand button,[data-do=end]'))b.disabled=true;
-     main.querySelector('[data-do=end]').textContent=mine.hp?'味方を待機中':'戦闘不能';
+     main.querySelector('[data-do=end]').textContent=mine.hp?'仲間の行動待ち':'戦闘不能';
    }
  }
  // Only the update topic requests an authoritative snapshot.
@@ -324,12 +353,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  function command(op,arg){
    if(['start','hero'].includes(op)){leave();return true}
-   if(!['visit','choose','skip','upgrade','payRelic','rest','respond','treat','leave','pay','remove','enemy'].includes(op))return false;
+   if(!['gift','visit','choose','skip','upgrade','payRelic','rest','respond','leave','pay','remove','enemy'].includes(op))return false;
    send(op,['visit','upgrade','respond','pay','remove','enemy'].includes(op)?Number(arg):arg);
    dialog.close();return true;
  }
  document.addEventListener('click',e=>{
    const b=e.target.closest('[data-party]');if(!b||busy)return;
+   if(b.disabled)return;
+   gameAudio.play('confirm');
    const [op,arg]=b.dataset.party.split('-');
    if(op==='open')return menu();
    if(op==='pause')return leave();
@@ -354,6 +385,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!player.hp||player.phase!=='battle'||player.floor!==game.floor||player.turn!==game.turn)return null;
    return {player,allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
  }
- window.online={previewParty,formation,titleButton,reset(){},sync(){},get duo(){return !!state?.room},command,leave,send};
+ window.online={previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
  if(el('.title'))title();
 });

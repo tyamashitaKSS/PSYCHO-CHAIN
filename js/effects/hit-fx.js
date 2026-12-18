@@ -10,16 +10,16 @@ const hitFX=(()=>{
    // Recoil only the illustration. Nameplate, intent and targeting stay fixed.
    const d=r.width*(.045+.064*power);
    const rest='translate(0,0) rotate(0deg) skewX(0deg)';
-   const recoil=cut?
+   const recoil=flight.piercing?'translateX('+d+'px)':cut?
      'translate('+d*.6+'px,'+sign*d*.42+'px) rotate('+sign*3+'deg) skewX('+sign*6+'deg)':
      'translate('+d+'px,'+(-d*.35)+'px) rotate(4deg) skewX(-3deg)';
    sprite.animate([
      {transform:rest,offset:0},
-     {transform:recoil,offset:.2,filter:'brightness(1.35) drop-shadow(0 0 5px '+accents[hero]+')'},
+     {transform:recoil,offset:.2,filter:'brightness(1.35) drop-shadow(0 0 5px '+(flight.piercing?'#ff174b':accents[hero])+')'},
      {transform:'translate('+(-d*.18)+'px,0) rotate(-1deg) skewX(0deg)',offset:.62},
      {transform:rest}
    ],{duration:240,delay,easing:'ease-out'});
-   flight.hits.push({i:Number(unit.id.slice(4)),delay,cut,sign,power,color:accents[hero]});
+   flight.hits.push({i:Number(unit.id.slice(4)),delay,cut,sign,power,piercing:flight.piercing,color:flight.piercing?'#ff1343':accents[hero]});
    flight.impact=Math.max(flight.impact,delay);
  }
  function point(c,x,y,w,h,color){
@@ -78,7 +78,13 @@ const hitFX=(()=>{
    c.save();c.translate(target.x,target.y);
    const size=.76+job.power*.34;
    c.scale(size,size);c.globalAlpha=(1-t)**1.35;
-   if(job.cut)slash(c,t,job.sign,job.color);
+   if(job.piercing){
+     c.strokeStyle=job.color;c.lineWidth=3*(1-t);c.shadowColor=job.color;c.shadowBlur=10;
+     c.beginPath();c.ellipse(18*t,0,8+22*t,12+62*Math.sqrt(t),0,0,tau);c.stroke();
+     point(c,-150,0,155+85*t,4,job.color);
+     point(c,-90,0,92+55*t,2,'#fff7ee');
+     for(let k=-4;k<=4;k++)point(c,12+65*t,k*(3+17*t),24+17*Math.cos(k*7),1.7,k%2?job.color:'#ffdddd');
+   }else if(job.cut)slash(c,t,job.sign,job.color);
    else punch(c,t,job.sign,job.color);
    c.restore();
  }

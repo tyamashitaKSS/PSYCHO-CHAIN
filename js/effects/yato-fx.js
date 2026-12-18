@@ -5,9 +5,9 @@ const yatoFX=(()=>{
  const gold='#ffb240',ice='#67e7ff',rose='#ff4975',white='#fffbe5';
  function create(from,to,kind,info,after){
    const windup=kind==='居合'?255:kind==='刀'?105:80;
-   const gap=info.dual?130:0;
+   const gap=info.dual?Math.min(130,300/info.dual):0;
    const hit=Math.max(windup,after+115);
-   return {...info,kind,from,to,hit,gap,end:hit+gap};
+   return {...info,kind,from,to,hit,gap,end:hit+gap*(info.dual||0)};
  }
  function stroke(c,color,width){
    c.strokeStyle=color;c.lineWidth=width;c.stroke();
@@ -115,22 +115,73 @@ const yatoFX=(()=>{
    c.restore();
  }
  function draw(c,job,elapsed){
-   const {kind,from,to,hit,gap,crit,index,stance}=job;
+   const {kind,from,to,hit,gap,index,stance}=job;
    const age=elapsed-hit;
-   if(age< -255||age>gap+300)return;
+   if(age< -255||age>job.end-hit+300)return;
    if(kind==='居合')drawEye(c,from,age);
-   for(let blade=0;blade<=(gap?1:0);blade++){
+   for(let blade=0;blade<=(job.dual||0);blade++){
      const ms=age-blade*gap;
      if(ms< -80||ms>300)continue;
-     const sign=blade?-1:1,color=kind==='体術'?rose:blade?ice:gold;
+     const sign=blade%2?-1:1,color=kind==='体術'?rose:blade?ice:gold;
      c.save();c.translate(to.x,to.y+(index%3-1)*7);
-     if(crit)c.scale(1.1,1.1);
      if(kind==='刀')crescent(c,ms,color,(index%2?-1:1)*sign*.72);
      else if(kind==='体術')blow(c,ms,index);
      else iai(c,ms,color,-sign*.17,stance);
-     sparks(c,ms/295,color,crit?23:13);
+     sparks(c,ms/295,color,13);
      c.restore();
    }
  }
- return {create,draw};
+ // The three 1024 × 512 cells share a horizontal thrust axis. Contact
+ // is measured at the tip of the last cell, not at the actor's centre.
+ const thrustSheet=new Image();
+ thrustSheet.src='assets/images/yato-thrust.png';
+ const thrustHit=370;
+ function thrust(sprite,enemy){
+   const stage=sprite.closest('.battle'),target=stage?.querySelector('#unit'+enemy+' .sprite');
+   if(!target||!thrustSheet.naturalWidth)return 0;
+   document.querySelector('.eyeGuide')?.remove();
+   const base=stage.getBoundingClientRect(),a=sprite.getBoundingClientRect(),b=target.getBoundingClientRect();
+   const x=a.left+a.width/2-base.left,y=a.bottom-base.top;
+   const tipX=b.left+b.width*.5-base.left,tipY=b.top+b.height*.42-base.top;
+   const h=Math.max(a.height*.79,Math.min(a.height*.98,(y-tipY)/.62)),w=h*2;
+   const startX=x-w*.40,startY=y-h*.97;
+   const lastX=tipX-w*.99,lastY=tipY-h*.35;
+   const duration=900;
+   const actor=document.createElement('div');
+   actor.className='yatoThrust';
+   actor.style.width=w+'px';actor.style.height=h+'px';
+   actor.innerHTML='<i></i>';
+   stage.append(actor);
+   const animate=(node,frames)=>{const anim=node.animate(frames,duration);anim.playbackRate=effectSpeed();return anim};
+   // Solo rendering has already cleared the spent point. Keep a target
+   // visible until the tip arrives, without touching the new combat state.
+   if(!target.querySelector('.deathOrb')){
+     const focus=document.createElement('i');
+     focus.className='thrustFocus';
+     target.append(focus);
+     const lock=animate(focus,[{scale:1.4,opacity:.72},{scale:1,opacity:1,offset:thrustHit/duration},
+       {scale:.1,opacity:0,offset:(thrustHit+55)/duration},{opacity:0}]);
+     lock.onfinish=lock.oncancel=()=>focus.remove();
+   }
+   const at=(ms,t,opacity=1,easing='linear')=>({
+     offset:ms/duration,opacity,easing,
+     translate:(startX+(lastX-startX)*t)+'px '+(startY+(lastY-startY)*t)+'px'
+   });
+   const frames=[
+     at(0,0,0),at(55,0,1,'ease-out'),at(225,-.09),at(255,-.09,1,'ease-in'),
+     at(314,.31),at(thrustHit,1,1,'ease-out'),at(410,1.035),at(530,1.02,1,'ease-in'),
+     at(650,.75,1,'ease-out'),at(805,0),at(845,0),at(duration,0,0)
+   ];
+   const dash=animate(actor,frames);
+   animate(actor,[[0,0],[282,1],[340,2],[624,1],[736,0],[900,0]].map(([ms,row])=>({
+     offset:ms/duration,backgroundPosition:'0 '+row*50+'%',easing:'steps(1,end)'
+   })));
+   animate(actor.firstChild,[[0,0,0],[250,.1,.3],[340,.55,1],[thrustHit,1,1],[460,1,0],[900,1,0]].map(([ms,length,opacity])=>({
+     offset:ms/duration,scale:length+' 1',opacity
+   })));
+   animate(sprite,[{opacity:1},{offset:55/duration,opacity:0},{offset:845/duration,opacity:0},{opacity:1}]);
+   dash.onfinish=dash.oncancel=()=>actor.remove();
+   return duration;
+ }
+ return {create,draw,thrust,thrustHit};
 })();

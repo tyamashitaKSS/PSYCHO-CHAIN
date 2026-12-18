@@ -1,0 +1,308 @@
+'use strict';
+const howlStart=400,howlRise=120;
+// Pure translation of committed combat events. Times use the animation clock.
+function soundCues(key,events,flight){
+ const cues=[],once=new Set(),counts=new Map(),last=new Map();
+ const add=(id,time=0,rate=1)=>cues.push({id,time,rate});
+ const unique=(id,time,tag=id,rate=1)=>{
+   if(!once.has(tag)){once.add(tag);add(id,time,rate)}
+ };
+ const has=kind=>events.some(e=>e[2]===kind);
+ const finale=events.find(e=>e[2]==='duetFinal');
+ if(finale){
+   add(finale[1]?'rhapsody':'requiem');
+   return cues;
+ }
+ const duetSounds=new Set(events.filter(e=>e[2]==='sfx').map(e=>e[1]));
+ const accents={answer:32,mark:120,burst:180,soloS:96,soloK:96};
+ const shatter=has('ice')||events.some(e=>e[2]==='sfx'&&e[1]==='shatter');
+ const hasBindTick=events.some(e=>e[2]==='sfx'&&e[1]==='bindTick');
+ const special=has('eclipse')||has('deathPoint');
+ const shots=events.filter(e=>e[2]==='lanceFX');
+ const intensity=Math.min(5,1+Math.max(0,...shots.map(e=>e[1])));
+ const objects=flight?.throws??events.filter(e=>e[2]==='throw').flatMap(e=>[e[1]].flat()).map((id,i)=>({id,time:i*70}));
+ for(const {id,time} of objects)add(['rock','rain'].includes(id)?'rock':'crash',time);
+ const bloodImpacts=new Map();
+ let blade='blade',projectile=false,shotIndex=0;
+ for(const ev of events){
+   const [i,label,kind]=ev,t=flight?.delays?.get(ev);
+   if(kind==='deathPoint')unique('deathPoint',t??0);
+   if(kind==='activate')unique('power',0);
+   if(kind==='duetRelay')unique('relay',85);
+   if(kind==='sfx'){
+     if(label==='resonance'){
+       const level=ev[3];
+       if(level===5)unique('ready',225);
+       else unique('note',210,'note',[1,1,2**(4/12),2**(7/12),2**(11/12)][level]);
+       continue;
+     }
+     if(label==='kanadeHit'||label==='shionHit'){
+       const start=flight?.impact||0;
+       for(let j=0;j<ev[3];j++)unique(label,start+85*j,label+j,1+.035*j);
+       continue;
+     }
+     if(label==='block'&&['guardK','guardS','together'].some(id=>duetSounds.has(id)))continue;
+     if(label==='mark'&&duetSounds.has('burst'))continue;
+     if(Object.hasOwn(accents,label)){unique(label,accents[label]);continue}
+     if(label==='howl'){unique(label,howlStart+howlRise);continue}
+     if(label==='freeze'&&shatter)continue;
+     unique(label,label==='freeze'?Math.max(t??0,last.get(i)??0):t??0);
+   }
+   if(kind==='ice')unique('shatter',t??0);
+   if(kind==='eclipse')add(label==='eclipse'?'eclipse':'finisher',flight?.impact??0);
+   if(kind==='strike')blade=label==='居合'?'iai':'blade';
+   if(kind==='bloodFX'&&i>=0)bloodImpacts.set(i,label);
+   if(kind==='lanceFX'){
+     unique('chain',t??label*60,'wave'+label,1+(intensity-1)*.065);
+     projectile=true;
+   }
+   if(kind==='iceShot'){add('shot',t??shotIndex*80);shotIndex++;projectile=true}
+   if(kind!=='hit'||hasBindTick||i<0||special||objects.length)continue;
+   if(projectile){projectile=false;continue}
+   const n=counts.get(i)||0;
+   counts.set(i,n+1);
+   const at=t??n*65;
+   const bloodImpact=bloodImpacts.get(i);
+   bloodImpacts.delete(i);
+   const blood=bloodImpact==='rake'?'claw':bloodImpact==='thorns'?'thorns':'crash';
+   const id={chain:'punch',blood,ice:'pierce',eye:blade}[key];
+   if(!id||key==='ice'&&shatter)continue;
+   // Area attacks share an impact. Separate successive hits on the same target.
+   const lead=key==='blood'&&id!=='thorns'?60:0;
+   const time=Math.max(at-lead,(last.get(i)??-65)+65);
+   last.set(i,time);
+   unique(id,time,id+time,key==='blood'?1+(n%3-1)*.055:1);
+ }
+ return cues;
+}
+
+const gameAudio=(()=>{
+ const path=name=>'assets/sound/'+name+(name.endsWith('.wav')?'':'.mp3');
+ // [sample, synthesized layer, sample gain]. Replacing a recipe needs no UI changes.
+ const sounds={
+   kanadeHit:['決定ボタンを押す43',null,.89],shionHit:['ナイフで突き刺す2',null,.48],
+   // Both clips run from 0 to 7.5 s with a 400 ms fade-out.
+   requiem:['Asphalt_Horizon-7_5-fade.wav',null,1],
+   rhapsody:['duet-finale7_5-fade.wav',null,.52],
+   ...Object.fromEntries(['note','ready','answer','relay','soloK','soloS','together',
+     'chooseK','chooseS','chooseGuard','chooseStrike','guardK','guardS','mark','burst']
+     .map(id=>[id,['duet-'+id+'.wav']])),
+   start:['決定ボタンを押す19',null,.78],confirm:['決定ボタンを押す33',null,.65],
+   block:[null,'glass'],enemy:['ロボットを殴る1','bass'],punch:['ロボットを殴る1'],
+   rock:['ロボットを殴る2','bass'],crash:['打撃3'],
+   power:['パワーアップ'],howl:['オオカミの遠吠え'],
+   bindTick:['チェーン・鎖01'],chain:['チェーン・鎖04'],claw:['刀で斬る2'],thorns:[null,'slash'],pierce:['弓矢が刺さる','crystal'],
+   create:[null,'grow'],shot:['氷魔法1'],freeze:['氷魔法で凍結',null,.58],
+   shatter:['ガラスが割れる1'],blade:['剣で斬る2'],iai:['剣で斬る3'],
+   deathPoint:['剣で斬る3','piercing'],finisher:['剣で斬る3','heavy'],eclipse:['剣で斬る3','deep']
+ };
+ const tracks=new Map(),buffers=new Map(),voices=new Set(),pending=new Set();
+ let finaleVoice=null;
+ let enabled=false,bgm=40,se=70,current=null,ctx,bus,frame;
+ const audible=()=>enabled&&!document.hidden;
+ const clamp=(v,d)=>Number.isFinite(v)?Math.max(0,Math.min(100,v)):d;
+ function setVolume(track){
+   const value=track.level*bgm/100*(finaleVoice ? .18:1);
+   if(track.gain)track.gain.gain.value=value;
+   else track.audio.volume=value;
+ }
+ function resume(){
+   if(!audible())return;
+   if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+   for(const track of tracks.values()){
+     if((track.level||track===current)&&track.audio.paused&&bgm)track.audio.play().catch(()=>{});
+   }
+ }
+ function connectTrack(track){
+   if(!ctx||track.gain||location.protocol==='file:'||!ctx.createMediaElementSource)return;
+   try{
+     const gain=ctx.createGain();
+     ctx.createMediaElementSource(track.audio).connect(gain).connect(ctx.destination);
+     track.audio.volume=1;track.gain=gain;setVolume(track);
+   }catch{/* Keep native volume control if routing isn't supported. */}
+ }
+ function music(name){
+   if(name&&!tracks.has(name)){
+     const audio=new Audio(path(name));
+     audio.loop=true;
+     tracks.set(name,{audio,level:0});
+     connectTrack(tracks.get(name));
+   }
+   const next=tracks.get(name)||null;
+   if(next===current)return;
+   current=next;
+   cancelAnimationFrame(frame);
+   const start=performance.now();
+   for(const track of tracks.values()){track.from=track.level;setVolume(track)}
+   resume();
+   function fade(now){
+     const p=Math.min(1,Math.max(0,(now-start)/800));
+     for(const track of tracks.values()){
+       track.level=track.from*(1-p)+(track===current?p:0);
+       setVolume(track);
+       if(!track.level&&track!==current){
+         track.audio.pause();
+         if(track===tracks.get(concertoTrack)&&track.audio.currentTime)track.audio.currentTime=0;
+       }
+     }
+     if(p<1)frame=requestAnimationFrame(fade);
+   }
+   frame=requestAnimationFrame(fade);
+ }
+ const concertoTrack='空を切り裂いて';
+ let inBattle=false,concert=false;
+ function scene(g){
+   inBattle=g?.phase==='battle';
+   if(!inBattle)concert=false;
+   if(concert)return;
+   music(!g?'n36':['won','lost'].includes(g.phase)?null:
+     g.phase==='battle'&&g.foe?.kind==='boss'?'n102':'n28');
+ }
+ function stopEffects(){
+   for(const timer of pending)clearTimeout(timer);
+   pending.clear();
+   for(const voice of voices)voice.stop();
+   voices.clear();
+ }
+ function update(){
+   if(bus)bus.gain.value=se/100;
+   if(!audible()||!se)stopEffects();
+   for(const voice of voices)voice.adjust?.();
+   for(const track of tracks.values()){
+     setVolume(track);
+     if(!audible()||!bgm)track.audio.pause();
+   }
+   if(audible())resume();
+   else ctx?.suspend().catch(()=>{});
+ }
+ function load(on){
+   enabled=on;
+   bgm=clamp(journal.read('bgmVolume',40),40);
+   se=clamp(journal.read('seVolume',70),70);
+   update();
+ }
+ function volume(type,v){
+   if(type==='bgm')bgm=clamp(v,40);else se=clamp(v,70);
+   journal.write(type+'Volume',type==='bgm'?bgm:se);
+   update();
+ }
+ function unlock(){
+   if(!enabled)return;
+   if(!ctx&&window.AudioContext){
+     try{
+       ctx=new AudioContext();
+       bus=ctx.createGain();bus.gain.value=se/100;
+       const limiter=ctx.createDynamicsCompressor();
+       limiter.threshold.value=-12;limiter.ratio.value=8;
+       bus.connect(limiter).connect(ctx.destination);
+       if(location.protocol!=='file:'){
+         for(const name of new Set(Object.values(sounds).map(s=>s[0]).filter(Boolean))){
+           fetch(path(name)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
+             .then(b=>buffers.set(name,b)).catch(()=>{});
+         }
+       }
+     }catch{ctx=null}
+   }
+   for(const track of tracks.values())connectTrack(track);
+   resume();
+ }
+ // Render each synthesized transient once.
+ function synth(id){
+   if(buffers.has(id))return buffers.get(id);
+   const sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(sr*.85),sr),data=b.getChannelData(0);
+   function pulse(start,duration,hz,end,level,noise=0){
+     let phase=0,last=0;
+     const offset=Math.floor(sr*start),size=Math.floor(sr*duration);
+     for(let i=0;i<size&&i+offset<data.length;i++){
+       const x=i/size,white=Math.random()*2-1;
+       phase+=2*Math.PI*(hz+(end-hz)*x)/sr;
+       const wave=Math.sin(phase)*(1-noise)+(white-last)*noise;
+       data[offset+i]+=wave*level*Math.min(1,i/60)*Math.exp(-5*x);
+       last=white;
+     }
+   }
+   if(id==='piercing'){
+     pulse(0,.54,132,26,.58);
+     pulse(.03,.14,2250,310,.24,.72);
+     for(let i=1;i<6;i++)pulse(.04*i,.42,1300+i*294,650+i*90,.095/i);
+   }else if(['bass','heavy','deep'].includes(id)){
+     pulse(0,.36,122,34,.54);
+     if(id==='deep')pulse(.08,.74,72,28,.44);
+     if(id==='heavy'||id==='deep')for(let i=1;i<=4;i++)pulse(.09*i,.36,520,170,.2/i,.6);
+   }
+   if(id==='slash'){
+     for(let i=0;i<3;i++)pulse(i*.022,.17,1900-i*320,100,.29,.83);
+     pulse(.04,.24,365,65,.28,.4);
+   }
+   if(['glass','grow','crystal'].includes(id)){
+     const base=id==='glass'?1730:2340;
+     pulse(0,.13,base,base*2,.19,.76);
+     for(let i=0;i<4;i++){
+       const f=base*[1,1.26,1.5,2.03][i];
+       pulse(i*(id==='grow'?.05:.009),id==='crystal'?.12:.32,f*.97,f,.14);
+     }
+   }
+   buffers.set(id,b);return b;
+ }
+ function voice(source,gain,rate,finale=false){
+   if(finale)finaleVoice?.stop();
+   if(voices.size>=12){
+     const first=Array.from(voices).find(v=>v!==finaleVoice);
+     first.stop();
+   }
+   let v;
+   function finish(){
+     if(!voices.delete(v))return;
+     if(v===finaleVoice){
+       finaleVoice=null;
+       tracks.forEach(setVolume);
+     }
+   }
+   if(typeof source==='string'){
+     const audio=new Audio(path(source));
+     v={stop:()=>{audio.pause();finish()},adjust:()=>audio.volume=gain*se/100};
+     v.adjust();if(source==='duet-note.wav')audio.preservesPitch=false;audio.playbackRate=rate;
+     audio.onended=audio.onerror=finish;
+     audio.play().catch(finish);
+   }else{
+     const node=ctx.createBufferSource(),amp=ctx.createGain();
+     node.buffer=source;node.playbackRate.value=rate;amp.gain.value=gain;
+     node.connect(amp).connect(bus);
+     v={stop:()=>{node.stop();finish()}};
+     node.onended=finish;
+     node.start();
+   }
+   voices.add(v);
+   if(finale){finaleVoice=v;tracks.forEach(setVolume)}
+ }
+ function play(id,rate=1){
+   if(!audible()||!se||!sounds[id])return;
+   const finale=id==='requiem'||id==='rhapsody';
+   if(finale&&(concert||tracks.get(concertoTrack)?.level))return;
+   const [sample,layer,gain=.84]=sounds[id];
+   if(sample)voice(buffers.get(sample)||sample,gain,rate,finale);
+   if(layer&&ctx)voice(synth(layer),1,rate);
+ }
+ function schedule(id,time=0,rate=1){
+   if(!audible()||!se)return;
+   if(!time)return play(id,rate);
+   const timer=setTimeout(()=>{pending.delete(timer);play(id,rate)},time/effectSpeed());
+   pending.add(timer);
+ }
+ function action(key,events,flight,offset=0){
+   if(inBattle&&!concert&&events.some(e=>e[2]==='concerto')){
+     finaleVoice?.stop();
+     concert=true;
+     music(concertoTrack);
+     tracks.get(concertoTrack).audio.currentTime=0;
+   }
+   if(!audible()||!se)return;
+   for(const {id,time,rate} of soundCues(key,events,flight))schedule(id,time+offset,rate);
+ }
+ if(typeof document!=='undefined'){
+   for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,true);
+   document.addEventListener('visibilitychange',update);
+ }
+ return {load,scene,play,schedule,action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
+})();
+if(typeof module!=='undefined')module.exports={soundCues};

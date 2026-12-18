@@ -27,7 +27,8 @@ function defineUpgrades(cards){
     chain_過剰出力:['投擲威力＋3。1枚引く','power:3 draw:1'],
     repel:['威力7の鎖槍。1枚引く','lancePower:7 draw:1'],
     reverse:['威力5の鎖槍','lancePower:5'],
-    chain_波動返し:['8ブロック。威力4の鎖槍','block:8 lancePower:4'],
+    chain_波動返し:['11ブロック。威力4の鎖槍','block:11 lancePower:4'],
+    blood_赤い奔流:['血液4消費。敵全体に16＋消費前の血液量ダメージ','pay:4 bloodAll:16'],
     release:['威力10の鎖槍','lancePower:10'],
     perfect:['連射＋3。1枚引く','charge:3 draw:1'],
     chain_磁力反転:['威力5の鎖槍。拘束中は威力＋4','lancePower:5 bindBonus:4'],
@@ -38,14 +39,14 @@ function defineUpgrades(cards){
     claw:['自傷2。17ダメージ','self:2 hit:17'],
     cut:['10ダメージ、傷6、弱体2','hit:10 wound:6 weak:2'],
     skin:['12ブロック。獣化時は16','block:12 beastGuard:4'],
-    thorn:['8ブロック。今ターン茨5','block:8 thorn:5'],
+    thorn:['8ブロック。獣化中は1枚引く','block:8 beastDraw:1'],
     clot:['血液3消費。20ブロック','pay:3 block:20'],
     rage:['自傷2。筋力＋2。以後、自傷2回ごとに筋力＋1','self:2 str:2'],
     burst:['自傷2。エネルギー＋2','self:2 energy:2'],
-    blood_赤拳:['13ダメージ','hit:13'],
-    blood_双爪:['7ダメージを2回','multi:7'],
+    blood_赤拳:['4ダメージを3回','triple:4'],
+    blood_双爪:['7ダメージを2回。獣化中は3回','beastMulti:7'],
     blood_採血:['自傷3。3枚引く','self:3 draw:3'],
-    blood_反撃態勢:['6ブロック。茨3','block:6 thorn:3'],
+    blood_反撃態勢:['6ブロック。筋力＋1','block:6 str:1'],
     blood_追い打ち:['対象の傷の2倍ダメージ','scar:2'],
     blood_赤い盾:['血液2消費。11ブロック','pay:2 block:11'],
     blood_紅の代償:['自傷4。筋力＋3','self:4 str:3'],
@@ -73,25 +74,27 @@ function defineUpgrades(cards){
     ice_零時の鐘:['1枚引く。次のカードを無料にする','draw:1 free:1'],
     ice_早送り:['保留中の氷弾が2段階成長。2枚引く','grow:2 draw:2'],
     ice_永劫回帰:['3枚引く。次ターンエネルギー＋3','draw:3 nextEnergy:3'],
-    slash:['12ダメージ','blade:12'],
+    slash:['12ダメージ。陽＋1','blade:12 yang:1'],
     palm:['ブロック無視11ダメージ。脱力1、弱体1','fist:11 down:1 weak:1'],
-    sheath:['8ブロック。構え＋2','block:8 stance:2'],
+    sheath:['8ブロック。陰＋1','block:8 yin:1'],
     breakdown:['8ダメージ。弱体1','fist:8 weak:1'],
     sweep:['9ダメージ。脱力1','fist:9 down:1'],
     flash:['7ダメージ','blade:7'],
-    see:['次の攻撃は確定会心。2枚ドロー','see:1 draw:2'],
+    see:['予告の死線を復元。2枚ドロー','restoreLine:1 draw:2'],
     eye_縦一文字:['14ダメージ','blade:14'],
     eye_裏拳:['8ダメージ','fist:8'],
-    eye_踏み込み:['構え＋2','stance:2'],
+    eye_踏み込み:['陽＋3','yang:3'],
     eye_残心:['6ブロック。1枚引く','block:6 draw:1'],
-    eye_神速抜刀:['構え＋1後、構えを消費して抜刀','stance:1 iai:1'],
-    eye_気合溜め:['構え＋3。エネルギー＋1','stance:3 energy:1']
+    eye_神速抜刀:['陽＋3後、抜刀（陽3で強化）','yang:3 iai:1'],
+    eye_気合溜め:['陽＋4。エネルギー＋1','yang:4 energy:1']
   };
   for(const c of Object.values(cards)){
     if(!c.owner)continue;
     const id=c.id+'+';
     const enhanced={...c,id,base:c.id,name:c.name+'＋'};
-    if(variants[c.id]){
+    if(c.evolved){
+      enhanced.desc=c.evolved[0];enhanced.actions=parseActions(c.evolved[1]);
+    }else if(variants[c.id]){
       const [desc,ops]=variants[c.id];
       enhanced.desc=desc;
       enhanced.actions=parseActions(ops);
@@ -110,6 +113,47 @@ function defineUpgrades(cards){
   }
 }
 // The active deck contains only basic cards. Generated objects and ice are separate.
+// Shop and incident cards have their own pool, independent of hero and opening gifts.
+function sharedCatalog(cards){
+ for(const plus of [false,true]){
+  const add=(name,type,cost,art,desc,ops='',exile=false,pick=null)=>{
+    const base='shared_'+name,id=base+(plus?'+':'');
+    cards[id]={id,name:name+(plus?'＋':''),type,cost,art,desc,exile,pick,
+      shared:true,cityCard:true,rarity,actions:ops?parseActions(ops):[],
+      ...(plus?{base}:{upgrade:base+'+'})};
+  };
+  const attack='攻撃',skill='スキル',power='パワー',discount=plus?1:0;
+  const n=(normal,enhanced)=>plus?enhanced:normal;
+  let rarity='uncommon';
+  add('衝撃波',attack,1-discount,3,'全体に8ダメージ','all:8');
+  add('破城撃',attack,2-discount,0,'23ダメージ','hit:23');
+  add('弱点分析',attack,1,10,'10ダメージ。弱体'+n(1,2),'hit:10 weak:'+n(1,2));
+  add('詰めの一手',attack,1,9,n(10,14)+'ダメージ。残りエネルギーが0なら追加で7ダメージ','finishHit:'+n(10,14)+' finishBonus:7');
+  add('残響弾',attack,2,22,n(16,22)+'ダメージ。次ターン開始時に同じ敵に12ダメージ','hit:'+n(16,22)+' delayedHit:12');
+  add('緊急障壁',skill,1-discount,1,'14ブロック','block:14',true);
+  add('非常用電源',skill,0,15,'エネルギー＋1。'+n(1,2)+'枚引く','energy:1 draw:'+n(1,2),true);
+  add('妨害工作',skill,1-discount,11,'全体に弱体1、脱力1','weakAll:1 lowerAll:1',true);
+  add('予備弾倉',skill,0,4,'捨て札の攻撃1枚を手札に戻す'+n('','。4ブロック'),n('','block:4'),true,'recoverAttack');
+  add('記憶の栞',skill,1,16,n(9,13)+'ブロック。手札1枚を次のターンまで保留','block:'+n(9,13),false,'retain');
+  add('損切り',skill,1,5,'手札を最大2枚捨て、捨てた枚数＋'+n(2,3)+'枚引く','draw:'+n(2,3),false,'cycle');
+  add('時限装甲',skill,1,12,n(6,10)+'ブロック。次ターン開始時に10ブロック','block:'+n(6,10)+' nextShield:10');
+  add('危機察知',power,1,18,'毎ターン開始時、'+n(4,6)+'ブロック','autoShield:'+n(4,6));
+  add('戦闘学習',power,1-discount,19,'毎ターン最初の攻撃カード使用時に1枚引く','study:1');
+  add('二の矢',power,1,21,'毎ターン2枚目の攻撃カード使用時、全体に'+n(5,7)+'ダメージ','secondShot:'+n(5,7));
+  rarity='rare';
+  add('零距離射撃',attack,2-discount,6,'7ダメージを4回','quadHit:7');
+  add('攻防一体',attack,2-discount,14,'全体に18ダメージ。14ブロック','all:18 block:14');
+  add('連鎖起爆',attack,2,7,n(26,34)+'ダメージ。撃破時、他の敵全体に20ダメージ','hit:'+n(26,34)+' detonate:20',true);
+  add('限界超越',skill,0,23,'エネルギー＋2。'+n(1,2)+'枚引く','energy:2 draw:'+n(1,2),true);
+  add('絶対防衛',skill,2-discount,24,'30ブロック。残りをすべて次ターンに持ち越す','block:30',true);
+  add('最適解',skill,1,27,'山札の1枚を手札に加え、このターンだけコスト0'+n('','。6ブロック'),n('','block:6'),true,'search');
+  add('白紙撤回',skill,0,28,'手札を最大3枚廃棄し、同じ枚数引く'+n('','。4ブロック'),n('','block:4'),true,'purgeHand');
+  add('覚醒',power,2-discount,29,'毎ターン開始時、エネルギー＋1','autoEnergy:1');
+  add('臨界点',power,2,30,'各ターン、カードを3枚使うたび全体に'+n(6,8)+'ダメージ','criticalWave:'+n(6,8));
+  add('保険契約',power,1-discount,31,'致死ダメージ時に1度だけHP1で耐え、20ブロック','insurance:20');
+ }
+}
+
 function expandPools(heroes,cards){
   const lists={
     chain:{
@@ -123,7 +167,7 @@ function expandPools(heroes,cards){
         ['封鎖線',1,11,'全体に拘束2','bindAll:2'],
         ['鎖の繭',1,13,'5ブロック。拘束1。1枚引く','block:5 bind:1 draw:1'],
         ['破片の盾',1,5,'6ブロック。瓦礫1枚を生成','block:6 rock:1'],
-        ['迎撃鎖槍',1,12,'6ブロック。威力3の鎖槍','block:6 lancePower:3',0,'chain_波動返し'],
+        ['迎撃鎖槍',1,12,'8ブロック。威力3の鎖槍','block:8 lancePower:3',0,'chain_波動返し'],
         ['路面剥離',2,3,'14ダメージ。瓦礫3枚','hit:14 rock:3'],
         ['標識乱舞',1,6,'道路標識2枚を生成','road:2'],
         ['牽引',1,4,'自動車1枚を生成。4ブロック','auto:1 block:4'],
@@ -147,7 +191,7 @@ function expandPools(heroes,cards){
       rare:[
         ['鎖槍乱舞',2,10,'全体に威力5の鎖槍','lanceAll:5',0,'chain_事象の地平線'],
         ['巨神の掌',2,4,'20ブロック。自動車2枚を生成','block:20 auto:2'],
-        ['無限鎖界',2,12,'戦闘中、次ターンから連射が2本で開始','volleyBase:2',1,'chain_万象反転'],
+        ['双鎖陣',2,12,'戦闘中、次ターンから初期連射＋1（上限5）','volleyBase:1',1,'chain_万象反転'],
         ['鎖獄崩壊',2,11,'全体に12＋各敵の拘束×3ダメージ','prison:12'],
         ['一斉投擲',2,6,'手札の物体をすべて無料で投擲','launch:1',1],
         ['雷轟列車',3,7,'全体に30ダメージ。瓦礫4枚','all:30 rock:4'],
@@ -158,22 +202,22 @@ function expandPools(heroes,cards){
       basic:['claw','skin','cut','thorn','clot'],
       uncommon:'rage burst roar instinct fury',
       common:[
-        ['赤拳',1,16,'9ダメージ','hit:9'],
-        ['双爪',1,19,'5ダメージを2回','multi:5'],
+        ['連拳',1,16,'3ダメージを3回','triple:3',0,'blood_赤拳'],
+        ['双爪',1,19,'5ダメージを2回。獣化中は3回','beastMulti:5'],
         ['獣の突撃',2,18,'16ダメージ。獣化時は24','beast:16'],
         ['採血',0,28,'自傷3。2枚引く','self:3 draw:2',1],
-        ['血の棘',1,17,'茨4。傷4','thorn:4 wound:4'],
-        ['引き裂き',1,19,'5ダメージ。傷6','hit:5 wound:6'],
+        ['血の刻印',1,17,'4ブロック。傷4','block:4 wound:4',0,'blood_血の棘'],
+        ['引き裂き',1,19,'2ダメージを2回。傷6','multi:2 wound:6'],
         ['血の鞭',1,19,'全体に6ダメージ','all:6'],
-        ['骨鎧',2,17,'17ブロック。茨2','block:17 thorn:2'],
+        ['骨鎧',2,17,'17ブロック。獣化時は25','block:17 beastGuard:8'],
         ['血管強化',1,28,'6ブロック。血液3獲得','block:6 blood:3'],
         ['反動蹴り',1,16,'自傷3。14ダメージ','self:3 hit:14'],
-        ['反撃態勢',0,17,'3ブロック。茨2','block:3 thorn:2',1],
+        ['攻勢の構え',0,17,'3ブロック。筋力＋1','block:3 str:1',1,'blood_反撃態勢'],
         ['血塗れの拳',1,16,'血液3消費。15ダメージ','pay:3 hit:15'],
         ['追い打ち',0,18,'対象の傷の分だけダメージ','scar:1',1],
         ['獣の息吹',1,18,'5ブロック。2枚引く','block:5 draw:2'],
         ['傷の共鳴',1,28,'全体に傷5','wounds:5'],
-        ['血爪の構え',1,19,'自傷2。9ブロック。茨3','self:2 block:9 thorn:3'],
+        ['獣性解放',1,19,'自傷6。8ブロック。獣化','self:6 block:8 transform:1',1,'blood_血爪の構え'],
         ['怒れる獣',1,18,'自傷1。8ダメージ。1枚引く','self:1 hit:8 draw:1'],
         ['赤い盾',0,17,'血液2消費。7ブロック','pay:2 block:7'],
         ['鮮血の牙',1,18,'6ダメージ。血液4獲得','hit:6 blood:4'],
@@ -181,16 +225,16 @@ function expandPools(heroes,cards){
       ],
       uncommonAdd:[
         ['紅の代償',0,28,'自傷4。筋力＋2','self:4 str:2',1],
-        ['結晶装甲',1,17,'血液5消費。18ブロック。茨3','pay:5 block:18 thorn:3'],
+        ['血の覚醒',1,17,'血液5消費。12ブロック。獣化','pay:5 block:12 transform:1',1,'blood_結晶装甲'],
         ['裂傷爆発',1,19,'対象の傷の3倍ダメージ','scar:3'],
         ['生命転換',0,28,'血液6消費。HP5回復','pay:6 heal:5',1],
         ['血の沸騰',1,28,'血液を10獲得。1枚引く','blood:10 draw:1',1],
-        ['野性解放',2,18,'10ダメージを2回。筋力＋1','multi:10 str:1',1],
-        ['報復の檻',2,17,'12ブロック。茨8','block:12 thorn:8'],
+        ['野性解放',2,18,'筋力＋1。10ダメージを2回','str:1 multi:10',1],
+        ['傷の檻',2,17,'12ブロック。敵全体に各自の傷×1ダメージ','block:12 scarAll:1',0,'blood_報復の檻'],
         ['血染めの月',2,28,'全体に10ダメージ。傷8','all:10 wounds:8'],
         ['反射神経',1,18,'6ブロック。次ターンに半分持越','block:6 carry:1'],
-        ['狩人の刻印',1,19,'傷9。血液6獲得','wound:9 blood:6',1],
-        ['赤い奔流',2,16,'血液4消費。全体に18ダメージ','pay:4 all:18'],
+        ['狩人の刻印',1,19,'傷9。血液6獲得。獣化中は付与後の傷×1ダメージ','wound:9 blood:6 beastScar:1',1],
+        ['赤い奔流',2,16,'血液4消費。敵全体に12＋消費前の血液量ダメージ','pay:4 bloodAll:12'],
         ['血の槍',1,19,'6＋現在の血液ダメージ','bloodHit:6'],
         ['剛腕',1,16,'自傷2。ブロック＋6ダメージ','self:2 slam:6']
       ],
@@ -199,7 +243,7 @@ function expandPools(heroes,cards){
         ['不滅の心臓',1,28,'HP10回復。血液10獲得','heal:10 blood:10',1],
         ['紅蓮再誕',2,28,'全体に18ダメージ。HP8回復','all:18 heal:8',1],
         ['大地穿ち',2,16,'自傷4。14ダメージを2回','self:4 multi:14'],
-        ['茨の王城',2,17,'20ブロック。茨10。半分持越','block:20 thorn:10 carry:1',1],
+        ['完全獣化',2,17,'18ブロック。獣化。筋力＋2','block:18 transform:1 str:2',1,'blood_茨の王城'],
         ['血界開放',2,19,'全体に傷10。各敵の傷×2ダメージ','wounds:10 scarAll:2',1],
         ['獣王乱舞',3,18,'自傷5。8ダメージを5回','self:5 five:8',1]
       ]
@@ -256,52 +300,53 @@ function expandPools(heroes,cards){
       ]
     },
     eye:{
-      move:['dodge','slash'],
+      basic:['slash','sheath','palm','drawblade','riposte'],
       uncommon:'vital dual dance see tempest',
       common:[
+        ['精神統一',1,30,'陰＋2、陽＋2','yin:2 yang:2',0,'meditate'],
         ['縦一文字',1,25,'10ダメージ','blade:10'],
         ['裏拳',0,26,'4ダメージ','fist:4',1],
-        ['踏み込み',0,30,'構え＋1','stance:1',1],
+        ['踏み込み',0,30,'陽＋2','yang:2',1],
         ['息吹',1,24,'6ブロック。1枚引く','block:6 draw:1'],
         ['下段払い',1,25,'6ダメージ。4ブロック','blade:6 block:4'],
         ['虎爪',1,26,'6ダメージ。弱体1','fist:6 weak:1'],
         ['気配断ち',1,24,'8ブロック。脱力1','block:8 down:1'],
         ['霞斬り',1,27,'5ダメージを2回','pair:5'],
-        ['斬り上げ',2,25,'17ダメージ。構え＋1','blade:17 stance:1'],
-        ['肩打ち',1,26,'5ダメージ。構え＋1','fist:5 stance:1'],
-        ['心眼',1,24,'次は確定会心。5ブロック','see:1 block:5'],
-        ['受け流し',2,30,'17ブロック','block:17'],
+        ['斬り上げ',2,25,'17ダメージ。陽＋2','blade:17 yang:2'],
+        ['肩打ち',1,26,'5ダメージ。陽＋2','fist:5 yang:2'],
+        ['心眼',1,24,'5ブロック。1枚引く','block:5 draw:1'],
+        ['受け流し',2,30,'14ブロック。陰＋2','block:14 yin:2'],
         ['月影',1,25,'6ダメージ。1枚引く','blade:6 draw:1'],
-        ['残心',0,30,'3ブロック。1枚引く','block:3 draw:1',1],
+        ['残心',0,30,'4ブロック。1枚引く','block:4 draw:1',1],
         ['金剛掌',2,26,'15ダメージ。弱体1','fist:15 weak:1'],
         ['鞘打ち',1,30,'6ダメージ。脱力1','fist:6 down:1'],
         ['横薙ぎ',1,27,'全体に6ダメージ','sweepBlade:6'],
-        ['堅守',2,30,'15ブロック。構え＋1','block:15 stance:1'],
-        ['流転',1,24,'構え＋1。2枚引く','stance:1 draw:2']
+        ['堅守',2,30,'15ブロック。陰＋2','block:15 yin:2'],
+        ['流転',1,24,'少ない構え＋2（同値は陰）。2枚引く','balance:2 draw:2']
       ],
       uncommonAdd:[
         ['鳳凰脚',2,26,'全体に11ダメージ。脱力1','sweepFist:11 lowerAll:1'],
-        ['神速抜刀',0,30,'構えを消費して抜刀','iai:1',1],
-        ['燕返し',1,25,'6ブロック。次の被攻撃時に抜刀反撃','block:6 counter:1',1],
-        ['明鏡止水',2,24,'構え＋3。8ブロック','stance:3 block:8'],
-        ['先の先',1,24,'次は確定会心。構え＋1。1枚引く','see:1 stance:1 draw:1'],
+        ['神速抜刀',0,30,'抜刀（陽3で強化）','iai:1',1],
+        ['燕返し',1,25,'6ブロック。陰＋3。次の被攻撃時に抜刀反撃','block:6 yin:3 counter:1',1],
+        ['明鏡止水',2,24,'陰＋3。8ブロック','yin:3 block:8'],
+        ['先の先',1,24,'陽＋3。1枚引く','yang:3 draw:1'],
         ['影分身',1,25,'12ブロック','block:12',1],
         ['剣の雨',2,27,'全体に10ダメージ。弱体1','sweepBlade:10 weakAll:1'],
         ['二段突き',2,25,'9ダメージを2回','pair:9'],
         ['秘孔',1,26,'弱体1。脱力1','weak:1 down:1'],
         ['双月',1,27,'今ターン刀と居合の各ヒットで3ブロック','dance:3'],
-        ['気合溜め',0,30,'構え＋2。エネルギー＋1','stance:2 energy:1',1],
+        ['気合溜め',0,30,'陽＋3。エネルギー＋1','yang:3 energy:1',1],
         ['死角突き',1,26,'弱体中なら威力が倍。基本8ダメージ','ambush:8'],
-        ['霧隠れ',1,24,'6ブロック。次は確定会心','block:6 see:1']
+        ['霧隠れ',1,24,'6ブロック','block:6']
       ],
       rare:[
         ['白虎連牙',2,26,'ブロック無視で6ダメージを4回','tiger:6'],
-        ['剣聖の境地',2,30,'構えを最大にし、次は確定会心。12ブロック','stance:4 see:1 block:12',1],
-        ['天眼開放',1,24,'今ターン全攻撃が会心。2枚引く','allCrit:1 draw:2',1],
+        ['剣聖の境地',2,30,'陰＋4、陽＋4。12ブロック','yin:4 yang:4 block:12',1],
+        ['天眼開放',1,24,'今ターン、属性を問わず死線を切断。2枚引く','openEye:1 draw:2',1],
         ['朧月夜',2,25,'全体に16ダメージ。12ブロック','sweepBlade:16 block:12'],
         ['金龍双牙',3,27,'16ダメージを2回。弱体1','pair:16 weak:1'],
         ['百花繚乱',2,27,'4ダメージを5回。各ヒットで2ブロック','petals:4',1],
-        ['落葉帰根',2,30,'構え＋2。10ブロック。次の被攻撃時に大居合','stance:2 block:10 void:1',1]
+        ['落葉帰根',2,30,'陰＋4。10ブロック。次の被攻撃時に大居合','yin:4 block:10 void:1',1]
       ]
     }
   };
@@ -318,7 +363,7 @@ function expandPools(heroes,cards){
         const names=actions.map(a=>a[0]);
         const has=words=>words.split(' ').some(w=>names.includes(w));
         const type=has('blade pair sweepBlade petals')?'刀':has('fist sweepFist tiger ambush')?'体術':
-          has('iai counter void')?'居合':has('lancePower lanceAll hit all multi beast spent rain bloodHit slam boundAll prison scar scarAll five heldHit heldSmash frostHit launch')?'攻撃':'スキル';
+          has('iai counter void')?'居合':has('lancePower lanceAll hit all multi triple beastMulti beast spent rain bloodHit bloodAll slam boundAll prison scar scarAll five heldHit heldSmash frostHit launch')?'攻撃':'スキル';
         cards[id]={id,name,cost,art,desc,actions,type,exile:!!exile};
         ids.push(id);
       }
@@ -342,9 +387,170 @@ function expandPools(heroes,cards){
     armor:'lancePower:10', perfect:'charge:2 draw:1', beam:'lancePower:6 volleyScale:2'
   }))cards[id].actions=parseActions(ops);
   cards.barricade.needsObject=cards.chain_念動解体.needsObject=true;
+  // Each row links the normal and upgraded text to the same illustration.
+  const disciplines=[
+    ['月影の守り',0,'陰2以上。9ブロック','needYin:2 block:9'],
+    ['静寂の構え',1,'陰3以上。16ブロック。1枚引く','needYin:3 block:16 draw:1'],
+    ['玄武陣',1,'陰5以上。25ブロック。半分を持ち越す','needYin:5 block:25 carry:1'],
+    ['日輪斬',0,'陽2以上。12ダメージ','needYang:2 blade:12'],
+    ['烈陽一閃',1,'陽3以上。22ダメージ','needYang:3 blade:22'],
+    ['天照',2,'陽6以上。全体に32ダメージ','needYang:6 sweepBlade:32'],
+    ['影縫い・月蝕',1,'陰2以上。10ダメージ。脱力1、弱体1','needYin:2 blade:10 down:1 weak:1'],
+    ['宵闇の刃',1,'陰3以上。ブロック無視18ダメージ','needYin:3 pierceBlade:18'],
+    ['黒龍穿',2,'陰5以上。20＋ブロック分のダメージ','needYin:5 guardBlade:20'],
+    ['陽炎',0,'陽2以上。8ブロック','needYang:2 block:8'],
+    ['日輪の盾',1,'陽3以上。14ブロック。陰＋3','needYang:3 block:14 yin:3'],
+    ['白龍纏',1,'陽5以上。20ブロック','needYang:5 block:20'],
+    ['陰陽転換',0,'陰と陽を入れ替える','swap:1'],
+    ['月下流水',1,'陰1消費。陽＋3。1枚引く','spendYin:1 yang:3 draw:1'],
+    ['日月交代',1,'陽1消費。陰＋3。6ブロック','spendYang:1 yin:3 block:6'],
+    ['天地調和',2,'陰＋4、陽＋4。8ブロック','yin:4 yang:4 block:8']
+  ];
+  const eye=heroes.eye;
+  disciplines.forEach(([name,cost,desc,ops],seal)=>{
+    const id='eye_'+name,actions=parseActions(ops);
+    const rarity=seal<12?['common','uncommon','rare'][seal%3]:['uncommon','common','common','rare'][seal-12];
+    const type=desc.includes('ダメージ')?'刀':'スキル';
+    const tier=eye.tiers[rarity];
+    const evolved=seal===12?[desc+'。1枚引く',ops+' draw:1']:
+      seal===13||seal===14?[desc.replace('＋3','＋4'),ops.replace(':3',':4')]:
+      [desc.replace(/(\d+)(?=ブロック|ダメージ|＋ブロック)/,v=>Math.round(v*1.3)),ops.replace(/(block|\w*[Bb]lade):(\d+)/,(_,key,n)=>key+':'+Math.round(n*1.3))];
+    cards[id]={id,name,cost,desc,actions,seal,art:0,owner:'eye',type,rarity,artIndex:tier.length,exile:seal===12||seal===15,evolved};
+    tier.push(id);eye.pool.push(id);
+  });
+  // Keep the original atlas indices stable, including the ten rare illustrations.
+  const additions=[
+    ['瞬撃鎖槍',0,'common','威力2の鎖槍。1枚引く','lancePower:2 draw:1',[4,1],true],
+    ['守勢鎖槍',1,'common','8ブロック。威力2の鎖槍','block:8 lancePower:2',[11,3]],
+    ['追撃鎖槍',0,'common','威力2の鎖槍。拘束1','lancePower:2 bind:1',[4,1],true],
+    ['鎖槍展開',1,'uncommon','速射鎖槍を2枚生成','forge:2',[3],true],
+    ['鉄壁鎖槍',2,'uncommon','14ブロック。威力5の鎖槍','block:14 lancePower:5',[18,7]],
+    ['連鎖起動',1,'uncommon','連射＋1。威力3の鎖槍。1枚引く','charge:1 lancePower:3 draw:1',[1,5,1]],
+    ['無限鎖界',2,'rare','毎ターン開始時、速射鎖槍を1枚生成','autoLance:1',[2]],
+    ['鎖槍豪雨',2,'rare','全体に威力3の鎖槍を連射の2倍発射','lanceAll:3 volleyScale:2',[5,2],true],
+    ['時間逆行',0,'common','手札1枚を山札の上に戻す','',[4],false,'hand'],
+    ['氷鏡の盾',1,'common','13ブロック。手札1枚を山札の上に戻す','block:13',[17],false,'hand'],
+    ['逆行斬',1,'common','13ダメージ。手札1枚を山札の上に戻す','hit:13',[17],false,'hand'],
+    ['記憶の凍結',1,'uncommon','8ブロック。捨て札1枚を山札の上に戻す','block:8',[11],false,'discard'],
+    ['過去への一撃',1,'uncommon','10ダメージ。捨て札1枚を山札の上に戻す','hit:10',[14],false,'discard'],
+    ['氷晶再構築',0,'uncommon','捨て札1枚を山札の上に戻す','',[5],true,'discard'],
+    ['時空障壁',2,'uncommon','24ブロック。手札1枚を山札の上に戻す','block:24',[30],false,'hand'],
+    ['絶対零時',1,'rare','全体に12ダメージ、凍結2。捨て札1枚を山札の上に戻す','all:12 freezeAll:2',[16,2],false,'discard']
+  ];
+  additions.forEach(([name,cost,rarity,desc,ops,values,exile=false,returnFrom],atlas)=>{
+    const owner=returnFrom?'ice':'chain',h=heroes[owner],id=owner+'_'+name;
+    const actions=ops?parseActions(ops):[];
+    const type=actions.some(([op])=>['hit','all','lanceAll','lancePower'].includes(op))?'攻撃':'スキル';
+    let i=0;
+    const evolved=ops?[desc.replace(/\d+/g,n=>values[i++]??n),
+      actions.map(([op],j)=>op+':'+values[j]).join(' ')]:[values[0]+'ブロック。'+desc,'block:'+values[0]];
+    cards[id]={id,name,cost,owner,type,rarity,art:0,atlas,desc,actions,exile,returnFrom,evolved,artIndex:h.tiers[rarity].length};
+    h.tiers[rarity].push(id);h.pool.push(id);
+  });
+  // Starter slots are independent of reward rarity and illustration indices.
+  function addCard(owner,id,name,cost,rarity,type,desc,ops,panel,extra={}){
+    const h=heroes[owner],tier=h.tiers[rarity];
+    cards[id]={id,name,cost,owner,rarity,type,desc,actions:parseActions(ops),art:0,panel,artIndex:tier.length,...extra};
+    tier.push(id);
+    if(rarity!=='basic')h.pool.push(id);
+  }
+  addCard('blood','blood_strike','打撃',1,'basic','攻撃','6ダメージ。獣化時は10','hit:6',3,{evolved:['9ダメージ。獣化時は13','hit:9']});
+  addCard('ice','ice_shatterDraw','氷晶解放',1,'uncommon','スキル','保留中の氷弾を1枚破壊し、Lv分引く','breakIce:1',4,{returnFrom:'reserve'});
+  addCard('ice','ice_timeFlow','時流奔放',2,'uncommon','スキル','3枚引く','draw:3',5,{timeStop:true,evolved:['4枚引く','draw:4']});
+  for(const [key,attack,guard,first,second] of [
+    ['chain','hit','guard','car','barricade'],['blood','blood_strike','skin','claw','clot'],
+    ['ice','frost','icewall','lance','grow'],['eye','slash','sheath','palm','drawblade']
+  ]){
+    const h=heroes[key],n=key==='ice'?3:4;
+    h.initial=[...Array(n).fill(attack),...Array(8-n).fill(guard),first,second];
+    h.opening=[attack,attack,guard,first,second];
+    for(const id of [...h.tiers.basic]){
+      if(h.initial.includes(id))continue;
+      h.tiers.basic.splice(h.tiers.basic.indexOf(id),1);
+      const rarity=id==='riposte'?'uncommon':'common';
+      Object.assign(cards[id],{rarity,artIndex:h.tiers[rarity].length});
+      h.tiers[rarity].push(id);h.pool.push(id);
+    }
+  }
+  addCard('ice','ice_極低温','極低温',1,'common','スキル','保留中の氷弾が2段階成長。6ブロック','grow:2 block:6',null,
+    {evolved:['保留中の氷弾が3段階成長。8ブロック','grow:3 block:8']});
+  // Keep legacy IDs and art indices intact for saved games and generated cards.
+  const rewards={
+    chain:{
+      common:'sign pole box iron tight repel reverse wall release unlock chain_散弾念波 chain_封鎖線 chain_鎖の繭 chain_波動返し chain_路面剥離'.split(' '),
+      uncommon:'big lift power jail double echo armor perfect chain_共振破砕 chain_過剰出力 chain_瓦礫の雨 chain_念動解体 chain_磁力反転 chain_電磁網 chain_連鎖起動'.split(' '),
+      rare:'recycle spread beam chain_巨神の掌 chain_万象反転 chain_鎖獄崩壊 chain_一斉投擲 chain_念動王冠 chain_無限鎖界 chain_鎖槍豪雨'.split(' ')
+    },
+    blood:{
+      common:'bite rash blood_赤拳 blood_双爪 blood_血の棘 blood_引き裂き blood_骨鎧 blood_反撃態勢 blood_追い打ち blood_獣の息吹 blood_傷の共鳴 blood_血爪の構え blood_赤い盾 blood_穿孔 thorn'.split(' '),
+      uncommon:'rage burst roar instinct fury blood_紅の代償 blood_結晶装甲 blood_裂傷爆発 blood_生命転換 blood_血の沸騰 blood_野性解放 blood_報復の檻 blood_反射神経 blood_狩人の刻印 blood_赤い奔流'.split(' '),
+      rare:'bloodarm ram venom blood_月蝕の獣 blood_不滅の心臓 blood_紅蓮再誕 blood_大地穿ち blood_茨の王城 blood_血界開放 blood_獣王乱舞'.split(' ')
+    },
+    ice:{
+      common:'ice_極低温 future sleet winter pierce snow ice_氷晶採取 ice_針の雨 ice_秒針 ice_底冷え ice_寒波 ice_霜柱 ice_反転時計 ice_時の重み ice_氷鏡の盾'.split(' '),
+      uncommon:'merge compress repeat shatter ice_凍土形成 ice_白夜 ice_氷牢 ice_加速結晶 ice_蒼月の槍 ice_時差 ice_早送り ice_時間断裂 ice_氷河落とし ice_氷晶再構築 ice_shatterDraw'.split(' '),
+      rare:'blizzard leap ice_永久凍土 ice_氷竜咆哮 haste ice_永劫回帰 ice_時間跳躍 ice_零時の鐘 ice_氷蝶乱舞 ice_絶対零時'.split(' ')
+    },
+    eye:{
+      common:'dodge flash meditate eye_踏み込み eye_斬り上げ eye_肩打ち eye_残心 eye_堅守 eye_流転 eye_月影の守り eye_日輪斬 eye_影縫い・月蝕 eye_陽炎 eye_月下流水 eye_日月交代'.split(' '),
+      uncommon:'vital dual see eye_鳳凰脚 eye_神速抜刀 eye_燕返し eye_明鏡止水 eye_秘孔 eye_双月 eye_気合溜め eye_霧隠れ eye_烈陽一閃 eye_宵闇の刃 eye_日輪の盾 eye_陰陽転換'.split(' '),
+      rare:'eye_白虎連牙 eye_剣聖の境地 eye_天眼開放 eye_朧月夜 eye_百花繚乱 eye_落葉帰根 eye_玄武陣 eye_天照 eye_黒龍穿 eye_天地調和'.split(' ')
+    }
+  };
+  cards.grow.rarity='basic';
+  for(const [key,tiers] of Object.entries(rewards)){
+    const h=heroes[key];
+    h.tiers={basic:[...new Set(h.initial)],...tiers};
+    h.pool=[...tiers.common,...tiers.uncommon,...tiers.rare];
+    h.rares=tiers.rare;
+  }
   defineUpgrades(cards);
+  cards['eye_残心+'].exile=false;
+  for(const plus of [false,true]){
+    const value=(a,b)=>plus?b:a;
+    function revise(id,cost,desc,ops){
+      Object.assign(cards[id+(plus?'+':'')],{cost,desc,actions:parseActions(ops)});
+    }
+    const cheap=value(1,0);
+    revise('dodge',cheap,'8ブロック。自由死線＋1','block:8 expose:1');
+    revise('shadow',cheap,'5ブロック。弱体1。予告の死線を自由死線に変換','block:5 weak:1 convertLine:1');
+    revise('flash',0,value(4,7)+'ダメージ。属性を問わず死線を切断','blade:'+value(4,7));
+    revise('eye_月影',1,value(6,9)+'ダメージ。攻撃後、予告の死線を復元','blade:'+value(6,9)+' restoreLine:1');
+    revise('see',0,'予告の死線を復元。'+value(1,2)+'枚引く','restoreLine:1 draw:'+value(1,2));
+    revise('eye_秘孔',1,'弱体1。脱力1。切断数＋'+value(1,2),'weak:1 down:1 cuts:'+value(1,2));
+    revise('eye_死角突き',1,'8＋切断数×'+value(3,5)+'ダメージ','ambush:8 cutScale:'+value(3,5));
+    revise('eye_霧隠れ',cheap,'6ブロック。敵全体に自由死線＋1','block:6 exposeAll:1');
+    revise('eye_天眼開放',cheap,'今ターン、属性を問わず死線を切断。2枚引く','openEye:1 draw:2');
+    revise('eye_朧月夜',value(2,1),'全体に16ダメージ。12ブロック。全員の予告の死線を復元','sweepBlade:16 block:12 restoreAll:1');
+  }
+  // Apply once per card played, independently of reserve capacity and attack replays.
+  for(const [id,n] of Object.entries({spawn:6,lance:5,sleet:3,ice_冬至:4,ice_蒼月の槍:8})){
+    for(const c of [cards[id],cards[id+'+']]){
+      c.bonusBlock=n;
+      c.desc+='。'+n+'ブロック';
+    }
+  }
+  for(const id of ['ice_氷晶採取','ice_吹雪の欠片','ice_加速結晶']){
+    for(const c of [cards[id],cards[id+'+']])c.bonusDraw=1;
+  }
+  cards.deathPoint={id:'deathPoint',name:'死点穿ち',ultimate:true,owner:'eye',rarity:'rare',
+    cost:0,type:'攻撃',art:8,desc:'切断3本以上の敵にブロック無視の固定ダメージ。対象の切断数を0にする。保留・消滅',actions:parseActions('deathPoint:1')};
+  for(const [name,normal,plus] of [['冷却',2,2],['秒針',2,2],['雪隠れ',2,3],['時の楔',2,3],
+    ['反転時計',3,3],['時間圧縮',3,3],['白夜',2,2],['時間断裂',2,2],['早送り',3,3]]){
+    const id=name==='時間圧縮'?'compress':'ice_'+name;
+    for(const [c,count] of [[cards[id],normal],[cards[id+'+'],plus]]){
+      c.actions=c.actions.map(([op,n])=>[op,op==='draw'?count:n]);
+      c.desc=c.desc.replace(/\d+枚引く/,count+'枚引く');
+    }
+  }
+  for(const [id,name,panel,desc,ops] of [
+    ['moonGuard','玄月・黒龍護身',0,'全体に25ダメージ。30ブロック。陰を0にする','moonGuard:25 block:30'],
+    ['sunStrike','烈日・白龍一閃',1,'ブロック無視40×2。陽を0にする','sunStrike:40'],
+    ['eclipse','天地開闢',2,'全体にブロック無視50×3。40ブロック','eclipse:50 block:40']
+  ])cards[id]={id,name,panel,ultimate:true,owner:'eye',rarity:'rare',cost:0,type:'攻撃',art:0,
+    desc:desc+'。保留・消滅',actions:parseActions(ops)};
   // Use the same category and attribute on both variants without changing upgrade costs.
-  const powers=new Set(['power','echo','chain_過剰出力','chain_万象反転','chain_念動王冠',
+  const powers=new Set(['chain_無限鎖界','power','echo','chain_過剰出力','chain_万象反転','chain_念動王冠',
     'rage','roar','instinct','blood_紅の代償','blood_月蝕の獣','blizzard','dual']);
   for(const c of Object.values(cards)){
     const id=c.base||c.id;
@@ -358,5 +564,6 @@ function expandPools(heroes,cards){
       c.type=['riposte','eye_燕返し','eye_落葉帰根'].includes(id)?'スキル':'攻撃';
     }
   }
+  sharedCatalog(cards);
 }
 if(typeof module!=='undefined')module.exports=expandPools;

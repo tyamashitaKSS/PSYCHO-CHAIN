@@ -26,21 +26,53 @@
    document.body.append(layer);
    Object.assign(d,{layer,ghost,origin:center(d.source),path:layer.querySelector('svg'),
      hint:layer.querySelector('.castHint'),unit:main.clientWidth/1280});
+   d.zone=main.querySelector(d.mode==='discard'?'[data-do=draw]':d.mode==='area'?'.enemies':'.rack');
+   d.layer.classList.toggle('upward',d.mode==='material'||d.mode==='self');
+   if(d.mode!=='single'){d.path.remove();d.zone.classList.add('dropZone')}
    d.source.classList.add('castSource');
    document.body.classList.add('aiming');
+   if(d.id==='deathPoint')main.classList.add('pointAim');
+   d.checkCut=game.key==='eye'&&d.card.type==='攻撃'&&!d.card.ultimate;
+   if(d.checkCut)preview(d);
  }
  function clearPreview(d){
+   main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
+   seals.preview(null);
+   seals.previewCuts(null);
    d.layer.querySelectorAll('.damagePreview,.damageSlice').forEach(node=>node.remove());
  }
  function preview(d){
    clearPreview(d);
-   if(!d.target||d.wall)return;
+   d.bonus='';d.cutPreview=false;
+   if(d.checkCut)main.classList.remove('lineAim');
+   if((!d.checkCut&&!d.target)||d.mode==='material')return;
    const party=window.online?.duo&&online.previewParty?online.previewParty():{player:game};
    if(!party)return;
    const {player,allies}=party;
-   const target=Number(d.target.id.slice(4));
-   if((d.held?player.reserve:player.hand)[d.index]!==d.id)return;
-   for(const result of player.previewDamage(d.index,target,d.held,allies)){
+   if(!d.target){
+     const canCut=player[d.pile][d.index]===d.id&&player.enemies.some(e=>e.hp&&
+       player.previewPlay(d.index,e.i)?.events.some(ev=>ev[2]==='cut'));
+     main.classList.toggle('lineAim',canCut);
+     return;
+   }
+   const target=d.mode==="single"?Number(d.target.id.slice(4)):player.target;
+   if(player[d.pile][d.index]!==d.id)return;
+   const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
+   const sim=player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
+   seals.preview(sim);
+   if(sim&&player.key==='eye'){
+     seals.previewCuts(sim);
+     d.cutPreview=!!main.querySelector('.eyeStatus em:not(:empty)');
+   }
+   if(sim&&d.id==='deathPoint')d.bonus='　威力 '+player.pointDamage(player.enemies[target]);
+   if(d.checkCut&&sim?.events.some(ev=>ev[2]==='cut'))main.classList.add('lineAim');
+   if(sim&&player.key==='eye')for(const [i,line,kind] of sim.events){
+     if(kind==='cut')main.querySelector('#unit'+i+' .sight .'+line)?.classList.add('willCut');
+   }
+   if(d.returning==='reserve'&&sim)d.bonus='　'+(sim.hand.length-player.hand.length+1)+'枚ドロー';
+   if(sim?.block>player.block)d.bonus+='　防御 ＋'+(sim.block-player.block);
+   if(d.mode==='self'||d.mode==='discard')return;
+   for(const result of player.previewDamage(d.index,target,d.held,allies,sim)){
      const unit=document.getElementById('unit'+result.i);
      if(!unit)continue;
      const plate=unit.querySelector('.plate').getBoundingClientRect();
@@ -52,7 +84,8 @@
      const details=[];
      if(result.hits>1)details.push(result.hits+'ヒット');
      if(result.block)details.push('ブロック −'+result.block);
-     if(result.after)details.push('敵行動後 −'+result.after);
+     if(result.hp&&result.wound)details.push('傷 '+result.wound);
+     if(result.after)details.push('行動前に拘束 −'+result.after+(result.hp-result.after<=result.wound?'（撃破）':''));
      badge.innerHTML='<strong>HP −'+result.damage+'</strong>'+
        (result.hp?'<b>残り '+result.hp+'</b>':'<b>撃破</b>')+
        (details.length?'<small>'+details.join(' ／<wbr> ')+'</small>':'');
@@ -69,7 +102,18 @@
  document.addEventListener('party-update',()=>{if(drag?.layer)preview(drag)});
  function move(d,ev){
    const x=ev.clientX,y=ev.clientY;
-   const target=document.elementFromPoint(x,y)?.closest('.battle .foe');
+   const single=d.mode==='single',area=d.mode==='area';
+   const r=d.zone.getBoundingClientRect();
+   const inside=x>=r.left&&x<=r.right;
+   let target=single?document.elementFromPoint(x,y)?.closest('.battle .foe'):
+     (area||d.mode==='discard')?(inside&&y>=r.top&&y<=r.bottom?d.zone:null):
+     (inside&&y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null);
+   if(d.id==='deathPoint'){
+     const damage=target?game.pointDamage(game.enemies[Number(target.id.slice(4))]):null;
+     seals.showPower(d.ghost,damage);
+     seals.showPower(d.source,damage);
+     if(!damage)target=null;
+   }
    if(d.target!==target){
      d.target?.classList.remove('castTarget');
      d.target=target;
@@ -77,22 +121,31 @@
      preview(d);
    }
    const {origin:o,unit:u}=d;
-   const end=target?center(target.querySelector('.sprite')):{x,y};
+   const end=single&&target?center(target.querySelector(d.id==='deathPoint'?'.deathOrb':'.sprite')):{x,y};
    const dx=x-o.x,dy=y-o.y;
-   const cx=o.x+dx*.43,cy=o.y+dy*.4;
-   d.ghost.style.transform=position(cx,cy,Math.max(-15,Math.min(15,dx/32)),.91);
-   const mx=(cx+end.x)/2+(dx<0?-1:1)*Math.min(65*u,Math.abs(dy)*.23);
-   const my=(cy+end.y)/2-Math.min(125*u,Math.abs(dx)*.28+45*u);
-   const angle=Math.atan2(end.y-my,end.x-mx);
-   const tx=end.x-Math.cos(angle)*18*u,ty=end.y-Math.sin(angle)*18*u;
+   const piercing=d.id==='deathPoint'&&target;
+   // Keep the arrow and the floating card clear of the cut counters below the HP bars.
+   const cx=o.x+dx*.43;
+   const cy=d.cutPreview?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
+   d.ghost.style.transform=position(cx,cy,Math.max(-15,Math.min(15,dx/32)),piercing||d.cutPreview ? .72 : .91);
+   d.layer.classList.toggle('locked',!!target);
+   d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
+   const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?'上へ':d.material>=0?'素材':'自分';
+   d.hint.textContent=target?label+d.bonus+'　／　離して'+(d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':d.card.pick?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動'):
+     (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
+   if(!single)return;
+   // Bend perpendicular to the chord. Keep the endpoint tangent forward even for short drags.
+   const ax=end.x-cx,ay=end.y-cy,len=Math.hypot(ax,ay);
+   d.path.style.visibility=len<7*u?'hidden':'visible';
+   if(!len)return;
+   const bend=Math.min(80*u,len*.23)*(ax<0?-1:1);
+   const mx=cx+ax/2+ay/len*bend,my=cy+ay/2-ax/len*bend;
+   const angle=Math.atan2(end.y-my,end.x-mx),size=Math.min(1.8*u,len/52);
+   const tx=end.x-Math.cos(angle)*14*size,ty=end.y-Math.sin(angle)*14*size;
    for(const line of d.path.querySelectorAll(':scope > path')){
      line.setAttribute('d',`M${cx} ${cy} Q${mx} ${my} ${tx} ${ty}`);
    }
-   d.path.querySelector('g').setAttribute('transform',`translate(${tx} ${ty}) rotate(${angle*180/Math.PI}) scale(${u})`);
-   d.layer.classList.toggle('locked',!!target);
-   // Keep the prompt on the opposite side of the controls from the lifted card.
-   d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
-   d.hint.textContent=target?game.enemies[Number(target.id.slice(4))].name+'　／　離して'+(d.wall?'物体選択':'発動'):'敵に合わせて発動　／　Esc で取消';
+   d.path.querySelector('g').setAttribute('transform',`translate(${end.x} ${end.y}) rotate(${angle*180/Math.PI}) scale(${size})`);
  }
  function finish(commit){
    const d=drag;
@@ -105,31 +158,39 @@
    }
    ignoreClick=true;
    document.body.classList.remove('aiming');
+   main.classList.remove('pointAim');
+   if(d.id==='deathPoint')seals.showPower(d.source);
+   d.zone.classList.remove('dropZone');
    d.target?.classList.remove('castTarget');
    clearPreview(d);
    d.path.remove();d.hint.remove();
-   const valid=commit&&d.target&&d.source.isConnected&&game.phase==='battle'&&game.canPlay(d.index,d.held);
-   const dest=valid?center(d.target.querySelector('.sprite')):d.origin;
+   const valid=commit&&d.target&&(d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(d.target.id.slice(4))]))&&d.source.isConnected&&game.phase==='battle'&&selected===d.material&&
+     game[d.pile][d.index]===d.id&&game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held);
+   if(!valid)main.classList.remove('lineAim');
+   const destination=d.returning==='reserve'?d.target?.querySelector('.sprite'):d.returning?main.querySelector('[data-do=draw]'):d.mode==='area'?d.target:d.target?.querySelector('.sprite');
+   const dest=valid?center(destination):d.origin;
    if(valid){
-     game.aim(Number(d.target.id.slice(4)));
+     if(d.mode==='single')game.aim(Number(d.target.id.slice(4)));
      busy=true;
    }
    function done(){
+     main.classList.remove('lineAim');
      d.layer.remove();
      d.source.classList.remove('castSource');
      if(!valid)return;
      busy=false;
-     if(motion&&!d.held){
+     if(!d.source.isConnected||selected!==d.material){flushEnd();return}
+     if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&!d.returning){
        const ring=document.createElement('div');
        ring.className='castImpact';
        ring.style.left=dest.x+'px';ring.style.top=dest.y+'px';
        document.body.append(ring);
        setTimeout(()=>ring.remove(),360);
      }
-     useCard(d.index,d.held);
+     useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
-   if(!motion||valid&&d.held)return done();
+   if(!motion||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    const frames=[{transform:d.ghost.style.transform,opacity:1}];
    if(valid)frames.push({transform:position(dest.x,dest.y,20,.48),filter:'brightness(2)',opacity:.95,offset:.78});
    frames.push({transform:position(dest.x,dest.y,valid?35:0,valid ? .05 : 1),opacity:valid?0:1});
@@ -139,13 +200,15 @@
  document.addEventListener('pointerdown',ev=>{
    if(drag||!ev.isPrimary||ev.button!==0)return;
    ignoreClick=false;
-   if(busy||selected>=0||dialog.open||game?.phase!=='battle')return;
-   const source=ev.target.closest('.hand .card:not(:disabled)');
+   if(busy||pendingEnd||main.querySelector('.dealing')||dialog.open||game?.phase!=='battle')return;
+   const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
    if(!source)return;
    const [cmd,arg]=source.dataset.do.split(':');
    const held=cmd==='held',index=Number(arg);
-   const card=cards[(held?game.reserve:game.hand)[index]];
-   drag={source,held,index,id:card.id,wall:card.needsObject,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+   const pile=cmd==='return'?'discard':held?'reserve':'hand';
+   const card=pile==='hand'?game.handCard(index):held?game.heldCard(index):cards[game[pile][index]],returning=selected>=0&&cards[game.hand[selected]].returnFrom;
+   if(selected>=0&&(returning?pile!==returning||pile==='hand'&&index===selected:held||!card.atk))return;
+   drag={source,held,index,pile,card,returning,id:card.id,material:selected,mode:pile==='discard'?'discard':selected>=0?'self':card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id),pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
  document.addEventListener('pointermove',ev=>{

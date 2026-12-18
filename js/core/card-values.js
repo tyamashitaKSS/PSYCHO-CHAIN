@@ -69,7 +69,8 @@ const cardValues = {
     "blade": 6
   },
   "slash+": {
-    "blade": 9
+    "blade": 9,
+    "yang": 2
   },
   "palm": {
     "fist": 5
@@ -81,6 +82,9 @@ const cardValues = {
   },
   "sheath": {
     "block": 5
+  },
+  "sheath+": {
+    "yin": 2
   }
 };
 if(typeof module!=='undefined')module.exports=cardValues;

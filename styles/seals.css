@@ -1,0 +1,130 @@
+.battle[data-hero=eye] #unit-1 .sprite,.ally[data-hero=eye] .sprite{width:27.5cqw;flex-shrink:0;pointer-events:none}
+.battle[data-hero=eye] #unit-1 .sprite[data-frame]::before,.ally[data-hero=eye] .sprite[data-frame]::before{
+ inset:0 -25%;background:url(../assets/images/yato-moves.png) var(--pose) / 200% 300% no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 8%,#000 97%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);mask-composite:intersect
+}
+.battle[data-hero=eye] #unit-1:after{content:"";position:absolute;inset:4cqw -3cqw 4cqw;pointer-events:none;background:radial-gradient(ellipse at 36% 48%,var(--sun,transparent),transparent 39%),radial-gradient(ellipse at 64% 56%,var(--moon,transparent),transparent 38%);mix-blend-mode:screen}
+.battle[data-hero=eye]:has(.yang i:nth-of-type(5).lit){--sun:#ffb72f66}
+.battle[data-hero=eye]:has(.yin i:nth-of-type(5).lit){--moon:#9e61ff77}
+.battle[data-ready=true] #unit-1 .sprite:not([data-frame]){filter:drop-shadow(0 0 .45cqw #ffd575) drop-shadow(0 0 .65cqw #7646df)}
+.battle[data-ready=true] #unit-1:before{content:"";position:absolute;top:1cqw;width:21cqw;height:21cqw;background:url(../assets/images/yato-dragons.png) center / contain no-repeat;opacity:.42}
+.portrait[style*="yato-fixed"]{background-size:144% auto!important;background-position:34% 49%!important}
+#party span[style*="yato-fixed"],.seats span[style*="yato-fixed"],.partner[style*="yato-fixed"]{background-size:405% auto!important;background-position:46% 4%!important}
+.bloodSeal,.taiji{position:absolute;top:11cqw;left:1.7cqw;width:13cqw;text-align:center;text-shadow:0 .12cqw .3cqw #080617,0 0 .6cqw black;z-index:4}
+.bloodSeal{top:13cqw}
+.bloodSeal>div{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#110515ee,transparent 72%)}
+.bloodSeal img{width:7cqw;height:7cqw;margin:0;filter:brightness(var(--light)) drop-shadow(0 0 .45cqw #ff003988)}
+.bloodSeal.beast img{filter:drop-shadow(0 0 .5cqw crimson) drop-shadow(0 0 .6cqw #f11)}
+.bloodSeal.full img{animation:rubyPulse 1.65s ease-in-out infinite alternate}
+@keyframes rubyPulse{to{scale:1.09;filter:brightness(1.5) drop-shadow(0 0 .7cqw #ff174d)}}
+.bloodSeal strong{font:900 4.1cqw/1 Georgia;color:#fff4ec;text-shadow:0 2px 2px #120312,0 0 1cqw crimson}
+.bloodSeal em{position:absolute;top:0;right:.4cqw;color:#ffb0bb;font:bold 1.8cqw Arial}
+.bloodSeal footer,.sealTags{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em;background:#080618d9;border-radius:.45em;font-size:1cqw;line-height:1.6;color:#fff1da;padding:.26em;position:static;height:auto;width:100%}
+.bloodSeal footer:empty,.sealTags:empty{display:none}
+.bloodSeal footer b{color:#ff7088}
+.yin{--ink:#be91ff;color:#ddc2ff}.yang{--ink:#ffd069;color:#ffe291}
+.wheel{position:relative;margin:auto;width:11cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#18132d 54%,#09071ade 56%);box-shadow:0 0 1.4cqw #040317;border:.1cqw solid #d3b77b88}
+.half{position:absolute;inset:0;pointer-events:none}
+.half i{position:absolute;inset:1.7% 49% 89%;transform-origin:50% 519%;transform:rotate(var(--deg));background:#454053;border-radius:100% 100% 20% 20%;width:3%}
+.half .lit,.sealSpark{background:var(--ink);box-shadow:0 0 .45cqw var(--ink)}
+.half .pending{animation:forecast .4s infinite alternate;background:white;outline:1px solid var(--ink)}
+@keyframes forecast{to{opacity:.15}}
+.half b{pointer-events:auto;position:absolute;bottom:-12%;background:#0b081af2;padding:.18em .42em;border:1px solid var(--ink);border-radius:.38em;font-size:1.12cqw;white-space:nowrap;z-index:2}
+.half b:after{content:attr(data-after)}
+.yin b{right:52%}.yang b{left:52%}
+.crest{position:absolute;inset:14%;background:url(../assets/images/yato-dragons.png) center/contain;opacity:.15;pointer-events:auto}
+.yin .crest{clip-path:inset(0 50% 0 0)}.yang .crest{clip-path:inset(0 0 0 50%)}
+.orb{position:absolute;top:31%;font:700 2.7cqw Georgia;pointer-events:auto;filter:drop-shadow(0 0 .42cqw var(--ink))}
+.yin .orb{left:17%}.yang .orb{right:17%}
+.level1 .orb{opacity:.26}.level3 .crest{opacity:.35}.level4 .crest{opacity:.55;filter:drop-shadow(0 0 .55cqw var(--ink))}
+.level5 .crest,.level6 .crest,.level7 .crest{opacity:1}
+:is(.level5,.level6,.level7) .orb{opacity:0}
+.level6 .crest{filter:brightness(1.35)}.level7{filter:brightness(1.48) drop-shadow(0 0 .4cqw var(--ink))}
+.core{position:absolute;inset:36%;font:2.65cqw/1.1 Georgia;color:#fff6df;pointer-events:none}
+.sealTags{margin-top:1.7cqw}
+.sealSpark{position:absolute;left:50%;top:50%;width:.8cqw;height:.8cqw;border-radius:50%}
+.partyBattle .battle :is(.taiji,.bloodSeal){top:20.7cqw;left:.5cqw;transform:scale(.58);transform-origin:top center}
+.partyBattle .battle .bloodSeal{transform:scale(.8)}
+.sealCost{position:absolute;top:.4cqw;left:2.25cqw;display:flex;gap:.18em;font-size:.96cqw;background:#07061ae8;color:#ffedb3;padding:.13em .35em;border:1px solid #fae6b177;border-radius:.42em}
+.sealCost .short{color:#ff5a67}
+.hand .card:has(.short){filter:none;opacity:1}.hand .card:has(.short) .art{filter:brightness(.4)}
+.hand .card.charged,.card.ultimate{border-color:#ffe49f;box-shadow:0 0 1cqw #ffce6488}
+.card.ultimate{--lift:0cqw;--tilt:0deg;background:linear-gradient(135deg,#5f401a,#080714 60%,#442561)}
+.dealing .hand{pointer-events:none}
+.eclipseFX{position:absolute;inset:0;pointer-events:none;z-index:7;background:#05031188;animation:ultimate calc(1.5s / var(--speed)) both}
+.eclipseFX i{position:absolute;left:33%;top:2%;width:34%;aspect-ratio:1;background:url(../assets/images/yato-dragons.png) center/contain;animation:dragon calc(1.5s / var(--speed)) both}
+.eclipseFX i:first-child{clip-path:inset(0 50% 0 0);--angle:-160deg;--dir:-42%}
+.eclipseFX i:nth-child(2){clip-path:inset(0 0 0 50%);--angle:160deg;--dir:42%}
+.eclipseFX strong{position:absolute;top:62%;left:0;width:100%;text-align:center;font:bold 3.1cqw serif;letter-spacing:.7em;color:#ffdf95;text-shadow:0 0 1cqw black}
+.eclipseFX b{position:absolute;top:32%;left:4%;width:92%;height:.4cqw;background:white;rotate:16deg;box-shadow:0 0 1cqw .6cqw #ae62ff;animation:crossCut calc(1.5s / var(--speed)) both}
+.eclipseFX b+b{rotate:-16deg;box-shadow:0 0 1cqw .6cqw gold}
+@keyframes crossCut{0%,49%{scale:0 1}59%{scale:1 1}75%,100%{opacity:0}}
+@keyframes ultimate{0%,100%{opacity:0}18%,70%{opacity:1}}
+@keyframes dragon{from{rotate:var(--angle);scale:.35}50%{rotate:0deg;scale:1;opacity:1}to{translate:var(--dir);scale:1.24;opacity:0}}
+
+.battle[data-special=moonGuard] #unit-1 .sprite,.ultimate.moonGuard{filter:drop-shadow(0 0 .7cqw #9954ff)}
+.battle[data-special=sunStrike] #unit-1 .sprite,.ultimate.sunStrike{filter:drop-shadow(0 0 .7cqw #ffc54a)}
+.eclipseFX.moonGuard i,.eclipseFX.sunStrike i{background-image:url(../assets/images/ascension.png);background-size:300% 200%;background-position:0 0;mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.eclipseFX.sunStrike i{background-position:50% 0}
+.eclipseFX.moonGuard b{background:#b59bff;box-shadow:0 0 1cqw .6cqw #ac5dff}
+.eclipseFX.moonGuard strong{color:#e5d1ff}
+
+/* 魔眼 */
+.battle[data-hero=eye] .foe .intent{position:relative;z-index:2;white-space:nowrap}
+.battle[data-hero=eye] .foe .sprite{position:relative}
+.sight,.cutBurst,.pointValue{position:absolute;pointer-events:none}
+.sight{inset:0;width:100%;height:100%;overflow:visible;z-index:2}
+.sight path,.deathOrb{fill:none;stroke:#dc0034;stroke-width:1.3;stroke-linecap:round;filter:drop-shadow(0 0 .18cqw #730019)}
+.sight .willCut,.pointAim .deathOrb{stroke-width:2;filter:drop-shadow(0 0 .28cqw #ed0038) drop-shadow(0 0 .65cqw #df0033)}
+.sight .deathOrb{fill:#440011;animation:eyeBeat 1.25s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes eyeBeat{50%{transform:scale(1.28);filter:drop-shadow(0 0 .55cqw #df0033)}}
+.pointValue{display:none;left:50%;top:21%;transform:translateX(-50%);white-space:nowrap;background:#35000def;border:1px solid #dc0034;color:white;padding:.2em .7em;border-radius:1em;font-size:1.25cqw;z-index:3}
+.pointAim .pointValue{display:block}
+.lineAim .field::before,.cutBackdrop{content:"";position:absolute;inset:5cqw 0 auto;height:27cqw;backdrop-filter:grayscale(1);pointer-events:none}
+.cutBackdrop{opacity:0}
+.partyBattle .lineAim .field::before,.partyBattle .cutBackdrop{top:0}
+.pointAim .sight path{opacity:.2}
+.pointAim .foe .sprite .pointValue{background:#580012;color:#fff2f4}
+.card.ultimate.deathPoint{border-color:#ed1241;background:linear-gradient(135deg,#710017,#100610 58%,#54001e);box-shadow:0 0 1cqw #dc003483}
+.cutBurst{top:42%;left:12%;width:76%;height:.32cqw;rotate:-32deg;background:#ed0038;box-shadow:0 0 .9cqw #ed0038;z-index:4}
+.cutBurst i{position:absolute;left:50%;width:1.2cqw;height:.23cqw;background:#dc0034}
+
+.lineNotice{position:absolute;z-index:4;top:67%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:.23em 1.3em;font-size:1.24cqw;font-weight:800;letter-spacing:.05em;color:#fff5f7;text-shadow:0 0 .35em #ec0036;background:linear-gradient(90deg,transparent,#35000cee 14%,#5b0015f5 50%,#35000cee 86%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#ee1645,transparent) 1}
+.aiming .lineNotice{visibility:hidden}
+
+.battle[data-hero=eye]:not(.resolving,.clearing) .hand .card.canCut:enabled{
+ border-color:#ff3459;
+ box-shadow:0 0 0 .13cqw #cf0031,0 0 .64cqw .18cqw #ed003bd9,0 0 1.3cqw #ab002b99,inset 0 0 .72cqw #e40038aa;
+}
+
+.card.deathPoint .pointPower{display:flex;align-items:baseline;justify-content:center;gap:.45em;color:#ffbaca;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
+.pointPower b{font-size:1.35cqw;color:#fff;text-shadow:0 0 .45cqw #ff003c}
+.hand:has(.deathPoint+.ultimate) .deathPoint:not(:hover) .pointPower{justify-content:flex-start;gap:.32em}
+
+/* 夜刀本人がその敵の死線を切断した回数 */
+.battle[data-hero=eye] .foe .tags{width:19.6cqw;left:50%;transform:translateX(-50%);flex-wrap:wrap;gap:.16cqw;z-index:3}
+.battle[data-hero=eye] .foe.gaius .tags{width:32cqw}
+.battle[data-hero=eye] .foe .tags b{white-space:nowrap}
+.foe .tags:has(>.eyeStatus):has(>b:nth-child(4)){font-size:.84cqw;gap:.1cqw}
+.foe .tags:has(>.eyeStatus):has(>b:nth-child(4)) b:not(.eyeStatus){padding:.06em .25em}
+.foe .tags .eyeStatus{
+ order:-1;display:inline-flex;align-items:center;gap:.23em;justify-content:center;
+ height:1.95cqw;min-width:3.35cqw;padding:0 .4em 0 .25em;
+ border:1px solid #666575;border-radius:.45cqw;background:linear-gradient(#252634,#0d0e16);
+ color:#e1e2ed;font:bold 1.14cqw/1 Arial,sans-serif;font-variant-numeric:tabular-nums;cursor:help;
+}
+.foe .tags .eyeStatus img{width:2.55cqw;height:1.7cqw;object-fit:contain;filter:grayscale(1) brightness(.8);pointer-events:none}
+.foe .tags .eyeStatus.exposed{color:#fff1f4;background:linear-gradient(#57091e,#1b0311);border-color:#ec1646;box-shadow:0 0 .55cqw #d60039ad}
+.foe .tags .eyeStatus.exposed img{filter:brightness(1.22) drop-shadow(0 0 .24cqw #ff0038)}
+.eyeStatus em{font-style:normal;color:#ff90a7}
+.eyeStatus em:empty{display:none}
+.foe .tags .eyeStatus:has(em:not(:empty)){border-color:#ff7392}
+.eyeChip{position:absolute;left:50%;top:42%;width:.86cqw;height:.32cqw;background:#ff184d;box-shadow:0 0 .45cqw #f90039;z-index:5;pointer-events:none;clip-path:polygon(0 45%,65% 0,100% 65%,30% 100%)}
+.eyeGuide{position:fixed;left:50%;top:calc(50% - min(19vw,33.8vh));transform:translateX(-50%);display:flex;align-items:center;gap:1em;pointer-events:none;z-index:40;color:#fff2f4;font-size:clamp(11px,min(1vw,1.78vh),21px);line-height:1.5;padding:.68em 1.5em;background:linear-gradient(105deg,#45081bf5,#100916f5);border:1px solid #b31c42;border-radius:.55em;box-shadow:0 .3em 1.6em #120514aa;white-space:nowrap}
+.eyeGuide strong{font-size:1.32em;letter-spacing:.08em;color:#ff91a8;border-right:1px solid #992445;padding-right:.75em}
+@media(pointer:coarse){.eyeStatus{position:relative}.eyeStatus::after{content:"";position:absolute;inset:-.55cqw -.06cqw}}
+
+.yatoThrust{position:absolute;left:0;top:0;z-index:7;pointer-events:none;background:url(../assets/images/yato-thrust.png) 0 0/100% 300% no-repeat;filter:drop-shadow(0 0 .35cqw #9a0034)}
+.yatoThrust i{position:absolute;right:1%;top:35%;width:34%;height:.19cqw;background:linear-gradient(90deg,transparent,#ff0038 65%,#fff8ef);transform-origin:right;box-shadow:0 0 .48cqw #ff0038}
+.cutBurst.pierceBurst{rotate:0deg}
+.thrustFocus{position:absolute;left:50%;top:42%;translate:-50% -50%;width:8.4%;aspect-ratio:1;border:.2cqw solid #ff0040;border-radius:50%;background:#490013;box-shadow:0 0 .7cqw #ff003d;pointer-events:none}

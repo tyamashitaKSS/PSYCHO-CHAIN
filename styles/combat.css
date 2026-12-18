@@ -1,0 +1,91 @@
+.battle .field{padding:0 11.5cqw 0 20.5cqw}
+body.partyBattle .battle .field{padding-right:6cqw;padding-left:0}
+.foe{cursor:default}
+.hand .card{transform:translateY(var(--lift)) rotate(var(--tilt));cursor:grab;transition:transform .15s,filter .15s}
+.hand .card:disabled{cursor:default}
+.hand:has(.chosen) .object:enabled{box-shadow:0 0 1cqw #6ef8e8;border-color:#a2fffa}
+.hand:has(.chosen) .card:disabled{opacity:.42}
+body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1.15);z-index:9}
+.aiming .rack .hand .card{transform:translateY(var(--lift)) rotate(var(--tilt))!important}
+.readyEnd{outline:.14cqw solid #ffde8a;box-shadow:0 0 1.2cqw #fcb65488}
+.castPath .castShadow{stroke-width:15}
+.castPath .castLine{stroke-width:10}
+.castPath .castFlow{stroke-width:3}
+.castPath .castPoint{stroke-width:1.2}
+.rack.dropZone{border-top:.16cqw solid #87f5e6;box-shadow:0 -.6cqw 1.4cqw #4df5d433}
+.enemies.dropZone{border-radius:2cqw;outline:.12cqw dashed #ff96bfa8;background:#ff5d8914}
+.aiming .enemies.castTarget .foe .sprite{filter:brightness(1.28) drop-shadow(0 0 .6cqw #ff4281)}
+.aiming .hero.castTarget .sprite{filter:brightness(1.24) drop-shadow(0 0 .6cqw #62ffe7)}
+.aiming .hero.castTarget .plate{border-color:#76ffe6;box-shadow:0 0 1em #43ffcb}
+.aiming .enemies.castTarget .intent:before{content:"全体　"}
+.aiming .hero.castTarget .intent:before{content:none}
+.castLayer.upward.locked{--beam:#78ffea}
+.hero .sprite.beast::before{transform-origin:center bottom;scale:1.1}
+.hero .sprite.beast.howling{animation:none;z-index:5}
+.hero .sprite.beast.howling::before{visibility:hidden}
+.howlFX,.howlFX i{position:absolute;pointer-events:none}
+.howlFX{inset:0}
+.howlAura{inset:-55% -40% -18%;background:radial-gradient(ellipse,#fff2db 0%,#ff205ee0 25%,#ae04388a 45%,transparent 70%)}
+.howlWolf{inset:-16% -8% 0;background:url(../assets/images/blood-howl.png) center bottom/contain no-repeat;transform-origin:50% 100%}
+.howlWave{width:106%;aspect-ratio:1;left:10%;top:-60%;border:.13cqw solid #ffddbd;border-radius:50%;box-shadow:0 0 .6cqw #ff2558,inset 0 0 1.1cqw #ff184f;mask-image:linear-gradient(#000 55%,transparent 94%)}
+.howlSpark{left:50%;top:82%;width:1%;height:4%;background:linear-gradient(#fff6cb,#ff144c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%)}
+.hero .sprite.beast:not([data-frame]){
+ background-image:none!important;position:relative
+}
+.hero .sprite.beast:not([data-frame])::before{
+ content:"";position:absolute;inset:0 4.696%;
+ background:url(../assets/images/blood-beast-motion.png) left center/331.098% 100% no-repeat
+}
+.hero .sprite[data-frame]:not([data-slam]){
+ background-image:none!important;position:relative;animation:none
+}
+.hero .sprite[data-frame]:not([data-slam])::before{
+ content:"";position:absolute;inset:0 var(--edge);background-image:var(--sheet);background-size:var(--size) 100%;
+ background-position:var(--frame) center;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 8%,#000 96%,transparent);mask-composite:intersect;
+ animation:none
+}
+.hero .sprite[data-frame="guard"]{filter:brightness(1.35) drop-shadow(0 0 .7cqw #68edff)}
+.sprite[data-frame="guard"]:after{content:"";position:absolute;inset:6% 6% 6% 21%;border:.3cqw solid #a3faff;border-radius:50%;box-shadow:inset 0 0 2cqw #4cd5ff,0 0 1cqw #55dfff}
+.battle:is(.clearing,.resolving) .rack{pointer-events:none}
+.battle.resolving .foe:not(.acting){opacity:.56}
+.battle.resolving .acting .intent{background:#a52347;border-color:#ff9b9b;box-shadow:0 0 1cqw #ff326685}
+.battle.resolving .controls{pointer-events:none;visibility:hidden}
+.phaseBand{position:absolute;z-index:15;inset:34cqw 0 auto;text-align:center;padding:.65cqw 0;letter-spacing:.32em;font-size:1.65cqw;color:#fff;
+ background:linear-gradient(90deg,transparent,#381027 27%,#811834 50%,#381027 73%,transparent);text-shadow:0 0 1em #ff7993;pointer-events:none}
+.phaseBand.friendly{background:linear-gradient(90deg,transparent,#190f42 27%,#4f36a1 50%,#190f42 73%,transparent);text-shadow:0 0 1em #95deff}
+body:not(.partyBattle) .battle :is(.reservoir,.iceStatus){left:1.7cqw;top:13cqw;width:15cqw}
+.battle .relicRail{max-width:18cqw;flex-wrap:wrap}
+body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:12cqw;gap:.1cqw;display:flex;flex-wrap:wrap;justify-content:space-evenly}
+.battle.resolving .rack{pointer-events:none}
+.battle.resolving .pile{opacity:.35}
+body.partyBattle .battle .relicRail{top:29.1cqw;max-width:30cqw}
+.turnNumber:before{content:"味方のターン";color:#bcb2ff;font-size:.9cqw;letter-spacing:.06em;margin-right:.8em}
+.resolving:not(:has(.friendly)) .turnNumber:before{content:"敵のターン";color:#ff91ad}
+.battle:has(.seatReady) .seatReady{pointer-events:none}
+.battle.resolving .seatReady{display:none}
+@media(hover:hover){body:not(.aiming) .hand .card:hover:after{content:"";position:absolute;inset:100% 0 -2.7cqw}}
+
+.bloodBuff{display:inline-flex;align-items:center;gap:.22em}
+.bloodBuff svg{width:1em;height:1em;margin:0;color:#ff9983}
+.bloodBuff[data-term="茨"] svg{color:#c1f992}
+.rack>.pile{position:relative}
+.forecast{position:absolute;bottom:104%;left:0;width:100%;font-size:.9cqw;line-height:1.25;color:#bcfaff;pointer-events:none}
+.forecast i{display:block;width:3.3cqw;height:3.3cqw;margin:0 auto .15em;border-radius:.4cqw;box-shadow:0 0 .6cqw #6df}
+.rewind{position:absolute;bottom:0;left:11cqw;width:78cqw;height:19cqw;display:flex;align-items:center;background:#0a0d22ed;border:1px solid #417a9a;border-radius:.8cqw;z-index:6}
+.rewind>div{display:flex;align-items:center;gap:.55cqw;overflow-x:auto;scrollbar-width:thin;padding:.7cqw}
+.rewind>button{padding:.25em;font-size:2cqw;align-self:stretch}
+.rewind .card{touch-action:none;user-select:none;cursor:grab;flex-shrink:0}
+.returnZone{outline:.2cqw dashed #82e3ff;box-shadow:0 0 1cqw #42bafa}
+.returnZone.castTarget{background:#346a84;outline-style:solid}
+.card.stopActive .cost{color:#051c35;background:#88efff;box-shadow:0 0 1cqw #42e4ff}
+
+.hand .iceCard .iceBlade,.hand.compactIce .iceCard .iceBlade,.castGhost.iceCard .iceBlade{top:0;width:100%;left:0;height:100%;transform:none}
+.hand .iceCard .lv2,.castGhost.iceCard .lv2{transform:rotate(-32deg)}
+.iceSpear[data-level="5"],.iceCard.maxIce .iceBlade{filter:drop-shadow(0 0 .35cqw #ffe58b) brightness(1.24)}
+.card.iceCard.maxIce{--color:#ffed9a;border-color:#fff5bc;box-shadow:0 0 .8cqw #ffe797,inset 0 0 1.25cqw #66edff}
+.maxIce .desc,.maxIce small{color:#fff4b4}
+.card.maxIce:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;border:2px solid transparent;background:conic-gradient(from var(--shine),transparent 50%,#fff8ba 75%,white 80%,transparent 90%) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+@property --shine{syntax:"<angle>";inherits:false;initial-value:0deg}
+body:not(.still) .card.maxIce:after{animation:iceReady 2s linear infinite}
+@keyframes iceReady{to{--shine:360deg}}
+.iceCard.breakable{outline:.16cqw solid #6df8ff;cursor:grab}
