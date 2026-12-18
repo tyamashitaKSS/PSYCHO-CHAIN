@@ -102,7 +102,7 @@ s{opacity:.6}
 @keyframes float{50%{translate:0 -.23cqw}}
 .card:hover:not(:disabled),.card.chosen{background:#211c40;border-color:white;box-shadow:0 0 1.3cqw var(--color);z-index:5}
 .hand .card:hover:not(:disabled),.hand .chosen{transform:translateY(-2.25cqw) scale(1.12)}
-.hand:has(.chosen) .card:hover:not(:disabled),.hand .card.chosen{transform:translateY(-.65cqw) scale(1.04)}
+.hand.picking .card:hover:not(:disabled),.hand .card.chosen{transform:translateY(-.65cqw) scale(1.04)}
 .hand .card:hover,.hand .card:focus-visible{z-index:7}
 .hand .card:disabled:hover{filter:brightness(.8);transform:translateY(-1cqw)}
 .hand:has(.card:nth-child(8)) .card strong{font-size:1cqw;text-align:left;padding-left:.53cqw}
@@ -296,12 +296,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .gaius .sprite{transform-origin:50% 90%}
 .gaiusCanvas{position:fixed;pointer-events:none;z-index:9}
 
-.damagePreview{position:absolute;transform:translate(-50%,-100%);display:grid;grid-template-columns:auto auto;align-items:center;gap:.13em .8em;white-space:nowrap;text-align:center;padding:.38em .84em;background:#0e0a21f5;border:1px solid #ff8eaa;border-radius:.62em;box-shadow:0 .2em .8em #090313ad;font-size:min(1vw,1.75dvh)}
-.damagePreview strong{font-size:1.5em;color:#ff8ea1;line-height:1.2}
-.damagePreview b{color:#fff2fa}
-.damagePreview small{grid-column:1/-1;white-space:normal;max-width:17em;text-wrap:balance;color:#ecdffc;font-size:.94em}
-.damagePreview.lethal{border-color:#ffcd6d;background:#360e20f5}
-.damagePreview.lethal b{color:#ffda81;font-size:1.18em}
+.card .desc .predictedDamage{color:#ffda81;font-weight:900;font-style:normal;text-shadow:0 1px 3px #120720}
 .damageSlice{position:absolute;background:repeating-linear-gradient(115deg,#ffbc76 0 4px,#fff2cf 4px 7px);border-radius:1em}
 
 .volumeRow{display:grid;grid-template-columns:6em minmax(80px,1fr) 4em;gap:12px;align-items:center;margin:18px 0;font-weight:bold}

@@ -1,4 +1,32 @@
 'use strict';
+function damageDescription(html,rows){
+ const hits=rows.filter(r=>r.hits||r.damage||r.block);
+ if(!hits.length)return html;
+ const same=hits.every(r=>r.damage===hits[0].damage&&!!r.hp===!!hits[0].hp);
+ const value=r=>r.damage+(r.hp?'':'（撃破）');
+ const total=hits.some(r=>r.hits>1)?'合計':'';
+ const amount=same?hits[0].damage+'ダメージ'+(hits[0].hp?'':'（撃破）'):
+   'ダメージ '+hits.map(r=>String.fromCharCode(65+r.i)+':'+value(r)).join(' / ');
+ const prediction='<em class="predictedDamage">'+total+amount+'</em>';
+ // Remove glossary markup before matching formulas, then restore it on the remaining effects.
+ const text=html.replace(/<\/?u\b[^>]*>/g,'');
+ if(/(?:独奏|掛け合い)　/.test(text)){
+   const summary=text.replace(/(?:[A-Z] )?\d+ダメージ・?|(?:[A-Z] )?敵防御−\d+・?/g,'').replace(/・$/,'');
+   return prediction+'<br>'+terms(summary);
+ }
+ if(text.includes('class="pointPower"'))return html.replace(/<div class="pointPower">.*?<\/div>/,'<div class="pointPower">'+prediction+'</div>');
+ const patterns=[
+   /鎖槍 \d+ × \d+(?:。拘束(?:補正込み|中は威力＋\d+))?/,
+   /投擲 \d+|威力\s*\d+/,
+   /(?:\d+\s*＋\s*[^。、<>]+?|ブロック分の|ブロックの\d+倍の|ブロック＋\d+)\s*ダメージ/,
+   /(?:対象の|各自の|各敵の|付与後の)傷(?:の分だけ|の\d+倍|×\d+)ダメージ/,
+   /(?:4ごとに)?\d+\s*ダメージ(?:を\d+回)?(?:。(?:獣化中は\d+回|獣化時は\d+|陽\d+以上で\d+|最低1回|残りエネルギーが0なら追加で\d+ダメージ))?/,
+   /\d+×\d+/
+ ];
+ for(const pattern of patterns)if(pattern.test(text))return terms(text.replace(pattern,prediction));
+ return prediction+'<br>'+html;
+}
+
 // Dragging previews a target. Only a valid release commits the selection.
 (()=>{
  let drag=null,ignoreClick=false;
@@ -39,7 +67,11 @@
    main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
    seals.preview(null);
    seals.previewCuts(null);
-   d.layer.querySelectorAll('.damagePreview,.damageSlice').forEach(node=>node.remove());
+   d.layer.querySelectorAll('.damageSlice').forEach(node=>node.remove());
+   if(d.originalDesc){
+     d.ghost.querySelector('.desc').replaceWith(d.originalDesc);
+     d.originalDesc=null;
+   }
  }
  function preview(d){
    clearPreview(d);
@@ -64,7 +96,6 @@
      seals.previewCuts(sim);
      d.cutPreview=!!main.querySelector('.eyeStatus em:not(:empty)');
    }
-   if(sim&&d.id==='deathPoint')d.bonus='　威力 '+player.pointDamage(player.enemies[target]);
    if(d.checkCut&&sim?.events.some(ev=>ev[2]==='cut'))main.classList.add('lineAim');
    if(sim&&player.key==='eye')for(const [i,line,kind] of sim.events){
      if(kind==='cut')main.querySelector('#unit'+i+' .sight .'+line)?.classList.add('willCut');
@@ -72,24 +103,17 @@
    if(d.returning==='reserve'&&sim)d.bonus='　'+(sim.hand.length-player.hand.length+1)+'枚ドロー';
    if(sim?.block>player.block)d.bonus+='　防御 ＋'+(sim.block-player.block);
    if(d.mode==='self'||d.mode==='discard')return;
-   for(const result of player.previewDamage(d.index,target,d.held,allies,sim)){
+   const rows=player.previewDamage(d.index,target,d.held,allies,sim);
+   const desc=d.ghost.querySelector('.desc');
+   if(desc&&rows.length){
+     d.originalDesc=desc.cloneNode(true);
+     desc.innerHTML=damageDescription(desc.innerHTML,rows);
+     desc.classList.toggle('dense',desc.textContent.length>36);
+   }
+   for(const result of rows){
      const unit=document.getElementById('unit'+result.i);
      if(!unit)continue;
-     const plate=unit.querySelector('.plate').getBoundingClientRect();
      const health=unit.querySelector('.health').getBoundingClientRect();
-     const badge=document.createElement('div');
-     badge.className='damagePreview'+(result.hp?'':' lethal');
-     badge.style.left=(plate.left+plate.width/2)+'px';
-     badge.style.top=(plate.top-5*d.unit)+'px';
-     const details=[];
-     if(result.hits>1)details.push(result.hits+'ヒット');
-     if(result.block)details.push('ブロック −'+result.block);
-     if(result.hp&&result.wound)details.push('傷 '+result.wound);
-     if(result.after)details.push('行動前に拘束 −'+result.after+(result.hp-result.after<=result.wound?'（撃破）':''));
-     badge.innerHTML='<strong>HP −'+result.damage+'</strong>'+
-       (result.hp?'<b>残り '+result.hp+'</b>':'<b>撃破</b>')+
-       (details.length?'<small>'+details.join(' ／<wbr> ')+'</small>':'');
-     d.layer.append(badge);
      if(result.damage){
        const slice=document.createElement('div');
        slice.className='damageSlice';
@@ -110,7 +134,6 @@
      (inside&&y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null);
    if(d.id==='deathPoint'){
      const damage=target?game.pointDamage(game.enemies[Number(target.id.slice(4))]):null;
-     seals.showPower(d.ghost,damage);
      seals.showPower(d.source,damage);
      if(!damage)target=null;
    }

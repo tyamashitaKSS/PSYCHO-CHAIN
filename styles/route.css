@@ -37,6 +37,19 @@
 .destination b{color:var(--tone);font-size:1.15cqw}
 .destination small{display:block;margin-top:.45em;font-size:1cqw;color:#dfdaef}
 .destination:hover{border-color:white;transform:translateY(-.2em)}
+.traveling .available:not(.chosen),.traveling .destination:not(.chosen),.traveling .now:not(.chosen){opacity:.36}
+.traveling .destination.chosen{border-color:white;box-shadow:inset 0 0 1.6cqw var(--tone),0 0 1cqw var(--tone)}
+.edges .now.chosen{stroke-width:.4cqw;stroke-dasharray:1;animation:traceRoad var(--travel-time) ease-out both}
+.stop.available.chosen{z-index:3;animation:stampStop var(--travel-time) ease-out both}
+.stop.chosen::after{content:"";position:absolute;inset:-.45cqw;border:.18cqw solid white;border-radius:50%;box-shadow:0 0 .8cqw var(--tone);pointer-events:none;animation:stopRipple var(--travel-time) ease-out both}
+@keyframes traceRoad{from{stroke-dashoffset:1}45%,to{stroke-dashoffset:0}}
+@keyframes stampStop{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  28%{transform:translate(-50%,-50%) scale(.87)}
+  51%{transform:translate(-50%,-50%) scale(1.27);background:white}
+  78%,100%{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 0 .36cqw white,0 0 2.5cqw var(--tone)}
+}
+@keyframes stopRipple{0%,32%{opacity:0;scale:.8}44%{opacity:1}100%{opacity:0;scale:2.15}}
 dialog .chart{height:38cqw;margin:1em auto}
 dialog .legend{justify-content:space-around;font-size:1em}
 dialog .stop{width:4.45cqw}

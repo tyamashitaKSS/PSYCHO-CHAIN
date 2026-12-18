@@ -57,7 +57,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       '<div class="sprite'+(p.beast?' beast':'')+'" style="'+(p.duet?'background:url(assets/images/kanade-moves.png) 0 0 / 200% 100% no-repeat':portrait(p.key))+'"></div>'+
+       (p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
        '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+bloodBuffs(p)+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
        (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');

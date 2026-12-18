@@ -17,11 +17,30 @@
 .musicMeter i{background:#3a315e;height:.58cqw;transform:skew(-18deg)}
 .musicMeter .lit{background:linear-gradient(90deg,#65ffef,#bfafff);box-shadow:0 0 .4cqw #71fff1}
 .musicMeter span{grid-column:1/-1;font-size:.9cqw;white-space:nowrap}
+.musicMeter .followMeter{display:flex;align-items:center;justify-content:space-between;gap:.25cqw;font-size:.81cqw;color:#ffebae;font-variant-numeric:tabular-nums}
+.followMeter b{color:#86fff3}
+.followMeter b+b{color:#dfbaff}
 .relayPending,.relayBadge{color:#78fff1}
 .card .relayBadge{position:absolute;left:3%;top:32%;padding:.12em .36em;border:1px solid currentColor;border-radius:.45em;background:#071d2def;font-size:.83cqw;line-height:1.2;white-space:nowrap;pointer-events:none}
 .battle[data-hero=kanade] #unit-1 .sprite{height:16cqw;width:16cqw;scale:1.25;transform-origin:center bottom}
-.hero .sprite.duetTogether{background:url(../assets/images/kanade-moves.png) 100% 0 / 200% 100% no-repeat!important}
+.sprite.duetPair{position:relative;background:none}
+.duetPair::before,.duetPair .performerGlow,.duetPair .performerGlow::before{position:absolute;inset:0;pointer-events:none}
+.duetPair::before,.duetPair .performerGlow::before{content:"";background:url(../assets/images/kanade-idle.png) center bottom / contain no-repeat}
+.duetPair[data-performer]::before{filter:brightness(.68) saturate(.75)}
+.duetPair{--split:47.4% 0,47.4% 13%,45% 16%,46.8% 20%,46% 26%,47% 33%,45% 47%,45% 70%,48% 75%,48% 100%}
+.duetPair[data-performer="0"]{--voice:#56f6ff;--mask:polygon(0 0,var(--split),0 100%)}
+.duetPair[data-performer="1"]{--voice:#ff65ec;--mask:polygon(100% 0,var(--split),100% 100%)}
+.duetPair .performerGlow{filter:drop-shadow(0 0 .18cqw var(--voice)) drop-shadow(0 0 .55cqw var(--voice))}
+.duetPair .performerGlow::before{clip-path:var(--mask);filter:brightness(1.2)}
+.duetPair[data-duet-pose]::before{background-image:url(../assets/images/kanade-battle.png);background-size:200% 200%;filter:none}
+.duetPair[data-duet-pose="hurt"]::before{background-position:100% 0;clip-path:inset(0 0 2% 0)}
+.duetPair[data-duet-pose="shionHit"]::before{background-position:0 100%}
+.duetPair[data-duet-pose="kanadeHit"]::before{background-position:100% 100%;clip-path:inset(0 0 0 4%)}
+.duetPair.duetTogether::before{background:url(../assets/images/kanade-moves.png) 100% 0 / 200% 100% no-repeat;filter:none}
+.duetPair:is(.duetTogether,[data-duet-pose]) .performerGlow{display:none}
 .tags .soundMark{color:#8cfff1;border-color:#61c8be}
+.hand .card.relaySetup{border-color:#66c2ce;box-shadow:0 0 .45cqw #66c2ce99}
+.hand .card.relayGlow .relayBadge{background:#69fff1;color:#071d2d;font-weight:800}
 .hand .card:is(.relayGlow,.soloGlow){--glow:#69fff1;box-shadow:inset 0 0 2cqw color-mix(in srgb,var(--glow) 44%,transparent),0 0 1.05cqw var(--glow);border-color:var(--glow);filter:brightness(1.14)}
 .hand .card.soloGlow{--glow:#fb8bea}
 .hand .card:is(.relayGlow,.soloGlow) .desc{color:var(--glow);font-weight:800}

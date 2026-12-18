@@ -97,6 +97,10 @@ const seals=(()=>{
  }
  function art(c,thumbnail=false){
    if(c.owner==='kanade'){
+     if(c.n>=47&&c.n<=52){
+       const index=c.n-47,row=Math.floor(index/3);
+       return panelArt({cols:3,x:index%3,top:row,bottom:row+1,height:2},thumbnail,'deck-kanade-follow.png');
+     }
      if(c.form!=null&&c.ultimate){
        return panelArt({cols:2,x:c.form,top:0,bottom:1,height:1},thumbnail,'deck-duetFinal.jpg');
      }

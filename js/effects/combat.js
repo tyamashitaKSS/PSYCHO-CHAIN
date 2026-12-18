@@ -32,7 +32,11 @@ const combat=(()=>{
    const a=sprite.animate(frames,{duration,easing:'ease-out'});
    a.playbackRate=effectSpeed();
    active.set(sprite,a);
-   a.onfinish=()=>{if(active.get(sprite)===a)delete sprite.dataset.frame};
+   a.onfinish=()=>{
+     if(active.get(sprite)!==a)return;
+     delete sprite.dataset.frame;
+     delete sprite.dataset.duetPose;
+   };
    return a;
  }
  function opening(streams){
@@ -125,7 +129,13 @@ const combat=(()=>{
    const distance=key==='blood'||key==='eye'?'30%':'13%';
    const anim=move(sprite,[{translate:'0'},{translate:'-5%',offset:.25},
      {translate:distance,offset:.46},{translate:distance,offset:.57},{translate:'0'}],400);
-   setTimeout(()=>{if(active.get(sprite)===anim&&anim.playState==='running')pose(sprite,key,1)},105/effectSpeed());
+   setTimeout(()=>{
+     if(active.get(sprite)!==anim||anim.playState!=='running')return;
+     if(key==='kanade'){
+       const strike=events.find(([,id,type])=>type==='sfx'&&(id==='kanadeHit'||id==='shionHit'));
+       if(strike)sprite.dataset.duetPose=strike[1];
+     }else pose(sprite,key,1);
+   },105/effectSpeed());
    return 400;
  }
  function vitals(unit,hp,max,block){
@@ -143,7 +153,10 @@ const combat=(()=>{
    const sprite=root.querySelector('.sprite');
    const beast=event[13]??actor.beast;
    if(beast&&!transforming)sprite.classList.add('beast');
-   pose(sprite,actor.key,2,!damage);
+   if(actor.key==='kanade'){
+     if(damage)sprite.dataset.duetPose='hurt';
+     else delete sprite.dataset.duetPose;
+   }else pose(sprite,actor.key,2,!damage);
    move(sprite,[{translate:'0'},{translate:damage?'-13%':'-3%',filter:damage?'brightness(1.7) drop-shadow(0 0 12px crimson)':'brightness(1.6)',offset:.22},
      {translate:damage?'-13%':'-3%',offset:.36},{translate:'0'}],275);
    vitals(root,hp,actor.max,block);

@@ -32,7 +32,8 @@ function routeChart(g,preview=false){
      const next=g.map[id];
      if(future.has(n.id))future.add(id);
      const cls=here?'now':done&&visited.has(id)?'traveled':future.has(n.id)?'ahead':'closed';
-     lines.push('<line class="'+cls+'" x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
+     const target=here?' data-to="'+id+'" pathLength="1"':'';
+     lines.push('<line class="'+cls+'"'+target+' x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
    }
    const [label,symbol,color]=routeTypes[n.type];
    const cls='stop '+n.type+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
@@ -42,6 +43,26 @@ function routeChart(g,preview=false){
      'style="--tone:'+color+';left:'+x(n)+'%;top:'+n.y+'%" title="'+desc+'" aria-label="'+desc+'" '+(preview||!active?'disabled':'')));
  }
  return '<div class="chart"><svg class="edges" aria-hidden="true">'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
+}
+function selectDestination(city,arg){
+ const duration=480/effectSpeed();
+ const chosen=city.querySelectorAll('[data-do="visit:'+arg+'"]');
+ const road=city.querySelector('.now[data-to="'+arg+'"]');
+ city.style.setProperty('--travel-time',duration+'ms');
+ city.classList.add('traveling');
+ for(const button of chosen)button.classList.add('chosen');
+ road?.classList.add('chosen');
+ busy=true;
+ // Send the vote immediately. Online paint waits until busy clears.
+ const onlineVote=window.online?.duo;
+ setTimeout(()=>{
+   busy=false;
+   city.classList.remove('traveling');
+   for(const button of chosen)button.classList.remove('chosen');
+   road?.classList.remove('chosen');
+   if(!onlineVote&&city.isConnected)cityCommand(game,'visit',arg);
+ },duration);
+ if(onlineVote)online.command('visit',arg);
 }
 function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
@@ -149,13 +170,32 @@ function upgradeList(g){
    '<p>未強化のカードのみ表示しています。選択すると強化前後を比較できます。</p>'+
    '<div class="list catalog">'+options+'</div>');
 }
+function cardComparison(before,after,left,right){
+ return '<div class="compare"><div>'+left+tile(before)+'</div>'+icon('arrow')+
+   '<div>'+right+tile(after)+'</div></div>';
+}
+function showDeck(g,selectedIndex){
+ const list=g.deck.map((id,i)=>tile(id,'deckCard:'+i)).join('');
+ modal('デッキ　'+g.deck.length+' 枚',list?
+   '<p>カードを選ぶと、強化前後の性能を比較できます。</p><div class="list catalog">'+list+'</div>':
+   '<p>カードはありません</p>');
+ if(Number.isInteger(selectedIndex))dialog.querySelector('[data-do="deckCard:'+selectedIndex+'"]')?.focus();
+}
+function showDeckCard(g,i){
+ const c=cards[g.deck[i]];
+ if(!c)return;
+ const preview=c.upgrade?cardComparison(c.id,c.upgrade,'現在','強化後'):
+   c.base?cardComparison(c.base,c.id,'通常版','現在（強化済み）'):
+   '<div class="purchase">'+tile(c.id)+'<p>このカードは強化できません。</p></div>';
+ modal('デッキ　／　'+c.name,preview+
+   '<nav class="upgrade-actions">'+btn('deck:'+i,'‹ デッキに戻る')+'</nav>');
+}
 function upgradePreview(g,i){
  if(!g.canUpgrade(i))return;
  const c=cards[g.deck[i]],next=cards[c.upgrade];
  const change=c.cost!==next.cost?'消費エネルギー　'+c.cost+' → '+next.cost:'効果強化　／　'+next.desc;
  modal('カード強化　／　'+c.name,
-   '<div class="compare"><div>強化前'+tile(c.id)+'</div>'+icon('arrow')+
-   '<div>強化後'+tile(next.id)+'</div></div>'+
+   cardComparison(c.id,next.id,'強化前','強化後')+
    '<p class="change">'+terms(change)+'</p><p class="upgrade-note">この1枚だけを強化し、休憩所を出ます。再強化はできません。</p>'+
    '<nav class="upgrade-actions">'+btn('upgradeList','選び直す')+btn('upgrade:'+i,'強化を確定','primary')+'</nav>');
 }

@@ -35,7 +35,7 @@ function statusPanel(g){
 }
 function delta(n){return (n>0?'＋':'−')+Math.abs(n)}
 const guides={
- kanade:'交代で共鳴＋1、毎ターン初回は1枚引く。交代時に前のカードの掛け合いが発動。同じ演者を続けると今回の独奏が発動。共演と合体技は直前の演者と掛け合いを維持。音紋は自分の印だけを1個3ダメージで起爆。共通カードはタップか上ドラッグで演者を選択。手札で変化したカードをドラッグして使用。タップで選び直せます。',
+ kanade:'交代で共鳴＋1、毎ターン初回は1枚引く。交代時に前のカードの掛け合いが発動。独奏で追奏を1得る。相方の直接攻撃で全消費し、1につき2ダメージを追加。共演と合体技は直前の演者と掛け合いを維持。音紋は自分の印だけを1個3ダメージで起爆。共通カードはタップか上ドラッグで演者を選択。手札で変化したカードをドラッグして使用。タップで選び直せます。',
  blood:'闘争本能は発動後の自傷回数に応じて筋力を得ます。HP下の炎は次の成長が最も近い1枚の進捗です。HPを失った分だけ血液を獲得（最大20）。自傷はブロックを無視します。HP半分以下またはカード効果で戦闘終了まで獣化。次の戦闘では開始時のHPで再判定します。筋力は攻撃の各ヒットに加算。傷を参照しても傷は減りません。傷は蓄積し、敵のHPが傷の値以下になると即座に撃破します。HPゲージ左の金色が傷の範囲です。裂傷などで弱体を複数ターン付与し、敵のブロックを削れます。勝利時にHPを11回復。',
  ice:'時間加速攻撃は時の楔や雪隠れなどのカードで引くと、そのターンだけ0コストになります。氷鏡の盾で手札を上にドラッグするか、記憶の凍結で捨て札を山札へドラッグして次の1枚を仕込めます。初手・ターン開始・異常物品によるドローは対象外です。氷晶解放を使った後、破壊する氷弾を上にドラッグするとレベル分引けます。氷弾は手札の右側に最大5枚まで保留。通常の手札上限には含みません。セツナの周囲の氷槍は手札の氷弾に対応し、敵へのドラッグで1枚ずつ無料で発射できます。ターン開始時に氷弾→氷槍→氷塊→巨大氷塊→永久氷山と成長し、威力は'+iceIds.map(k=>cards[k].ice).join('→')+'。空き枠を超えた分は生成されません。凍結は1段階ごとに攻撃の威力が'+combatRules.frostPercent+'％上昇。攻撃ごとに凍結が'+combatRules.frostLoss+'減り、'+combatRules.frostLimit+'で攻撃すると砕氷して0に戻ります。連撃は1回、再演は別の攻撃として数えます。左から2個を合成した氷塊は成長しません。タイムリープは攻撃を最大'+cards.leap.tune.replays+'枚再演します。',
  eye:'深紅の死線を切断。基本威力14以下は刀、15以上は居合、防御は体術、強化は任意。連撃を1発でも完全防御すると自由死線を1本獲得。予告を優先し、敵ごとに1攻撃で1本まで。3本以上で死点穿ちを保留。威力は5＋5×切断数×（切断数−1）÷2。使用した相手の切断数だけリセット。体術はブロックを無視。陰と陽は各'+combatRules.stanceLimit+'まで持ち越し。片方が上限で専用必殺技を保留し、使用するとその側が0になります。両方が上限なら天地開闢に合体し、両方0になります。通常技は必要値に達すれば消費なしで使えます。月下流水・日月交代は変換で消費します。抜刀は陽'+combatRules.iaiNeed+'、反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBase+'から'+combatRules.iaiBoost+'に強化。大居合は陰'+combatRules.voidNeed+'で強化。反撃は攻撃を受けた後に発動。未発動の反撃は持ち越せますが、ブロックは次ターンに消えます。'
@@ -249,9 +249,11 @@ function tile(id,cmd='',css='',c=cards[id]){
  if(c.base)css+=' enhanced';
  const picking=inHand&&selected>=0;
  const index=Number(cmd.split(':')[1]);
+ const chosen=picking&&index===selected&&base!=='barricade';
+ if(chosen)css+=' chosen';
  const source=picking&&cards[game.hand[selected]].returnFrom;
  if(id==='knFinal'&&cmd.startsWith('held:')&&!game.canPlay(index,true))css+=' needsEnergy';
- const disabled=inHand&&(picking?(source?source!=='hand'||index===selected:!obj&&index!==selected):!game.canPlay(index));
+ const disabled=inHand&&(picking?(source?source!=='hand'||index===selected:!obj&&!chosen):!game.canPlay(index));
  const type=cardFace.label(c);
  if(c.owner||c.shared)css+=' '+cardFace.kind(c);
  const stopped=inHand&&c.timeStop&&game.discounts[index]>0;
@@ -311,6 +313,7 @@ function enemyInfo(id){
  <p>${terms(spec.tip)}</p>${btn('foes:'+spec.kind,'敵図鑑')}${btn('close','戻る','plain')}</article></div>`);
 }
 const powerGlyphs={
+ kn52:'M9 17V5l11-2v12M9 9l11-2M9 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0M20 15a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0',
  shared_危機察知:'M2 12Q12 -2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
  shared_戦闘学習:'M12 6Q7 3 2 4V18Q7 17 12 20Q17 17 22 18V4Q17 3 12 6V20',
  shared_二の矢:'M3 20L19 4H12M19 4V11M10 22L22 10',
@@ -446,7 +449,8 @@ function fighter(e){
 
  const boss=e&&game.stage===17?'gaius aura'+Math.min(3,Math.floor(e.str/3))+(game.intent(e).move.heavy?' heavy':''):'';
  return `<button id="unit${hero?-1:e.i}" class="unit ${hero?'hero':'foe'} ${boss}" ${hero?'data-do="passive"':'tabindex="-1"'}>
- <span class="intent">${intent}</span>${hero&&game.key==='chain'?throwFX.gates(game.volley):''}<div class="sprite${hero&&game.beast?' beast':''}" style="${hero&&game.duet?'background:url(assets/images/kanade-moves.png) 0 0 / 200% 100% no-repeat':hero?portrait(game.key):foeArt(game.stage)}">${e&&game.key==="eye"?seals.lines(game,e):""}</div>
+ <span class="intent">${intent}</span>${hero&&game.key==='chain'?throwFX.gates(game.volley):''}
+ ${hero&&game.duet?duetUI.sprite(game.duet):`<div class="sprite${hero&&game.beast?' beast':''}" style="${hero?portrait(game.key):foeArt(game.stage)}">${e&&game.key==="eye"?seals.lines(game,e):""}</div>`}
  ${hero&&game.key==='ice'?game.reserve.map(iceFX.spear).join(''):''}<div class="plate"><div>${hero?game.hero.name:e.name}<strong>${hp} / ${max}</strong></div>
  <div class="health"><div style="width:${hp/max*100}%"></div>${marks}</div>
  ${game.duet&&hero?duetUI.gauge(game):''}
@@ -475,8 +479,8 @@ function battle(skipDeal=false){
  <div class="prompt">${prompt||btn('foe:'+g.stage,'◆ '+g.foe.trait,'trait','data-foe="'+g.stage+'"')+'<span>'+(g.first?'単体は敵へ・全体は敵エリアへ・自分用は上へ　／　'+g.foe.tip:g.foe.tip)+'</span>'}</div>
  ${btn('end','ターン終了 '+icon('arrow'),'primary','data-turn="'+g.turn+'"')}</div>
  <div class="rack">${btn('draw',icon('deck')+'<br>'+terms('山札')+' '+g.draw.length,'pile')}
- <div class="hand${compact?' compactIce':''}" style="--gap:${Math.min(.75,(available-stacked*11.7)/Math.max(1,stacked-1))}cqw">
- ${handFX.ordered(g).map(({id,i})=>tile(id,'play:'+i,i===selected?'chosen':'',g.handCard(i))).join('')}${g.key==='eye'||g.duet?g.reserve.map((id,i)=>tile(id,'held:'+i,'ultimate '+id,g.heldCard(i))).reverse().join(''):g.reserve.map(iceFX.card).join('')}</div>
+ <div class="hand${selected>=0?' picking':''}${compact?' compactIce':''}" style="--gap:${Math.min(.75,(available-stacked*11.7)/Math.max(1,stacked-1))}cqw">
+ ${handFX.ordered(g).map(({id,i})=>tile(id,'play:'+i,'',g.handCard(i))).join('')}${g.key==='eye'||g.duet?g.reserve.map((id,i)=>tile(id,'held:'+i,'ultimate '+id,g.heldCard(i))).reverse().join(''):g.reserve.map(iceFX.card).join('')}</div>
  <div>${btn('discard',icon('deck')+terms('捨て札')+' '+g.discard.length,'pile')}${btn('gone',terms('廃棄')+' '+g.gone.length,'pile')}</div></div></section>`;
  const hand=main.querySelector('.hand');
  const deck=main.querySelector('[data-do=draw]'),top=g.prepared.at(-1);
@@ -730,7 +734,7 @@ function useCard(index,held=false){
  if(!choosing&&card.actor===2){
    const part=game.handCard(index);
    if(part.actor===2)return duetUI.choose(index,card,false);
-   if(part.n===32)return duetUI.choose(index,card,false,part.actor);
+   if(part.n===32||part.n===51)return duetUI.choose(index,card,false,part.actor);
    return commitCard(index,id,false,{actor:part.actor});
  }
  if(!choosing&&card.owner==='kanade'&&(held||[10,19,21,26].includes(card.n)))return duetUI.choose(arg,card,held);
@@ -835,8 +839,11 @@ document.addEventListener('click',ev=>{
  if(cmd==='visit'&&!game.options.includes(+arg))return;
  if(cmd==='home')gameAudio.stopEffects();
  if(cmd!=='sound')gameAudio.play((cmd==='start'||cmd==='resume')&&b.closest('.title')?'start':'confirm');
+ if(cmd==='visit'&&motion)return selectDestination(b.closest('.city'),arg);
  if(window.online?.duo&&online.command(cmd,arg))return;
- const piles={deck:'デッキ',draw:'山札（順不同）',discard:'捨て札',gone:'廃棄'};
+ if(cmd==='deck')return showDeck(game,+arg);
+ if(cmd==='deckCard')return showDeckCard(game,+arg);
+ const piles={draw:'山札（順不同）',discard:'捨て札',gone:'廃棄'};
  if(piles[cmd]){
    const list=game[cmd].slice();
    if(cmd==='draw')list.sort();

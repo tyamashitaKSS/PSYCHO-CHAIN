@@ -158,11 +158,11 @@ const sharedTiers={uncommon:[],rare:[]};
 const storyCards=['bookmark','paperCastle','goldenKey'];
 for(const plus of [false,true]){
   const suffix=plus?'+':'';
-  const page=plus?9:6,wall=plus?16:12,energy=plus?2:1;
+  const page=plus?11:8,wall=plus?16:12,energy=plus?2:1,keyDraw=plus?3:2;
   for(const [id,name,cost,desc,actions,position] of [
-    ['bookmark','銀の栞',1,page+'ブロック。1枚引く',[['block',page],['draw',1]],'50% 79%'],
+    ['bookmark','銀の栞',1,page+'ブロック。2枚引く',[['block',page],['draw',2]],'50% 79%'],
     ['paperCastle','紙の城',1,wall+'ブロック',[['block',wall]],'0% 0%'],
-    ['goldenKey','金の鍵',0,'エネルギー＋'+energy+'。1枚引く',[['energy',energy],['draw',1]],'98% 30%']
+    ['goldenKey','金の鍵',0,'エネルギー＋'+energy+'。'+keyDraw+'枚引く',[['energy',energy],['draw',keyDraw]],'98% 30%']
   ])cards[id+suffix]={id:id+suffix,name:name+(plus?'＋':''),cost,desc,actions,position,
     type:'スキル',rarity:'rare',shared:true,exile:id==='goldenKey',
     ...(plus?{base:id}:{upgrade:id+'+'})};
@@ -644,7 +644,8 @@ class Run extends routeRules.CityRoute {
         case 'power':this.power+=n;break;
         case 'forge':for(let j=0;j<n;j++)this.give('reverse');break;
         case 'launch':{
-          const objects=this.hand.filter(id=>cards[id].atk);
+          // Generate directly into the volley so a full hand cannot discard either object.
+          const objects=[...this.hand.filter(id=>cards[id].atk),"cargo","road"];
           const keep=(_,i)=>!cards[this.hand[i]].atk;
           this.handKeys=this.handKeys.slice(0,this.hand.length).filter(keep);
           this.discounts=this.hand.map((_,i)=>this.discounts[i]||0).filter(keep);
@@ -1024,7 +1025,6 @@ class Run extends routeRules.CityRoute {
     for(const [op,n] of c.actions||[]){
       if((['needYin','spendYin'].includes(op)&&this.yin<n)||(['needYang','spendYang'].includes(op)&&this.yang<n))return false;
       if(op==='pay'&&this.blood<n)return false;
-      if(op==='launch'&&!this.hand.some(k=>cards[k].atk))return false;
     }
     if(c.pick){
       if(held)return false;
@@ -1075,7 +1075,6 @@ class Run extends routeRules.CityRoute {
   }
   targetMode(id){
     const mode=cards[id].targetMode;
-    if(cards[id].tune?.launch&&this.hand.filter(k=>cards[k].atk).every(k=>k==='wire'))return 'area';
     if(mode==='history')return this.history.slice(-cards[id].tune.replays).some(k=>cards[k].targetMode==='single')?'single':'area';
     return mode;
   }

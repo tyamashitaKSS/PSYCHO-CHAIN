@@ -3,8 +3,8 @@ body.partyBattle .battle .field{padding-right:6cqw;padding-left:0}
 .foe{cursor:default}
 .hand .card{transform:translateY(var(--lift)) rotate(var(--tilt));cursor:grab;transition:transform .15s,filter .15s}
 .hand .card:disabled{cursor:default}
-.hand:has(.chosen) .object:enabled{box-shadow:0 0 1cqw #6ef8e8;border-color:#a2fffa}
-.hand:has(.chosen) .card:disabled{opacity:.42}
+.hand.picking .object:enabled{box-shadow:0 0 1cqw #6ef8e8;border-color:#a2fffa}
+.hand.picking .card:disabled{opacity:.42}
 body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1.15);z-index:9}
 .aiming .rack .hand .card{transform:translateY(var(--lift)) rotate(var(--tilt))!important}
 .readyEnd{outline:.14cqw solid #ffde8a;box-shadow:0 0 1.2cqw #fcb65488}

@@ -19,11 +19,20 @@ function selectHero(key){
  for(const b of root.querySelectorAll('.heroIcons button'))b.setAttribute('aria-pressed',b.dataset.do==='focusHero:'+key);
 }
 const duetUI=(()=>{
+ const poses=new Image();
+ poses.src='assets/images/kanade-battle.png';
+ function sprite({last}){
+   const focus=last==null?'':` data-performer="${last}" role="img" aria-label="直前の演者：${duetKit.roles[last]}"`;
+   return `<div class="sprite duetPair"${focus}>${last==null?'':'<i class="performerGlow"></i>'}</div>`;
+ }
  function gauge(g){
-   const d=g.duet;
+   const d=g.duet,unit=duetKit.followPower(g);
+   const follow=d.follow.map((count,i)=>
+     '<b>'+duetKit.roles[i]+' '+count+' → '+duetKit.roles[1-i]+'＋'+count*unit+'</b>').join('');
    return `<div class="musicMeter"><b>共鳴 ${d.res}/5</b>${Array.from({length:5},(_,i)=>'<i class="'+(i<d.res?'lit':'')+'"></i>').join('')}
    <span>直前 ${duetKit.roles[d.last]||'―'}　呼応${d.used.response?'済':'可'}${d.pending?
-     '　<b class="relayPending" data-term="掛け合い" title="'+cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]+'">♫ 掛け合い待機</b>':''}</span></div>`;
+     '　<b class="relayPending" data-term="掛け合い" title="'+cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]+'">♫ 掛け合い待機</b>':''}</span>
+   <span class="followMeter" data-term="追奏">追奏${follow}</span></div>`;
  }
  function preview(i,held,actor,target=game.target){
    const m=game.duetOptions(i,held).find(o=>o?.actor===actor);
@@ -46,6 +55,9 @@ const duetUI=(()=>{
    if(gain>0)parts.push('手札＋'+gain);
    if(sim.energy>game.energy-game.cost(i,held))parts.push('エネルギー＋'+(sim.energy-game.energy+game.cost(i,held)));
    if(sim.duet.res!==game.duet.res)parts.push('共鳴→'+sim.duet.res);
+   sim.duet.follow.forEach((v,j)=>{
+     if(v!==game.duet.follow[j])parts.push(duetKit.roles[j]+'の追奏→'+v);
+   });
    return parts.join('・');
  }
  function glow(c,i,disabled){
@@ -62,9 +74,12 @@ const duetUI=(()=>{
    }
    if(relayActor!=null)cls='relayGlow';
    if(lines.length||relayActor!=null){
-     const label=c.actor===2?duetKit.roles[relayActor]:'掛け合い';
+     const label=c.actor===2?duetKit.roles[relayActor]+(disabled?'':'で発動'):(disabled?'掛け合い':'掛け合い発動');
      const badge=relayActor==null?'':'<span class="relayBadge" data-term="掛け合い" aria-label="'+duetKit.roles[relayActor]+'で掛け合い">♫ '+label+'</span>';
      return {cls:disabled?'':cls,text:lines.join(' ／ '),badge};
+   }
+   if(c.relay&&!disabled){
+     return {cls:'relaySetup',text:'',badge:'<span class="relayBadge" data-term="掛け合い">♫ 掛け合い準備</span>'};
    }
  }
  function choose(i,c,held,performer){
@@ -154,5 +169,5 @@ const duetUI=(()=>{
    for(const anim of el.getAnimations({subtree:true}))anim.playbackRate=speed;
    setTimeout(()=>el.remove(),2100/speed);
  }
- return {gauge,glow,choose,cut,concert,cutDuration};
+ return {sprite,gauge,glow,choose,cut,concert,cutDuration};
 })();
