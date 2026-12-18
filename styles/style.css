@@ -1,6 +1,8 @@
 *{box-sizing:border-box}
-body{margin:0;background:#040410;color:#f6f6ff;font:600 min(1.13vw,2vh) "Yu Gothic UI","Meiryo",sans-serif;display:grid;place-items:center;height:100vh;overflow:hidden}
-main{width:min(100vw,177.7778vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#040410;color:#f6f6ff;font:600 min(1.13vw,2vh) "Yu Gothic UI","Meiryo",sans-serif;font-size:min(1.13vw,2dvh);display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
+main{width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+#effects{display:contents}
 section{height:100%;position:relative}
 button{background:#13132de6;color:inherit;border:1px solid #8883b578;font:inherit;cursor:pointer;padding:.65em 1.2em;transition:.15s;white-space:nowrap;border-radius:.35em}
 button:hover,button:focus-visible{background:#322566;border-color:#cfbaff;outline:none;box-shadow:0 0 1em #7646ed55}
@@ -119,7 +121,7 @@ h2{font-size:4cqw;letter-spacing:.17em;margin:.18em 0;text-shadow:0 0 1em #8e67f
 .offers .card:hover{transform:translateY(-.6em)}
 .stats{display:flex;gap:3em;text-align:center;color:#c2b6ec;margin:4em 0}
 .stats b{display:block;font-size:2.5em;color:white}
-dialog{background:#111027;border:1px solid #7762ad;padding:2em;border-radius:1em;color:inherit;max-width:90vw;max-height:88vh;container-type:inline-size;width:min(78vw,135vh)}
+dialog{background:#111027;border:1px solid #7762ad;padding:2em;border-radius:1em;color:inherit;max-width:90vw;max-height:88dvh;container-type:inline-size;width:min(78vw,135dvh)}
 dialog::backdrop{background:#030215cc;backdrop-filter:blur(5px)}
 dialog nav{justify-content:space-between;margin-bottom:1em}
 dialog h3{font-size:1.5em;margin:0}
@@ -172,7 +174,7 @@ h4{color:#ba9aff;margin:1em 0 0}
 .filters button{flex:1;padding:.55em}
 .catalog{gap:2cqw 3.45cqw;justify-content:center}
 .catalog .card{cursor:pointer;zoom:1.32}
-dialog:has(.catalog){padding:1.35em;max-height:94vh}
+dialog:has(.catalog){padding:1.35em;max-height:94dvh}
 dialog:has(.catalog) nav{margin-bottom:.65em}
 .detail{display:flex;align-items:center;gap:4cqw}
 .painting{width:47cqw;aspect-ratio:1;border-radius:.75em;box-shadow:0 0 2em #7952db55;background-size:400% 400%}
@@ -226,9 +228,9 @@ u[data-term]:hover,[data-foe]:hover{color:#fff2bf;text-decoration-color:#ffd67f;
 .castPoint{stroke:white;fill:var(--beam)}
 @keyframes castFlow{to{stroke-dashoffset:-40}}
 .castGhost{position:absolute;left:0;top:0;transition:none;box-shadow:0 0 1.7em var(--color);border-color:white}
-.castHint{position:absolute;white-space:nowrap;font-size:min(1.04vw,1.85vh);top:calc(50% + min(6.6vw,11.733vh));transform:translate(-50%,-50%);background:#0b0827f5;color:white;border:1px solid var(--beam);padding:.55em 1.35em;border-radius:2em;box-shadow:0 0 1em #090421}
+.castHint{position:absolute;white-space:nowrap;font-size:min(1.04vw,1.85dvh);top:calc(50% + min(6.6vw,11.733dvh));transform:translate(-50%,-50%);background:#0b0827f5;color:white;border:1px solid var(--beam);padding:.55em 1.35em;border-radius:2em;box-shadow:0 0 1em #090421}
 .aiming .prompt{visibility:hidden}
-.castImpact{position:fixed;pointer-events:none;width:min(14vw,25vh);aspect-ratio:1;border:3px solid #fff0cf;border-radius:50%;box-shadow:0 0 2em #ff649e,inset 0 0 1.7em #ff77aa;z-index:90;animation:castBurst .32s ease-out both}
+.castImpact{position:fixed;pointer-events:none;width:min(14vw,25dvh);aspect-ratio:1;border:3px solid #fff0cf;border-radius:50%;box-shadow:0 0 2em #ff649e,inset 0 0 1.7em #ff77aa;z-index:90;animation:castBurst .32s ease-out both}
 @keyframes castBurst{from{transform:translate(-50%,-50%) scale(.15)}to{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
 
 #saveAlert{position:fixed;bottom:0;background:#581135;padding:.7em;z-index:99}
@@ -275,7 +277,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .castSeal{position:absolute;top:1%;left:16%;width:68%;height:auto;margin:0;stroke:#fff5ff;filter:drop-shadow(0 0 5px #cc52ff);animation:chainOrbit 1s linear infinite}
 .powerSpark{position:fixed;top:0;left:0;width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 6px 2px #ce64ff;z-index:16;pointer-events:none}
 
-#termTip>div{white-space:pre-line;max-height:70vh;overflow-wrap:anywhere}
+#termTip>div{white-space:pre-line;max-height:70dvh;overflow-wrap:anywhere}
 .fx.strength{color:#ffe689;font-size:1.5em}
 .powerToken[data-power="rage"] i{color:#ffdc95;right:-.68cqw;padding:.08em .22em;border:1px solid #965195}
 
@@ -294,7 +296,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .gaius .sprite{transform-origin:50% 90%}
 .gaiusCanvas{position:fixed;pointer-events:none;z-index:9}
 
-.damagePreview{position:absolute;transform:translate(-50%,-100%);display:grid;grid-template-columns:auto auto;align-items:center;gap:.13em .8em;white-space:nowrap;text-align:center;padding:.38em .84em;background:#0e0a21f5;border:1px solid #ff8eaa;border-radius:.62em;box-shadow:0 .2em .8em #090313ad;font-size:min(1vw,1.75vh)}
+.damagePreview{position:absolute;transform:translate(-50%,-100%);display:grid;grid-template-columns:auto auto;align-items:center;gap:.13em .8em;white-space:nowrap;text-align:center;padding:.38em .84em;background:#0e0a21f5;border:1px solid #ff8eaa;border-radius:.62em;box-shadow:0 .2em .8em #090313ad;font-size:min(1vw,1.75dvh)}
 .damagePreview strong{font-size:1.5em;color:#ff8ea1;line-height:1.2}
 .damagePreview b{color:#fff2fa}
 .damagePreview small{grid-column:1/-1;white-space:normal;max-width:17em;text-wrap:balance;color:#ecdffc;font-size:.94em}

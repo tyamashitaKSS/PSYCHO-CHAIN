@@ -1,7 +1,7 @@
 #party{display:none}
-body.inParty{grid-template-rows:6vh 94vh}
-.inParty main{width:min(100vw,167.111vh);grid-row:2}
-.inParty #party{grid-row:1;display:flex;align-items:center;gap:.6em;width:min(99vw,167vh);font-size:min(.95vw,1.7vh)}
+body.inParty{grid-template-rows:6% 94%}
+.inParty main{width:min(100vw,167.111vh);width:min(100vw,167.111dvh);grid-row:2}
+.inParty #party{grid-row:1;display:flex;align-items:center;gap:.6em;width:min(99vw,167dvh);font-size:min(.95vw,1.7dvh)}
 #party button{padding:.25em .75em}
 #party button:has(span){width:16%;text-align:left;overflow:hidden}
 #party button.self{border-color:#cfadff;background:#372356}
@@ -38,10 +38,10 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 .partyBattle .relicRail .relicIcon{width:2.05cqw}
 .partyBattle #party{justify-content:flex-end}
 .partyBattle #partyLog{text-align:left;padding-left:1em}
-.partyBattle #party button:has(span){position:fixed;left:calc(50vw - min(49.4vw,82.55vh));width:min(12vw,20vh);top:calc(53vh - min(21.9vw,36.6vh));z-index:7;border-left:3px solid var(--seat);background:linear-gradient(90deg,var(--seat) var(--hp),#453956 var(--hp)) bottom/100% 3px no-repeat,#0a091dde;font-size:min(.86vw,1.54vh);padding:.36em .42em .53em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.partyBattle #party button:nth-child(2){margin-top:min(3.62vw,6.05vh)}
-.partyBattle #party button:nth-child(3){margin-top:min(7.24vw,12.1vh)}
-.partyBattle #party button:nth-child(4){margin-top:min(10.86vw,18.15vh)}
+.partyBattle #party button:has(span){position:fixed;left:calc(50vw - min(49.4vw,82.55dvh));width:min(12vw,20dvh);top:calc(53dvh - min(21.9vw,36.6dvh));z-index:7;border-left:3px solid var(--seat);background:linear-gradient(90deg,var(--seat) var(--hp),#453956 var(--hp)) bottom/100% 3px no-repeat,#0a091dde;font-size:min(.86vw,1.54dvh);padding:.36em .42em .53em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partyBattle #party button:nth-child(2){margin-top:min(3.62vw,6.05dvh)}
+.partyBattle #party button:nth-child(3){margin-top:min(7.24vw,12.1dvh)}
+.partyBattle #party button:nth-child(4){margin-top:min(10.86vw,18.15dvh)}
 #party button b{color:var(--seat)}
 #party button.inactive{opacity:.72}
 #party button:hover{opacity:1;border-color:var(--seat)}

@@ -26,7 +26,7 @@
 .hand .card.soloGlow{--glow:#fb8bea}
 .hand .card:is(.relayGlow,.soloGlow) .desc{color:var(--glow);font-weight:800}
 .relicIcon[data-relic=tape]{background:url(../assets/images/deck-kanade.jpg) 50% 100% / 700% 700% !important}
-dialog:has(.partCompare){width:min(65vw,115vh);padding:1.3em 2em}
+dialog:has(.partCompare){width:min(65vw,115dvh);padding:1.3em 2em}
 .partCompare{display:grid;grid-template-columns:1fr 1fr;gap:2em;align-items:center;margin:1em auto}
 .partChoice{display:grid;justify-items:center;gap:.65em;--voice:#85fff1}
 .partChoice:last-child{--voice:#ff9dea}
@@ -44,13 +44,13 @@ dialog:has(.partCompare){width:min(65vw,115vh);padding:1.3em 2em}
 .performers button:nth-child(even) b{color:#ff9dea}
 .performers small{font-size:.9em;margin-top:.4em}
 .duetCut{position:fixed;inset:0;z-index:999;background:#040411bc;display:grid;place-content:center;text-align:center;line-height:1.5;text-shadow:0 2px 5px #030314,0 0 8px black;animation:duetEnter both;cursor:pointer}
-.duetCut:before{content:'';position:absolute;inset:0;margin:auto;width:min(100vw,177vh);aspect-ratio:3;z-index:-1;background:url(../assets/images/kanade-cut.png) center top / 100% 200%;border-block:2px solid #f382d7}
+.duetCut:before{content:'';position:absolute;inset:0;margin:auto;width:min(100vw,177dvh);aspect-ratio:3;z-index:-1;background:url(../assets/images/kanade-cut.png) center top / 100% 200%;border-block:2px solid #f382d7}
 .duetCut.requiem:before{background-position:center bottom;border-color:#78f6ff}
-.duetCut span{font-size:min(1.65vw,3vh);width:min(85vw,150vh);text-align:left}
+.duetCut span{font-size:min(1.65vw,3dvh);width:min(85vw,150dvh);text-align:left}
 .duetCut span:last-child{text-align:right;animation:reply .4s .7s both}
-.duetCut b{font-size:min(4vw,7vh);padding-top:min(14vw,24vh);letter-spacing:.16em;font-family:serif;animation:reply .4s 1s both}
+.duetCut b{font-size:min(4vw,7dvh);padding-top:min(14vw,24dvh);letter-spacing:.16em;font-family:serif;animation:reply .4s 1s both}
 .duetCut small{display:block;font-size:.35em;letter-spacing:.35em}
-.concertBand{--tone:#89ffff;position:fixed;pointer-events:none;z-index:990;inset:14% 0 auto;height:min(15vw,27vh);font-size:min(1vw,1.78vh);border-block:.15em solid var(--tone);box-shadow:0 0 2em var(--tone);overflow:hidden;isolation:isolate;animation:concertReveal 2.1s both;background:#090721}
+.concertBand{--tone:#89ffff;position:fixed;pointer-events:none;z-index:990;inset:14% 0 auto;height:min(15vw,27dvh);font-size:min(1vw,1.78dvh);border-block:.15em solid var(--tone);box-shadow:0 0 2em var(--tone);overflow:hidden;isolation:isolate;animation:concertReveal 2.1s both;background:#090721}
 .concertBand.shion{--tone:#ff92de}
 .concertBand:before{content:"";position:absolute;inset:0;background:url(../assets/images/kanade-cut.png) center 68% / 100% auto no-repeat;animation:concertZoom 2.1s ease-out both;z-index:-2}
 .concertBand.shion:before{background-position:center 8%}

@@ -120,7 +120,7 @@
 .eyeStatus em:empty{display:none}
 .foe .tags .eyeStatus:has(em:not(:empty)){border-color:#ff7392}
 .eyeChip{position:absolute;left:50%;top:42%;width:.86cqw;height:.32cqw;background:#ff184d;box-shadow:0 0 .45cqw #f90039;z-index:5;pointer-events:none;clip-path:polygon(0 45%,65% 0,100% 65%,30% 100%)}
-.eyeGuide{position:fixed;left:50%;top:calc(50% - min(19vw,33.8vh));transform:translateX(-50%);display:flex;align-items:center;gap:1em;pointer-events:none;z-index:40;color:#fff2f4;font-size:clamp(11px,min(1vw,1.78vh),21px);line-height:1.5;padding:.68em 1.5em;background:linear-gradient(105deg,#45081bf5,#100916f5);border:1px solid #b31c42;border-radius:.55em;box-shadow:0 .3em 1.6em #120514aa;white-space:nowrap}
+.eyeGuide{position:fixed;left:50%;top:calc(50% - min(19vw,33.8dvh));transform:translateX(-50%);display:flex;align-items:center;gap:1em;pointer-events:none;z-index:40;color:#fff2f4;font-size:clamp(11px,min(1vw,1.78dvh),21px);line-height:1.5;padding:.68em 1.5em;background:linear-gradient(105deg,#45081bf5,#100916f5);border:1px solid #b31c42;border-radius:.55em;box-shadow:0 .3em 1.6em #120514aa;white-space:nowrap}
 .eyeGuide strong{font-size:1.32em;letter-spacing:.08em;color:#ff91a8;border-right:1px solid #992445;padding-right:.75em}
 @media(pointer:coarse){.eyeStatus{position:relative}.eyeStatus::after{content:"";position:absolute;inset:-.55cqw -.06cqw}}
 
