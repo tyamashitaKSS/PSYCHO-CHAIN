@@ -19,4 +19,25 @@ const relics=Object.fromEntries([
  ['mirror','宵闇の手鏡','戦闘開始時に陰と陽を1ずつ得る。',100,'eye'],
  ['tape','二人分のデモテープ','戦闘開始時にユニゾン＋を1枚生成する。',100,'kanade']
 ].map(([id,name,desc,price,owner],art)=>[id,{id,name,desc,price,owner,art}]));
+// Boss-only items never enter shop, gift or elite pools.
+[
+ ['reactor','永久動力核','毎ターン、エネルギー＋1。'],
+ ['oracle','未来演算装置','毎ターン、追加で1枚引く。'],
+ ['regen','超再生細胞','戦闘勝利時にHPを8回復。'],
+ ['secondHeart','人工第二心臓','最大HPと現在HPが25増加。'],
+ ['aegis','自動防衛機構','毎ターン開始時に5ブロックを得る。'],
+ ['launchCore','発進補助炉','初手のエネルギー＋2。'],
+ ['lensCore','多重観測眼','初手に追加で3枚引く。'],
+ ['bunker','緊急隔壁','戦闘開始時に24ブロックを得る。'],
+ ['cascade','連鎖増幅器','毎ターン5枚使うたびにエネルギー＋1。'],
+ ['wallCore','絶対防衛機構','前ターンのブロックを半分維持する。'],
+ ['criticalCore','極限適応体','HPが半分以下でターン開始時に追加で2枚引く。'],
+ ['heavyCore','破滅の刻印','基本コスト3以上の攻撃を使うと全敵に追加で12ダメージ。'],
+ ['zeroCore','零式機関','基本コスト0の攻撃を使うと全敵に追加で4ダメージ。'],
+ ['rushCore','多重演算核','毎ターン3回目の攻撃で全敵に15ダメージ。'],
+ ['powerCore','残響記憶装置','パワー使用時に1枚引く。'],
+ ['bastion','結晶防壁','スキル使用時に3ブロックを得る。'],
+ ['relay','臨界出力装置','毎ターン6枚目のカード使用時に2枚引く。'],
+ ['pulseCore','共振回路','毎ターン2回目の攻撃で6ブロックを得る。']
+].forEach(([id,name,desc],i)=>{relics[id]={id,name,desc,boss:true,art:i}});
 if(typeof module!=='undefined')module.exports=relics;

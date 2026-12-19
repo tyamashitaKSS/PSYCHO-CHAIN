@@ -59,7 +59,8 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
        (p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P'+(p.block?' ◆ '+p.block:'')+bloodBuffs(p)+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
+       '<span class="seatLabel">'+(j+1)+'P'+bloodBuffs(p)+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
+       '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>'+
        (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);
@@ -219,8 +220,9 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
      if(mine.phase!=='battle'&&motion){
        busy=true;
-       if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:360,delay:duration,fill:'forwards'});
-       setTimeout(()=>{busy=false;paint()},duration+380);
+       const fade=mine.phase==='lost'?380:combat.fadeDuration/effectSpeed();
+       if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:fade,delay:duration,fill:'forwards'});
+       setTimeout(()=>{busy=false;paint()},duration+fade);
        return;
      }
    }

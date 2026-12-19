@@ -1,4 +1,30 @@
 'use strict';
+// Compact labelled control modules remain readable next to the boss.
+const sectorArt=(()=>{
+ const cache=new Map();
+ const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const path=(d,fill='none',stroke='none',w=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const ring=(x,y,r,c,w=1,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
+ function image(id,w,h,draw){
+   if(!cache.has(id)){
+     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${draw()}</svg>`;
+     cache.set(id,'url(data:image/svg+xml,'+encodeURIComponent(svg).replaceAll('(','%28').replaceAll(')','%29').replaceAll("'",'%27')+')');
+   }
+   return cache.get(id);
+ }
+ function device(name){
+   if(name==='増幅')return 'url(assets/images/device-amplifier.png)';
+   if(name==='修復')return 'url(assets/images/device-repair.png)';
+   return image('device'+name,240,240,()=>{
+     const core=path('M120 28L200 91L178 178L120 212L62 178L40 91Z','#acbfd8','#151832',6)+
+        ring(120,120,60,'#ff385c',5,'#141838')+ring(120,120,50,'#e7edff',2);
+     return repeat(4,j=>'<g transform="rotate('+90*j+' 120 120)">'+path('M95 39L120 5L145 39L120 79Z','#eff8ff','#181936',4)+'</g>')+core+
+       '<text x="120" y="141" font-family="sans-serif" font-size="62" font-weight="900" text-anchor="middle" fill="white">'+name[0]+'</text>';
+   });
+ }
+ return {device};
+})();
+
 const cityIcons={
  relic:'M3 8l5-5h8l5 5-9 13L3 8zm0 0h18M8 8l4 13 4-13-4-5-4 5',
  elite:'M3 4l5 2 4-3 4 3 5-2-1 10-4 4v3H8v-3l-4-4zM7 10l3 2m7-2-3 2M10 18v2m4-2v2',
@@ -13,11 +39,13 @@ const cityIcons={
 function cityHeader(g){
  return `<header><strong style="color:${g.hero.color}">${g.hero.name}</strong>
  <b class="life">♥　${g.hp} / ${g.max}</b><b class="gold">${icon('coin')}${g.gold} G</b>
- <span class="line"></span><b>地点　${g.floor} / ${cityPlans.length}</b>
+ <span class="line"></span><b>${g.sector?'第'+g.sector+'面　':''}地点　${g.floor} / ${cityPlans.length}</b>
  ${g.phase==='map'?'':btn('peek',icon('map')+'マップ')}
  ${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
 }
 function nodeName(node){
+ if(node.type==='shop'&&game?.sector>1)return game.sector===2?'水中の闇市':'無人販売端末';
+ if(node.type==='rest'&&game?.sector>1)return game.sector===2?'減圧室':'修復カプセル';
  if(node.stage!==null)return encounters[node.stage].name;
  return {rest:'屋上の隠れ家',shop:'冷泉の個室',event:'未知の遭遇'}[node.type];
 }
@@ -33,7 +61,10 @@ function routeChart(g,preview=false){
      if(future.has(n.id))future.add(id);
      const cls=here?'now':done&&visited.has(id)?'traveled':future.has(n.id)?'ahead':'closed';
      const target=here?' data-to="'+id+'" pathLength="1"':'';
-     lines.push('<line class="'+cls+'"'+target+' x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
+     if(g.sector===3){
+       const a=x(n),b=x(next),mid=(a+b)/2;
+       lines.push('<path class="'+cls+'"'+target+' vector-effect="non-scaling-stroke" d="M'+a+' '+n.y+' H'+mid+' V'+next.y+' H'+b+'"/>');
+     }else lines.push('<line class="'+cls+'"'+target+' x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
    }
    const [label,symbol,color]=routeTypes[n.type];
    const cls='stop '+n.type+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
@@ -42,7 +73,7 @@ function routeChart(g,preview=false){
      (here?'<small>現在地</small>':active?'<small>'+label+'</small>':''),cls,
      'style="--tone:'+color+';left:'+x(n)+'%;top:'+n.y+'%" title="'+desc+'" aria-label="'+desc+'" '+(preview||!active?'disabled':'')));
  }
- return '<div class="chart"><svg class="edges" aria-hidden="true">'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
+ return '<div class="chart"><svg class="edges" aria-hidden="true" '+(g.sector===3?'viewBox="0 0 100 100" preserveAspectRatio="none"':'')+'>'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
 }
 function selectDestination(city,arg){
  const duration=480/effectSpeed();
@@ -67,19 +98,28 @@ function selectDestination(city,arg){
 function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
 }
+function sectorName(g){return ['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
 function cityMap(g){
- const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase==='alice'||p.phase==='aliceCards');
+ const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase==='alice'||p.phase==='aliceCards'||p.phase==='reward');
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
    const bonus=g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
    return btn('visit:'+id,icon(symbol)+'<span><b>'+label+'　'+nodeName(n)+'</b><small>'+desc+bonus+'</small></span>'+icon('arrow'),'destination','style="--tone:'+color+'"');
  }).join('');
  main.innerHTML=`<section class="city">${cityHeader(g)}
- <div class="map-title"><h2>封鎖都市</h2>${btn('foe:'+g.map.at(-1).stage,icon('boss')+'最終ボス　'+encounters[g.map.at(-1).stage].name,'bossIntel')}${legend()}</div>
+ <div class="map-title"><h2>${sectorName(g)}</h2>${btn('foe:'+g.map.at(-1).stage,icon('boss')+(g.sector<3?'エリアボス　':'最終ボス　')+encounters[g.map.at(-1).stage].name,'bossIntel')}${legend()}</div>
  ${routeChart(g)}
- <div class="directions"><div><b>${waiting?'仲間が贈り物を選択中':g.floor?'次の行き先を選択':'封鎖交差点から出発'}</b>
+ <div class="directions"><div><b>${waiting?(g.sector>1?'仲間が報酬を選択中':'仲間が贈り物を選択中'):g.floor?'次の行き先を選択':(g.sector>1?sectorName(g):'封鎖交差点')+'から出発'}</b>
  <span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
+ if(g.sector>1&&!g.floor&&main.dataset.arrived!==String(g.sector)){
+   main.dataset.arrived=g.sector;
+   const banner=document.createElement('div');
+   banner.className='sectorEntry';
+   banner.innerHTML='<small>STAGE 0'+g.sector+'</small>'+sectorName(g);
+   main.querySelector('.city').append(banner);
+   setTimeout(()=>banner.remove(),2100);
+ }
  if(waiting)for(const b of main.querySelectorAll('[data-do^="visit:"]'))b.disabled=true;
 }
 function scene(g,frame,title,story,options){
@@ -97,7 +137,7 @@ function cityRoom(g){
  if(g.phase==='rest'){
   const n=Math.min(g.max-g.hp,Math.ceil(g.max*.35)+(g.owns('rx')?5:0));
   const count=g.deck.filter((_,i)=>g.canUpgrade(i)).length;
-  return scene(g,0,'屋上の隠れ家','街の喧騒が遠のく。次の戦いに備え、行動を1つ選ぼう。',
+  return scene(g,0,nodeName(g.node),(['','','隔壁が閉じ、水圧がゆっくりと下がっていく。','白い光が傷ついた身体を包む。'][g.sector]||'街の喧騒が遠のく。')+'次の戦いに備え、行動を1つ選ぼう。',
    roomChoice('rest:sleep','身体を休める',n?'HP ＋'+n+'（最大HPの35%'+(g.owns('rx')?'＋5':'')+'）':'HP は満タン',!n)+
    roomChoice('rest:train','肉体を鍛える','最大HP・現在HP ＋5')+
    roomChoice('upgradeList','カードを強化する',count?'デッキから1枚を選択　／　強化可能 '+count+' 枚':'すべて強化済み',!count));
@@ -146,8 +186,8 @@ function reizeiLine(g){
 function market(g){
  main.innerHTML=`<section class="market">${cityHeader(g)}
  <aside class="vendor">
- ${btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
- <p>「${reizeiLine(g)}」</p>
+ ${g.sector>1?'<strong>'+nodeName(g.node)+'</strong>':btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
+ <p>「${g.sector===2?'水の底でも、取引は続くよ。':g.sector===3?'認証完了。物資を選択してください。':reizeiLine(g)}」</p>
  </aside>
  <div class="store">
  <div class="store-head"><h2>${nodeName(g.node)}</h2>

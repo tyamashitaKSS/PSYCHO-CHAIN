@@ -32,12 +32,12 @@ const cityPlans=[
  ['rest','shop'],['fight','elite','fight'],['event','fight'],['shop','elite','rest'],
  ['fight','fight'],['elite','fight','elite'],['rest'],['boss']
 ];
-function generateCity(shuffle,legacyReplay){
+function generateCity(shuffle,legacyReplay,sector=1){
  const map=[];
  const bags={};
  function drawEncounter(kind,used){
    if(!bags[kind]?.length){
-     const ids=enemyCatalog.flatMap((enemy,id)=>enemy.kind===kind?[id]:[]);
+     const ids=enemyCatalog.flatMap((enemy,id)=>enemy.kind===kind&&(enemy.sector||1)===sector?[id]:[]);
      // Two fair draws preserve the RNG position of the original three-boss shuffle.
      if(kind==='boss'&&ids.length===4){
        const pair=shuffle([ids.slice(0,2),ids.slice(2)])[0];
@@ -56,7 +56,7 @@ function generateCity(shuffle,legacyReplay){
    const floor=index+1;
    const used=new Set();
    const current=shuffle(types).map((type,lane)=>{
-     const stage=floor===1?0:['fight','elite','boss'].includes(type)?drawEncounter(type,used):null;
+     const stage=floor===1?enemyCatalog.findIndex(e=>(e.sector||1)===sector&&e.kind==='fight'):['fight','elite','boss'].includes(type)?drawEncounter(type,used):null;
      const node={id:map.length,floor,lane,type,stage,next:[],
        y:types.length===1?50:types.length===2?30+lane*40:11+lane*39};
      if(type==='event')node.incident=events.pop();
@@ -79,22 +79,31 @@ class CityRoute{
    this.randomOrder=shuffle;
    this.gold=55;this.boost=0;this.victories=0;this.elites=0;this.note='';
  }
+ enterSector(sector,shuffle){
+   this.sector=sector;
+   this.map=generateCity(shuffle,false,sector);
+   this.path=[];
+ }
  get node(){return this.map[this.path.at(-1)]}
  get floor(){return this.node?.floor||0}
  get options(){return this.node?this.node.next:[0]}
  get elite(){return this.node?.type==='elite'}
- get first(){return this.floor===1}
+ get first(){return this.floor===1&&!(this.sector>1)}
  owns(id){return this.relics.includes(id)}
  get dropName(){return relicCatalog[this.drop]?.name}
  get giftRelicName(){return relicCatalog[this.giftRelic]?.name}
+ bossRelic(){
+   return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].boss&&!this.owns(id)))[0];
+ }
  availableRelics(){
    return this.randomOrder(Object.values(relicCatalog)
-     .filter(r=>(!r.owner||r.owner===this.key)&&!this.owns(r.id)).map(r=>r.id));
+     .filter(r=>!r.boss&&(!r.owner||r.owner===this.key)&&!this.owns(r.id)).map(r=>r.id));
  }
  acquire(id){
    const r=relicCatalog[id];
    if(!r||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
    this.relics.push(id);
+   if(id==='secondHeart'){this.max+=25;this.hp+=25}
    if(id==='kit'){this.max+=10;this.hp+=10}
    return true;
  }

@@ -66,7 +66,14 @@ s{opacity:.6}
 .target .intent{background:#8d1749}
 .plate{width:17.5cqw;background:#08071be8;padding:.42cqw .7cqw;border:1px solid #aaa0df66;border-radius:.4em;position:relative;font-size:1.02cqw}
 .plate>div:first-child{display:flex;justify-content:space-between}
-.health{margin:.35em 0 .1em;height:.52cqw;background:#41334d;border-radius:1em;overflow:hidden}
+.healthRow{position:relative;margin:.35em 0 .1em}
+.healthRow:has(.blockShield){margin:.78cqw 0 .68cqw 1.85cqw}
+.blockShield{position:absolute;right:calc(100% - .17cqw);top:50%;transform:translateY(-50%);width:2.42cqw;height:2.42cqw;z-index:2;filter:drop-shadow(0 .1cqw .13cqw #000b)}
+.blockShield svg{display:block;width:100%;height:100%}
+.blockShield text{fill:white;font-family:Arial,sans-serif;font-weight:900;stroke:#042861;stroke-width:2.5;paint-order:stroke;letter-spacing:-.6px}
+.allyVitals{position:absolute;top:86%;width:11cqw;background:#09071cee;padding:.2cqw .6cqw;border-radius:.5cqw}
+.allyVitals .healthRow{margin-block:.6cqw}
+.health{height:.52cqw;background:#41334d;border-radius:1em;overflow:hidden}
 .foe .health{position:relative}
 .health i{position:absolute;top:0;bottom:0;pointer-events:none}
 .health .woundRange{left:0;background:#ffbf47;box-shadow:inset -2px 0 #fff2ab}
@@ -77,6 +84,8 @@ s{opacity:.6}
 .foe .tags .bindTag{color:#dfbaff}
 .health div{height:100%;background:linear-gradient(90deg,#c93069,#ff797d)}
 .hero .health div{background:linear-gradient(90deg,#17bcad,#7effeb)}
+.blockShield+.health{background:#12264a;box-shadow:0 0 0 1px #5cd3ff,0 0 .45cqw #1685ff99}
+.blockShield+.health div{background:linear-gradient(90deg,#1461ed,#39baff);box-shadow:inset 0 .1cqw #acfcff88}
 .tags{position:absolute;top:100%;width:130%;left:-15%;justify-content:center;gap:.25em;font-size:.93em}
 .tags b{background:#201347;border:1px solid #9b88ec;padding:.15em .46em;border-radius:.35em;color:#e4d9ff}
 .tags svg{width:1em;color:#75dcff}

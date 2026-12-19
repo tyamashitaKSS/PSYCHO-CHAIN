@@ -41,9 +41,141 @@ const encounters=[
   moves:[[8,1,{name:'盾撃・鉄壁',guard:16}],[14,1,{name:'牽制斬り',frail:1}],[30,1,{name:'断罪の大剣',heavy:true}],[0,1,{name:'戦鬼の咆哮',strength:3}]],
   rule:'盾撃は攻撃前にブロックを獲得。牽制斬りでHPを失うと次のターンは弱体。咆哮のたびに筋力が3ずつ上昇する。',tip:'牽制斬りを完全に防ぎ、大振りに備えよう。咆哮中は攻めるチャンス。'}
 ];
+// Local index 0–7: regular, 8–13: elite, 14–17: boss.
+const tideNames=['干潮','増水','満潮'];
+const ocean=[
+ ['深淵の捕食者','満潮に連撃。',11,13,7],
+ ['漂流する実験体','干潮に受けるダメージが1.5倍。',8,16,18],
+ ['電撃クラゲ','満潮中に直接攻撃を受けると2ダメージを返す。',12,-12,13],
+ ['腐食ヒルの群れ','増水時に与えたHPダメージを吸収。',9,18,12],
+ ['潜水作業兵','干潮時に装甲を修復。',-22,17,15],
+ ['水晶甲殻種','満潮時に強固な殻を閉じる。',16,14,-32],
+ ['歌う人魚','増水時の被弾で次のドローが2枚減る。',11,10,18],
+ ['浮遊機雷','満潮時に自爆。先に倒すか防御で耐えよう。',6,9,34],
+ ['水門の守護者','満潮を毎周期1ラウンド延長。',-18,16,11],
+ ['双頭海蛇','干潮は単発、満潮は多段攻撃。',24,12,8],
+ ['失敗作No.09','水位が変わるたび攻撃力＋2。',10,12,14],
+ ['深海の歌姫','増水の被弾でドロー減、満潮の被弾でエネルギー減。',20,14,17],
+ ['装甲潜航艇','増水時に潜航し、被ダメージ半減。',19,-14,26],
+ ['渦潮の魔人','隔周期で増水を飛ばし満潮へ。',13,18,23],
+ ['深海母体リヴァイア','干潮に25ダメージを与えると次の満潮の連撃が半減。',15,-18,9],
+ ['溺没の聖女ネレイス','満潮を延長。幻影が追撃し、延長時に攻撃が増える。',13,17,9],
+ ['水葬機関ノーチラス','増水中に22ダメージで魚雷を半減。',16,-15,10],
+ ['海淵の王ダゴン','HP半分以下で潮の順序が逆転。',20,12,28]
+];
+const circuits=[
+ ['監視執行機','増幅','本体の攻撃力＋6。'],
+ ['白銀の衛兵','防壁','本体へのダメージを35%軽減。'],
+ ['医療管理機','修復','本体を毎ターン12回復。'],
+ ['狙撃型ドローン','照準','3ターンごとの狙撃に威力＋18。'],
+ ['量産型天使','分身','分身が隔ターンに追撃。'],
+ ['電磁拘束兵','妨害','本体の攻撃でHPを失うと次のドロー−1。'],
+ ['自律砲台','副砲','副砲が毎ターン攻撃。'],
+ ['廃棄処理機','燃料','3ターン目に装置を消費して威力＋20。'],
+ ['六翼の裁定者','増幅','攻撃力＋6。壊れた装置を一度だけ再建。'],
+ ['双極の守護者','増幅 防壁','奇数ターンに攻撃力＋6、偶数に被ダメージ35%軽減。'],
+ ['処刑機構・GUILTY','処刑','3ターンごとに処刑装置が大技を放つ。'],
+ ['統制官・ORDER','増幅 修復','2ターンごとに装置の機能を交換。'],
+ ['機械聖母・MARIA','修復 副砲','本体を毎ターン12回復し、副砲で追撃。'],
+ ['暴走機兵・RAGE','動力 動力','稼働装置1基につき攻撃力＋5。'],
+ ['都市統括AI・EDEN','増幅 修復','攻撃力＋6と毎ターン12回復。'],
+ ['最終執行者・JUSTICE','防壁 副砲','装置が壊れるとそのターン本体の攻撃力＋9。'],
+ ['永久機関・INFINITY','修復','3ターンごとに修復装置を再建。毎ターン攻撃力＋1。'],
+ ['創造主・GENESIS','防壁 増幅','HP半分以下で次ラウンドから修復と副砲に換装。']
+];
+for(const sector of [2,3]){
+ const sea=sector===2;
+ (sea?ocean:circuits).forEach((row,local)=>{
+   const kind=local<8?'fight':local<14?'elite':'boss';
+   const hp=(sea?[68,132,265]:[97,170,340])[local<8?0:local<14?1:2];
+   const power=local<8?12:local<14?16:20;
+   const hits=sea?({0:3,8:2,9:3,14:4,15:3,16:4}[local]||1):1;
+   const moves=sea?[[row[2]],[row[3],local===17?2:1],[row[4],hits]]:
+     [[power],[Math.ceil(power*.55),2],[power+6]];
+   const devices=sea?[]:row[1].split(' ');
+   encounters.push({sector,local,kind,name:row[0],hp,finalHP:hp,moves,devices,
+     place:sea?['水没駅','海底研究棟','深淵水槽'][local<8?0:local<14?1:2]:['浮遊回廊','監視塔','中枢演算室'][local<8?0:local<14?1:2],
+     trait:sea?'潮汐・'+['捕食','露出','放電','吸血','修復','硬化','忘却','自爆','閉門','双牙','変異','歌声','潜航','渦潮','発光器','幻影','魚雷','逆流'][local]:'制御・'+row[1],
+     rule:sea?row[1]:row[2],tip:sea?row[1]:'本体撃破で勝利。'+row[2]});
+ });
+}
+function nextTide(g){
+ const e=g.enemies[0],i=g.foe.local,t=g.tide;
+ if((i===8||i===15)&&t===2&&!g.extended)return 2;
+ if(i===13&&t===0&&g.turn%5===1)return 2;
+ return (t+(i===17&&e.hp*2<=e.max?2:1))%3;
+}
+function sectorPlan(g,e){
+ const i=g.foe.local,h=g.enemies[0],sea=g.foe.sector===2;
+ const index=sea?g.tide:(g.turn-1)%3;
+ let [value,hits=1]=g.foe.moves[index],notice='',heal=0,delay=0,tax=0,drain=0;
+ if(sea){
+   notice=tideNames[index]+' → '+tideNames[nextTide(g)];
+   if(i===3&&index===1)drain=99;
+   if((i===6||i===11)&&index===1)delay=2;
+   if(i===11&&index===2)tax=1;
+   if(i===15&&g.extended)hits++;
+   if(i===14||i===16){
+     if(index===(i===14?0:1))notice+=' ／ 弱化まで '+Math.max(0,(i===14?25:22)-h.taken);
+     if(index===2&&g.disrupted)hits=2;
+   }
+ }else if(e.i){
+   value=({副砲:6,分身:g.turn%2?0:10,処刑:index===2?30:0})[e.device]||0;
+   hits=1;notice=e.device+(value?' 発射':' 稼働中');
+ }else{
+   const count=d=>g.enemies.filter(x=>x.hp&&x.device===d).length;
+   if(count('増幅')&&(i!==9||g.turn%2))value+=6;
+   if(count('修復'))heal=12;
+   if(count('照準')&&index===2)value+=18;
+   if(count('燃料')&&index===2)value+=20;
+   if(count('妨害'))delay=1;
+   value+=5*count('動力');
+   if(i===15)value+=9*g.enemies.filter(x=>x.device&&!x.hp&&x.aliveAtStart).length;
+   notice=heal?'修復＋12':'本体';
+   if(i===10)notice='処刑まで '+(3-index)+'T';
+   if(i===9)notice=g.turn%2?'増幅モード':'防壁モード';
+   if(i===17&&h.hp*2<=h.max&&!h.changed)notice='次に換装';
+ }
+ const guard=value<0?(e.weak?reduced(-value):-value):0;
+ const base=value>0?value+e.str+g.attackBonus:0;
+ return {index,value:value<0?-guard:value,base,attack:e.down?reduced(base):base,hits,notice,heal,drain,delay,tax,guard,defense:Math.max(0,-value),strength:0,move:{strength:0}};
+}
+function finishSectorRound(g,team){
+ const {sector,local:i}=g.foe;
+ const [head,...devices]=g.enemies;
+ if(sector===2){
+   const next=nextTide(g);
+   for(const p of team){
+     if(i===14&&g.tide===0)p.disrupted=head.taken>=25;
+     if(i===16&&g.tide===1)p.disrupted=head.taken>=22;
+     p.extended=g.tide===2&&next===2;
+     p.tide=next;
+   }
+   if(i===7&&next===0)head.hp=0;
+   if(i===10)head.str+=2;
+ }
+ if(sector!==3||!head.hp)return;
+ if(i===16)head.str++;
+ const change=i===17&&!head.changed&&head.hp*2<=head.max;
+ if(change)head.changed=true;
+ const swap=i===11&&g.turn%2===0;
+ const previous=devices.map(x=>x.device);
+ devices.forEach((d,j)=>{
+   if(i===7&&g.turn===3)d.hp=0;
+   if(swap||change){
+     d.device=change?['修復','副砲'][j]:previous[1-j];
+     d.name=d.device+'装置';
+   }
+   if(change||(!d.hp&&((i===8&&!d.rebuilt)||(i===16&&g.turn%3===0)))){
+     Object.assign(d,{hp:d.max,rebuilt:true,wound:0,frost:0,bind:0,weak:0,down:0,block:0});
+   }
+   d.aliveAtStart=!!d.hp;
+ });
+}
 function reduced(value){return Math.floor(value*0.75)}
 function forecast(g,e){
  const id=g.stage, spec=encounters[id];
+ if(spec.sector)return sectorPlan(g,e);
  const wounded=e.hp<=e.max/2;
  const solo=spec.pair&&g.enemies.every(other=>other===e||!other.hp);
  const index=(g.turn-1+(id===10?e.i:0))%spec.moves.length;
@@ -85,4 +217,4 @@ function forecast(g,e){
  if(value<0)value=-guard;
  return {value,hits,base,defense,guard,move,strength:!value?(move.strength??1):0,attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }
-if(typeof module!=='undefined')module.exports={encounters,forecast,reduced};
+if(typeof module!=='undefined')module.exports={encounters,forecast,reduced,finishSectorRound};

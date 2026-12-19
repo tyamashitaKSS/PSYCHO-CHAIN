@@ -61,6 +61,7 @@ function relicButton(){
 }
 function relicIcon(id){
  const {art,name,desc}=relics[id];
+ if(relics[id].boss)return `<span class="relicIcon coreIcon" style="--h:${art*37}" data-relic="${id}" data-hint="" role="img" aria-label="${name}　${desc}">${'✦◈✧✚⬡❖◎✥⚡◇◉✶✹◆✩✣✴☯'[art]}</span>`;
  const steps={signal:3-(game?.turn%3),phones:3-game?.played,punch:4-game?.played};
  const n=steps[id];
  const count=game?.phase==='battle'&&n>0?'<i>'+n+'</i>':'';
@@ -70,14 +71,14 @@ function relicIcon(id){
 function relicInfo(id,tag=''){
  const r=relics[id];
  return relicIcon(id)+'<span class="relicCopy"><strong>'+r.name+'</strong><small>'+
-   (tag||(r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(r.desc)+'</span></span>';
+   (tag||(r.boss?'ボス限定':r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(r.desc)+'</span></span>';
 }
 function showRelics(all=false){
  const ids=all||!game?Object.keys(relics):game.relics;
  const tabs=game?'<nav>'+btn('relics','所持品　'+game.relics.length,all?'':'primary')+
-   btn('relics:all','全物品　16',all?'primary':'')+'</nav>':'';
+   btn('relics:all','全物品　'+Object.keys(relics).length,all?'primary':'')+'</nav>':'';
  modal('異常物品'+(all||!game?'図鑑':''),tabs+
-  '<p>強敵を倒すと1個入手。ショップでも購入できます。効果はこのラン中、自動で発動します。</p>'+
+  '<p>通常の異常物品は強敵やショップから、ボス限定品は第1・2面クリア時に1個ずつ入手。効果はこのラン中、自動で発動します。</p>'+
   (ids.length?'<div class="relicList">'+ids.map(id=>'<div class="relicRow">'+relicInfo(id,all&&game?.owns(id)?'所持中':'')+'</div>').join('')+'</div>':'<p>まだ異常物品を持っていません。</p>'));
 }
 function toolbar(){
@@ -195,7 +196,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href=patch-notes.html style=color:#81f2df>パッチノート</a><span></span> 選択可能 05組　／　全 16 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href=patch-notes.html style=color:#81f2df>パッチノート</a><span></span> 選択可能 05組　／　全 3 面・48 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -278,7 +279,19 @@ function tile(id,cmd='',css='',c=cards[id]){
  <small>${terms(label)}</small><strong>${obj?terms(c.name):c.name}</strong><div class="desc${desc.replace(/<[^>]*>/g,'').length>36?' dense':''}">${point?seals.pointPower(game):""}${terms(desc)}</div>`,
  'card '+(obj?'object ':'')+css,disabled?'disabled':'');
 }
-function foeArt(id){
+function foeArt(id,device){
+ if(device)return 'background:'+sectorArt.device(device)+' center / contain no-repeat';
+ if(encounters[id]?.sector){
+   const n=id-18;
+   // Atlas gutters vary slightly; sample inside the empty space between silhouettes.
+   const sheet=2+Math.floor(n/6),top=n%6<3;
+   const edges=sheet===3?[0,510,1010,1536]:sheet===6?[0,502,1020,1536]:[0,504,1024,1536];
+   const left=edges[n%3],width=edges[n%3+1]-left;
+   const split=sheet===6?465:sheet===3?503:512;
+   const position=left*100/(1536-width)+'% '+(top?0:100)+'% / '+153600/width+'% '+102400/(top?split:1024-split)+'% no-repeat';
+   if(sheet===3||sheet===7)return 'background:none;--cutout:'+position+';--atlas:var(--atlas-'+sheet+')';
+   return 'background:url(assets/images/foes-'+sheet+'.png) '+position;
+ }
  if(Number(id)===17)return 'background:url(assets/images/gaius.png) center / contain no-repeat';
  const cell=id<5?id+1:(id-5)%6;
  const src=id<5?'fighters':id<11?'foes-0':'foes-1';
@@ -303,7 +316,7 @@ function enemyInfo(id){
    const label=m?m.name+'　'+(m.startStrength?'筋力 ＋'+m.startStrength+' → ':'')+action+(m.guard?' ＋ ブロック '+m.guard:'')+(m.frail?' ＋ 弱体1T':''):action;
    const solo=active&&id===10&&game.enemies.some(e=>!e.hp);
    const current=active&&!solo&&game.intent(game.enemies[game.target]).index===i;
-   return '<b class="'+(current?'current':'')+'">'+(i+1)+'　'+label+'</b>';
+   return '<b class="'+(current?'current':'')+'">'+(spec.sector===2?tideNames[i]:i+1)+'　'+label+'</b>';
  }).join('');
  modal(routeTypes[spec.kind][0]+'　／　'+spec.place,`<div class="foeDetail">
  <div class="foeArt" style="${foeArt(id)}"></div><article><h3>${spec.name}</h3>
@@ -409,6 +422,17 @@ function bloodBuffs(g){
  const badge=(name,value,path)=>value?'<b class="bloodBuff" data-term="'+name+'"><svg viewBox="0 0 24 24" aria-label="'+name+'"><path fill="currentColor" d="'+path+'"/></svg>'+value+'</b>':'';
  return badge('筋力',g.strength,'M3 5h4v7H3zM8 2h4v9H8zM13 3h4v8h-4zM18 5h4v7h-4zM3 13h6v-1h7v3h-6v1h7v-3h5l-4 6v3H7v-3z');
 }
+function blockShield(block){
+ if(!(block>0))return '';
+ const size=String(block).length;
+ return '<b class="blockShield" data-term="ブロック" aria-label="ブロック '+block+'">'+
+   '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 Q28 6 38 6 L37 19 Q36 31 20 38 Q4 31 3 19 L2 6 Q12 6 20 2Z" fill="#104899" stroke="#aff4ff" stroke-width="2"/>'+
+   '<path d="M5 9 Q12 9 20 5 Q28 9 35 9 L34 16 H6Z" fill="#398def"/>'+
+   '<text x="20" y="26" text-anchor="middle" font-size="'+(size<=2?21:16)+'" '+(size>3?'textLength="31" lengthAdjust="spacingAndGlyphs"':'')+'>'+block+'</text></svg></b>';
+}
+function healthBar(hp,max,block,marks=''){
+ return '<div class="healthRow">'+blockShield(block)+'<div class="health"><div style="width:'+hp/max*100+'%"></div>'+marks+'</div></div>';
+}
 function fighter(e){
  const hero=!e;
  const {hp,block,max}=e||game;
@@ -416,7 +440,7 @@ function fighter(e){
  let intent='', tags='', marks='';
  if(e){
    const {value,attack,hits,base,defense,notice,guard,move,strength}=game.intent(e);
-   intent=value<0?icon('shield')+'ブロック '+(e.weak?'<s>'+defense+'</s> ':'')+(-value):!value?'強化 ＋'+strength:icon('sword')+(e.down?'<s>'+base+'</s> ':'')+attack+(hits>1?' × '+hits:'');
+   intent=value<0?icon('shield')+'ブロック '+(e.weak?'<s>'+defense+'</s> ':'')+(-value):!value?(e.device?'支援':'強化 ＋'+strength):icon('sword')+(e.down?'<s>'+base+'</s> ':'')+attack+(hits>1?' × '+hits:'');
    if(move.name){
      intent=move.name+'　'+intent+(move.guard?'　'+icon('shield')+guard:'')+(move.frail?'　弱体1T':'');
      if(e.str)tags+='<b>筋力 ＋'+e.str+'</b>';
@@ -450,13 +474,14 @@ function fighter(e){
  const boss=e&&game.stage===17?'gaius aura'+Math.min(3,Math.floor(e.str/3))+(game.intent(e).move.heavy?' heavy':''):'';
  return `<button id="unit${hero?-1:e.i}" class="unit ${hero?'hero':'foe'} ${boss}" ${hero?'data-do="passive"':'tabindex="-1"'}>
  <span class="intent">${intent}</span>${hero&&game.key==='chain'?throwFX.gates(game.volley):''}
- ${hero&&game.duet?duetUI.sprite(game.duet):`<div class="sprite${hero&&game.beast?' beast':''}" style="${hero?portrait(game.key):foeArt(game.stage)}">${e&&game.key==="eye"?seals.lines(game,e):""}</div>`}
+ ${hero&&game.duet?duetUI.sprite(game.duet):`<div class="sprite${hero&&game.beast?' beast':''}" style="${hero?portrait(game.key):foeArt(game.stage,e.device)}">${e&&game.key==="eye"?seals.lines(game,e):""}</div>`}
  ${hero&&game.key==='ice'?game.reserve.map(iceFX.spear).join(''):''}<div class="plate"><div>${hero?game.hero.name:e.name}<strong>${hp} / ${max}</strong></div>
- <div class="health"><div style="width:${hp/max*100}%"></div>${marks}</div>
+ ${healthBar(hp,max,block,marks)}
  ${game.duet&&hero?duetUI.gauge(game):''}
- <div class="tags">${game.duet&&e&&game.duet.marks[e.i]?'<b class="soundMark">音紋 '+game.duet.marks[e.i]+'　起爆 '+game.duet.marks[e.i]*3+'</b>':''}${block?'<b data-term="ブロック">'+icon('shield')+block+'</b>':''}${tags}</div>${hero&&game.activePowers.length?'<div class="powerRow">'+powerIcons(game)+'</div>':''}</div></button>`;
+ <div class="tags">${game.duet&&e&&game.duet.marks[e.i]?'<b class="soundMark">音紋 '+game.duet.marks[e.i]+'　起爆 '+game.duet.marks[e.i]*3+'</b>':''}${tags}</div>${hero&&game.activePowers.length?'<div class="powerRow">'+powerIcons(game)+'</div>':''}</div></button>`;
 }
 function battle(skipDeal=false){
+ sectorSkin(game);
  const g=game, c=cards[g.hand[selected]],old=handFX.capture();
  const breath=main.querySelector('#unit-1 .sprite')?.getAnimations().find(a=>a.animationName==='breathe')?.currentTime;
  const previousLines=g.key==="eye"&&seals.captureLines();
@@ -470,10 +495,10 @@ function battle(skipDeal=false){
    prompt='<b>'+c.name+'</b> '+(c.returnFrom==='reserve'?'破壊する氷弾を上へドラッグ':c.returnFrom==='discard'?'捨て札から山札へドラッグ':c.returnFrom?'戻す手札を上にドラッグ':(c.tune.forge?'錬成に使う':'盾にする')+'物体を上にドラッグ')+btn('cancel','取消 Esc','plain');
  }
  main.innerHTML=`<section class="battle" data-hero="${g.key}" data-ready="${g.reserve.includes('eclipse')}" data-special="${g.key==='eye'?g.reserve[0]||'':''}" style="--accent:${g.hero.color}">
- <header>${btn('foe:'+g.stage,icon('elite')+'敵情報')}<span class="location">地点 ${g.floor} / 16　 ${routeTypes[g.foe.kind][0]}　${g.foe.place}</span>
+ <header>${btn('foe:'+g.stage,icon('elite')+'敵情報')}<span class="location">${g.sector?sectorName(g)+"　":""}地点 ${g.floor} / 16　 ${routeTypes[g.foe.kind][0]}　${g.foe.place}</span>
  <span class="line"></span><strong class="turnNumber">TURN　${g.turn}</strong>
  ${btn('peek',icon('map')+'マップ')}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>
- <div class="field">${fighter()}${info(g)}<div class="enemies">${g.enemies.map(fighter).join('')}</div></div>
+ <div class="field">${fighter()}${info(g)}<div class="enemies" data-count="${g.enemies.filter(x=>x.hp).length}">${g.enemies.map(fighter).join('')}</div></div>
  ${g.relics.length?btn('relics',g.relics.map(relicIcon).join(''),'relicRail','aria-label="所持している異常物品"'):''}
  <div class="controls"><div class="energy" data-term="エネルギー">${icon('bolt')}${g.energy}<small> / 3</small></div>
  <div class="prompt">${prompt||btn('foe:'+g.stage,'◆ '+g.foe.trait,'trait','data-foe="'+g.stage+'"')+'<span>'+(g.first?'単体は敵へ・全体は敵エリアへ・自分用は上へ　／　'+g.foe.tip:g.foe.tip)+'</span>'}</div>
@@ -540,7 +565,17 @@ function aliceGifts(g){
      return btn('gift:'+kind,icon(mark)+'<b>'+title+'</b><span>'+text+'</span>');
    }).join('')}</div></div>${deck}</section>`;
 }
+function sectorSkin(g){
+ const s=g.sector||1;
+ main.dataset.sector=s;
+ if(s===1)delete main.dataset.arrived;
+ if(s>1){
+   main.dataset.tide=g.tide??0;
+ }
+}
+let victoryUnlockAt=0;
 function render(skipDeal=false){
+ sectorSkin(game);
  gameAudio.scene(game);
  selected=-1;
  const g=game;
@@ -554,21 +589,29 @@ function render(skipDeal=false){
  if(g.phase==='aliceCards')return aliceGifts(g);
  if(['map','rest','event','shop'].includes(g.phase))return cityRoom(g);
  const reward=g.phase==='reward', win=g.phase==='won';
+ if((reward||win)&&main.querySelector('.battle'))victoryUnlockAt=performance.now()+300;
  // Lab and party runs do not enter the solo archive.
  if((g.lab||g.coop)&&(win||g.phase==='lost')){
    const key=aliceKey(g);
    journal.write(key,{...journal.read(key,{}),finished:g.phase});
  }
  const metrics={kanade:['switches','finales'],chain:['objects','chains'],blood:['blood','healing'],ice:['shots','shatters'],eye:['lineCuts','counters']};
- const results=[g.floor,g.stats.turns,g.stats.damage,...metrics[g.key].map(k=>g.stats[k])];
- main.innerHTML=`<section class="summary ${reward&&g.drop?'withDrop':''}"><small>地点 ${g.floor} / 16　／　${g.foe.name}</small>
- <h2>${reward?(g.elite?'強敵撃破':'戦闘勝利'):win?'封鎖都市 突破':'戦闘敗北'}</h2>
- ${reward?`<p>${g.heal?'HP +'+g.heal+'　':''}（${g.hp} / ${g.max}）　<span class="gold">＋${g.earn} G</span>　｜　${'デッキに加えるカードを 1 枚選択'}</p>
+ const results=[((g.sector||1)-1)*16+g.floor,g.stats.turns,g.stats.damage,...metrics[g.key].map(k=>g.stats[k])];
+ main.innerHTML=`<section class="summary ${reward&&g.drop?'withDrop':''}"><small>${sectorName(g)}　地点 ${g.floor} / 16　／　${g.foe.name}</small>
+ <h2>${reward?(g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利'):win?'封鎖都市 突破':'戦闘敗北'}</h2>
+ ${reward?`<p>${g.heal?'HP +'+g.heal+'　':''}（${g.hp} / ${g.max}）　<span class="gold">＋${g.earn} G</span>　｜　${g.foe.kind==='boss'?'レアカードを選択 ／ スキップ可':'デッキに加えるカードを 1 枚選択'}</p>
  ${g.drop?'<div class="relicRow drop">'+relicInfo(g.drop,'異常物品を獲得済み')+'</div>':''}
  <div class="offers">${g.offers.map(id=>tile(id,'choose:'+id)).join('')}</div>`:
  `<p>${g.hero.name}　／　${g.victories} 勝（強敵 ${g.elites}）　／　${g.gold} G</p><div class="stats">${['到達地点','戦闘ターン数','累計ダメージ',...g.hero.labels].map((s,i)=>'<div>'+s+'<b>'+results[i]+'</b></div>').join('')}</div>`}
  <nav>${btn('peek',icon('map')+'マップ')}${btn('deck',icon('deck')+(reward?'デッキ確認':'最終デッキ'))}${relicButton()}
  ${reward?btn('skip','スキップ '+icon('arrow')):btn('home','タイトル')+btn('records','戦績')+btn('start','キャラクター選択')+btn('hero:'+g.key,'再挑戦 '+icon('arrow'),'primary')}</nav></section>`;
+ // Keep the original deadline across party updates, independent of animation speed.
+ const remaining=victoryUnlockAt-performance.now();
+ if((reward||win)&&remaining>0){
+   const summary=main.querySelector('.summary');
+   summary.inert=true;
+   setTimeout(()=>{summary.inert=false},remaining);
+ }
 }
 function modal(name,html){
  dialog.innerHTML='<nav><h3>'+name+'</h3>'+btn('close',icon('close'),'tool','aria-label="閉じる"')+'</nav>'+html;
@@ -594,7 +637,7 @@ function help(){
  modal('遊び方',terms(`<article>
  <p>点線の付いた用語にマウスを合わせると、効果や発動条件を確認できます。</p>
  <h4>異常物品</h4>強敵の撃破時はカード報酬とは別に未所持の1個を自動入手。ショップには未所持の物品が最大2個並びます。効果と所持品は「異常物品」で確認できます。所持品は次のランには引き継がれません。
- <h4>16地点を抜けて都市中枢へ</h4>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gとレアを含む報酬を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち25種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
+ <h4>全3面・各16地点を突破</h4>第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gとレアを含む報酬を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち25種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
  <h4>休憩所とカード強化</h4>休息・最大HP強化・カード強化のうち、1つを選択。強化はデッキ内の1枚につき1回まで。緑の「＋」が付いたカードはこのラン中ずっと強化されます。カード図鑑でも強化前後を確認できます。
  <h4>戦闘の進め方</h4>毎ターン、エネルギー 3 と手札 5 枚で行動。単体は敵へ、全体は敵エリアへ、自分用は手札より上へドラッグして離すと発動します。範囲外で離すかEscで取消。
  ${game&&game.key!=='chain'?'<h4>'+game.hero.name+'　◆ '+game.hero.passive+'</h4>'+guides[game.key]:`
@@ -773,7 +816,7 @@ function flushEnd(){
 function fadeDefeated(flight){
  // Each enemy fades on its own final hit, including staggered area attacks.
  const lastHit=new Map(flight.hits.map(hit=>[hit.i,hit.delay]));
- const duration=450;
+ const duration=combat.fadeDuration;
  let finish=0;
  for(const enemy of game.enemies){
    if(enemy.hp)continue;

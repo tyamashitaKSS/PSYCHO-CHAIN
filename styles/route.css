@@ -152,3 +152,58 @@ dialog .upgrade-actions{justify-content:center;margin:1.5em 0 0}
 .sequence{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
 .sequence b{padding:.3em .8em;border:1px solid #a693d961;background:#201c39;border-radius:.3em;font-size:.94em}
 .sequence .current{border-color:#f5b163;color:#ffdc96}
+
+main[data-sector="2"]{--world:url(../assets/images/sector-2-map.png)}
+main[data-sector="3"]{--world:url(../assets/images/sector-3-map.png)}
+main[data-sector="2"] .battle{--world:url(../assets/images/sector-2-battle.png)}
+main[data-sector="3"] .battle{--world:url(../assets/images/sector-3-battle.png)}
+:root{--atlas-3:url(../assets/images/foes-3.png);--atlas-7:url(../assets/images/foes-7.png)}
+/* Clean the pale fringe of translucent sprite layers, leaving status marks intact. */
+:is(.sprite,.foeArt)[style*="--cutout"]::before{content:"";display:block;width:100%;height:100%;background:var(--atlas) var(--cutout);filter:url(#sprite-edge);pointer-events:none}
+/* Stage frames share the same gameplay colours and hit areas. */
+main[data-sector="2"]{--trim:#72fff0;--panel:#032631;--water:29cqw}
+main[data-sector="2"][data-tide="1"]{--water:23cqw}
+main[data-sector="2"][data-tide="2"]{--water:15cqw}
+main[data-sector="3"]{--trim:#ff728d;--panel:#151b36}
+main:is([data-sector="2"],[data-sector="3"]) :is(.city,.venue,.market,.summary,.battle){
+ background:linear-gradient(#060e2466,#07112b77 40%,#040820ee 82%),var(--world) center/cover;
+ isolation:isolate
+}
+main:is([data-sector="2"],[data-sector="3"]) :is(.city,.venue,.market,.battle) header{
+ background:linear-gradient(100deg,var(--panel),#101126ee);border-bottom:2px solid var(--trim)
+}
+main:is([data-sector="2"],[data-sector="3"]) :is(.map-title h2,.vendor>strong,.notice){color:var(--trim);text-shadow:0 0 .6em var(--panel)}
+main:is([data-sector="2"],[data-sector="3"]) .vendor{background:linear-gradient(transparent 24%,var(--panel) 85%),var(--world) center/cover;border-color:var(--trim)}
+main:is([data-sector="2"],[data-sector="3"]) .vendor>strong{font-size:1.9cqw;letter-spacing:.2em}
+main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art{
+ background:radial-gradient(ellipse 31% 45%,#0f162c66 45%,var(--trim) 46%,var(--panel) 49% 53%,#a4bfd4 54%,#08163499 56%),var(--world) center/cover;
+ background-position:center!important;display:grid;place-items:center
+}
+main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art:after{content:"✚";font-size:6cqw;color:var(--trim);text-shadow:0 0 .6em var(--trim)}
+main[data-sector="2"] .edges .ahead{stroke:var(--trim);filter:drop-shadow(0 0 4px cyan);stroke-dasharray:none}
+main[data-sector="2"] .battle:before{
+ content:"";position:absolute;inset:var(--water) 0 0;pointer-events:none;z-index:-1;
+ border-top:.15cqw solid #93fffaa6;box-shadow:inset 0 1cqw 2cqw #19f8eb38;
+ background:radial-gradient(circle,#89ffff80 1px,transparent 3px) 0 0/7cqw 9cqw,radial-gradient(circle,transparent 2px,#afffff65 3px,transparent 4px) 2cqw 3cqw/13cqw 7cqw,linear-gradient(#05c8db66,#081031 60%);
+ animation:upwell 10s linear infinite
+}
+@keyframes upwell{to{background-position:0 -63cqw,2cqw -60cqw,0 0}}
+main[data-sector="3"] .edges .ahead{stroke:#e7f2ff;stroke-dasharray:none}
+main[data-sector="3"] .stop{border-radius:18%;box-shadow:0 0 0 .18cqw #a4b7ca80}
+main[data-sector="3"] .battle .enemies{width:49cqw;gap:.7cqw}
+main[data-sector="3"] .enemies[data-count="3"] .unit{width:15.8cqw}
+main[data-sector="3"] .enemies[data-count="3"] .plate{width:15.6cqw;font-size:.86cqw;padding:.45cqw}
+main[data-sector="3"] .enemies[data-count="3"] .sprite{width:15.5cqw;height:15.5cqw;margin-block:1.5cqw}
+main:is([data-sector="2"],[data-sector="3"]) .battle{background:linear-gradient(#09102436,#04082542 40%,#08081aef 69%),var(--world) center top / 100% 78% no-repeat,#070819}
+.still .sectorEntry{display:none}
+.still main[data-sector="2"] .battle:before{animation:none}
+main[data-sector="3"] .foe:not(#unit0) .sprite{background-size:64% auto!important}
+main[data-sector="3"] .foe:not(#unit0):before{content:"";position:absolute;top:45%;right:55%;height:.17cqw;width:100%;background:#ff4c69;box-shadow:0 0 .6cqw red;z-index:-1;pointer-events:none}
+main[data-sector="3"] .foe .plate{border-left:.26cqw solid #ff4868;background:#11162af5}
+main[data-sector="3"] .battle:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(transparent 0 4px,#91e1ff17 5px)}
+main[data-sector="3"] .tags{flex-wrap:wrap}
+.sectorEntry{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.2cqw;background:linear-gradient(transparent,var(--panel) 37% 63%,transparent);pointer-events:none;z-index:20;animation:sectorReveal 2s both;color:white;font-size:4cqw;font-weight:900;letter-spacing:.32em}
+.sectorEntry small{color:var(--trim);font-size:1.35cqw;font-family:monospace}
+@keyframes sectorReveal{0%{opacity:0;transform:translateY(2cqw)}15%,66%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-1cqw)}}
+.relicIcon.coreIcon{display:inline-grid;place-items:center;color:white;border:1px solid hsl(var(--h) 90% 80%);background:radial-gradient(hsl(var(--h) 75% 46%),#140e26 72%);border-radius:32%}
+@media(prefers-reduced-motion:reduce){.sectorEntry{display:none}main[data-sector="2"] .battle:before{animation:none}}

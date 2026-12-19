@@ -19,13 +19,13 @@ const journal=(()=>{
  const current=()=>read(slot,null);
  const history=()=>read(archive,[]);
  function init(g){
-   g.record={rules:5,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
+   g.record={rules:6,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
  }
  function save(g){
    if(!g.record||g.lab||stopped)return;
    const r=g.record,now=Date.now();
    r.ms+=Math.max(0,Math.min(120000,now-last));last=now;
-   Object.assign(r,{phase:g.phase,floor:g.floor,deck:g.deck.slice(),relics:g.relics.slice(),damage:g.stats.damage});
+   Object.assign(r,{phase:g.phase,floor:((g.sector||1)-1)*16+g.floor,deck:g.deck.slice(),relics:g.relics.slice(),damage:g.stats.damage});
    if((current()?.revision??null)!==revision){stopped=true;warn('別タブの進行を検出。保存を停止しました。再読み込みしてください');return}
    const done=['won','lost'].includes(g.phase);
    if(g.phase==='won')write('level',Math.max(read('level',0),Math.min(3,g.difficulty+1)));
@@ -37,7 +37,7 @@ const journal=(()=>{
    }
  }
  function begin(key,seed,difficulty=0){
-   const g=new Solo(key,seed);g.difficulty=difficulty;init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
+   const g=new Solo(key,seed).campaign();g.difficulty=difficulty;init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
  }
  function resume(){
    const entry=current();
@@ -58,11 +58,11 @@ const journal=(()=>{
  for(const op of operations){
    Solo.prototype[op]=function(...args){
      const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:null;
-     const before=this.deck.slice(),target=this.target;
+     const before=this.deck.slice(),target=this.target,sector=this.sector,priorFloor=this.floor;
      const result=Run.prototype[op].apply(this,args);
      if(!r||result===false)return result;
      const battle=phase==='battle'&&op!=='aim'&&op!=='selectPerformer'&&op!=='selectFinale';
-     const action={op,args,turn:op==='visit'?this.turn:turn,floor:this.floor,card,target,details:battle?this.breakdown:[],hp:this.hp};
+     const action={op,args,turn:op==='visit'?this.turn:turn,floor:((sector||1)-1)*16+(sector===this.sector?this.floor:priorFloor),card,target,details:battle?this.breakdown:[],hp:this.hp};
      if(r.rules===4)r.sharedFrom??=r.actions.length;
      r.actions.push(action);
      if(card)r.uses.push(base(card));
@@ -72,7 +72,7 @@ const journal=(()=>{
      if(op==='choose')r.offers.push({ids:this.offers.slice(),choice:i||null});
      if(this.deck.length>before.length)r.found.push(base(this.deck.at(-1)));
      if(op==='visit'&&this.phase==='shop')r.seenRelics.push(...this.relicStock);
-     if(op==='visit'&&this.phase==='battle')r.fights.push({stage:this.stage,floor:this.floor});
+     if(op==='visit'&&this.phase==='battle')r.fights.push({stage:this.stage,floor:action.floor});
      if(this.phase==='battle'||battle){
        const f=r.fights.at(-1);
        if(f)Object.assign(f,{turns:this.turn,received:this.received,self:this.selfLoss,result:this.phase});
@@ -151,8 +151,8 @@ const journal=(()=>{
  }
  function replay(index){
    const r=history()[index];if(!r)return;
-   if(r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
-   const g=new Run(r.key,r.seed,r.rules===4),frames=[];g.difficulty=r.difficulty||0;
+   if(r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
+   const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules===6)g.campaign();g.difficulty=r.difficulty||0;
    for(const a of r.actions){
      if(!operations.includes(a.op))return;
      if(r.rules===4&&g.legacyReplay&&r.sharedFrom===frames.length)delete g.legacyReplay;

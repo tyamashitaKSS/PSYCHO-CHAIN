@@ -9,6 +9,7 @@ const combat=(()=>{
  const howlImage=new Image();
  howlImage.src='assets/images/blood-howl.png';
  let playing=false;
+ const fadeDuration=750;
  const wait=ms=>new Promise(done=>setTimeout(done,ms/effectSpeed()));
  function pose(sprite,key,n,guard=false){
    if(key==='blood'&&sprite.classList.contains('beast'))key='blood-beast';
@@ -139,13 +140,15 @@ const combat=(()=>{
    return 400;
  }
  function vitals(unit,hp,max,block){
-   const plate=unit?.querySelector('.plate');
+   const plate=unit?.querySelector('.plate,.allyVitals');
    if(!plate)return;
    if(!hp)plate.querySelector('.woundRange')?.remove();
-   plate.querySelector('strong').textContent=hp+' / '+max;
+   const label=plate.querySelector('strong');
+   if(label)label.textContent=hp+' / '+max;
    plate.querySelector('.health div').style.width=hp/max*100+'%';
-   plate.querySelector('[data-term="ブロック"]')?.remove();
-   if(block)plate.querySelector('.tags').insertAdjacentHTML('afterbegin','<b data-term="ブロック">'+icon('shield')+block+'</b>');
+   const row=plate.querySelector('.healthRow');
+   row.querySelector('.blockShield')?.remove();
+   if(block>0)row.insertAdjacentHTML('afterbegin',blockShield(block));
  }
  function impact(stream,event,foe,transforming){
    const {root,actor}=stream;
@@ -263,8 +266,8 @@ const combat=(()=>{
          streams.forEach((s,j)=>play(s,group[j]?.before));
          await wait(300);
          if(!action.bind[1]){
-           foe.animate([{opacity:1},{opacity:0}],{duration:270/effectSpeed(),fill:'forwards'});
-           await wait(290);
+           foe.animate([{opacity:1},{opacity:0}],{duration:fadeDuration/effectSpeed(),fill:'forwards'});
+           await wait(fadeDuration);
            foe.classList.remove('acting');
            continue;
          }
@@ -295,9 +298,9 @@ const combat=(()=>{
        streams.forEach((s,j)=>play(s,group[j]?.after));
        if(action.final){
          vitals(foe,action.final[1],max,action.final[3]);
-         if(!action.final[1])foe.animate([{opacity:1},{opacity:0}],{duration:270/effectSpeed(),fill:'forwards'});
+         if(!action.final[1])foe.animate([{opacity:1},{opacity:0}],{duration:fadeDuration/effectSpeed(),fill:'forwards'});
        }
-       await wait(Math.max(290,tail-100));
+       await wait(Math.max(action.final?.[1]===0?fadeDuration:290,tail-100));
        foe.classList.remove('acting');
      }
      if(result.phase==='battle'){
@@ -314,5 +317,5 @@ const combat=(()=>{
      }
    }
  }
- return {opening,round,quickRound,attack,get playing(){return playing}};
+ return {opening,round,quickRound,attack,fadeDuration,get playing(){return playing}};
 })();

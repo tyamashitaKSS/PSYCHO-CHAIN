@@ -192,7 +192,7 @@ const combatRules=tuning.rules;
 function frostMultiplier(level){return (100+Math.min(level,combatRules.frostLimit)*combatRules.frostPercent)/100}
 function remainingFrost(n){return n>=combatRules.frostLimit?0:Math.max(0,n-combatRules.frostLoss)}
 
-const enemyRules=typeof module!=='undefined'?require('./enemies.js'):{encounters,forecast,reduced};
+const enemyRules=typeof module!=='undefined'?require('./enemies.js'):{encounters,forecast,reduced,finishSectorRound};
 // Serializable stream shared by map, shops, combat draws and rewards.
 function seededOrder(rng){
   const random=()=>{
@@ -222,6 +222,13 @@ class Run extends routeRules.CityRoute {
     this.hp=this.max=this.hero.max;
     this.stats={turns:0,damage:0,objects:0,chains:0,blood:0,healing:0,shots:0,shatters:0,lineCuts:0,counters:0};
     if(key==='kanade')Object.assign(this.stats,{switches:0,finales:0,detonated:0});
+  }
+  // Standalone encounters and old saves keep their original ending.
+  campaign(){this.sector=1;return this}
+  advanceSector(){
+    const next=this.sector+1;
+    // All players share a map regardless of their personal reward rolls.
+    this.enterSector(next,seededOrder({state:(this.seed^Math.imul(next,0x9e3779b9))>>>0}));
   }
   meetAlice(){
     if(this.phase!=='map'||this.path.length||this.gifts)return false;
@@ -308,11 +315,11 @@ class Run extends routeRules.CityRoute {
     this.foe=enemyRules.encounters[stage];
     const {name,kind,pair,extra=0,finalHP}=this.foe;
     const count=pair?2:1;
-    const baseHp=!this.floor||this.first?this.foe.hp:kind==='boss'?finalHP:
+    const baseHp=this.foe.sector?this.foe.hp+(kind==='boss'?0:Math.max(0,this.floor-1)*3):!this.floor||this.first?this.foe.hp:kind==='boss'?finalHP:
       Math.ceil(((this.elite?74:34)+this.floor*(this.elite?5.5:4.4)+extra)/count);
     const hp=Math.ceil(baseHp*(1+.15*this.difficulty));
     const bonus=this.floor>=10?1:this.floor>1&&this.floor<5?-1:0;
-    this.attackBonus=(kind==='boss'?0:bonus)+this.difficulty;
+    this.attackBonus=(kind==='boss'||this.foe.sector?0:bonus)+this.difficulty;
     Object.assign(this,{stage,phase:'battle',turn:0,hand:[],draw:this.randomOrder(this.deck),
       retained:[],delayedHits:[],nextShield:0,fullCarry:false,prepared:[],discard:[],gone:[],activePowers:[],power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,events:[],
       beast:this.key==='blood'&&this.hp*2<=this.max,
@@ -323,6 +330,11 @@ class Run extends routeRules.CityRoute {
         name:name+(pair?' AB'[i+1]:''),hp,max:hp,block:0,bind:0,str:0,i,
         frost:0,wound:0,blockReduced:false,weak:0,down:0
       }))});
+    if(this.foe.sector===2){this.tide=0;this.extended=this.disrupted=false}
+    for(const device of this.foe.devices||[]){
+      const max=Math.ceil(hp*(kind==='boss'?.16:.26));
+      this.enemies.push({...this.enemies[0],device,aliveAtStart:true,hp:max,max,i:this.enemies.length,name:device+'装置'});
+    }
     this.target=0;this.received=0;this.selfLoss=0;this.breakdown=[];
     const opening=[];
     if(this.first)for(const id of this.hero.opening){
@@ -386,8 +398,9 @@ class Run extends routeRules.CityRoute {
     if(this.duet)this.duet.used={};
     this.played=0;this.attacksPlayed=0;
     this.stats.turns++;
-    this.energy=Math.max(0,3-this.debt);
-    this.block=this.fullCarry?this.block:this.carry?Math.floor(this.block/2):0;
+    this.energy=Math.max(0,3-this.debt)+Number(this.owns("reactor"));
+    this.block=this.fullCarry?this.block:this.carry||this.owns('wallCore')?Math.floor(this.block/2):0;
+    if(this.owns('aegis'))this.gainBlock(5);
     this.fullCarry=false;
     if(this.volleyBase>1)this.pulse('chain_万象反転');
     this.thorn=0;
@@ -407,6 +420,8 @@ class Run extends routeRules.CityRoute {
     const opening=this.turn===1;
     if(opening){
       if(this.beast&&this.hp)this.events.push([-1,'howl','sfx']);
+      if(this.owns('bunker'))this.gainBlock(24);
+      if(this.owns('launchCore'))this.energy+=2;
       if(this.owns('umbrella'))this.gainBlock(8);
       if(this.owns('watch'))this.free=true;
       if(this.owns('soda'))this.energy++;
@@ -415,7 +430,8 @@ class Run extends routeRules.CityRoute {
     }
     if(this.owns('key')&&this.hp*2<=this.max)this.gainBlock(3);
     if(this.owns('signal')&&this.turn%3===0)this.energy++;
-    this.take(Math.max(0,5-this.drawDebt+(opening&&this.owns('phone')?2:0)));
+    this.take(Math.max(0,5-this.drawDebt+Number(this.owns('oracle'))+
+      (this.owns('criticalCore')&&this.hp*2<=this.max?2:0)+(opening&&this.owns('lensCore')?3:0)+(opening&&this.owns('phone')?2:0)));
     this.drawDebt=this.debt=0;
     if(this.key==='chain')this.give('rock');
     for(const id of this.activePowers){
@@ -473,6 +489,18 @@ class Run extends routeRules.CityRoute {
       }
     }
     if(!fixed&&this.direct?.[e.i])n=Math.floor(n*this.direct[e.i]);
+    if(!fixed&&this.foe.sector===2){
+      if(this.foe.local===1&&this.tide===0)n=Math.ceil(n*1.5);
+      if(this.foe.local===12&&this.tide===1)n=Math.ceil(n/2);
+      if(this.foe.local===2&&this.tide===2&&this.cardResolving&&n>0){
+        const loss=Math.max(0,2-this.block);
+        this.block=Math.max(0,this.block-2);
+        this.lose(loss);
+        this.events.push([-1,loss?'−'+loss:'ブロック',loss?'hit':'shield']);
+      }
+    }
+    if(!fixed&&!pierce&&!e.i&&this.foe.sector===3&&
+        (this.foe.local!==9||this.turn%2===0)&&this.enemies.some(x=>x.hp&&x.device==='防壁'))n=Math.ceil(n*.65);
     const shield=pierce?0:Math.min(n,e.block);
     e.block-=shield;
     const damage=Math.min(e.hp,n-shield);
@@ -1135,6 +1163,7 @@ class Run extends routeRules.CityRoute {
     }else if(!choice&&!c.needsObject&&material!==undefined)return false;
     this.events=[];
     this.breakdown=[];
+    if(this.foe.sector===2)this.cardResolving=true;
     if(this.coop)this.direct={};
     this.energy-=this.cost(i,held);
     this.free=false;
@@ -1232,6 +1261,17 @@ class Run extends routeRules.CityRoute {
         this.pulse(base||key);all(tune.criticalWave);
       }
     }
+    if(this.played%5===0&&this.owns('cascade'))this.energy++;
+    if(this.played===6&&this.owns('relay'))this.take(2);
+    if(c.type==='攻撃'){
+      if(c.cost>=3&&this.owns('heavyCore'))all(12);
+      if(c.cost===0&&this.owns('zeroCore'))all(4);
+      if(this.attacksPlayed===3&&this.owns('rushCore'))all(15);
+      if(this.attacksPlayed===2&&this.owns('pulseCore'))this.gainBlock(6);
+    }
+    if(c.type==='スキル'&&this.owns('bastion'))this.gainBlock(3);
+    if(c.type==='パワー'&&this.owns('powerCore'))this.take(1);
+    delete this.cardResolving;
     if(this.played===3&&this.owns('phones'))this.gainBlock(4);
     if(this.played===4&&this.owns('punch'))this.take(1);
     if(this.block>before)this.events.push([-1,'+'+(this.block-before),'shield']);
@@ -1293,6 +1333,7 @@ class Run extends routeRules.CityRoute {
     const plans=this.enemies.map(e=>this.intent(e));
     for(const e of this.enemies){
       if(!e.hp)continue;
+      if(e.device&&!this.enemies[0].hp)break;
       const {value,hits,attack,drain,delay,tax,heal,guard,strength,move,index}=plans[e.i];
       for(const p of team)p.events.push([e.i,value,'enemyAction',this.turn,guard,e.hp]);
       if(e.bind){
@@ -1345,32 +1386,47 @@ class Run extends routeRules.CityRoute {
       if(e.down)e.down--;
       for(const p of team)p.events.push([e.i,e.hp,'enemyDone',e.block]);
     }
+    if(this.foe.sector)enemyRules.finishSectorRound(this,team);
     for(const p of team)p.events.push([-1,this.turn,'roundEnd']);
     if(team.length===1&&!this.coop){
       this.check();
       if(this.phase==='battle')this.begin();
     }
   }
+  defeated(){
+    return this.foe.sector===3?!this.enemies[0].hp:!this.enemies.some(e=>e.hp);
+  }
   check(){
     if(this.phase!=='battle')return;
     this.syncSight();
     if(!this.enemies[this.target]?.hp)this.target=this.enemies.findIndex(e=>e.hp);
     if(!this.hp)this.phase='lost';
-    else if(!this.enemies.some(e=>e.hp)){
+    else if(this.defeated()){
       this.victories++;
       if(this.elite)this.elites++;
       this.earn=this.foe.kind==='boss'?0:this.elite?75:35;
       if(this.earn&&this.owns('cat'))this.earn+=15;
       this.gold+=this.earn;
-      this.heal=Math.min(this.max-this.hp,this.key==='blood'?11:0);
+      this.heal=Math.min(this.max-this.hp,(this.key==='blood'?11:0)+(this.owns('regen')?8:0));
       this.hp+=this.heal;
       // Roll after resolving victory bonuses so new items apply from the next fight.
       if(this.elite){
         const id=this.availableRelics()[0];
         if(id&&this.acquire(id))this.drop=id;
       }
-      this.phase=this.foe.kind==='boss'?'won':'reward';
-      this.offers=this.phase==='reward'?this.rewards():[];
+      if(this.foe.kind==='boss'&&this.sector<3&&this.node?.type==='boss'){
+        this.earn=this.sector===1?150:250;
+        this.gold+=this.earn;
+        this.heal+=this.max-this.hp;
+        this.hp=this.max;
+        this.drop=this.bossRelic();
+        this.acquire(this.drop);
+        this.phase='reward';
+        this.offers=this.pickCards(['rare','rare','rare']);
+      }else{
+        this.phase=this.foe.kind==='boss'?'won':'reward';
+        this.offers=this.phase==='reward'?this.rewards():[];
+      }
     }
     if(this.phase!=='battle')this.clearPowers();
   }
@@ -1385,6 +1441,7 @@ class Run extends routeRules.CityRoute {
   choose(id){
     if(!['reward','aliceCards'].includes(this.phase)||(id&&!this.offers.includes(id)))return false;
     if(id)this.deck.push(id);
+    if(this.phase==='reward'&&this.node?.type==='boss'&&this.sector<3)this.advanceSector();
     this.finishRoom((this.drop?'異常物品「'+this.dropName+'」入手　／　':'')+(id?cards[id].name+' を獲得':'カードをスキップ'));
   }
 }
