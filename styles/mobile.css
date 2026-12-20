@@ -122,7 +122,24 @@
   body:not(.partyBattle) .battle .enemies{width:57cqw}
   body:not(.partyBattle) .battle .field:has([data-count="1"]) .unit{zoom:1.85}
   body:not(.partyBattle) .battle .enemies[data-count="3"] .unit{zoom:1.1}
-  .battle .relicRail{position:static;order:0;max-width:100%;margin:auto}
+  .battle .relicRail{position:static;flex:none;max-width:96%;margin:3px auto;padding:3px 5px 6px;gap:5px}
+  .battle .relicRail .relicIcon{width:24px}
+  .battle .relicRail i{width:13px;font-size:10px;line-height:12px;bottom:-4px;right:-3px}
+  body:not(.partyBattle) .battle[data-hero=kanade] .field{
+    display:grid;grid-template-columns:10cqw 32cqw 1fr;padding:0 1cqw;gap:1cqw
+  }
+  body:not(.partyBattle) .battle[data-hero=kanade] .field #unit-1{zoom:1.45;justify-self:center;height:34cqw}
+  body:not(.partyBattle) .battle[data-hero=kanade] .enemies{width:100%;min-width:0}
+  body:not(.partyBattle) .battle[data-hero=kanade] .enemies:not([data-count="1"]) .unit{zoom:1.12}
+  body:not(.partyBattle) .battle[data-hero=kanade] #unit-1 > :is(.tags,.powerRow){width:21cqw}
+  body:not(.partyBattle) .duetStatus{position:static;grid-area:1/1;transform:none;width:8cqw;justify-self:end}
+  .musicMeter{font-size:2.5cqw}
+  .spectrum{height:23cqw}
+  .duetHud{zoom:1.46}
+  .duetHud .stock{font-size:1.35cqw}
+  .duetHud .response{font-size:1.12cqw}
+  .duetHud .duetFace{width:3.3cqw}
+  .duetMarks i{width:2.6cqw}
   .battle .controls{flex-wrap:wrap;justify-content:space-between;padding:6px}
   .battle .prompt{order:1;width:100%;max-height:none}
   .battle .rack{height:auto;flex-wrap:wrap;padding:8px;gap:8px}

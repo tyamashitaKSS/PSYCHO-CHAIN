@@ -154,7 +154,7 @@ function damageDescription(html,rows){
    d.layer.classList.toggle('locked',!!target);
    d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
    const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?'上へ':d.material>=0?'素材':'自分';
-   d.hint.textContent=target?label+d.bonus+'　／　離して'+(d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':d.card.pick?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動'):
+   d.hint.textContent=target?label+d.bonus+'　／　離して'+(d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動'):
      (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
    if(!single)return;
    // Bend perpendicular to the chord. Keep the endpoint tangent forward even for short drags.

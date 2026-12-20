@@ -218,6 +218,7 @@ function market(g){
  ${tile(s.id,s.sold||s.price>g.gold?'':'buy:'+i)}
  ${btn('buy:'+i,s.sold?'売り切れ':icon('coin')+s.price+' G','',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
  <nav>
+ ${g.stock.some(s=>!s.sold)?btn('offerUpgrades','強化後'):''}
  ${btn('purge',g.removed?'削除済み':'カード削除　60 G','',g.removed||g.gold<60||g.deck.length<=5?'disabled':'')}
  ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav></div></section>`;
 }
@@ -239,13 +240,30 @@ function showDeck(g,selectedIndex){
    '<p>カードはありません</p>');
  if(Number.isInteger(selectedIndex))dialog.querySelector('[data-do="deckCard:'+selectedIndex+'"]')?.focus();
 }
+function upgradeComparison(c){
+ return c.upgrade?cardComparison(c.id,c.upgrade,'現在','強化後'):
+   c.base?cardComparison(c.base,c.id,'通常版','現在（強化済み）'):
+   '<div class="purchase">'+tile(c.id)+'<p>このカードは強化できません。</p></div>';
+}
+function showOfferUpgrades(g,index){
+ const ids=g.phase==='shop'?g.stock.filter(s=>!s.sold).map(s=>s.id):g.offers;
+ const c=cards[ids[index]];
+ if(c){
+   const preview=c.pair?alcorCompare(c.upgrade||c.id):upgradeComparison(c);
+   return modal('性能比較　／　'+c.name,preview+btn('offerUpgrades','‹ 一覧に戻る'));
+ }
+ const list=ids.map((id,i)=>{
+   const card=cards[id];
+   const label=card.upgrade?'強化後':card.base?'強化済み':'強化不可';
+   return '<div><small>'+label+'</small>'+tile(card.upgrade||id,'offerUpgrades:'+i)+'</div>';
+ }).join('');
+ modal('強化後の性能','<p>カードを選ぶと性能を比較できます。強化後の表示はプレビューです。</p>'+
+   '<div class="list catalog">'+list+'</div>'+btn('close',g.phase==='shop'?'ショップに戻る':'カード選択に戻る'));
+}
 function showDeckCard(g,i){
  const c=cards[g.deck[i]];
  if(!c)return;
- const preview=c.upgrade?cardComparison(c.id,c.upgrade,'現在','強化後'):
-   c.base?cardComparison(c.base,c.id,'通常版','現在（強化済み）'):
-   '<div class="purchase">'+tile(c.id)+'<p>このカードは強化できません。</p></div>';
- modal('デッキ　／　'+c.name,preview+
+ modal('デッキ　／　'+c.name,upgradeComparison(c)+
    '<nav class="upgrade-actions">'+btn('deck:'+i,'‹ デッキに戻る')+'</nav>');
 }
 function upgradePreview(g,i){

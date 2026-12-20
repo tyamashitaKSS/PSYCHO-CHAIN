@@ -34,7 +34,7 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 .seatReady{top:28%;bottom:auto;font-size:1.35cqw;z-index:3}
 .partyBattle .reservoir,.partyBattle .iceStatus{left:50cqw;top:5.5cqw;width:9.5cqw;padding:.45cqw;z-index:5;font-size:.94cqw;pointer-events:none}
 .partyBattle .reservoir strong{font-size:1cqw}
-.partyBattle .relicRail{top:26.5cqw;max-width:27cqw;z-index:6;flex-wrap:wrap}
+.partyBattle .relicRail{max-width:12cqw;left:.4cqw}
 .partyBattle .relicRail .relicIcon{width:2.05cqw}
 .partyBattle #party{justify-content:flex-end}
 .partyBattle #partyLog{text-align:left;padding-left:1em}

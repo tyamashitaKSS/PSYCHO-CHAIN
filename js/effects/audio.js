@@ -119,12 +119,28 @@ const gameAudio=(()=>{
      if((track.level||track===current)&&track.audio.paused&&bgm)track.audio.play().catch(()=>{});
    }
  }
+ // Tap only music, including both tracks during a crossfade. Never reroute playback.
+ let analyser,bins;
+ function spectrum(){
+   if(!audible()||!bgm||!current?.gain||ctx?.state!=='running'||!ctx.createAnalyser)return null;
+   if(!analyser){
+     analyser=ctx.createAnalyser();
+     analyser.fftSize=1024;
+     analyser.smoothingTimeConstant=.68;
+     analyser.maxDecibels=-24;
+     bins=new Uint8Array(analyser.frequencyBinCount);
+     for(const track of tracks.values())track.gain?.connect(analyser);
+   }
+   analyser.getByteFrequencyData(bins);
+   return bins;
+ }
  function connectTrack(track){
    if(!ctx||track.gain||location.protocol==='file:'||!ctx.createMediaElementSource)return;
    try{
      const gain=ctx.createGain();
      ctx.createMediaElementSource(track.audio).connect(gain).connect(ctx.destination);
      track.audio.volume=1;track.gain=gain;setVolume(track);
+     if(analyser)gain.connect(analyser);
    }catch{/* Keep native volume control if routing isn't supported. */}
  }
  function music(name){
@@ -309,6 +325,6 @@ const gameAudio=(()=>{
    for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,true);
    document.addEventListener('visibilitychange',update);
  }
- return {load,scene,play,schedule,action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
+ return {spectrum,load,scene,play,schedule,action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
 })();
 if(typeof module!=='undefined')module.exports={soundCues};

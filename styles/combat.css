@@ -54,11 +54,9 @@ body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1
  background:linear-gradient(90deg,transparent,#381027 27%,#811834 50%,#381027 73%,transparent);text-shadow:0 0 1em #ff7993;pointer-events:none}
 .phaseBand.friendly{background:linear-gradient(90deg,transparent,#190f42 27%,#4f36a1 50%,#190f42 73%,transparent);text-shadow:0 0 1em #95deff}
 body:not(.partyBattle) .battle :is(.reservoir,.iceStatus){left:1.7cqw;top:13cqw;width:15cqw}
-.battle .relicRail{max-width:18cqw;flex-wrap:wrap}
 body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:12cqw;gap:.1cqw;display:flex;flex-wrap:wrap;justify-content:space-evenly}
 .battle.resolving .rack{pointer-events:none}
 .battle.resolving .pile{opacity:.35}
-body.partyBattle .battle .relicRail{top:29.1cqw;max-width:30cqw}
 .turnNumber:before{content:"味方のターン";color:#bcb2ff;font-size:.9cqw;letter-spacing:.06em;margin-right:.8em}
 .resolving:not(:has(.friendly)) .turnNumber:before{content:"敵のターン";color:#ff91ad}
 .battle:has(.seatReady) .seatReady{pointer-events:none}

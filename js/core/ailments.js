@@ -149,6 +149,7 @@ function createAilments(cards){
    if(g.hand.includes('sealLock')&&g.sealedKey==null)drawEffect(g,'sealLock');
  }
  function damage(g,n){
+   n=g.incomingDamage(n);
    const blocked=Math.min(n,g.block);
    g.block-=blocked;
    const hp=g.hp;
@@ -156,7 +157,7 @@ function createAilments(cards){
    g.events.push([-1,hp===g.hp?'ブロック':'−'+(hp-g.hp),hp===g.hp?'shield':'hit']);
  }
  function endDamage(g){
-   return g.hand.filter(id=>id==='burn').length*3+(g.hand.includes('timeBomb')&&g.fuse===1?15:0);
+   return g.incomingDamage(g.hand.filter(id=>id==='burn').length*3)+g.incomingDamage(g.hand.includes('timeBomb')&&g.fuse===1?15:0);
  }
  function end(g){
    const burns=g.hand.filter(id=>id==='burn').length;

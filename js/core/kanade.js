@@ -12,24 +12,24 @@ function createDuet(heroes,cards){
   ["影爪",1,"敵1体に6ダメージ。掛け合いで同じ敵に追加4ダメージ。",1,"敵1体に8ダメージ。掛け合いで同じ敵に追加5ダメージ。"],
   ["連影斬",1,"3ダメージを2回。独奏なら3回。",1,"4ダメージを2回。独奏なら3回。"],
   ["ユニゾン",1,"奏なら5ブロック、シオンなら敵1体に6ダメージ。使用時に行動者を選ぶ。",0,"奏なら5ブロック、シオンなら敵1体に6ダメージ。使用時に行動者を選ぶ。"],
-  ["音叉",1,"5ブロック。音紋2を付与。",1,"7ブロック。音紋3を付与。"],
+  ["音叉",1,"7ブロック。音紋2を付与。",1,"9ブロック。音紋3を付与。"],
   ["高周波",1,"6ダメージ。掛け合いで脱力1を付与。",1,"8ダメージ。掛け合いで脱力2を付与。"],
   ["反響音",1,"敵全体に3ダメージと音紋1を付与。",1,"敵全体に4ダメージと音紋2を付与。"],
   ["防音壁",2,"13ブロック。掛け合いでさらに5ブロック。",2,"17ブロック。掛け合いでさらに7ブロック。"],
-  ["低音砲",2,"12ダメージ。独奏でさらに6ダメージ。",2,"16ダメージ。独奏でさらに9ダメージ。"],
+  ["低音砲",1,"12ダメージ。独奏でさらに6ダメージ。",1,"16ダメージ。独奏でさらに9ダメージ。"],
   ["即興演奏",1,"2枚引く。独奏なら手札を1枚選んで保留。",1,"3枚引く。独奏なら手札を1枚選んで保留。"],
   ["影爆",1,"7ダメージ。全敵の音紋を起爆。",1,"11ダメージ。全敵の音紋を起爆。"],
   ["影縫い",1,"5ダメージ。掛け合いで弱体1を付与。",1,"8ダメージ。掛け合いで弱体2を付与。"],
   ["影渡り",0,"3ダメージ。掛け合いで1枚引く。廃棄。",0,"5ダメージ。掛け合いで2枚引く。廃棄。"],
   ["黒い外套",1,"6ブロック。独奏でさらに4ブロック。",1,"8ブロック。独奏でさらに6ブロック。"],
   ["影払い",1,"敵全体に6ダメージ。",1,"敵全体に9ダメージ。"],
-  ["共鳴音叉",1,"奏は4ブロックと音紋2付与。シオンは5ダメージと全敵の音紋起爆。",1,"奏は6ブロックと音紋3付与。シオンは8ダメージと全敵の音紋起爆。"],
+  ["共鳴音叉",1,"奏は6ブロックと音紋2付与。シオンは5ダメージと全敵の音紋起爆。",1,"奏は8ブロックと音紋3付与。シオンは8ダメージと全敵の音紋起爆。"],
   ["裏拍",0,"奏は3ブロック。シオンは3ダメージ。",0,"奏は5ブロック。シオンは5ダメージ。"],
   ["二重奏",1,"5ダメージと5ブロック。二人分の追奏を解放。",1,"7ダメージと7ブロック。二人分の追奏を解放。"],
   ["リハーサル",1,"2枚引き、手札1枚を捨てる。共鳴を1増やす。廃棄。",0,"2枚引き、手札1枚を捨てる。共鳴を1増やす。廃棄。"],
   ["輪唱",1,"5ブロック。掛け合いで2枚引く。",1,"9ブロック。掛け合いで2枚引く。"],
   ["拍子替え",0,"捨て札からシオン専用カードを1枚選んで手札に戻す。廃棄。",0,"捨て札からシオン専用カードを1枚選んで手札に戻す。そのカードのコストをこのターン中だけ1下げる（最低0）。廃棄。"],
-  ["重低音",2,"敵全体に8ダメージ。独奏なら全敵に音紋3を付与。",2,"敵全体に11ダメージ。独奏なら全敵に音紋4を付与。"],
+  ["重低音",1,"敵全体に8ダメージ。独奏なら全敵に音紋3を付与。",1,"敵全体に11ダメージ。独奏なら全敵に音紋4を付与。"],
   ["倍音",1,"敵1体に音紋2を付与してから、その敵の音紋と同じ数を追加する。追加は最大5。",1,"敵1体に音紋3を付与してから、その敵の音紋と同じ数を追加する。追加は最大7。"],
   ["絶対音感",1,"毎ターン最初の掛け合い発動時、4ブロックを得る。",1,"毎ターン最初の掛け合い発動時、7ブロックを得る。"],
   ["狩りの合図",1,"6ダメージ。掛け合いで敵全体に弱体1を付与。",1,"9ダメージ。掛け合いで敵全体に弱体2を付与。"],
@@ -43,9 +43,9 @@ function createDuet(heroes,cards){
   ["間奏",0,"1枚引く。掛け合いが待機中ならさらに1枚引く。廃棄。",0,"2枚引く。掛け合いが待機中ならさらに1枚引く。廃棄。"],
   ["息を合わせて",1,"毎ターン最初に掛け合いか独奏が発動したとき、共鳴を追加で1得る。",0,"毎ターン最初に掛け合いか独奏が発動したとき、共鳴を追加で1得る。"],
   ["指揮者の合図",1,"毎ターン最初の掛け合いが発動したとき、追加効果だけをもう一度適用する。カード使用や交代は増えない。",0,"毎ターン最初の掛け合いが発動したとき、追加効果だけをもう一度適用する。カード使用や交代は増えない。"],
-  ["無響室",2,"16ブロックを得る。独奏なら、次のターン開始時にも16ブロックを得る。",2,"22ブロックを得る。独奏なら、次のターン開始時にも22ブロックを得る。"],
+  ["無響室",1,"16ブロックを得る。独奏なら、次のターン開始時にも16ブロックを得る。",1,"22ブロックを得る。独奏なら、次のターン開始時にも22ブロックを得る。"],
   ["都市放送",2,"全敵に音紋3を付与する。掛け合いで、生存している敵のうち音紋が最も多い敵の印を最大4個まで他の全敵にコピーする。同数なら左から優先する。",2,"全敵に音紋4を付与する。掛け合いで、生存している敵のうち音紋が最も多い敵の印を最大6個まで他の全敵にコピーする。同数なら左から優先する。"],
-  ["千切れた五線譜",2,"敵1体に5ダメージを3回与える。独奏なら5回になる。",2,"敵1体に7ダメージを3回与える。独奏なら5回になる。"],
+  ["千切れた五線譜",1,"敵1体に5ダメージを3回与える。独奏なら5回になる。",1,"敵1体に7ダメージを3回与える。独奏なら5回になる。"],
   ["影の独壇場",1,"毎ターン最初の独奏で1枚引き、エネルギー1を得る。",1,"毎ターン最初の独奏で2枚引き、エネルギー1を得る。"],
   ["残響狩り",2,"全敵に12ダメージを与え、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り捨てで付け直す。",2,"全敵に16ダメージを与え、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。"],
   ["暗転",1,"敵1体に10ダメージを与える。掛け合いで、その敵に付いた音紋1個につき2ダメージを追加する（最大20）。印は残す。",1,"敵1体に13ダメージを与える。掛け合いで、その敵に付いた音紋1個につき3ダメージを追加する（最大30）。印は残す。"],
@@ -98,12 +98,16 @@ function createDuet(heroes,cards){
  }
  function fresh(){return {form:null,last:null,res:0,follow:[0,0],pending:null,marks:[],used:{},parts:{}}}
  function applause(g){return g.activePowers.filter(k=>cards[k].n===52).length}
+ function burstDamage(g,count){return Math.floor(count*(g.awake==='kanade1'?4.5:3))}
  function followPower(g){return 2+applause(g)}
  function mode(g,c,actor=c.actor){
    const last=g.duet.last;
    if(actor>1||last==null)return {};
    const change=last!==actor;
-   return {change,relay:change&&g.duet.pending,solo:!change&&c.solo};
+   // A waiting bonus takes priority. Otherwise the incoming card can answer immediately.
+   const immediate=change&&!g.duet.pending&&c.relay;
+   const relay=immediate?{id:c.id,target:g.target}:change&&g.duet.pending;
+   return {change,relay,immediate,solo:!change&&c.solo};
  }
  function targets(c,a){return c.targetMode==='single'||c.n===16||(a===1&&[4,17,30,42].includes(c.n))}
  // Resolve only this play. The deck, discard pile and journal keep the original ID.
@@ -112,7 +116,7 @@ function createDuet(heroes,cards){
    const up=!!c.base,partner=roles[1-actor];
    const texts={
      4:c.origin?['10ブロック。1枚引く。','敵1体に12ダメージ。1枚引く。']:['5ブロック。','敵1体に6ダメージ。'],
-     16:[(up?6:4)+'ブロック。敵1体に音紋'+(up?3:2)+'を付与。',
+     16:[(up?8:6)+'ブロック。敵1体に音紋'+(up?3:2)+'を付与。',
          '敵1体に'+(up?8:5)+'ダメージ。全敵の音紋を起爆。'],
      17:[(up?5:3)+'ブロック。','敵1体に'+(up?5:3)+'ダメージ。'],
      30:[(up?8:5)+'ブロック。','敵1体に'+(up?10:6)+'ダメージ。'],
@@ -147,7 +151,7 @@ function createDuet(heroes,cards){
  }
  function play(g,c,e,m){
    const d=g.duet,n=c.n,a=m?.actor??c.actor,up=!!c.base;
-   const {change,relay,solo}=mode(g,c,a);
+   const {change,relay,immediate,solo}=mode(g,c,a);
    const live=()=>g.enemies.filter(x=>x.hp);
    const initialRes=d.res;
    const cue=(sound,value)=>g.events.push([-1,sound,'sfx',value]);
@@ -157,12 +161,13 @@ function createDuet(heroes,cards){
      if(count&&damage&&source!==3&&!c.ultimate)cue(source?'shionHit':'kanadeHit',count);
    };
    // Only direct attacks arm a follow-up. Keep a single value across all targets.
-   let followDamage;
+   let followDamage,followNotes;
    const hit=(damage,x=e,times=1)=>{
      if(followDamage===undefined){
        const owners=c.ultimate||a===3?[0,1]:[1-a];
        const powerPerStack=followPower(g);
        followDamage=0;
+       followNotes=owners.map(owner=>[owner,d.follow[owner]]).filter(([,count])=>count);
        for(const owner of owners){
          followDamage+=d.follow[owner]*powerPerStack;
          d.follow[owner]=g.awake==='kanade0'?Math.floor(d.follow[owner]/2):0;
@@ -172,7 +177,10 @@ function createDuet(heroes,cards){
        }
      }
      strike(damage,x,times);
-     if(followDamage&&x.hp)g.hurt(x,followDamage,false,true);
+     if(followDamage){
+       for(const [owner,count] of followNotes)g.events.push([x.i,owner,'duetFollow',count]);
+       if(x.hp)g.hurt(x,followDamage,false,'effect');
+     }
    };
    const all=(damage,times=1)=>live().forEach(x=>hit(damage,x,times));
    const shield=(v,source=a)=>{
@@ -190,9 +198,9 @@ function createDuet(heroes,cards){
        d.marks[x.i]=0;
        if(x.hp){
          cue('burst');g.stats.detonated+=count;
-         const burst=Math.floor(count*(g.awake==='kanade1'?4.5:3));
-         g.hurt(x,burst,false,true);
-         if(g.awake==='kanade1')for(const other of live())if(other!==x)g.hurt(other,Math.floor(burst/2),false,true);
+         const burst=burstDamage(g,count);
+         g.hurt(x,burst,false,'effect');
+         if(g.awake==='kanade1')for(const other of live())if(other!==x)g.hurt(other,Math.floor(burst/2),false,'effect');
        }
        if(n===28)mark(x,up?3:2);
        if(n===40)mark(x,up?Math.ceil(count/2):Math.floor(count/2));
@@ -251,7 +259,7 @@ function createDuet(heroes,cards){
      case 2:hit(up?8:6);break;
      case 3:hit(up?4:3,e,solo?3:2);break;
      case 4:a?hit(c.origin?12:6):shield(c.origin?10:5);if(c.origin)draw(1);break;
-     case 5:shield(up?7:5);mark(e,up?3:2);break;
+     case 5:shield(up?9:7);mark(e,up?3:2);break;
      case 6:hit(up?8:6);break;
      case 7:all(up?4:3);spread(up?2:1);break;
      case 8:shield(up?17:13);break;
@@ -262,7 +270,7 @@ function createDuet(heroes,cards){
      case 13:hit(up?5:3);break;
      case 14:shield(solo?(up?14:10):(up?8:6));break;
      case 15:all(up?9:6);break;
-     case 16:if(a){hit(up?8:5);detonate()}else{shield(up?6:4);mark(e,up?3:2)}break;
+     case 16:if(a){hit(up?8:5);detonate()}else{shield(up?8:6);mark(e,up?3:2)}break;
      case 17:a?hit(up?5:3):shield(up?5:3);break;
      case 18:hit(up?7:5);shield(up?7:5);break;
      case 19:draw(2);select();resonate(1);break;
@@ -277,7 +285,7 @@ function createDuet(heroes,cards){
      case 31:if(a){all(up?10:7);detonate()}else{shield(up?14:10);spread(up?3:2)}break;
      case 32:draw(up?3:2);select();break;
      case 33:draw((up?2:1)+Number(!!d.pending));break;
-     case 36:shield(up?22:16);if(solo)g.nextShield+=up?22:16;break;
+     case 36:shield(up?22:16);if(solo)g.nextShield+=g.blockGain(up?22:16);break;
      case 37:spread(up?4:3);break;
      case 38:hit(up?7:5,e,solo?5:3);break;
      case 40:all(up?16:12);detonate();break;
@@ -302,11 +310,12 @@ function createDuet(heroes,cards){
        const both=g.awake==='kanade2'&&!d.finalPlayed;
        d.finalPlayed=true;
        if(a||both){all(20,3);detonate()}
-       if(!a||both){shield(45);live().forEach(x=>status(x,'down',2));g.nextShield+=15}
+       if(!a||both){shield(45);live().forEach(x=>status(x,'down',2));g.nextShield+=g.blockGain(15)}
        g.events.push([-1,a,'duetFinal']);
        return;
    }
    if(relay){
+     if(!d.used.relayGuard){d.used.relayGuard=true;shield(2,0)}
      const times=1+power(35,1);
      for(let j=0;j<times;j++)bonus(relay);
      const v=power(24,4,7);if(v)shield(v,0);
@@ -328,11 +337,11 @@ function createDuet(heroes,cards){
    if(d.res>initialRes)cue('resonance',d.res);
    if(c.actor===3)cue('together');
    if(c.actor!==3){
-     d.last=a;d.pending=c.relay?{id:c.id,target:e.i}:null;
+     d.last=a;d.pending=c.relay&&!immediate?{id:c.id,target:e.i}:null;
      if(relay)g.events.push([-1,a,'duetRelay']);
    }
  }
- return {roles,fresh,followPower,mode,perform,targets,choices,valid,play,finale,finaleCard};
+ return {roles,fresh,burstDamage,followPower,mode,perform,targets,choices,valid,play,finale,finaleCard};
 }
 if(typeof module!=='undefined')module.exports=createDuet;
 

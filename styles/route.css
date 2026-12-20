@@ -111,9 +111,9 @@ dialog .stop small{font-size:1.3cqw}
 .drop{min-width:48cqw;border-color:#f4cc75;box-shadow:0 0 1.4em #efad3829}
 .battle header{gap:.8em;padding-inline:1.7cqw}
 .battle header button{padding-inline:.8em}
-.relicRail{display:flex;position:absolute;left:1.7cqw;top:6.1cqw;padding:0;border:none;background:none;flex-flow:row nowrap;gap:.45cqw}
+.relicRail{display:flex;position:absolute;left:1.35cqw;top:5cqw;z-index:6;max-width:44cqw;padding:.22cqw .4cqw .37cqw;border:none;background:none;gap:.31cqw;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
 .relicRail:hover{background:none;box-shadow:none}
-.relicRail .relicIcon{width:2.5cqw;border:1px solid #bf996baf;border-radius:.45cqw;position:relative}
+.relicRail .relicIcon{width:2.2cqw;border:1px solid #bf996baf;border-radius:.45cqw;position:relative}
 .relicRail .relicIcon:hover{border-color:#ffdf76;box-shadow:0 0 .8em #eae1a368}
 .relicIcon i{display:none}
 .relicRail i{display:block;position:absolute;right:-.28cqw;bottom:-.26cqw;background:#332352;border:1px solid #ab92dd;border-radius:50%;width:1.25cqw;font:700 .9cqw/1.1cqw Arial;pointer-events:none}

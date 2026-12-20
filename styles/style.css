@@ -82,6 +82,7 @@ s{opacity:.6}
 .health .woundRange + .bindRange{top:45%}
 .foe .tags .woundTag,.fx.woundKill{color:#ffcf62}
 .foe .tags .bindTag{color:#dfbaff}
+.foe .tags .bindTag strong{color:#fff;text-shadow:0 0 .35em #bc70ff}
 .health div{height:100%;background:linear-gradient(90deg,#c93069,#ff797d)}
 .hero .health div{background:linear-gradient(90deg,#17bcad,#7effeb)}
 .blockShield+.health{background:#12264a;box-shadow:0 0 0 1px #5cd3ff,0 0 .45cqw #1685ff99}

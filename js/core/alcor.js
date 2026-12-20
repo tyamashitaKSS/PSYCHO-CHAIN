@@ -93,7 +93,7 @@ function createAlcor(heroes,cards){
  const critical=g=>!!g?.alcor&&!g.alcor.fire&&g.alcor.invasion>=criticalStart&&g.alcor.invasion<100;
  const power=(g,n,v=1,plus=v)=>(g.activePowers||[]).reduce((sum,id)=>sum+(
    id===key(n)?v:id===key(n)+'+'?plus:0),0);
- const all=(g,n,scaled=false)=>{if(n)for(const e of g.enemies)g.hurt(e,n,false,false,scaled)};
+ const all=(g,n,scaled=false)=>{if(n)for(const e of g.enemies)g.hurt(e,n,false,'attack',scaled)};
  function form(g,id){
    const c=cards[id];
    return c?.pair&&c.fire!==g.alcor.fire?c.pair:id;
@@ -260,7 +260,7 @@ function createAlcor(heroes,cards){
      for(let copy=0;copy<(repeat?2:1);copy++){
        if(c.value<0)g.gainBlock(v);
        if(c.value>0)for(let j=0;j<hits;j++){
-         if(c.target)g.hurt(e,v+g.strength,false,false,true);
+         if(c.target)g.hurt(e,v+g.strength,false,'attack',true);
          else all(g,v+g.strength,true);
        }
        if(n===19)for(const enemy of g.enemies)if(enemy.hp)g.debuff(enemy,c.fire?'weak':'down',1+copy);
@@ -268,7 +268,7 @@ function createAlcor(heroes,cards){
        if(n===35&&!c.fire)g.debuff(e,'down',2+u);
        if([4,8].includes(n)||n===18&&hot||n===24&&!c.fire||c.fire&&[21,23].includes(n))draw(1);
        if(hot&&n===32)all(g,boosted(g,8+2*u)+g.strength,true);
-       if(hot&&n===33)g.nextShield+=12+4*u;
+       if(hot&&n===33)g.nextShield+=g.blockGain(12+4*u);
        if(c.fire&&n===35){draw(2+u);a.fireOff++}
        if(c.fire&&n===34){
          const slot=g.hand.indexOf(inferno);

@@ -25,18 +25,75 @@ const duetUI=(()=>{
    const focus=last==null?'':` data-performer="${last}" role="img" aria-label="直前の演者：${duetKit.roles[last]}"`;
    return `<div class="sprite duetPair"${focus}>${last==null?'':'<i class="performerGlow"></i>'}</div>`;
  }
- function gauge(g){
-   const d=g.duet,unit=duetKit.followPower(g);
-   const follow=d.follow.map((count,i)=>
-     '<b>'+duetKit.roles[i]+' '+count+' → '+duetKit.roles[1-i]+'＋'+count*unit+'</b>').join('');
-   return `<div class="musicMeter"><b>共鳴 ${d.res}/${g.resonanceLimit}</b>${Array.from({length:g.resonanceLimit},(_,i)=>'<i class="'+(i<d.res?'lit':'')+'"></i>').join('')}
-   <span>直前 ${duetKit.roles[d.last]||'―'}　呼応${d.used.response?'済':'可'}${d.pending?
-     '　<b class="relayPending" data-term="掛け合い" title="'+cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]+'">♫ 掛け合い待機</b>':''}</span>
-   <span class="followMeter" data-term="追奏">追奏${follow}</span></div>`;
+ const shapes={
+   relay:'<path d="M3 6h4c5 0 5 12 10 12h4m-4-4 4 4-4 4" stroke="#67fff6"/><path d="M3 18h4c5 0 5-12 10-12h4m-4-4 4 4-4 4" stroke="#ff91ef"/><circle cx="4" cy="6" r="2" fill="#67fff6"/><circle cx="4" cy="18" r="2" fill="#ff91ef"/>',
+   solo:'<circle cx="12" cy="12" r="10"/><path d="M13 15V6l4 3"/><ellipse cx="10.6" cy="15" rx="2.6" ry="2" fill="currentColor"/>',
+   follow:'<path d="M7 17V6l13-3v11M7 9l13-3"/><ellipse cx="4.5" cy="17" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="17" cy="14" rx="3" ry="2.4" fill="currentColor"/>'
+ };
+ function symbol(kind){
+   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+shapes[kind]+'</svg>';
  }
- function preview(i,held,actor,target=game.target){
+ function gauge(g){
+   const d=g.duet;
+   const face=a=>{
+     const value=d.follow[a],power=g.displayedAttack(value*duetKit.followPower(g));
+     const hint='追奏 '+duetKit.roles[a]+' '+value+' → '+duetKit.roles[1-a]+'＋'+power+(d.last===a?'（直前の演者：'+duetKit.roles[a]+'）':'');
+     return `<span class="voice v${a}${d.last===a?' lead':''}" title="${hint}" aria-label="${hint}">
+       <i class="duetFace"></i><span class="stock" data-term="追奏">${symbol('follow')}${value}</span></span>`;
+   };
+   const pending=d.pending?cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]:'掛け合いなし';
+   const response='呼応'+(d.used.response?'使用済み':'使用可能');
+   return `<span class="duetHud" data-last="${d.last??''}">
+     ${face(0)}<span class="duetStaff" data-term="掛け合い" title="${pending}" aria-label="${pending}">
+     <i class="phrase" data-dir="${d.pending?d.last:''}"></i><i class="forecastNote"></i>
+     <span class="response${d.used.response?' spent':''}" title="${response}" aria-label="${response}">呼応</span></span>${face(1)}
+   </span>`;
+ }
+ const bands=[1,3,6,11,20,38,73,140,260];
+ function meter(g){
+   const value=g.duet.res,max=g.resonanceLimit;
+   const full=value===max;
+   const slot=full?g.reserve.indexOf(duetKit.finale):-1;
+   const ready=slot>=0&&g.canPlay(slot,true);
+   const hint=ready?'合体技を使用可能':full?'合体技に必要なエネルギーを確認してください':'';
+   const badge=ready?'合体技':slot>=0?'⚡'+g.cost(slot,true):'MAX';
+   return `<span class="musicMeter${full?' full':''}${ready?' ready':''}" aria-label="共鳴 ${value}/${max} ${hint}" title="${hint}" data-term="共鳴">
+     ${full?'<strong>'+badge+'</strong>':''}
+     <span class="spectrum" style="--level:${100*value/max}%">${'<i></i>'.repeat(bands.length-1)}</span>
+     <b>${value}/${max}</b></span>`;
+ }
+ // Keep a shared beat, with a slightly different rhythm in each silent band.
+ function silentLevel(t,j){
+   const beat=Math.pow((1+Math.cos(t*.012))/2,3);
+   return .53+.19*beat+.15*Math.sin(t*.009-j*.75)+.1*Math.sin(t*(.017+j*.001)+j*2);
+ }
+ function listen(el){
+   let last=-100,active=false;
+   function tick(t){
+     if(!el.isConnected)return;
+     if(t-last>=40){
+       last=t;
+       const bins=motion&&gameAudio.spectrum();
+       if(motion||active)for(let j=0;j<el.children.length;j++){
+         let level=1;
+         if(bins){
+           let peak=0;
+           for(let k=bands[j];k<bands[j+1];k++)peak=Math.max(peak,bins[k]);
+           level=.08+.92*peak/255;
+         }else if(motion)level=silentLevel(t,j);
+         el.children[j].style.transform='scaleY('+level+')';
+       }
+       active=motion;
+     }
+     requestAnimationFrame(tick);
+   }
+   requestAnimationFrame(tick);
+ }
+ function simulate(i,held,actor,target=game.target){
    const m=game.duetOptions(i,held).find(o=>o?.actor===actor);
-   const sim=game.previewPlay(i,target,held,m);
+   return game.previewPlay(i,target,held,m);
+ }
+ function summary(sim,i,held){
    if(!sim)return '';
    const parts=[];
    for(const x of sim.enemies){
@@ -45,7 +102,7 @@ const duetUI=(()=>{
      if(damage)parts.push(name+damage+'ダメージ');
      if(shield)parts.push(name+'敵防御−'+shield);
      const count=sim.duet.marks[x.i]||0;
-     if(count!==(game.duet.marks[x.i]||0))parts.push(name+'音紋→'+count);
+     if(count!==(game.duet.marks[x.i]||0))parts.push(name+'音紋→'+count+(count?'（起爆 '+sim.effectPower(x,sim.attackPower(duetKit.burstDamage(sim,count)))+'）':''));
      if(x.weak>old.weak)parts.push(name+'弱体'+x.weak);
      if(x.down>old.down)parts.push(name+'脱力'+x.down);
    }
@@ -60,26 +117,93 @@ const duetUI=(()=>{
    });
    return parts.join('・');
  }
- function glow(c,i,disabled){
-   if(c.actor===3)return;
-   const options=c.actor===2?[0,1]:[c.duetArt!=null?c.actor:undefined];
-   const lines=[];let cls='',relayActor;
+ function glow(c,i,disabled,held=false){
+   if(disabled)return;
+   const selectable=held?c.form==null:c.actor===2;
+   const selected=held?c.form:c.duetArt!=null?c.actor:undefined;
+   const options=selectable?[0,1]:[selected];
+   const lines=[],badges=new Map(),owners=new Set();
+   let cls='',next='',solo='';
    for(const actor of options){
-     const s=duetKit.mode(game,c,actor);
-     if(!s.relay&&!s.solo)continue;
-     if(s.relay)relayActor=actor??c.actor;
-     if(disabled)continue;
-     cls=s.solo?'soloGlow':'relayGlow';
-     lines.push((actor==null?'':duetKit.roles[actor]+' ')+(s.solo?'独奏':'掛け合い')+'　'+preview(i,false,actor));
+     const s=held?{}:duetKit.mode(game,c,actor);
+     const sim=simulate(i,held,actor);
+     if(!sim)continue;
+     const prefix=options.length>1?(held?(actor?'攻撃型':'防御型'):duetKit.roles[actor])+' ':'';
+     if(s.relay||s.solo){
+       if(s.relay)cls='relayGlow';
+       else if(!cls)cls='soloGlow';
+       if(s.solo)solo=actor??c.actor;
+       badges.set(s.solo?'solo':'relay',prefix+(s.solo?'独奏':'掛け合い発動'));
+       const result=summary(sim,i,held);
+       if(result)lines.push(prefix+result);
+     }
+     for(const [,owner,kind] of sim.events)if(kind==='duetFollow'){
+       owners.add(owner);
+       badges.set('follow',prefix+'追奏');
+     }
+     if(sim.duet.pending&&c.relay&&(!selectable||s.relay))next=sim.duet.last;
    }
-   if(relayActor!=null)cls='relayGlow';
-   if(lines.length||relayActor!=null){
-     const label=c.actor===2?duetKit.roles[relayActor]+(disabled?'':'で発動'):(disabled?'掛け合い':'掛け合い発動');
-     const badge=relayActor==null?'':'<span class="relayBadge" data-term="掛け合い" aria-label="'+duetKit.roles[relayActor]+'で掛け合い">♫ '+label+'</span>';
-     return {cls:disabled?'':cls,text:lines.join(' ／ '),badge};
+   if(!badges.size&&!c.relay)return;
+   const marks=Array.from(badges,([kind,label])=>
+     `<i class="mark-${kind}" data-term="${kind==='relay'?'掛け合い':kind==='solo'?'独奏':'追奏'}" aria-label="${label}" title="${label}">${symbol(kind)}</i>`).join('');
+   const setup=!marks&&c.relay;
+   return {cls:setup?'relaySetup':cls,text:lines.join(' ／ '),
+     badge:`<span class="duetMarks" data-next="${next}" data-solo="${solo}" data-notes="${[...owners].join('')}" ${setup?'aria-label="掛け合い準備"':''}>${marks}</span>`};
+ }
+ function bind(hand){
+   const hud=main.querySelector('.duetHud');
+   listen(main.querySelector('.spectrum'));
+   function show(card){
+     const marks=card?.querySelector('.duetMarks');
+     // Before a shared card has a performer, its symbols describe alternatives.
+     const alternatives=marks?.querySelector('.mark-relay')&&marks.querySelector('.mark-solo');
+     hud.dataset.solo=alternatives?'':marks?.dataset.solo??'';
+     hud.dataset.notes=marks?.dataset.notes??'';
+     const relay=!!marks?.querySelector('.mark-relay');
+     hud.classList.toggle('relaying',relay);
+     const phrase=hud.querySelector('.phrase');
+     if(!game.duet.pending)phrase.dataset.dir=relay?game.duet.last:'';
+     hud.querySelector('.forecastNote').dataset.dir=marks?.dataset.next??'';
    }
-   if(c.relay&&!disabled){
-     return {cls:'relaySetup',text:'',badge:'<span class="relayBadge" data-term="掛け合い">♫ 掛け合い準備</span>'};
+   for(const card of hand.querySelectorAll('.card:not(:disabled)')){
+     for(const type of ['pointerenter','focus','pointerdown'])card.addEventListener(type,()=>show(card));
+     for(const type of ['pointerleave','blur','pointercancel','lostpointercapture'])card.addEventListener(type,()=>show(null));
+   }
+ }
+ function effect(root,[target,owner,kind,count]){
+   const hud=root.querySelector('.duetHud');
+   if(!hud)return;
+   const face=a=>hud.querySelector('.v'+a+' .duetFace');
+   if(kind==='sfx'){
+     const ring=document.createElement('i');
+     ring.className='soloRing';
+     face(owner==='soloS'?1:0).append(ring);
+     const anim=ring.animate([{scale:.8,opacity:1},{scale:2.4,opacity:0}],550/effectSpeed());
+     anim.onfinish=anim.oncancel=()=>ring.remove();
+     return;
+   }
+   const relay=kind==='duetRelay',a=relay?1-owner:owner;
+   const start=relay?face(a):hud.querySelector('.v'+a+' .stock');
+   const end=relay?face(owner):document.querySelector('#unit'+target+' .sprite');
+   if(!end)return;
+   const from=start.getBoundingClientRect(),to=end.getBoundingClientRect();
+   const x=from.left+from.width/2,y=from.top+from.height/2;
+   const dx=to.left+to.width/2-x,dy=to.top+to.height/2-y;
+   // Limit particles per target without changing damage or the remaining stock.
+   const total=relay?2:Math.min(count,12);
+   for(let j=0;j<total;j++){
+     const note=document.createElement('span');
+     note.className='flyingNote v'+a;
+     note.innerHTML=symbol('follow');
+     note.style.left=x+'px';note.style.top=y+'px';
+     document.body.append(note);
+     const arc=from.height*(relay?0.6:2+j%5)+(j-total/2)*5;
+     const frames=Array.from({length:13},(_,k)=>{
+       const t=k/12;
+       return {transform:`translate(-50%,-50%) translate(${dx*t}px,${dy*t-4*t*(1-t)*arc}px) rotate(${(j%2?1:-1)*30*t}deg) scale(${t===1?1.6:1})`,opacity:t===1?0:1};
+     });
+     const anim=note.animate(frames,{duration:(relay?390:480)/effectSpeed(),delay:j*9/effectSpeed(),fill:'both'});
+     anim.onfinish=anim.oncancel=()=>note.remove();
    }
  }
  function choose(i,c,held,performer){
@@ -101,7 +225,7 @@ const duetUI=(()=>{
      const columns=[0,1].map(a=>{
        const s=held?{}:duetKit.mode(game,c,a);
        const tag=s.relay?'掛け合い':s.solo?'独奏':s.change?'交代':'';
-       const result=held&&!game.canPlay(i,true)?'発動にはエネルギー2が必要です':preview(i,held,a);
+       const result=held&&!game.canPlay(i,true)?'発動にはエネルギー2が必要です':summary(simulate(i,held,a),i,held);
        const label=held?(a?'攻撃型':'防御型'):duetKit.roles[a];
        return `<div class="partChoice">${face(a)}
          <div class="partResult">${tag?'<b>'+tag+'</b> ':''}${result}</div>
@@ -135,12 +259,15 @@ const duetUI=(()=>{
    function next(actor){
      const q=held?null:duetKit.choices(game,i,actor);
      if(!q?.slots.length)return commit(actor);
+     if(c.n===19)return pickCards(c,{
+       kind:'discard',min:1,max:1,slots:q.slots,ids:q.ids,variants:q.faces
+     },([slot])=>commit(actor,slot));
      const items=q.slots.map(j=>{
        const card=q.faces[j],role=card.duetArt!=null?duetKit.roles[card.actor]+'・':'';
        return [j,'<b>'+role+card.name+'</b>'+card.desc];
      });
      if(q.optional)items.push([-1,'保留しない']);
-     menu(c.n===19?'捨てる手札':c.n===21||c.n===26?'手札に戻す':'保留する手札',items,j=>commit(actor,j<0?undefined:j));
+     menu(c.n===21||c.n===26?'手札に戻す':'保留する手札',items,j=>commit(actor,j<0?undefined:j));
    }
    if(c.actor===2)return performer==null?compare():next(performer);
    if(held)return compare();
@@ -169,5 +296,5 @@ const duetUI=(()=>{
    for(const anim of el.getAnimations({subtree:true}))anim.playbackRate=speed;
    setTimeout(()=>el.remove(),2100/speed);
  }
- return {sprite,gauge,glow,choose,cut,concert,cutDuration};
+ return {sprite,gauge,meter,bind,effect,glow,choose,cut,concert,cutDuration};
 })();

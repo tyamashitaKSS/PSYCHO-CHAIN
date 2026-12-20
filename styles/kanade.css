@@ -13,16 +13,65 @@
 .heroIcons button{padding:.35cqw .35cqw .6cqw;width:14cqw}
 .heroIcons span{display:block;height:7.5cqw;margin-bottom:.35cqw;border-radius:.2cqw}
 .heroIcons button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);box-shadow:0 0 1cqw color-mix(in srgb,var(--tone) 55%,transparent);transform:translateY(-.45cqw)}
-.musicMeter{display:grid;grid-template-columns:auto repeat(5,1fr);align-items:center;gap:.23cqw;margin-top:.25cqw;color:#bafff7}
-.musicMeter i{background:#3a315e;height:.58cqw;transform:skew(-18deg)}
-.musicMeter .lit{background:linear-gradient(90deg,#65ffef,#bfafff);box-shadow:0 0 .4cqw #71fff1}
-.musicMeter span{grid-column:1/-1;font-size:.9cqw;white-space:nowrap}
-.musicMeter .followMeter{display:flex;align-items:center;justify-content:space-between;gap:.25cqw;font-size:.81cqw;color:#ffebae;font-variant-numeric:tabular-nums}
-.followMeter b{color:#86fff3}
-.followMeter b+b{color:#dfbaff}
-.relayPending,.relayBadge{color:#78fff1}
-.card .relayBadge{position:absolute;left:3%;top:32%;padding:.12em .36em;border:1px solid currentColor;border-radius:.45em;background:#071d2def;font-size:.83cqw;line-height:1.2;white-space:nowrap;pointer-events:none}
-.battle[data-hero=kanade] #unit-1 .sprite{height:16cqw;width:16cqw;scale:1.25;transform-origin:center bottom}
+.battle[data-hero=kanade] .field{position:relative}
+.duetStatus,.duetStatus:hover{
+ position:absolute;left:16cqw;top:43%;transform:translateY(-50%);width:3.9cqw;
+ padding:.36cqw;background:linear-gradient(#17142bf5,#06182bf5);z-index:3;
+ border:1px solid #7fece280;border-radius:.65cqw;box-shadow:0 .25cqw .85cqw #06081788;
+}
+.partyBattle .duetStatus{left:26.7cqw}
+.musicMeter{display:grid;gap:.38cqw;color:#bdfff9;font:700 1.04cqw/1.1 system-ui}
+.duetStatus:has(.full){background:linear-gradient(160deg,#523016,#19152e);border-color:#ffdd84;box-shadow:0 0 .85cqw #ffb934cc,inset 0 0 .6cqw #ffbc4570}
+.duetStatus:has(.ready){animation:finaleBeacon 1.5s ease-in-out infinite alternate}
+@keyframes finaleBeacon{to{border-color:#fffce4;box-shadow:0 0 .5cqw white,0 0 1.6cqw #ffc548,inset 0 0 1.1cqw #ffce58}}
+.musicMeter.full{color:#fff5ba;text-shadow:0 0 .34em #ffb934}
+.musicMeter.full strong{font-size:.78em;white-space:nowrap}
+.musicMeter.ready strong{background:#ffe49a;color:#351d09;border-radius:.25em;padding:.25em 0;text-shadow:none}
+.musicMeter.full .spectrum i{background:linear-gradient(#fffde9,#ffea85,#ff982e);box-shadow:0 0 .42cqw #ffbf3e}
+.spectrum{height:11.8cqw;display:flex;align-items:end;gap:3%;background:repeating-linear-gradient(0deg,#86ecff15 0 1px,transparent 1px .65cqw)}
+.spectrum i{height:var(--level);flex:1;transform-origin:bottom;transition:transform 55ms linear;background:linear-gradient(#ffc3fb,#947bff 22%,#38ceef 58%,#72ffed);box-shadow:0 0 .35cqw #5efffb78}
+.duetHud{display:flex;align-items:center;justify-content:center;flex:none;width:16cqw;margin-top:.15cqw;isolation:isolate}
+.v0{--tone:#68fff4}
+.v1{--tone:#ff94eb}
+.voice{display:grid;place-items:center;position:relative;color:var(--tone)}
+.duetFace{display:block;width:2.8cqw;aspect-ratio:1;border-radius:50%;background:#11122d url(../assets/images/kanade-idle.png) 35% 4% / 520% auto no-repeat;border:.12cqw solid currentColor;position:relative}
+.v1 .duetFace{background-position:66% 4%}
+.lead .duetFace{box-shadow:0 0 .55cqw var(--tone);transform:translateY(-.12cqw) scale(1.09)}
+.lead .duetFace:before{content:"";position:absolute;bottom:100%;left:38%;border:.32cqw solid transparent;border-top-color:currentColor}
+.stock{display:flex;align-items:center;gap:.15cqw;font:800 1.06cqw/1.1 system-ui;padding:0 .42cqw;background:#070d23f5;border-radius:1em;position:relative}
+.stock svg{width:1em;height:1em}
+.duetStaff{position:relative;width:7.5cqw;height:3.9cqw;background:#090c22ca;border-radius:.4cqw;z-index:-1;margin:0 -.15cqw}
+.duetStaff:before{content:"";position:absolute;inset:14% 0 44%;background:repeating-linear-gradient(#a6c6ff57 0 8%,transparent 8% 23%)}
+.response{position:absolute;bottom:0;left:0;width:100%;color:#adfff5;font-size:.85cqw;line-height:1.35}
+.response.spent{color:#9694ac;text-decoration:line-through}
+.phrase,.forecastNote{position:absolute;left:5%;width:90%;height:1.5cqw;top:10%;color:#68fff4;font:900 1.4cqw/1 system-ui;display:none;filter:drop-shadow(0 0 .15em currentColor)}
+.duetStaff i:is([data-dir="0"],[data-dir="1"]){display:block}
+.duetStaff i[data-dir="1"]{color:#ff94eb;transform:scaleX(-1)}
+.duetStaff i:before{content:"♫";position:absolute;left:5%;animation:duetFlow 1.5s linear infinite}
+.duetStaff i:after{content:"";position:absolute;right:0;top:23%;border:.46cqw solid transparent;border-left:.7cqw solid currentColor}
+.forecastNote{opacity:.74;top:35%}
+.duetStaff:has(.forecastNote:is([data-dir="0"],[data-dir="1"])) .response{font-size:.73cqw}
+.duetStaff i[data-dir="1"]:before{transform:scaleX(-1)}
+.duetHud .stock svg{margin:0}
+.duetStaff:has(.forecastNote:is([data-dir="0"],[data-dir="1"])) .phrase{top:0}
+@keyframes duetFlow{from{left:2%}to{left:62%}}
+.relaying .duetStaff:before{background:repeating-linear-gradient(#9dfffa 0 8%,transparent 8% 23%);filter:drop-shadow(0 0 .25cqw #76faff)}
+.relaying .phrase,.duetHud[data-notes*="0"] .v0 .stock,.duetHud[data-notes*="1"] .v1 .stock{filter:brightness(1.4) drop-shadow(0 0 .35cqw currentColor)}
+.duetHud:is([data-solo="0"],[data-solo="1"]) .phrase{opacity:.15}
+.duetHud[data-solo="0"] .v0:before,.duetHud[data-solo="1"] .v1:before{content:"";position:absolute;inset:-28% -25% 0;background:linear-gradient(#fff,currentColor,transparent);opacity:.82;clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
+.soloRing{position:absolute;inset:0;border-radius:50%;border:.18cqw solid currentColor;box-shadow:0 0 .6cqw currentColor}
+.flyingNote{position:fixed;z-index:1001;width:clamp(17px,2.1vw,42px);color:var(--tone);filter:drop-shadow(0 0 5px currentColor);pointer-events:none}
+.battle[data-hero=kanade] #unit-1 .intent{display:none}
+.battle[data-hero=kanade] #unit-1 .sprite.duetPair{height:16.8cqw;flex:0 1 16.8cqw;min-height:6cqw}
+.battle[data-hero=kanade] #unit-1 .plate{flex:none}
+.battle[data-hero=kanade] #unit-1 > :is(.tags,.powerRow){
+ position:static;flex:none;width:27cqw;margin-top:.16cqw;font-size:.95cqw
+}
+.battle[data-hero=kanade] #unit-1 > .tags{flex-wrap:wrap;white-space:nowrap}
+.battle[data-hero=kanade] #unit-1 > .tags:empty{display:none}
+.battle[data-hero=kanade] #unit-1 > .powerRow{margin-top:.4cqw}
+.battle[data-hero=kanade] #unit-1 > .powerRow:has(:nth-child(10)){gap:.36cqw}
+.battle[data-hero=kanade] #unit-1 .sprite{height:17.5cqw;width:17.5cqw;transform-origin:center bottom}
 .sprite.duetPair{position:relative;background:none}
 .duetPair::before,.duetPair .performerGlow,.duetPair .performerGlow::before{position:absolute;inset:0;pointer-events:none}
 .duetPair::before,.duetPair .performerGlow::before{content:"";background:url(../assets/images/kanade-idle.png) center bottom / contain no-repeat}
@@ -39,11 +88,35 @@
 .duetPair.duetTogether::before{background:url(../assets/images/kanade-moves.png) 100% 0 / 200% 100% no-repeat;filter:none}
 .duetPair:is(.duetTogether,[data-duet-pose]) .performerGlow{display:none}
 .tags .soundMark{color:#8cfff1;border-color:#61c8be}
-.hand .card.relaySetup{border-color:#66c2ce;box-shadow:0 0 .45cqw #66c2ce99}
-.hand .card.relayGlow .relayBadge{background:#69fff1;color:#071d2d;font-weight:800}
-.hand .card:is(.relayGlow,.soloGlow){--glow:#69fff1;box-shadow:inset 0 0 2cqw color-mix(in srgb,var(--glow) 44%,transparent),0 0 1.05cqw var(--glow);border-color:var(--glow);filter:brightness(1.14)}
-.hand .card.soloGlow{--glow:#fb8bea}
-.hand .card:is(.relayGlow,.soloGlow) .desc{color:var(--glow);font-weight:800}
+.duetMarks{position:absolute;display:flex;top:20%;right:3%;gap:.18cqw;z-index:3}
+.duetMarks i{display:grid;place-items:center;width:2.05cqw;aspect-ratio:1;background:#090e24f5;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 .35cqw currentColor}
+.duetMarks i svg{width:80%;height:80%;margin:0}
+.mark-follow{color:#ffe288}
+.mark-solo{color:var(--glow)}
+.mark-relay{color:#98fff6}
+.hand .card:is(.relayGlow,.soloGlow){
+ --glow:#48fff2;--partner:var(--glow);
+ border-color:white;
+ box-shadow:0 0 .25cqw white,0 0 .75cqw .15cqw var(--glow),0 0 1.45cqw var(--glow),inset 0 0 1.15cqw var(--glow)
+}
+.hand .card.soloGlow:has([data-solo="1"]){--glow:#ff68ec}
+.hand .card.relayGlow{
+ --partner:#ff56e6;
+ box-shadow:0 0 .24cqw white,-.34cqw -.34cqw 1.1cqw .1cqw var(--glow),.34cqw .34cqw 1.1cqw .1cqw var(--partner),
+ inset .34cqw .34cqw .85cqw #27fff595,inset -.34cqw -.34cqw .85cqw #ff4bda99
+}
+.hand .card:is(.relayGlow,.soloGlow)::before{
+ content:"";position:absolute;inset:-.24cqw;z-index:2;pointer-events:none;border:0;
+ border-radius:.72cqw;padding:max(1.5px,.28cqw);
+ background:conic-gradient(from var(--shine),white,var(--partner) 6% 40%,white 48% 50%,var(--glow) 56% 90%,white 98%);
+ mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude
+}
+.hand .card:is(.relayGlow,.soloGlow) .cost{z-index:3}
+.hand .duetMarks .mark-follow{box-shadow:0 0 .2cqw white,0 0 .65cqw .12cqw #ffbe28;color:#fff1a6}
+body:not(.still) .hand .card.relayGlow::before{animation:duetPass 2.15s linear infinite}
+body:not(.still) .hand .card.soloGlow{animation:duetPulse .85s ease-in-out infinite alternate}
+@keyframes duetPass{to{--shine:360deg}}
+@keyframes duetPulse{to{box-shadow:0 0 .18cqw white,0 0 .65cqw var(--glow),inset 0 0 .62cqw var(--glow)}}
 .relicIcon[data-relic=tape]{background:url(../assets/images/deck-kanade.jpg) 50% 100% / 700% 700% !important}
 dialog:has(.partCompare){width:min(65vw,115dvh);padding:1.3em 2em}
 .partCompare{display:grid;grid-template-columns:1fr 1fr;gap:2em;align-items:center;margin:1em auto}

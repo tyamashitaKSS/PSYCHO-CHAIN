@@ -165,7 +165,7 @@ function expandPools(heroes,cards){
         ['瓦礫拾い',0,5,'瓦礫2枚を生成','rock:2',1],
         ['鉄鎖打ち',1,2,'6ダメージ。拘束2','hit:6 bind:2'],
         ['封鎖線',1,11,'全体に拘束2','bindAll:2'],
-        ['鎖の繭',1,13,'5ブロック。拘束1。1枚引く','block:5 bind:1 draw:1'],
+        ['鎖の繭',1,13,'5ブロック。拘束2。1枚引く','block:5 bind:2 draw:1'],
         ['破片の盾',1,5,'6ブロック。瓦礫1枚を生成','block:6 rock:1'],
         ['迎撃鎖槍',1,12,'8ブロック。威力3の鎖槍','block:8 lancePower:3',0,'chain_波動返し'],
         ['路面剥離',2,3,'14ダメージ。瓦礫3枚','hit:14 rock:3'],
@@ -341,7 +341,7 @@ function expandPools(heroes,cards){
       ],
       rare:[
         ['白虎連牙',2,26,'ブロック無視で6ダメージを4回','tiger:6'],
-        ['剣聖の境地',2,30,'陰＋4、陽＋4。12ブロック','yin:4 yang:4 block:12',1],
+        ['剣聖の境地',2,30,'死線を切断するたび、4ブロック。陰と陽の少ない方＋1（同値は陰）','cutBlock:4 cutBalance:1'],
         ['天眼開放',1,24,'今ターン、属性を問わず死線を切断。2枚引く','openEye:1 draw:2',1],
         ['朧月夜',2,25,'全体に16ダメージ。12ブロック','sweepBlade:16 block:12'],
         ['金龍双牙',3,27,'16ダメージを2回。弱体1','pair:16 weak:1'],
@@ -534,7 +534,7 @@ function expandPools(heroes,cards){
     for(const c of [cards[id],cards[id+'+']])c.bonusDraw=1;
   }
   cards.deathPoint={id:'deathPoint',name:'死点穿ち',ultimate:true,owner:'eye',rarity:'rare',
-    cost:0,type:'攻撃',art:8,desc:'切断3本以上の敵にブロック無視の固定ダメージ。対象の切断数を0にする。保留・消滅',actions:parseActions('deathPoint:1')};
+    cost:0,type:'攻撃',art:8,desc:'切断3本以上の敵に切断数に応じたブロック無視ダメージ。対象の切断数を0にする。保留・消滅',actions:parseActions('deathPoint:1')};
   for(const [name,normal,plus] of [['冷却',2,2],['秒針',2,2],['雪隠れ',2,3],['時の楔',2,3],
     ['反転時計',3,3],['時間圧縮',3,3],['白夜',2,2],['時間断裂',2,2],['早送り',3,3]]){
     const id=name==='時間圧縮'?'compress':'ice_'+name;
@@ -551,7 +551,7 @@ function expandPools(heroes,cards){
     desc:desc+'。保留・消滅',actions:parseActions(ops)};
   // Use the same category and attribute on both variants without changing upgrade costs.
   const powers=new Set(['chain_無限鎖界','power','echo','chain_過剰出力','chain_万象反転','chain_念動王冠',
-    'rage','roar','instinct','blood_紅の代償','blood_月蝕の獣','blizzard','dual']);
+    'rage','roar','instinct','blood_紅の代償','blood_月蝕の獣','blizzard','dual','eye_剣聖の境地']);
   for(const c of Object.values(cards)){
     const id=c.base||c.id;
     if(id==='point')c.attribute='体術';

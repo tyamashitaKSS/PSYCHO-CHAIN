@@ -41,13 +41,16 @@ const cityPlans=[
 ];
 // A lane's weight is the number of distinct prefixes reaching it.
 // Splitting adds that weight to the final path count. Merging preserves it.
-function campaignPlan(shuffle,compact){
+function campaignPlan(shuffle,compact,count,target,uniqueRoutes){
  const boss=compact?13:16;
  const random=n=>Math.floor(shuffle.random()*n);
- const count=4+random(2),target=6+random(3);
  let weights=Array(count).fill(1),paths=count;
  const rows=[weights.map(()=> 'fight')],links=[];
- const forks=shuffle(compact?[3,5,7,9,11]:[4,6,8,10,12,14]).slice(0,target-count);
+ // All starts are fights. With five starts, leave floor two open and
+ // reserve floor three for the first merge to stay within five lanes.
+ const delayMerge=uniqueRoutes&&count===5;
+ const forkFloors=compact?[3,5,7,9,11]:[4,6,8,10,12,14];
+ const forks=shuffle(forkFloors.filter(n=>!delayMerge||n!==3)).slice(0,target-count);
  const merges=shuffle([3,4,5,6,7,8,9,10,11,12,13,14].filter(n=>n<boss-1&&!forks.includes(n))).slice(0,target-3);
  let events=0;
  for(let floor=2;floor<=boss;floor++){
@@ -60,7 +63,8 @@ function campaignPlan(shuffle,compact){
      const [i]=shuffle(candidates)[0];
      paths+=weights[i];
      parents.splice(i,0,[i]);
-   }else if((merges.includes(floor)||forks.includes(floor)||weights.length>=5)&&weights.length>3){
+   }else if(weights.length>3&&(merges.includes(floor)||forks.includes(floor)||
+            (weights.length>=5&&(!delayMerge||floor>2)))){
      const options=parents.slice(1).map((_,i)=>i).filter(i=>paths===target||weights.some((w,j)=>w===1&&j!==i&&j!==i+1));
      const i=shuffle(options)[0];
      parents.splice(i,2,[i,i+1]);
@@ -89,8 +93,24 @@ function campaignPlan(shuffle,compact){
  }
  return {rows,links};
 }
-function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false){
- const plan=sparse?campaignPlan(shuffle,compact):null;
+// Compare the visible stops along all 6–8 paths, including the initial choice.
+// Keep each prefix through merges so a later fork cannot hide a duplicate.
+function distinctPaths({rows,links}){
+ let paths=rows[0].map(type=>[type]);
+ for(const [index,parents] of links.entries()){
+   const row=rows[index+1];
+   paths=parents.map((from,lane)=>from.flatMap(i=>paths[i].map(path=>path+'/'+row[lane])));
+ }
+ const routes=paths.flat();
+ return new Set(routes).size===routes.length;
+}
+function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false){
+ let plan=null;
+ if(sparse){
+   // Keep the chosen map size when retrying a layout with duplicate paths.
+   const count=4+Math.floor(shuffle.random()*2),target=6+Math.floor(shuffle.random()*3);
+   do{plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes)}while(uniqueRoutes&&!distinctPaths(plan));
+ }
  const map=[];
  const bags={};
  function drawEncounter(kind,used){
@@ -149,11 +169,14 @@ class CityRoute{
  }
  enterSector(sector,shuffle){
    this.sector=sector;delete this.ink;
-   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact);
+   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes);
    this.path=[];
  }
  get floorCount(){return this.map.at(-1).floor}
- get eventRisk(){return this.compact?Math.min(50,(this.eventVisits||0)*10)/(this.sharedDie||this.owns('die')?2:1):0}
+ get eventRisk(){
+   if(!this.compact||this.sharedDie||this.owns('die'))return 0;
+   return Math.min(50,(this.eventVisits||0)*10);
+ }
  get node(){return this.map[this.path.at(-1)]}
  get floor(){return this.node?.floor||0}
  get options(){return this.node?this.node.next:this.map.filter(n=>n.floor===1).map(n=>n.id)}

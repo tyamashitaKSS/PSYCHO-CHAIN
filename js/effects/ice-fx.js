@@ -191,7 +191,7 @@ const iceFX=(()=>{
    const detail=breaking?'破壊で'+count+'枚引く':next?'次ターン → '+next.ice:level===5?'発射準備完了':'合成済み';
    return btn('held:'+i,`<div class="art">${blade(level)}</div><b class="cost" data-term="コスト">0</b>
      <small>${terms('保留')}　${stage?'':'合成 '}${level===5?'MAX Lv.5':'Lv.'+level}</small><strong>${terms(c.name)}</strong>
-     <div class="desc"><b>威力 ${c.ice}</b><br>${detail}</div>`,
+     <div class="desc"><b>威力 ${game.displayedAttack(c.ice)}</b><br>${detail}</div>`,
      'card iceCard'+(level===5?' maxIce':'')+(breaking?' breakable':''),game.canPlay(i,true)?'':'disabled');
  }
  // The spear and its retained card share a slot even when two have the same level.

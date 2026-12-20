@@ -12,7 +12,7 @@ function cardTuning(cards){
   hit:{hit:7},guard:{block:6,down:2},bind:{hit:3,bind:3},quake:{all:4,rock:2},
   big:{all:10,rock:3},power:{power:3,bound:2},iron:{bind:5},tight:{hit:5,scale:2},
   jail:{bindAll:4},echo:{echo:2},
-  wall:{block:6,bind:2},focus:{draw:2},
+  wall:{block:7,bind:2},focus:{draw:2},
   unlock:{energy:2,self:3},spread:{bind:6},recycle:{hit:10},
   claw:{self:2,hit:12},skin:{block:8,beastBlock:12},cut:{hit:7,wound:5,weak:2},
   thorn:{block:5,beastDraw:1},clot:{pay:3,block:14},rage:{self:2,str:1},scent:{draw:1,beastDraw:2},

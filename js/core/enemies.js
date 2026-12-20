@@ -136,7 +136,7 @@ function sectorPlan(g,e){
    if(i===9)notice=g.turn%2?'増幅モード':'防壁モード';
    if(i===17&&h.hp*2<=h.max&&!h.changed)notice='次に換装';
  }
- const guard=value<0?(e.weak?reduced(-value):-value):0;
+ const guard=Math.max(0,-value);
  const base=value>0?value+e.str+g.attackBonus:0;
  return {index,value:value<0?-guard:value,base,attack:e.down?reduced(base):base,hits,notice,heal,drain,delay,tax,guard,defense:Math.max(0,-value),strength:0,move:{strength:0}};
 }
@@ -213,7 +213,7 @@ function forecast(g,e){
  }
  const base=value+e.str+g.attackBonus+mod;
  const defense=value<0?-value:move.guard||0;
- const guard=e.weak?reduced(defense):defense;
+ const guard=defense;
  if(value<0)value=-guard;
  return {value,hits,base,defense,guard,move,strength:!value?(move.strength??1):0,attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }

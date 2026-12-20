@@ -273,7 +273,7 @@ const seals=(()=>{
    const n=g.lines(e).cuts,first=Math.max(n,3);
    const hint=['深紅に光るカードで死線を切断できます。3本切断すると「死点穿ち」が使用可能になります。',
      n<3?'あと'+(3-n)+'本で使用可能':'さらに切断すると威力が上昇します。',
-     [first,first+1,first+2].map(k=>k+'本'+(k===n?'（現在）':'')+'　威力 '+Run.pointPowerAt(k)).join('\n')].join('\n');
+     [first,first+1,first+2].map(k=>k+'本'+(k===n?'（現在）':'')+'　威力 '+g.pointDamage(e,k)).join('\n')].join('\n');
    const title='魔眼　切断数 '+n+'本';
    return '<b class="eyeStatus'+(n>=3?' exposed':'')+'" tabindex="0" data-eye-cuts="'+n+'" data-title="'+title+'" data-hint="'+hint+'" aria-label="'+title+'">'+
      '<img src="assets/images/yato-eye-anime.png" alt="" draggable="false">'+
