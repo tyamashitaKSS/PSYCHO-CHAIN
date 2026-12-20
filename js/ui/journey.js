@@ -153,12 +153,6 @@ const journey=(()=>{
    '兄貴のことだから、また誰かを庇って無茶してるんでしょ。……あの馬鹿、今度は誰が助けてくれるのよ。',
    '見かけたら、ひと言でいいから連絡しろって伝えて。……声が聞ければ、それでいいから。'
  ];
- const helpLines=[
-   '……ちょっと、手を見せて。…駄目ね。そんな巻き方じゃ、すぐに包帯がほどけるわよ。',
-   'その先、足元に気をつけなさいよ。……もう、いいわ。私が照らすから、よく見て。',
-   'アンタたち、最後に休んだのはいつ？　……そこ、座って。見張りくらいしてあげる。',
-   '礼なら、兄貴を見つけてからにして。……それまでにアンタたちに倒れられちゃ、私が困るのよ。'
- ];
  const itomeLines=[
    'この先は危険です。貴方も傷ついているはず。少し体を見せてください',
    '足を痛めましたか？　どうぞ、私の肩につかまってください。そこの椅子で少し診てみましょう',
@@ -195,46 +189,56 @@ const journey=(()=>{
      if(!busy)commit('itomeChoice',el.dataset.repair);
    };
  }
- function itomeEncounter(g){
-   main.innerHTML=`<section class="encounter itome">
-     <div class="itomePortrait"></div><div class="gravityEye" aria-hidden="true"></div>
-     <header><b>第3面　${sectorName(g)}</b><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
-     <button class="conversation"><small>鋳留 有吾　<em>イトメ ユウゴ</em></small><b>「${itomeLines[g.itomeLine]}」</b><span>体を見せる　›</span></button></section>`;
-   const host=main.querySelector('.itome'),talk=host.querySelector('.conversation');
-   talk.onclick=()=>{
-     talk.disabled=true;
-     gameAudio.play('confirm');
-     if(!motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return itomeMenu(g,host);
-     host.classList.add('reacting');
-     setTimeout(()=>{if(host.isConnected)itomeMenu(g,host)},750/effectSpeed());
-   };
+ function finishItome(g,host){
+   if(!motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return itomeMenu(g,host);
+   host.classList.add('reacting');
+   setTimeout(()=>{if(host.isConnected)itomeMenu(g,host)},750/effectSpeed());
  }
+ // Include the letterbox margins, but leave controls and open dialogs alone.
+ document.addEventListener('click',({target})=>{
+   if(target!==document.body&&target!==main&&!target.closest('.encounter'))return;
+   if(dialog.open||target.closest('button,a,input,select,textarea,[role=button]'))return;
+   main.querySelector('.encounter .conversation:enabled')?.click();
+ });
  function encounter(g){
-   const kuon=g.phase==='kuon',id=g.phase;
+   const id=g.phase,kuon=id==='kuon',amane=id==='amane',itome=id==='itome';
    if(main.querySelector('.encounter.'+id))return;
-   if(id==='itome')return itomeEncounter(g);
-   const amane=id==='amane';
-   const lines=amane?[
-     'そこ、動かないで。……髪を少し、かすめるわ。',
-     'アンタたちは敵じゃないみたいね。いいわ、情報交換といこうじゃない',
-     '私は天音礼生。人を探してるの。',
-     '兄貴をどこかで見なかった？そう、一体どこをふらついてるんだか…',
-     // Keep both lines stable on resume without consuming combat or reward rolls.
+   const lines=itome?[
+     itomeLines[g.itomeLine],
+     '……大丈夫です。ここなら、少し肩の力を抜いてもいいんですよ。',
+     'どこを治すか、一緒に決めましょう。'
+   ]:amane?[
+     '私は天音礼生。人を探してるの。……兄貴を見なかった？',
      brotherLines[g.seed & 3],
-     helpLines[(g.seed >>> 2) & 3],
-     'さっきの一閃、見えた？　懐に入れば、長い剣はかえって邪魔になる。',
      'この光は、アンタたちの技にも宿せるわ。教えられるのはひとつだけ。何がいい？'
-   ]:kuon?['おっ、アンタたち、ここまで進んできたのか！','俺は八神久遠。こいつは相棒のハーディスだ。','お互い何かの縁ってことで、ちょっと話さないか？',advice[g.key]]:
-     ['……来たか。','この先は、今までとは勝手が違う。','……これ、持っていけ。','礼はいらない。死なれると面倒だからな。'];
-   main.innerHTML=`<section class="encounter ${id}" style="background-image:url(${art(id)});--glow:${amane?'#ecabff':kuon?accent(g):'#5cfff6'}">
+   ]:kuon?[
+     'おっ、アンタたち、ここまで進んできたのか！',
+     '俺は八神久遠。こいつは相棒のハーディスだ。',
+     advice[g.key]
+   ]:[
+     '……来たか。この先は、今までとは勝手が違う。',
+     '……これ、持っていけ。',
+     '礼はいらない。死なれると面倒だからな。'
+   ];
+   const speaker=itome?'鋳留 有吾　<em>イトメ ユウゴ</em>':amane?'天音 礼生':names[+kuon];
+   const action=itome?'体を見せる':amane?'手ほどきを受ける':kuon?'覚醒を選ぶ':'支給品を選ぶ';
+   main.innerHTML=`<section class="encounter ${id}">
+     ${itome?'<div class="itomePortrait"></div><div class="gravityEye" aria-hidden="true"></div>':''}
      <header><b>第${g.sector}面　${sectorName(g)}</b><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
-     <button class="conversation"><small>${amane?'天音 礼生':names[+kuon]}</small><b></b><span></span></button></section>`;
-   const talk=main.querySelector('.conversation');
+     <button class="conversation"><small>${speaker}</small><b></b><span></span></button></section>`;
+   const host=main.querySelector('.encounter'),talk=host.querySelector('.conversation');
+   if(!itome){
+     host.style.backgroundImage='url('+art(id)+')';
+     host.style.setProperty('--glow',amane?'#ecabff':kuon?accent(g):'#5cfff6');
+   }
    let i=0;
    function next(){
-     if(i===lines.length)return amane?amaneMenu(g):choices(g);
+     if(i===lines.length){
+       talk.disabled=true;
+       return itome?finishItome(g,host):amane?amaneMenu(g):choices(g);
+     }
      talk.querySelector('b').textContent='「'+lines[i++]+'」';
-     talk.querySelector('span').textContent=i===lines.length?(amane?'手ほどきを受ける':kuon?'覚醒を選ぶ':'支給品を選ぶ')+'  ›':'次へ  ›';
+     talk.querySelector('span').textContent=(i===lines.length?action:'次へ')+'  ›';
    }
    next();talk.onclick=()=>{gameAudio.play('confirm');next()};
    if(kuon)skills[g.key].forEach((_,i)=>{new Image().src=art(g.key+i)});

@@ -1,0 +1,133 @@
+.routeViewport{display:contents}
+
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+  main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary){
+    width:100%;height:100dvh;aspect-ratio:auto
+  }
+  body:has(main>:is(.city,.venue,.battle,.treasureRoom,.summary)){grid-template-columns:100%}
+  :is(.city,.venue,.treasureRoom,.summary){font-size:14px;overflow:auto}
+  main :is(.city,.battle,.venue,.treasureRoom) header{
+    height:auto;min-height:46px;padding:2px 6px;gap:5px;font-size:12px;
+    flex-wrap:wrap;justify-content:space-evenly
+  }
+  main :is(.city,.battle,.venue,.treasureRoom) header button,
+  .city .bossIntel,.summary nav button,.chestReward .primary,dialog nav button,dialog .purchase button:not(.card){
+    min-height:42px;min-width:42px;font-size:13px;padding:5px 8px
+  }
+  .summary nav,dialog nav,dialog .purchase{flex-wrap:wrap;gap:6px;justify-content:center}
+  .summary{justify-content:safe center}
+  .treasureRoom .chestReward{width:min(94%,520px)}
+  .chestReward .relicRow,.chestReward>small{font-size:14px}
+  .chestReward h2{font-size:22px}
+  dialog{width:96vw;max-width:96vw;font-size:14px;padding:12px}
+  dialog>nav:first-child{justify-content:space-between;flex-wrap:nowrap}
+  dialog h3{font-size:16px}
+
+  .city{display:flex;flex-direction:column}
+  .city>*{flex:none}
+  .city .map-title{height:auto;padding:4px 8px;flex-wrap:wrap;gap:4px}
+  .city .map-title h2{font-size:16px}
+  .city .map-title h2 span{font-size:12px}
+  :is(.city,dialog) .legend{font-size:11px;flex-wrap:wrap;gap:4px 10px;padding:4px 8px}
+  :is(.city,dialog) .inkTools{
+    max-width:100%;margin:0 auto;padding:2px;gap:3px;flex-wrap:wrap;justify-content:center;font-size:12px
+  }
+  .inkTools button{min-height:36px;padding:4px 7px}
+  .inkTools button.swatch{width:32px;height:32px;min-height:0;margin:0 3px;border:5px solid #10142c}
+  :is(.city,dialog) .routeViewport{
+    display:block;position:relative;overflow:auto;flex:1 0 192px;padding:9px 24px 26px;
+    background:#06091c44;scrollbar-width:thin
+  }
+  dialog .routeViewport{height:clamp(200px,42dvh,320px)}
+  :is(.city,dialog) .routeViewport>.chart{min-width:780px;width:100%;height:100%;margin:0}
+  :is(.city,dialog) .routeViewport .stop:not(.boss){width:26px}
+  :is(.city,dialog) .routeViewport .stop.available{width:46px;z-index:2}
+  :is(.city,dialog) .routeViewport .chart .stop.boss{width:56px}
+  :is(.city,dialog) .routeViewport .stop small{font-size:11px;top:100%;padding:1px 4px}
+  .routeViewport .edges :is(line,path){stroke-width:2px}
+  .city .directions{position:static;height:auto;padding:6px 8px}
+  .directions>div{flex-wrap:wrap;gap:3px;margin-bottom:5px}
+  .directions>div span{font-size:11px}
+  .directions nav{gap:6px;flex-wrap:wrap}
+  .city .destination{
+    flex:1 1 180px;min-height:56px;height:auto;max-width:440px;
+    padding:7px;gap:6px;white-space:normal
+  }
+  .city .startRoute{flex-basis:90px;font-size:14px}
+  .destination svg,.destination svg:last-child{width:18px;height:20px;flex:none}
+  .destination b{font-size:14px}
+  .destination small{font-size:12px;margin-top:2px}
+
+  .venue .scene{width:96%;margin:10px auto;height:auto;align-items:flex-start}
+  .scene-art{width:32%;flex:none}
+  .scene .story{width:auto;flex:1;padding:12px}
+  .story h2{font-size:21px;margin:6px 0}
+  .venue .story p{font-size:14px;line-height:1.6;min-height:0;margin:8px 0}
+  .venue .story button.decision{min-height:58px;margin-top:8px;padding:9px 30px 9px 12px}
+  .decision strong{font-size:16px}
+  .decision span{font-size:13px;width:100%}
+
+  /* Preserve the battlefield and hand coordinates used for drag targeting. */
+  main:has(>.battle){width:min(100vw,calc((100dvh - 92px) / .46))}
+  .battle{display:flex;flex-direction:column}
+  main .battle header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  .battle header>*{flex:none}
+  .battle header .line{flex:1}
+  .turnNumber:before{font-size:10px}
+  .battle header .location{order:1;font-size:11px;white-space:nowrap}
+  .battle .relicRail{top:48px}
+  .battle .field{flex:1 0 27cqw}
+  .battle .controls{height:auto;min-height:44px;padding:0 1cqw;font-size:12px;gap:6px}
+  .battle .prompt{max-height:42px;overflow:auto}
+  .battle .controls button,.battle .pile{min-height:42px;font-size:12px;padding:4px}
+  .battle .controls .primary{flex:none;font-size:15px;padding:6px 12px}
+  .battle .prompt{min-width:0;gap:5px}
+  .battle .prompt span{font-size:11px;line-height:1.3}
+  .battle .energy{flex:none;width:auto;font-size:20px}
+  .battle .energy small{font-size:12px}
+  .battle .pile{margin:3px 0;min-width:44px}
+  .battle .pile svg{display:none}
+}
+
+@media (max-height:500px) and (max-width:1100px) and (pointer:coarse),
+       (max-height:500px) and (max-width:700px){
+  .city .inkTools{order:1}
+  .city .map-title{flex-wrap:nowrap;overflow-x:auto;padding-block:2px}
+  .city .map-title>*{flex:none;white-space:nowrap}
+  .city .legend{flex-wrap:nowrap}
+  .city .routeViewport{flex-basis:182px}
+  .city .destination{flex-basis:0;min-width:0}
+  .city .directions nav{flex-wrap:nowrap}
+  .battle .pile{margin:1px 0}
+  .city .stop.available small{display:none}
+  @media (max-height:370px){
+    .city .map-title{order:1}
+    .city .directions{padding-block:4px}
+  }
+}
+
+@media (max-width:600px) and (orientation:portrait){
+  .venue .scene{display:block}
+  .scene-art{width:100%;aspect-ratio:3;background-size:200% auto}
+  .scene-art[style$=" 0%"]{background-position-y:20%!important}
+  .scene-art[style$=" 100%"]{background-position-y:80%!important}
+  .city .destination:not(.startRoute){flex-basis:100%}
+  .city .legend{width:100%;justify-content:center}
+  .city .inkTools{display:grid;grid-template-columns:repeat(5,auto);justify-items:center}
+  main .battle header{flex-wrap:wrap;justify-content:center;flex:none}
+  .battle .location{width:100%;text-align:center}
+  .battle header .line{display:none}
+  body:not(.partyBattle) .battle .field{padding:0 4cqw}
+  body:not(.partyBattle) .battle .field .unit{zoom:1.38}
+  body:not(.partyBattle) .battle .enemies{width:57cqw}
+  body:not(.partyBattle) .battle .field:has([data-count="1"]) .unit{zoom:1.85}
+  body:not(.partyBattle) .battle .enemies[data-count="3"] .unit{zoom:1.1}
+  .battle .relicRail{position:static;order:0;max-width:100%;margin:auto}
+  .battle .controls{flex-wrap:wrap;justify-content:space-between;padding:6px}
+  .battle .prompt{order:1;width:100%;max-height:none}
+  .battle .rack{height:auto;flex-wrap:wrap;padding:8px;gap:8px}
+  .battle .rack .hand{order:-1;width:100%;zoom:1.22;margin:2cqw 0}
+  .battle .rack>div:last-child{display:flex;gap:8px}
+  .battle .pile{width:auto;min-width:72px}
+  .battle .pile br{display:none}
+}

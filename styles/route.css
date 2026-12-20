@@ -172,9 +172,7 @@ main:is([data-sector="2"],[data-sector="3"]) :is(.city,.venue,.market,.summary,.
 main:is([data-sector="2"],[data-sector="3"]) :is(.city,.venue,.market,.battle) header{
  background:linear-gradient(100deg,var(--panel),#101126ee);border-bottom:2px solid var(--trim)
 }
-main:is([data-sector="2"],[data-sector="3"]) :is(.map-title h2,.vendor>strong,.notice){color:var(--trim);text-shadow:0 0 .6em var(--panel)}
-main:is([data-sector="2"],[data-sector="3"]) .vendor{background:linear-gradient(transparent 24%,var(--panel) 85%),var(--world) center/cover;border-color:var(--trim)}
-main:is([data-sector="2"],[data-sector="3"]) .vendor>strong{font-size:1.9cqw;letter-spacing:.2em}
+main:is([data-sector="2"],[data-sector="3"]) :is(.map-title h2,.notice){color:var(--trim);text-shadow:0 0 .6em var(--panel)}
 main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art{
  background:radial-gradient(ellipse 31% 45%,#0f162c66 45%,var(--trim) 46%,var(--panel) 49% 53%,#a4bfd4 54%,#08163499 56%),var(--world) center/cover;
  background-position:center!important;display:grid;place-items:center

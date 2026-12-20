@@ -45,7 +45,6 @@ function cityHeader(g){
  ${journey.badges(g)}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
 }
 function nodeName(node){
- if(node.type==='shop'&&game?.sector>1)return game.sector===2?'水中の闇市':'無人販売端末';
  if(node.type==='rest'&&game?.sector>1)return game.sector===2?'減圧室':'修復カプセル';
  if(node.stage!==null)return encounters[node.stage].name;
  return {rest:'屋上の隠れ家',shop:'冷泉の個室',treasure:'封印された宝箱',event:'未知の遭遇'}[node.type];
@@ -204,8 +203,8 @@ function reizeiLine(g){
 function market(g){
  main.innerHTML=`<section class="market">${cityHeader(g)}
  <aside class="vendor">
- ${g.sector>1?'<strong>'+nodeName(g.node)+'</strong>':btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
- <p>「${g.sector===2?'水の底でも、取引は続くよ。':g.sector===3?'認証完了。物資を選択してください。':reizeiLine(g)}」</p>
+ ${btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
+ <p>「${reizeiLine(g)}」</p>
  </aside>
  <div class="store">
  <div class="store-head"><h2>${nodeName(g.node)}</h2>

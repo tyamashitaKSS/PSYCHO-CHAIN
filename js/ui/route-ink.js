@@ -18,6 +18,23 @@ const routeInk=(()=>{
    tools.innerHTML=buttons.map(([k,label])=>'<button data-ink="'+k+'">'+label+'</button>').join('')+
     palette.map((c,i)=>'<button aria-label="'+names[i]+'" title="'+names[i]+'" class="swatch" style="--ink:'+c+'" data-ink="'+i+'"></button>').join('');
    chart.before(tools);
+   // Keep the pen controls stationary while the route and its ink pan together.
+   const viewport=document.createElement('div');
+   viewport.className='routeViewport';
+   chart.before(viewport);
+   viewport.append(chart);
+   const focus=chart.querySelector('.available')||chart.querySelector('.here');
+   if(focus){
+     const center=()=>{
+       if(viewport.clientWidth)viewport.scrollLeft=chart.offsetLeft+focus.offsetLeft-viewport.clientWidth/2;
+     };
+     center();
+     const observer=new ResizeObserver(()=>{
+       if(!viewport.isConnected)observer.disconnect();
+       else center();
+     });
+     observer.observe(viewport);
+   }
    const layer=document.createElementNS('http://www.w3.org/2000/svg','svg');
    layer.classList.add('inkSheet');layer.setAttribute('viewBox','0 0 100 100');
    layer.setAttribute('preserveAspectRatio','none');chart.append(layer);
