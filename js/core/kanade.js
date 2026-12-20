@@ -111,7 +111,7 @@ function createDuet(heroes,cards){
    if(c.actor!==2||![0,1].includes(actor))return c;
    const up=!!c.base,partner=roles[1-actor];
    const texts={
-     4:['5ブロック。','敵1体に6ダメージ。'],
+     4:c.origin?['10ブロック。1枚引く。','敵1体に12ダメージ。1枚引く。']:['5ブロック。','敵1体に6ダメージ。'],
      16:[(up?6:4)+'ブロック。敵1体に音紋'+(up?3:2)+'を付与。',
          '敵1体に'+(up?8:5)+'ダメージ。全敵の音紋を起爆。'],
      17:[(up?5:3)+'ブロック。','敵1体に'+(up?5:3)+'ダメージ。'],
@@ -165,7 +165,10 @@ function createDuet(heroes,cards){
        followDamage=0;
        for(const owner of owners){
          followDamage+=d.follow[owner]*powerPerStack;
-         d.follow[owner]=0;
+         d.follow[owner]=g.awake==='kanade0'?Math.floor(d.follow[owner]/2):0;
+       }
+       if(g.awake==='kanade0'&&followDamage>=5*powerPerStack&&(d.used.draws||0)<2){
+         d.used.draws=(d.used.draws||0)+1;draw(1);
        }
      }
      strike(damage,x,times);
@@ -178,21 +181,26 @@ function createDuet(heroes,cards){
    },draw=v=>g.take(v,'card');
    const status=(x,k,v)=>{if(x?.hp)g.debuff(x,k,v)};
    const marks=x=>d.marks[x.i]||0;
-   const mark=(x,v)=>{if(x.hp&&v){d.marks[x.i]=marks(x)+v;cue('mark')}};
+   const mark=(x,v)=>{if(x.hp&&v){d.marks[x.i]=marks(x)+v+(g.awake==='kanade1'?2:0);cue('mark')}};
    const spread=v=>live().forEach(x=>mark(x,v));
    function detonate(){
      for(const x of g.enemies){
        const count=marks(x);
        if(!count)continue;
        d.marks[x.i]=0;
-       if(x.hp){cue('burst');g.stats.detonated+=count;g.hurt(x,count*3,false,true)}
+       if(x.hp){
+         cue('burst');g.stats.detonated+=count;
+         const burst=Math.floor(count*(g.awake==='kanade1'?4.5:3));
+         g.hurt(x,burst,false,true);
+         if(g.awake==='kanade1')for(const other of live())if(other!==x)g.hurt(other,Math.floor(burst/2),false,true);
+       }
        if(n===28)mark(x,up?3:2);
        if(n===40)mark(x,up?Math.ceil(count/2):Math.floor(count/2));
      }
    }
    function resonate(v){
-     d.res=Math.min(5,d.res+v);
-     if(d.res===5&&!g.reserve.includes(finale))g.reserve.push(finale);
+     d.res=Math.min(g.resonanceLimit,d.res+v);
+     if(d.res===g.resonanceLimit&&!g.reserve.includes(finale))g.reserve.push(finale);
    }
    function power(num,base,plus=base){
      if(d.used[num])return 0;
@@ -242,7 +250,7 @@ function createDuet(heroes,cards){
      case 1:shield((up?10:7)*(solo?2:1));break;
      case 2:hit(up?8:6);break;
      case 3:hit(up?4:3,e,solo?3:2);break;
-     case 4:a?hit(6):shield(5);break;
+     case 4:a?hit(c.origin?12:6):shield(c.origin?10:5);if(c.origin)draw(1);break;
      case 5:shield(up?7:5);mark(e,up?3:2);break;
      case 6:hit(up?8:6);break;
      case 7:all(up?4:3);spread(up?2:1);break;
@@ -291,8 +299,10 @@ function createDuet(heroes,cards){
      case 46:
        d.form=null;d.res=0;g.stats.finales++;
        resonate(Math.min(4,power(43,2,3)));
-       if(a){all(20,3);detonate()}
-       else{shield(45);live().forEach(x=>status(x,'down',2));g.nextShield+=15}
+       const both=g.awake==='kanade2'&&!d.finalPlayed;
+       d.finalPlayed=true;
+       if(a||both){all(20,3);detonate()}
+       if(!a||both){shield(45);live().forEach(x=>status(x,'down',2));g.nextShield+=15}
        g.events.push([-1,a,'duetFinal']);
        return;
    }
@@ -303,8 +313,8 @@ function createDuet(heroes,cards){
    }
    if(solo){
      cue(a?'soloS':'soloK');
-     d.follow[a]+=1+applause(g);
-     if(n===47||n===48)d.follow[a]+=up?3:2;
+     const earned=1+applause(g)+([47,48].includes(n)?(up?3:2):0);
+     d.follow[a]+=earned*(g.awake==='kanade0'?2:1);
      if(n===50)d.follow[a]*=2;
      const v=power(29,5,8);if(v)live().forEach(x=>strike(v,x,1,1));
      const cardsDrawn=power(39,1,2);

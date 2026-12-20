@@ -185,10 +185,50 @@ for(const c of Object.values(cards)){
 for(const [id,text] of Object.entries({
  power:'拘束中の敵に投擲＋2',repeat:'再演後に保留中の氷弾が1段階成長'
 }))for(const key of [id,id+'+'])cards[key].desc+='。'+text;
+const alcorKit=(typeof module!=='undefined'?require('./alcor.js'):createAlcor)(heroes,cards);
 const duetKit=(typeof module!=='undefined'?require('./kanade.js'):createDuet)(heroes,cards);
 const tuning=(typeof module!=='undefined'?require('./tuning.js'):cardTuning)(cards);
 tuning.apply(typeof module!=='undefined'?require('./card-values.js'):cardValues);
 const combatRules=tuning.rules;
+const ailments=(typeof module!=='undefined'?require('./ailments.js'):createAilments)(cards);
+// Event-only variants keep targeting and hero mechanics outside ordinary card pools.
+const amaneBases={chain:'barricade',blood:'claw',ice:'lance',eye:'palm',alcor:'alS-1',kanade:'kn4'};
+function amaneCard(source,name,build){
+  for(const plus of [false,true]){
+    const original=cards[source+(plus?'+':'')],root='amane_'+source,id=root+(plus?'+':'');
+    const {desc,tune,cost=1,...extra}=build(plus);
+    const c={...original,id,origin:source,name:name+(plus?'＋':''),desc,cost,
+      tune:{...original.tune,...tune,cost},...extra};
+    // Do not execute the original upgrade's scripted damage instead of the new values.
+    delete c.actions;
+    if(plus)c.base=root;
+    else c.upgrade=root+'+';
+    cards[id]=c;
+  }
+}
+amaneCard('barricade','絶対防壁',u=>({
+  desc:(u?14:10)+'ブロック。物体1枚をコスト不要で廃棄し、攻撃力の2倍のブロックを追加。',
+  tune:{block:u?14:10,objectScale:2}
+}));
+amaneCard('claw','紅蓮血爪',u=>({
+  desc:'自傷2。'+(u?26:20)+'ダメージ。HPを3回復。',tune:{hit:u?26:20,recoverHP:3}
+}));
+amaneCard('lance','氷槍一斉展開',u=>({
+  desc:'氷槍を'+(u?3:2)+'枚保留。5ブロック。',tune:{spear:u?3:2}
+}));
+amaneCard('palm','震天掌',u=>({
+  desc:'ブロック無視'+(u?19:14)+'ダメージ。脱力2、弱体2。',tune:{fist:u?19:14,down:2,weak:2}
+}));
+amaneCard('kn4','パーフェクトユニゾン',u=>({
+  desc:'奏なら10ブロック、シオンなら敵1体に12ダメージ。1枚引く。',cost:u?0:1
+}));
+for(const fire of [false,true]){
+  amaneCard(fire?'alF-1':'alS-1',fire?'極限燃焼':'臨界超越',u=>{
+    const value=fire?(u?36:28):(u?24:18);
+    return {value,pair:'amane_'+(fire?'alS-1':'alF-1')+(u?'+':''),
+      desc:value+'ダメージ。侵蝕率'+(fire?'−':'＋')+'25%'};
+  });
+}
 function frostMultiplier(level){return (100+Math.min(level,combatRules.frostLimit)*combatRules.frostPercent)/100}
 function remainingFrost(n){return n>=combatRules.frostLimit?0:Math.max(0,n-combatRules.frostLoss)}
 
@@ -221,10 +261,115 @@ class Run extends routeRules.CityRoute {
     this.deck=this.hero.initial.slice();
     this.hp=this.max=this.hero.max;
     this.stats={turns:0,damage:0,objects:0,chains:0,blood:0,healing:0,shots:0,shatters:0,lineCuts:0,counters:0};
+    if(key==='alcor')Object.assign(this.stats,{switches:0,infernos:0});
     if(key==='kanade')Object.assign(this.stats,{switches:0,finales:0,detonated:0});
   }
   // Standalone encounters and old saves keep their original ending.
-  campaign(){this.sector=1;return this}
+  campaign(newRoutes=true,compact=newRoutes,seriesRelics=compact){
+    this.seriesRelics=seriesRelics;
+    this.compact=compact;
+    this.sector=1;
+    if(newRoutes){
+      this.newRoutes=true;
+      this.enterSector(1,seededOrder({state:(this.seed^0x9e3779b9)>>>0}));
+    }
+    return this;
+  }
+  // These choices are committed atomically, including deck targets.
+  startAmane(){
+    this.phase='amane';
+    const kinds=['forge','light','training','ward','flash'];
+    if(this.deck.some(id=>cards[id].upgrade))kinds.push('polish');
+    this.lessons=this.randomOrder(kinds).slice(0,3);
+    if(this.lessons.includes('light')){
+      this.lightOffers=['uncommon','rare'].map(t=>this.randomOrder([...sharedTiers[t]]).slice(0,3));
+    }
+  }
+  forgeTarget(){
+    const source=amaneBases[this.key];
+    const slot=this.deck.findIndex(id=>id===source||cards[id].base===source);
+    return {slot,id:'amane_'+source+(slot>=0&&cards[this.deck[slot]].base?'+':'')};
+  }
+  amaneChoice(kind,slots=[]){
+    if(this.phase!=='amane'||!this.lessons.includes(kind)||!Array.isArray(slots))return false;
+    if(!['light','polish'].includes(kind)&&slots.length)return false;
+    switch(kind){
+      case 'forge':{
+        const {slot,id}=this.forgeTarget();
+        if(slot<0)this.deck.push(id);
+        else this.deck[slot]=id;
+        break;
+      }
+      case 'light':
+        if(slots.length!==2||!this.lightOffers.every((row,i)=>row.includes(slots[i])))return false;
+        this.deck.push(...slots);
+        break;
+      case 'polish':
+        if(!slots.length||slots.length>3||new Set(slots).size!==slots.length||
+          !slots.every(i=>Number.isInteger(i)&&cards[this.deck[i]]?.upgrade))return false;
+        for(const i of slots)this.deck[i]=cards[this.deck[i]].upgrade;
+        break;
+      case 'ward':this.max+=15;this.hp+=15;break;
+      case 'training':case 'flash':break;
+      default:return false;
+    }
+    this.amane=kind;
+    this.finishRoom('天音礼生から手ほどきを受けた');
+    return true;
+  }
+  supplyChoice(kind,slots=[]){
+    if(this.phase!=='kuze'||!this.supplies.includes(kind)||!Array.isArray(slots))return false;
+    const count=kind==='erase'?2:['copy','priority'].includes(kind)?1:0;
+    if(slots.length!==count||new Set(slots).size!==count||
+       !slots.every(i=>Number.isInteger(i)&&this.deck[i]))return false;
+    if(kind==='erase'){
+      if(this.deck.length<=2)return false;
+      this.deck=this.deck.filter((_,i)=>!slots.includes(i));
+    }
+    if(kind==='copy'){
+      const slot=slots[0];
+      if(this.compact)this.deck[slot]=cards[this.deck[slot]].upgrade||this.deck[slot];
+      this.deck.push(this.deck[slot]);
+    }
+    if(this.compact)this.relics.push('kuze_'+kind);
+    if(kind==='priority')this.priority=slots[0];
+    this.supply=kind;
+    this.finishRoom('久世の支給品を受け取った');
+    return true;
+  }
+  startItome(){
+    this.phase='itome';
+    this.itomeLine=Math.floor(this.randomOrder.random()*8);
+    this.itomeOffers=[
+      ['muscle','nerve','vision'],
+      ['bone','circulation','repair'],
+      ['parallel','gravity','optimize']
+    ].map(group=>group[Math.floor(this.randomOrder.random()*group.length)]);
+  }
+  itomeChoice(id){
+    if(this.phase!=='itome'||!this.itomeOffers.includes(id))return false;
+    this.itome=id;
+    if(id==='circulation')this.max+=30;
+    this.finishRoom('身体機能を修繕・拡張した');
+    return true;
+  }
+  awaken(index){
+    if(this.phase!=='kuon'||!Number.isInteger(index)||index<0||index>2)return false;
+    this.awake=this.key+index;
+    this.finishRoom('異能が覚醒した');
+    return true;
+  }
+  redraw(){
+    if(this.phase!=='battle'||this.supply!=='redraw'||this.redrawn||!this.hand.length||!this.hp)return false;
+    this.events=[];this.breakdown=[];this.redrawn=true;
+    const n=this.hand.length;
+    this.discard.push(...this.hand.splice(0));
+    this.handKeys=[];this.retained=[];this.discounts=[];this.sealedKey=null;
+    if(this.duet)this.duet.parts={};
+    if(this.owns('kuze_redraw')){this.energy+=2;this.take(n+2)}else this.take(n);
+    ailments.sync(this);this.check();
+    return true;
+  }
   advanceSector(){
     const next=this.sector+1;
     // All players share a map regardless of their personal reward rolls.
@@ -269,6 +414,8 @@ class Run extends routeRules.CityRoute {
     if(version!==1||!state||!Object.hasOwn(heroes,state.key)||!Number.isInteger(state.rng?.state)||!Array.isArray(state.map))throw Error('未対応または破損したセーブデータ');
     const g=Object.assign(Object.create(this.prototype),state);
     g.prepared??=[];
+    if(!g.incoming)ailments.reset(g);
+    if(g.alcor)alcorKit.migrate(g);
     if(g.key==='kanade'){
       g.stats.detonated??=0;g.stats.switches??=0;g.stats.finales??=0;
       if(g.phase==='battle')g.duet={...duetKit.fresh(),...g.duet};
@@ -305,13 +452,15 @@ class Run extends routeRules.CityRoute {
       g.dual=Math.max(Number(g.dual||0),copies('dual').length);
       g.blizzard=Math.max(Number(g.blizzard||0),copies('blizzard').length);
       g.boundBonus=Math.max(g.boundBonus||0,copies('power').reduce((a,k)=>a+cards[k].tune.bound,0));
-      g.volleyBase=Math.min(5,Math.max(g.volleyBase,1+copies('chain_万象反転').length));
+      g.volleyBase=Math.min(g.volleyLimit,Math.max(g.volleyBase,1+copies('chain_万象反転').length));
       g.syncSight();g.sealEclipse();
     }
     return g;
   }
   start(stage){
     this.drop=null;
+    this.redrawn=false;this.firstPower=true;this.firstAttack=true;
+    ailments.reset(this);
     this.foe=enemyRules.encounters[stage];
     const {name,kind,pair,extra=0,finalHP}=this.foe;
     const count=pair?2:1;
@@ -330,39 +479,63 @@ class Run extends routeRules.CityRoute {
         name:name+(pair?' AB'[i+1]:''),hp,max:hp,block:0,bind:0,str:0,i,
         frost:0,wound:0,blockReduced:false,weak:0,down:0
       }))});
+    if(this.awake==='blood1'){this.beast=true;this.strength=3}
+    if(this.awake==='eye1')this.yin=this.yang=3;
     if(this.foe.sector===2){this.tide=0;this.extended=this.disrupted=false}
     for(const device of this.foe.devices||[]){
       const max=Math.ceil(hp*(kind==='boss'?.16:.26));
       this.enemies.push({...this.enemies[0],device,aliveAtStart:true,hp:max,max,i:this.enemies.length,name:device+'装置'});
     }
+    if(this.owns('gauntlet'))this.strength++;
+    this.dexterity=Number(this.owns('shoes'));
+    if(this.amane==='training'){this.strength+=2;this.dexterity+=2}
+    this.applyOpeningDebuffs();
     this.target=0;this.received=0;this.selfLoss=0;this.breakdown=[];
     const opening=[];
     if(this.first)for(const id of this.hero.opening){
       const index=this.draw.findIndex(k=>k===id||cards[k].base===id);
       if(index>=0)opening.push(this.draw.splice(index,1)[0]);
     }
+    if(this.priority!=null){
+      const index=this.draw.indexOf(this.deck[this.priority]);
+      if(index>=0)opening.unshift(this.draw.splice(index,1)[0]);
+    }
     this.draw.push(...opening.reverse());
     this.debt=-this.boost;this.drawDebt=-2*this.boost;this.boost=0;
+    if(this.key==='alcor')this.alcor=alcorKit.fresh();
     if(this.key==='kanade')this.duet=duetKit.fresh();
+    if(this.awake==='kanade2')this.duet.res=3;
+    if(this.awake==='alcor0'){this.alcor.invasion=60;this.alcor.ashCount=4}
     this.begin();
+  }
+  applyOpeningDebuffs(){
+    for(const e of this.enemies){
+      if(this.owns('siren'))this.debuff(e,'down',1);
+      if(this.owns('solvent'))this.debuff(e,'weak',2);
+    }
   }
   get handLimit(){return this.owns('bag')?12:10}
   canUpgrade(index){
-    return this.phase==='rest'&&Number.isInteger(index)&&!!cards[this.deck[index]]?.upgrade;
+    return this.phase==='rest'&&this.restUsed!=='upgrade'&&Number.isInteger(index)&&!!cards[this.deck[index]]?.upgrade;
   }
   upgrade(index){
     if(!this.canUpgrade(index))return false;
     const upgraded=cards[this.deck[index]].upgrade;
     this.deck[index]=upgraded;
-    this.finishRoom('「'+cards[upgraded].name+'」に強化');
+    this.completeRest('upgrade','「'+cards[upgraded].name+'」に強化');
     return true;
   }
   generate(id,n){
     for(let i=0;i<n;i++)if(this.give(id)===false)break;
   }
   give(id){
+    if(this.alcor)id=alcorKit.form(this,id);
     if(cards[id]?.ice){
       if(this.key!=='ice'||this.reserve.length>=iceLimit)return false;
+      if(this.awake==='ice0'&&iceIds.includes(id)){
+        id=iceIds[Math.min(iceIds.length-1,iceIds.indexOf(id)+1)];
+        if(!this.extraIce&&this.reserve.length+1<iceLimit){this.reserve.push(id);this.extraIce=true}
+      }
       this.reserve.push(id);
       this.events.push([-1,'create','sfx']);
       return true;
@@ -373,20 +546,33 @@ class Run extends routeRules.CityRoute {
   }
   // Discounts belong to a particular hand slot. Opening draws and relics never trigger time stop.
   take(n,source='deal'){
+    const effects=[];
     while(n-- && this.hand.length<this.handLimit){
       if(!this.draw.length){this.prepared=[];this.draw=this.randomOrder(this.discard.splice(0))}
       if(!this.draw.length) break;
       const id=this.draw.pop(),slot=this.hand.length;
       this.prepared.pop();
       this.give(id);
-      if(this.hand.length>slot)this.handKeys[slot]=this.cardSerial;
+      if(this.hand.length>slot){
+        this.handKeys[slot]=this.cardSerial;
+        if(cards[id].ailment)effects.push(id);
+      }
       if(source==='card'&&cards[id].timeStop&&this.hand.length>slot){
         this.discounts[slot]=Math.max(0,cards[id].cost-cards[id].tune.stopCost);
       }
     }
+    // Resolve a batch after all its draws so even the first confusion has a target.
+    for(const id of effects)ailments.drawEffect(this,id);
   }
   begin(){
     this.turn++;
+    this.extraIce=this.replayed=this.accelerated=this.lanced=this.wounded=this.autoCounter=this.firstStrike=false;
+    this.created=this.shatterGains=this.cutDraws=0;
+    this.lossStart=this.selfLoss;
+    if(this.alcor){
+      alcorKit.begin(this);
+      alcorKit.deliver(this);
+    }
     // Co-op players begin separately but share a single enemy.
     const gain=this.foe.moves[(this.turn-1)%this.foe.moves.length][2]?.startStrength;
     if(gain)for(const e of this.enemies){
@@ -396,19 +582,36 @@ class Run extends routeRules.CityRoute {
       }
     }
     if(this.duet)this.duet.used={};
-    this.played=0;this.attacksPlayed=0;
+    this.played=0;this.attacksPlayed=0;this.firstSkill=true;
     this.stats.turns++;
     this.energy=Math.max(0,3-this.debt)+Number(this.owns("reactor"));
-    this.block=this.fullCarry?this.block:this.carry||this.owns('wallCore')?Math.floor(this.block/2):0;
+    if(this.itome==='optimize')this.energy++;
+    if(this.itome==='nerve')this.nerveReady=true;
+    if(this.owns('crown')&&this.foe.kind==='boss')this.energy++;
+    if(this.owns('jet')&&this.turn>=4)this.energy++;
+    const kept=this.owns('vault')?Math.min(10,this.block):0;
+    this.block=this.fullCarry?this.block:Math.max(kept,this.carry||this.owns('wallCore')?Math.floor(this.block/2):0);
+    if(this.turn===2){
+      if(this.owns('capacitor'))this.energy+=2;
+      if(this.owns('screen'))this.gainBlock(15);
+    }
+    if(this.turn===3){
+      if(this.owns('generator'))this.energy+=3;
+      if(this.owns('fortress'))this.gainBlock(20);
+    }
+    if(this.turn%4===0&&this.owns('hourglass'))this.energy+=2;
+    if(this.itome==='bone')this.gainBlock(10);
     if(this.owns('aegis'))this.gainBlock(5);
     this.fullCarry=false;
     if(this.volleyBase>1)this.pulse('chain_万象反転');
     this.thorn=0;
     this.carry=this.free=this.repeat=this.openEye=false;
-    this.volley=this.volleyBase;this.dance=0;
+    this.volley=this.awake==='chain2'?Math.max(this.volley,this.volleyBase):this.volleyBase;this.dance=0;
     this.discounts=[];this.history=[];
     const keptParts=this.duet&&this.handKeys.filter(k=>this.retained.includes(k)).map(k=>this.duet.parts[k]);
     this.handKeys=this.hand.map(()=>-(++this.cardSerial));
+    this.sealedKey=this.handKeys[this.lockedSlot]??null;
+    this.lockedSlot=-1;
     if(this.duet){
       this.duet.parts={};
       keptParts.forEach((actor,i)=>{if(actor!=null)this.duet.parts[this.handKeys[i]]=actor});
@@ -420,9 +623,13 @@ class Run extends routeRules.CityRoute {
     const opening=this.turn===1;
     if(opening){
       if(this.beast&&this.hp)this.events.push([-1,'howl','sfx']);
+      if(this.owns('kuze_priority'))this.energy+=2;
+      if(this.owns('capsule'))this.hp=Math.min(this.max,this.hp+3);
+      if(this.elite&&this.owns('compass')){this.energy++;this.gainBlock(12)}
+      if(this.amane==='ward')this.block+=10;
       if(this.owns('bunker'))this.gainBlock(24);
       if(this.owns('launchCore'))this.energy+=2;
-      if(this.owns('umbrella'))this.gainBlock(8);
+      if(this.owns('umbrella'))this.gainBlock(this.compact?10:8);
       if(this.owns('watch'))this.free=true;
       if(this.owns('soda'))this.energy++;
       if(this.owns('mirror')){this.gainStance('yin',1);this.gainStance('yang',1)}
@@ -430,9 +637,11 @@ class Run extends routeRules.CityRoute {
     }
     if(this.owns('key')&&this.hp*2<=this.max)this.gainBlock(3);
     if(this.owns('signal')&&this.turn%3===0)this.energy++;
-    this.take(Math.max(0,5-this.drawDebt+Number(this.owns('oracle'))+
+    const extraDraw=(this.itome==='parallel'?2:0)+Number(this.owns('kuze_erase'))+(opening&&this.owns('kuze_copy')?2:0)+(this.turn===3&&this.owns('scope')?3:0);
+    this.take(Math.max(0,5+extraDraw-this.drawDebt+(this.turn===2&&this.owns('ticket')?2:0)+Number(this.owns('oracle'))+
       (this.owns('criticalCore')&&this.hp*2<=this.max?2:0)+(opening&&this.owns('lensCore')?3:0)+(opening&&this.owns('phone')?2:0)));
     this.drawDebt=this.debt=0;
+    ailments.begin(this);
     if(this.key==='chain')this.give('rock');
     for(const id of this.activePowers){
       const {base,tune}=cards[id];
@@ -446,6 +655,7 @@ class Run extends routeRules.CityRoute {
       const count=tune.autoLance;
       if(count){this.pulse('chain_無限鎖界');for(let j=0;j<count;j++)this.give('reverse')}
     }
+    if(opening&&this.awake==='alcor2')this.generate(alcorKit.ash,2);
     if(opening&&this.duet&&this.owns('tape'))this.give('kn4+');
     if(opening&&this.owns('magnet'))this.give('road');
     if(this.delayedHits?.length){
@@ -465,9 +675,12 @@ class Run extends routeRules.CityRoute {
       this.check();
     }
   }
-  blockGain(n){return this.frail?enemyRules.reduced(n):n}
+  blockGain(n,card=true){
+    if(card&&n>0)n+=this.dexterity||0;
+    return this.frail?enemyRules.reduced(n):n;
+  }
   gainBlock(n){
-    const gain=this.blockGain(n);
+    const gain=this.blockGain(n,!!this.resolvingCard);
     this.block+=gain;
     if(gain>0)this.events.push([-1,'block','sfx']);
   }
@@ -477,10 +690,21 @@ class Run extends routeRules.CityRoute {
     if(e.frost>before)this.events.push([e.i,'freeze','sfx']);
   }
   intent(e){
-    return enemyRules.forecast(this,e);
+    const plan=enemyRules.forecast(this,e);
+    const effect=ailments.predict(this,e,plan);
+    if(effect)plan.ailment=effect;
+    return plan;
   }
-  hurt(e,n,pierce=false,fixed=false){
+  hurt(e,n,pierce=false,fixed=false,includesStrength=false){
     if(!e.hp) return;
+    if(this.resolvingAttack&&!fixed&&n>0){
+      if(!includesStrength&&this.owns('gauntlet'))n++;
+      if(!includesStrength&&this.amane==='training')n+=2;
+      if(this.itome==='muscle')n+=4;
+      if(this.doubleStrike)n*=this.doubleStrike;
+    }
+    if(this.itome==='vision'&&n>0)n=Math.floor(n*1.25);
+    if(!fixed&&this.down)n=enemyRules.reduced(n);
     if(!fixed&&this.direct&&this.key!=='ice'&&e.frost){
       if(!this.direct[e.i]){
         this.direct[e.i]=frostMultiplier(e.frost);
@@ -496,6 +720,10 @@ class Run extends routeRules.CityRoute {
         const loss=Math.max(0,2-this.block);
         this.block=Math.max(0,this.block-2);
         this.lose(loss);
+        if(loss&&!this.shocked){
+          this.shocked=true;this.shockTurn=this.turn;
+          this.events.push([-1,'次ターン脱力','down']);
+        }
         this.events.push([-1,loss?'−'+loss:'ブロック',loss?'hit':'shield']);
       }
     }
@@ -513,19 +741,23 @@ class Run extends routeRules.CityRoute {
     this.checkWound(e);
   }
   checkWound(e){
-    if(e.hp&&e.hp<=e.wound){
+    if(e.hp&&e.hp*(e.execution?.75:1)<=e.wound){
       e.hp=0;
       this.events.push([e.i,'傷で撃破','woundKill']);
     }
   }
   addWound(e,n){
     if(!e.hp)return;
-    e.wound+=n;
+    if(this.awake==='blood2'&&n>0){
+      n*=2;e.execution=true;
+      e.wound+=n;
+      if(!this.wounded){this.wounded=true;this.hurt(e,e.wound,false,true)}
+    }else e.wound+=n;
     this.checkWound(e);
   }
   bindDamage(e,team=[this]){
     if(!e.bind||!team.some(p=>p.hp))return 0;
-    return Math.min(e.hp,e.bind+team.reduce((sum,p)=>sum+(p.hp?p.echo:0),0));
+    return Math.min(e.hp,e.bind+team.reduce((sum,p)=>sum+(p.hp?p.echo+(p.awake==='chain1'?Math.floor(e.bind/2):0):0),0));
   }
   debuff(e,kind,turns){
     if(!e.hp)return;
@@ -537,6 +769,7 @@ class Run extends routeRules.CityRoute {
   }
   chain(e,n){
     if(!e.hp)return;
+    if(this.awake==='chain1'&&n>0){n+=2;this.gainBlock(3)}
     e.bind+=n;
     this.stats.chains=Math.max(e.bind,this.stats.chains);
     this.events.push([e.i,'拘束 '+e.bind,'chain']);
@@ -544,8 +777,8 @@ class Run extends routeRules.CityRoute {
   aim(index){
     if(this.phase==='battle' && this.enemies[index]?.hp)this.target=index;
   }
-  objectAttack(id){return cards[id].atk+this.power}
-  barricadeBlock(id,card=cards.barricade){return card.tune.block+this.objectAttack(id)}
+  objectAttack(id){return cards[id].atk+this.power+(this.awake==='chain0'?5:0)}
+  barricadeBlock(id,card=cards.barricade){return card.tune.block+this.objectAttack(id)*(card.tune.objectScale||1)}
   recycledObjects(){return this.gone.filter(id=>cards[id].atk).slice(-3)}
   recycleDamage(c=cards.recycle){
     return this.recycledObjects()
@@ -589,9 +822,15 @@ class Run extends routeRules.CityRoute {
       }
     }
     this.hp-=loss;
+    if(!this.hp&&loss&&this.supply==='revive'&&!this.revived){
+      this.revived=true;
+      this.hp=this.owns('kuze_revive')?this.max:Math.ceil(this.max*.4);
+      if(this.owns('kuze_revive'))this.block+=30;
+      this.events.push([-1,'緊急蘇生 ＋'+this.hp,'shield']);
+    }
     if(loss&&this.hp*2<=this.max)this.transform();
     if(self)this.selfLoss+=loss;else this.received+=loss;
-    if(this.key==='blood')this.gainBlood(loss);
+    if(this.key==='blood')this.gainBlood(loss*(self&&this.awake==='blood0'?2:1));
     if(self){
       if(this.key==='blood'&&loss)this.events.push([-1,'pulse','bloodFX',loss]);
       if(loss&&this.roar)this.pulse('roar');
@@ -599,18 +838,21 @@ class Run extends routeRules.CityRoute {
       if(loss&&this.owns('badge'))this.gainBlock(2);
       this.events.push([-1,'−'+loss,'hit']);
     }
+    return loss;
   }
   bloodHit(id,e,n){
     if(!e.hp)return;
     if(clawCards.has(id))this.events.push([e.i,'rake','bloodFX']);
     if(id==='bloodarm')this.events.push([e.i,'arm','bloodFX',this.blood]);
     if(this.strength)this.pulse('blood_紅の代償','blood_月蝕の獣');
-    this.hurt(e,n+this.strength);
+    this.hurt(e,Math.floor((n+this.strength)*(this.awake==='blood1'&&this.hp*2<=this.max?1.5:1)),false,false,true);
   }
+  get volleyLimit(){return this.awake==='chain2'?8:5}
+  get resonanceLimit(){return this.awake==='kanade2'?4:5}
   lancePreview(c,e=this.enemies[this.target],charged=false){
     const v=c.tune;
     return {power:(v.lancePower||v.lanceAll)+(e?.bind?v.bindBonus||0:0),
-      count:Math.min(5,this.volley+(charged?0:v.charge||0))*(v.volleyScale||1)};
+      count:Math.min(this.volleyLimit,this.volley+(charged?0:v.charge||0))*(v.volleyScale||1)};
   }
   fireLances(c,target){
     const {count}=this.lancePreview(c,target,true);
@@ -624,7 +866,7 @@ class Run extends routeRules.CityRoute {
         this.hurt(x,power);
       }
     }
-    this.volley=Math.min(5,this.volley+1);
+    this.lanced=true;this.volley=Math.min(this.volleyLimit,this.volley+1);
   }
   // Resolve a card's ordered effects. Replays pass through the same damage hooks.
   resolveEffects(c,e,iceHit){
@@ -632,7 +874,7 @@ class Run extends routeRules.CityRoute {
       if(iceHit)return iceHit(x,n,hits);
       for(let i=0;i<hits&&x.hp;i++){
         if(this.key==='blood')this.bloodHit(c.base||c.id,x,n);
-        else this.hurt(x,n+this.strength);
+        else this.hurt(x,n+this.strength,false,false,true);
       }
     };
     const all=fn=>this.enemies.filter(x=>x.hp).forEach(fn);
@@ -662,7 +904,7 @@ class Run extends routeRules.CityRoute {
         case 'bindAll':all(x=>this.chain(x,n));break;
         case 'lancePower':case 'lanceAll':this.fireLances(c,e);break;
         case 'bindBonus':case 'volleyScale':break; // Read by lancePreview.
-        case 'charge':this.volley=Math.min(5,this.volley+n);break;
+        case 'charge':this.volley=Math.min(this.volleyLimit,this.volley+n);break;
         case 'autoLance':break;
         case 'volleyBase':this.volleyBase=Math.min(5,this.volleyBase+n);break;
         case 'boundWall':this.gainBlock(n+e.bind*2);break;
@@ -760,6 +1002,7 @@ class Run extends routeRules.CityRoute {
         case 'moonGuard':case 'sunStrike':case 'eclipse':{
           this.events.push([-1,op,'eclipse']);
           const hits=c.tune.hits||1;
+          if(op==='eclipse'&&this.awake==='eye1')this.yin=this.yang=5;
           if(op==='moonGuard')this.yin=0;
           if(op==='sunStrike')this.yang=0;
           for(const target of op==='sunStrike'?[e]:this.enemies){
@@ -788,11 +1031,22 @@ class Run extends routeRules.CityRoute {
     if(id==='wire')this.enemies.forEach(impact);
     else impact(e);
     if(id==='road')this.chain(e,cards.road.tune.bind);
+    if(this.awake==='chain0'&&this.created<2){
+      this.created++;
+      const slot=this.hand.length;
+      this.give(this.randomOrder(['rock','wire','cargo','road','auto'])[0]);
+      if(this.hand.length>slot)this.discounts[slot]=cards[this.hand[slot]].cost;
+    }
     if(id==='auto')this.generate('rock',cards.auto.tune.rock);
   }
   rewards(){
     const third=this.elite||this.randomOrder.random()<.2?'rare':this.randomOrder.random()<.65?'common':'uncommon';
     return this.randomOrder(this.pickCards(['common','uncommon',third]));
+  }
+  offerCard(id){
+    const c=cards[id];
+    const seal={'攻撃':'bladeSeal','スキル':'shieldSeal','パワー':'boltSeal'}[c.type];
+    return c.upgrade&&seal&&this.owns(seal)?c.upgrade:id;
   }
   pickCards(tiers){
     const offers=[];
@@ -806,12 +1060,21 @@ class Run extends routeRules.CityRoute {
       const repeat=owned.length&&this.randomOrder.random()<.18;
       offers.push(this.randomOrder(repeat?owned:fresh.length?fresh:ids)[0]);
     }
-    return offers;
+    // Upgrade after the draw so duplicate checks still use base IDs.
+    return offers.map(id=>this.offerCard(id));
   }
   bloodAction(id,e,v){
     const hit=(n,x=e)=>this.bloodHit(id,x,n);
     switch(id){
-      case 'claw':this.lose(v.self,true);hit(v.hit);break;
+      case 'claw':{
+        this.lose(v.self,true);hit(v.hit);
+        if(v.recoverHP&&this.hp>0){
+          const heal=Math.min(this.max-this.hp,v.recoverHP);
+          this.hp+=heal;this.stats.healing+=heal;
+          if(heal)this.events.push([-1,'＋'+heal,'shield']);
+        }
+        break;
+      }
       case 'skin':this.gainBlock(this.beast?v.beastBlock:v.block);break;
       case 'cut':hit(v.hit);this.addWound(e,v.wound);this.debuff(e,'weak',v.weak);break;
       case 'thorn':this.gainBlock(v.block);if(this.beast)this.take(v.beastDraw,'card');break;
@@ -849,15 +1112,21 @@ class Run extends routeRules.CityRoute {
     if(v.addFreeze&&e.hp)this.addFrost(e,v.addFreeze);
     if(v.addFreezeAll)for(const x of this.enemies)if(x.hp)this.addFrost(x,v.addFreezeAll);
   }
+  frostFactor(level){
+    const base=frostMultiplier(level);
+    return this.awake==='ice1'?1+(base-1)*1.5:base;
+  }
   iceAction(cardId,e,slot){
-    const id=cards[cardId].base||cardId,v=cards[cardId].tune;
+    const id=cards[cardId].origin||cards[cardId].base||cardId,v=cards[cardId].tune;
     const hit=(x,n,hits=1)=>{
       if(!x.hp)return;
       // Use the same multiplier for every hit in this attack, before replays.
-      const damage=Math.floor(n*frostMultiplier(x.frost));
+      const damage=Math.floor(n*this.frostFactor(x.frost));
       if(x.frost>=combatRules.frostLimit){
-        x.frost=0;this.stats.shatters++;
-        this.events.push([x.i,'砕氷 ×'+frostMultiplier(combatRules.frostLimit),'ice']);
+        x.frost=this.awake==='ice1'?Math.floor(combatRules.frostLimit/2):0;
+        if(this.awake==='ice1'&&this.shatterGains<2){this.shatterGains++;this.energy++}
+        this.stats.shatters++;
+        this.events.push([x.i,'砕氷 ×'+this.frostFactor(combatRules.frostLimit),'ice']);
       }else x.frost=remainingFrost(x.frost);
       for(let i=0;i<hits&&x.hp;i++)this.hurt(x,damage);
     };
@@ -866,6 +1135,10 @@ class Run extends routeRules.CityRoute {
       if(!target)return;
       resolveAttack(key,target);
       this.applyExtraFrost(cards[key].tune,target);
+    };
+    const replay=key=>{
+      attack(key);
+      if(this.awake==='ice2'&&!this.replayed){this.replayed=true;this.take(2,'card')}
     };
     const resolveAttack=(key,x)=>{
       if(cards[key].actions)return this.resolveEffects(cards[key],x,hit);
@@ -884,7 +1157,10 @@ class Run extends routeRules.CityRoute {
     };
     if(['氷弾','攻撃'].includes(cards[id].type)){
       attack(cardId);this.history.push(cardId);
-      if(this.repeat){this.repeat=false;attack(cardId);this.grow()}
+      if(this.repeat){this.repeat=false;replay(cardId);this.grow()}
+      if(this.awake==='ice2'&&cards[cardId].timeStop&&!this.accelerated){
+        this.accelerated=true;replay(cardId);
+      }
       return;
     }
     switch(id){
@@ -903,7 +1179,7 @@ class Run extends routeRules.CityRoute {
       case 'winter':this.gainBlock(v.block+v.scale*this.reserve.length);break;
       case 'snow':this.gainBlock(v.block);this.generate('shard',v.shard);break;
       case 'blizzard':this.blizzard++;break;
-      case 'leap':this.history.slice(-v.replays).forEach(attack);break;
+      case 'leap':this.history.slice(-v.replays).forEach(replay);break;
       case 'zero':this.enemies.forEach(x=>this.addFrost(x,v.freezeAll));for(let j=0;j<v.grow;j++)this.grow();break;
     }
   }
@@ -920,7 +1196,7 @@ class Run extends routeRules.CityRoute {
     return n>=3?5+5*n*(n-1)/2:0;
   }
   pointDamage(e){
-    return Run.pointPowerAt(e?.hp&&this.sight?.[e.i]?.cuts);
+    return Math.floor(Run.pointPowerAt(e?.hp&&this.sight?.[e.i]?.cuts)*(this.awake==='eye0'?1.5:1));
   }
   syncSight(){
     if(this.key!=='eye')return;
@@ -935,12 +1211,14 @@ class Run extends routeRules.CityRoute {
   cutLine(e,kind){
     if(this.key!=='eye'||this.cutTargets?.has(e.i))return;
     const s=this.lines(e),line=this.forecastLine(e);
-    const normal=line&&!s.spent&&(line===kind||line==='任意'||this.openEye||this.anyCut);
+    const normal=this.awake==='eye0'&&!this.firstStrike||line&&!s.spent&&(line===kind||line==='任意'||this.openEye||this.anyCut);
     if(normal)s.spent=true;
     else if(s.free)s.free--;
     else return;
     this.cutTargets?.add(e.i);
+    if(!this.cutTargets)this.firstStrike=true;
     s.cuts++;this.stats.lineCuts++;
+    if(this.awake==='eye0'&&this.cutDraws<2){this.cutDraws++;this.take(1,'card')}
     this.events.push([e.i,normal?'forecast':'free','cut',s.cuts]);
   }
   strike(e,kind,n,hits=1,pierce=false,stance=0){
@@ -960,10 +1238,11 @@ class Run extends routeRules.CityRoute {
   iai(e,ultimate=false,counter=false){
     const side=counter?'yin':'yang',need=ultimate?combatRules.voidNeed:combatRules.iaiNeed;
     const boosted=this[side]>=need;
-    this.strike(e,'居合',(boosted?combatRules.iaiBoost:combatRules.iaiBase)*(ultimate?combatRules.voidScale:1),1,false,boosted?need:0);
+    const damage=(boosted?combatRules.iaiBoost:combatRules.iaiBase)*(ultimate?combatRules.voidScale:1);
+    this.strike(e,'居合',this.awake==='eye2'?Math.floor(damage*1.5):damage,1,false,boosted?need:0);
   }
   gainStance(side,n){
-    this[side]=Math.min(combatRules.stanceLimit,this[side]+n);
+    this[side]=Math.min(combatRules.stanceLimit,this[side]+n+(this.awake==='eye1'&&n>0?1:0));
   }
   sealEclipse(){
     if(this.key!=='eye'||this.phase!=='battle')return;
@@ -1002,6 +1281,26 @@ class Run extends routeRules.CityRoute {
   cardChoice(i){
     const kind=cards[this.hand[i]]?.pick;
     if(!kind)return null;
+    if(kind==='dash'){
+      const sim=Object.assign(Object.create(Run.prototype),this,{randomOrder:seededOrder({...this.rng})});
+      for(const k of ['hand','handKeys','draw','discard','prepared','discounts'])sim[k]=this[k].slice();
+      sim.hand.splice(i,1);sim.handKeys.splice(i,1);sim.discounts.splice(i,1);sim.take(2,'card');
+      const slots=sim.hand.map((_,j)=>j);
+      return {source:'hand',kind,slots,min:slots.length?1:0,max:1,faces:sim.hand};
+    }
+    if(kind==='ignite'){
+      const refs=[],faces=[];
+      for(const pile of ['draw','discard','gone']){
+        this[pile].forEach((id,slot)=>{
+          if(!(pile==='draw'&&cards[id].pair)&&!cards[id].fused)return;
+          refs.push({pile,slot});faces.push(id);
+        });
+      }
+      const slots=faces.map((_,j)=>j).sort((a,b)=>faces[a].localeCompare(faces[b]));
+      return {kind,source:'draw',refs,faces,slots,min:1,max:1};
+    }
+    const copies=this.alcor?.doubles>0&&cards[this.hand[i]].fire?2:1;
+    if(kind==='topdeck')return {kind,source:'discard',slots:this.discard.map((_,j)=>j),min:0,max:copies};
     const source=kind==='search'?'draw':kind==='recoverAttack'?'discard':'hand';
     const slots=this[source].map((_,j)=>j).filter(j=>{
       if(source==='hand')return j!==i;
@@ -1009,44 +1308,66 @@ class Run extends routeRules.CityRoute {
       return true;
     });
     if(source==='draw')slots.sort((a,b)=>this.draw[a].localeCompare(this.draw[b]));
+    if(kind==='bury'||kind==='exchange'||kind==='reverse')return {kind,source,slots,min:kind==='reverse'?Math.min(copies,slots.length):0,
+      max:kind==='bury'?slots.length:kind==='reverse'?copies:copies*(cards[this.hand[i]].base?3:2)};
     const max=kind==='cycle'?2:kind==='purgeHand'?3:1;
     return {kind,source,slots,max,min:max===1?1:0};
   }
   applyChoice(choice,indices,played){
-    const {kind,source}=choice;
+    const {kind}=choice;
+    let {source}=choice;
+    if(kind==='dash'){
+      this.take(2,'card');
+      played=Infinity;
+    }
     if(source!=='hand'){
-      const slot=indices[0];
+      let slot=indices[0];
+      if(kind==='topdeck'){
+        const chosen=indices.map(j=>this.discard[j]);
+        for(const j of indices.slice().sort((a,b)=>b-a))this.discard.splice(j,1);
+        this.draw.push(...chosen);this.prepared.push(...chosen);
+        return;
+      }
+      if(kind==='ignite')({pile:source,slot}=choice.refs[slot]);
       if(source==='draw'){
         const offset=slot-(this.draw.length-this.prepared.length);
         if(offset>=0)this.prepared.splice(offset,1);
       }
       const [id]=this[source].splice(slot,1);
       this.give(id);
+      if(cards[id].keep&&cards[id].ailment)ailments.drawEffect(this,id);
+      if(kind==='ignite')this.discounts[this.hand.length-1]=1;
       if(kind==='search')this.discounts[this.hand.length-1]=cards[id].cost;
       return;
     }
-    for(const index of [...indices].sort((a,b)=>b-a)){
+    for(const index of indices.filter(j=>j>=0).sort((a,b)=>b-a)){
       const slot=index>played?index-1:index;
       if(kind==='retain'){
         (this.retained??=[]).push(this.handKeys[slot]);
       }else{
         const [id]=this.hand.splice(slot,1);
         this.handKeys.splice(slot,1);this.discounts.splice(slot,1);
-        (kind==='cycle'?this.discard:this.gone).push(id);
+        (['dash','cycle','reverse','exchange'].includes(kind)?this.discard:this.gone).push(id);
       }
     }
-    if(kind!=='retain')this.take(indices.length,'card');
+    if(!['retain','bury','dash','fuel'].includes(kind))this.take(indices.length,'card');
   }
   cost(i,held=false){
     const id=(held?this.reserve:this.hand)[i];
+    if(this.itome==='gravity'&&!this.played)return 0;
     if(id===duetKit.finale)return 2;
-    return this.free?0:Math.max(0,cards[id].cost-(held?0:this.discounts[i]||0));
+    if(this.awake==='alcor2'&&cards[id].fused)return 0;
+    const lance=this.awake==='chain2'&&!this.lanced&&(cards[id].tune?.lancePower||cards[id].tune?.lanceAll);
+    const off=this.alcor&&cards[id].pair?this.alcor[cards[id].fire?'fireOff':'bladeOff']:0;
+    return this.free?0:Math.max(0,cards[id].cost-off-Number(!!lance)-(held?0:this.discounts[i]||0));
   }
   canPlay(i,held=false){
     const c=cards[(held?this.reserve:this.hand)[i]];
-    if(!c||this.cost(i,held)>this.energy)return false;
+    if(!c||c.unusable||(!held&&ailments.sealed(this,i))||this.cost(i,held)>this.energy)return false;
+    if(c.owner==='alcor'&&(!this.alcor||held||c.id===alcorKit.ash||
+      c.n===25&&this.alcor.fire))return false;
     if(c.owner==='kanade'){
-      if(!this.duet||held!==!!c.ultimate||c.ultimate&&this.duet.res!==5)return false;
+      if(!this.duet||held!==!!c.ultimate||c.ultimate&&this.duet.res!==this.resonanceLimit)return false;
       if([21,26].includes(c.n)&&!this.discard.some(k=>cards[k].actor===1-c.actor))return false;
     }
     const id=c.base||c.id;
@@ -1077,10 +1398,15 @@ class Run extends routeRules.CityRoute {
   }
   heldCard(i){
     const id=this.reserve[i];
-    return id===duetKit.finale?duetKit.finaleCard(this.duet?.form):cards[id];
+    return id===duetKit.finale?this.finaleCard(this.duet?.form):cards[id];
+  }
+  finaleCard(form){
+    const c=duetKit.finaleCard(form);
+    if(this.awake!=='kanade2')return c;
+    return {...c,desc:this.duet.finalPlayed?c.desc.replace('共鳴5','共鳴4'):'共鳴4消費。初回は攻撃型と防御型の両方を発動。'};
   }
   selectFinale(i,form){
-    if(this.phase!=='battle'||this.key!=='kanade'||this.duet?.res!==5||
+    if(this.phase!=='battle'||this.key!=='kanade'||this.duet?.res!==this.resonanceLimit||
        !Number.isInteger(i)||this.reserve[i]!==duetKit.finale||![0,1].includes(form))return false;
     this.duet.form=form;
     return true;
@@ -1139,11 +1465,12 @@ class Run extends routeRules.CityRoute {
     const cardId=pile[i],e=this.enemies[this.target];
     let c=cards[cardId];
     if(this.phase!=='battle'||!this.canPlay(i,held))return false;
-    const id=c.base||cardId;
+    const id=c.origin||c.base||cardId;
     if(id==='deathPoint'&&!this.pointDamage(e))return false;
     const v=c.tune;
     const choice=c.pick?this.cardChoice(i):null;
     if(choice){
+      if(choice.kind==='topdeck'&&material===undefined&&!choice.slots.length)material=[];
       if(!Array.isArray(material)||material.length<choice.min||material.length>choice.max||
          new Set(material).size!==material.length||!material.every(j=>choice.slots.includes(j)))return false;
     }
@@ -1163,6 +1490,23 @@ class Run extends routeRules.CityRoute {
     }else if(!choice&&!c.needsObject&&material!==undefined)return false;
     this.events=[];
     this.breakdown=[];
+    this.resolvingCard=true;
+    this.resolvingAttack=c.type==='攻撃'||!!c.atk||!!c.ice;
+    if(this.resolvingAttack&&this.firstAttack){
+      if(this.owns('meteor'))this.doubleStrike=2;
+      this.firstAttack=false;
+    }
+    if(this.nerveReady&&c.type==='攻撃'){
+      this.doubleStrike=(this.doubleStrike||1)*2;
+      this.nerveReady=false;
+    }
+    if(this.resolvingAttack&&this.owns('decade')){
+      this.attackClock=((this.attackClock||0)+1)%10;
+      if(this.attackClock===0){
+        this.doubleStrike=(this.doubleStrike||1)*2;
+        this.events.push([-1,'十刻　威力×'+this.doubleStrike,'strength']);
+      }
+    }
     if(this.foe.sector===2)this.cardResolving=true;
     if(this.coop)this.direct={};
     this.energy-=this.cost(i,held);
@@ -1186,15 +1530,21 @@ class Run extends routeRules.CityRoute {
       this.gone.push(item);
       this.stats.objects++;
     }
+    const wounds=c.type==='攻撃'?this.hand.filter(k=>k==='slashWound').length:0;
     const before=this.block;
+    let goneStart=this.gone.length;
     if(choice)this.applyChoice(choice,material,i);
+    if(choice?.kind==='ignite')goneStart=this.gone.length;
     if(id==='shared_絶対防衛')this.fullCarry=true;
     const all=n=>this.enemies.forEach(x=>this.hurt(x,n));
     const rocks=n=>{while(n--)this.give('rock')};
     if(id==='chain_雷轟列車')this.events.push([e.i,'train','throw']);
     if(id==='chain_瓦礫の雨')this.events.push([e.i,'rain','throw']);
     if(this.key==='eye'){this.cutTargets=new Set();this.anyCut=id==='flash'}
-    if(c.owner==='kanade')duetKit.play(this,c,e,material);
+    if(wounds){this.lose(wounds);this.events.push([-1,'−'+wounds,'hit'])}
+    if(c.ailment)this.events.push([-1,c.name+'解除','ailment']);
+    else if(c.owner==='alcor')alcorKit.play(this,c,e,material);
+    else if(c.owner==='kanade')duetKit.play(this,c,e,material);
     else if(c.actions&&!(this.key==='ice'&&c.type==='攻撃'))this.resolveEffects(c,e);
     else if(this.key==='blood')this.bloodAction(id,e,v);
     else if(this.key==='ice')this.iceAction(cardId,e,held?i:null);
@@ -1239,6 +1589,7 @@ class Run extends routeRules.CityRoute {
       case 'focus':this.take(v.draw);break;
       case 'unlock':this.energy+=v.energy;this.lose(v.self,true);break;
     }
+    if(this.cutTargets?.size||c.type==='攻撃')this.firstStrike=true;
     delete this.cutTargets;delete this.anyCut;
     if(v.addYin)this.gainStance('yin',v.addYin);
     if(v.addYang)this.gainStance('yang',v.addYang);
@@ -1246,9 +1597,15 @@ class Run extends routeRules.CityRoute {
     if(id==='power')this.boundBonus+=v.bound;
     if(c.bonusBlock)this.gainBlock(c.bonusBlock);
     if(v.bonusDraw)this.take(v.bonusDraw,'card');
+    delete this.resolvingAttack;delete this.doubleStrike;delete this.resolvingCard;
     delete this.direct;
     this.played++;
-    if(c.type==='攻撃')this.attacksPlayed=(this.attacksPlayed||0)+1;
+    if(c.type==='攻撃'){
+      this.attacksPlayed=(this.attacksPlayed||0)+1;
+      if(this.amane==='flash'&&this.attacksPlayed===1){
+        for(const enemy of this.enemies)this.hurt(enemy,8,false,true);
+      }
+    }
     for(const key of this.activePowers){
       const {base,tune}=cards[key];
       if(tune.study&&c.type==='攻撃'&&this.attacksPlayed===1){
@@ -1261,11 +1618,20 @@ class Run extends routeRules.CityRoute {
         this.pulse(base||key);all(tune.criticalWave);
       }
     }
+    if(c.type==='スキル'&&this.firstSkill){
+      this.firstSkill=false;
+      if(this.owns('pen'))this.take(1);
+    }
+    if(c.type==='パワー'&&this.firstPower){
+      this.firstPower=false;
+      if(this.owns('bell'))this.energy+=2;
+    }
     if(this.played%5===0&&this.owns('cascade'))this.energy++;
     if(this.played===6&&this.owns('relay'))this.take(2);
     if(c.type==='攻撃'){
       if(c.cost>=3&&this.owns('heavyCore'))all(12);
       if(c.cost===0&&this.owns('zeroCore'))all(4);
+      if(this.attacksPlayed===3&&this.owns('fang'))this.energy++;
       if(this.attacksPlayed===3&&this.owns('rushCore'))all(15);
       if(this.attacksPlayed===2&&this.owns('pulseCore'))this.gainBlock(6);
     }
@@ -1283,7 +1649,12 @@ class Run extends routeRules.CityRoute {
       }
       this.activePowers.push(cardId);
       this.events.push([-1,id,'activate',i]);
-    }else if(!c.ultimate)(c.exile?this.gone:this.discard).push(cardId);
+    }else if(!c.ultimate)(c.exile?this.gone:this.discard).push(this.alcor?alcorKit.form(this,cardId):cardId);
+    if(this.alcor){
+      alcorKit.exhausted(this,goneStart);
+      alcorKit.deliver(this);
+    }
+    ailments.sync(this);
     this.check();
     if(this.enemies.some(x=>x.hp))this.sealEclipse();
     return true;
@@ -1296,9 +1667,10 @@ class Run extends routeRules.CityRoute {
         const before=this.hp;
         const blocked=Math.min(this.block,attack);
         this.block-=blocked;
-        this.lose(attack-blocked);
-        this.breakdown.push({target:this.hero.name,attack,shield:blocked,damage:before-this.hp,overkill:Math.max(0,attack-blocked-before)});
-        this.events.push([-1,blocked===attack?'ブロック':'−'+(before-this.hp),blocked===attack?'shield':'hit']);
+        const damage=this.lose(attack-blocked);
+        this.breakdown.push({target:this.hero.name,attack,shield:blocked,damage,overkill:Math.max(0,attack-blocked-before)});
+        this.events.push([-1,blocked===attack?'ブロック':'−'+damage,blocked===attack?'shield':'hit']);
+        if(this.owns('vine'))this.hurt(e,3,false,true);
         if(this.thorn){
           this.events.push([e.i,'thorns','bloodFX']);
           this.hurt(e,this.thorn);
@@ -1311,30 +1683,57 @@ class Run extends routeRules.CityRoute {
               this.events.push([e.i,s.free,'lineGuard']);
             }
           }
-          if(this.void||this.counter){
+          if(this.awake==='eye2'&&!this.autoCounter){
+            this.autoCounter=true;this.stats.counters++;
+            this.iai(e,false,true);this.gainBlock(5);
+          }
+          if(e.hp&&(this.void||this.counter)){
             const ultimate=this.void;
             if(ultimate)this.void=false;
             else this.counter--;
             this.stats.counters++;
             this.iai(e,ultimate,true);
+            if(this.awake==='eye2')this.gainBlock(5);
           }
         }
   }
   end(team=[this]){
     if(this.phase!=='battle')return;
     for(const p of team){
-      p.frail=Math.max(0,(p.frail||0)-1);
       p.events=[];p.breakdown=[];
+      ailments.sync(p);
+      if(!p.block&&p.hp&&p.owns('scale'))p.gainBlock(8);
+      if(p.owns('battery'))p.debt-=p.energy;
+      else if(p.awake==='ice2')p.debt-=Math.min(2,p.energy);
+      if(p.awake==='blood0'&&p.hp){
+        const heal=Math.min(10,p.max-p.hp,Math.floor((p.selfLoss-p.lossStart)/2));
+        if(heal){p.hp+=heal;p.stats.healing+=heal;p.events.push([-1,'＋'+heal,'shield'])}
+      }
+      if(p.itome==='repair'&&p.hp>0){
+        const heal=Math.min(3,p.max-p.hp);
+        if(heal){p.hp+=heal;p.stats.healing+=heal;p.events.push([-1,'＋'+heal,'shield'])}
+      }
+      ailments.end(p);
+      p.frail=Math.max(0,(p.frail||0)-1);
+      p.down=Number(p.shockTurn===p.turn);
+      const locked=p.hand.findIndex((_,i)=>ailments.sealed(p,i));
+      const keepCard=(id,j)=>cards[id].keep||p.retained?.includes(p.handKeys[j]);
+      p.lockedSlot=locked>=0&&keepCard(p.hand[locked],locked)?p.hand.slice(0,locked).filter(keepCard).length:-1;
       const keep=[];
-      p.hand.forEach((id,j)=>(p.retained?.includes(p.handKeys[j])?keep:p.discard).push(id));
+      p.hand.forEach((id,j)=>(keepCard(id,j)?keep:p.discard).push(id));
       p.hand=keep;
+    }
+    if(!team.some(p=>p.hp)){
+      if(!this.coop)this.check();
+      return;
     }
     // Freeze the displayed intents before block expiry and counterattacks.
     const plans=this.enemies.map(e=>this.intent(e));
+    const effects=team.map(p=>this.enemies.map(e=>p===this?plans[e.i].ailment:ailments.predict(p,e,plans[e.i])));
     for(const e of this.enemies){
       if(!e.hp)continue;
       if(e.device&&!this.enemies[0].hp)break;
-      const {value,hits,attack,drain,delay,tax,heal,guard,strength,move,index}=plans[e.i];
+      const {value,hits,attack,drain,delay,tax,heal,guard,strength,index}=plans[e.i];
       for(const p of team)p.events.push([e.i,value,'enemyAction',this.turn,guard,e.hp]);
       if(e.bind){
         for(const p of team)if(p.hp&&p.echo)p.pulse('echo');
@@ -1366,13 +1765,9 @@ class Run extends routeRules.CityRoute {
       for(const p of team)p.events.push([e.i,0,'aftermath']);
       if(!team.some(p=>p.hp))break;
       const lost=team.reduce((sum,p,index)=>{
-        const amount=before[index]-p.hp;
+        const amount=Math.max(0,before[index]-p.hp);
         if(value>0&&amount>0){
           p.drawDebt+=delay;p.debt+=tax;
-          if(move.frail&&p.hp){
-            p.frail=Math.max(p.frail,move.frail);
-            p.events.push([-1,'弱体 '+p.frail+'T','frail']);
-          }
         }
         return sum+amount;
       },0);
@@ -1382,17 +1777,27 @@ class Run extends routeRules.CityRoute {
         e.hp+=recovery;
         this.events.push([e.i,'回復 ＋'+recovery,'shield']);
       }
+      team.forEach((p,j)=>{
+        const r=effects[j][e.i];
+        if(!r)return;
+        ailments.resolve(p,r,before[j]-p.hp,recovery);
+        if(this.stage===0)p.rampaged=true;
+        if(this.foe.pair)p.pairTriggered=true;
+      });
       if(e.weak)e.weak--;
       if(e.down)e.down--;
       for(const p of team)p.events.push([e.i,e.hp,'enemyDone',e.block]);
     }
     if(this.foe.sector)enemyRules.finishSectorRound(this,team);
+    for(const p of team)ailments.sync(p);
     for(const p of team)p.events.push([-1,this.turn,'roundEnd']);
     if(team.length===1&&!this.coop){
       this.check();
       if(this.phase==='battle')this.begin();
     }
   }
+  endDamage(){return ailments.endDamage(this)}
+  syncAilments(){ailments.sync(this)}
   defeated(){
     return this.foe.sector===3?!this.enemies[0].hp:!this.enemies.some(e=>e.hp);
   }
@@ -1404,10 +1809,11 @@ class Run extends routeRules.CityRoute {
     else if(this.defeated()){
       this.victories++;
       if(this.elite)this.elites++;
+      if(this.elite&&this.owns('rose')){this.max+=5;this.hp+=5}
       this.earn=this.foe.kind==='boss'?0:this.elite?75:35;
       if(this.earn&&this.owns('cat'))this.earn+=15;
       this.gold+=this.earn;
-      this.heal=Math.min(this.max-this.hp,(this.key==='blood'?11:0)+(this.owns('regen')?8:0));
+      this.heal=Math.min(this.max-this.hp,(this.key==='blood'?11:0)+(this.owns('regen')?8:0)+(this.owns('bandage')?3:0)+(this.itome==='circulation'?10:0));
       this.hp+=this.heal;
       // Roll after resolving victory bonuses so new items apply from the next fight.
       if(this.elite){
@@ -1431,9 +1837,12 @@ class Run extends routeRules.CityRoute {
     if(this.phase!=='battle')this.clearPowers();
   }
   clearPowers(){
+    if(this.alcor)this.alcor=alcorKit.fresh();
     if(this.duet){delete this.duet;this.reserve=[]}
     if(this.key==='eye'){this.sight=[];this.reserve=[]}
     this.frail=0;
+    ailments.reset(this);
+    for(const pile of ['hand','draw','discard','gone','prepared'])if(this[pile])this[pile]=this[pile].filter(k=>!cards[k]?.ailment);
     this.activePowers=[];
     this.rageCounters=[];
     this.strength=0;
@@ -1441,7 +1850,17 @@ class Run extends routeRules.CityRoute {
   choose(id){
     if(!['reward','aliceCards'].includes(this.phase)||(id&&!this.offers.includes(id)))return false;
     if(id)this.deck.push(id);
-    if(this.phase==='reward'&&this.node?.type==='boss'&&this.sector<3)this.advanceSector();
+    if(this.phase==='reward'&&this.node?.type==='boss'&&this.sector<3){
+      this.advanceSector();
+      if(this.newRoutes){
+        this.phase=this.sector===2?'kuze':'kuon';
+        // The campaign seed is shared by the party, but each player's offers use their own RNG.
+        if(this.sector===3&&!this.legacyKuon&&seededOrder({state:this.seed^0x49544f4d}).random()<.5)this.startItome();
+        else if(this.sector===2&&!this.legacyKuze&&this.randomOrder.random()<.5)this.startAmane();
+        else if(this.sector===2)this.supplies=this.randomOrder(['erase','copy','priority','revive','redraw','repair']).slice(0,3);
+        return;
+      }
+    }
     this.finishRoom((this.drop?'異常物品「'+this.dropName+'」入手　／　':'')+(id?cards[id].name+' を獲得':'カードをスキップ'));
   }
 }

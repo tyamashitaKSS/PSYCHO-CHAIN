@@ -26,6 +26,11 @@ function soundCues(key,events,flight){
  let blade='blade',projectile=false,shotIndex=0;
  for(const ev of events){
    const [i,label,kind]=ev,t=flight?.delays?.get(ev);
+   if(kind==='swordHeat'){
+     unique('note',0,'aurora1',1);
+     unique('note',85,'aurora2',1.5);
+     unique('note',170,'aurora3',2);
+   }
    if(kind==='deathPoint')unique('deathPoint',t??0);
    if(kind==='activate')unique('power',0);
    if(kind==='duetRelay')unique('relay',85);
@@ -65,7 +70,7 @@ function soundCues(key,events,flight){
    const bloodImpact=bloodImpacts.get(i);
    bloodImpacts.delete(i);
    const blood=bloodImpact==='rake'?'claw':bloodImpact==='thorns'?'thorns':'crash';
-   const id={chain:'punch',blood,ice:'pierce',eye:blade}[key];
+   const id={chain:'punch',blood,ice:'pierce',eye:blade,alcor:blade}[key];
    if(!id||key==='ice'&&shatter)continue;
    // Area attacks share an impact. Separate successive hits on the same target.
    const lead=key==='blood'&&id!=='thorns'?60:0;
@@ -80,6 +85,7 @@ const gameAudio=(()=>{
  const path=name=>'assets/sound/'+name+(name.endsWith('.wav')?'':'.mp3');
  // [sample, synthesized layer, sample gain]. Replacing a recipe needs no UI changes.
  const sounds={
+   awakenRise:[null,'grow'],awakenStrike:[null,'deep'],
    kanadeHit:['決定ボタンを押す43',null,.89],shionHit:['ナイフで突き刺す2',null,.48],
    // Both clips run from 0 to 7.5 s with a 400 ms fade-out.
    requiem:['Asphalt_Horizon-7_5-fade.wav',null,1],

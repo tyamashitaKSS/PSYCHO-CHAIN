@@ -25,7 +25,7 @@ const encounters=[
  {kind:'elite',place:'地下鉄の廃線',name:'追跡する双獣',hp:56,pair:true,trait:'挟撃',
   moves:[[12],[-9]],rule:'2体が交互に攻撃とブロックを行う。残り1体になると毎ターン8ダメージの2連撃に切り替わる。',tip:'ブロック中の個体を先に削っておこう。'},
  {kind:'elite',place:'製鉄所跡',name:'鋼殻の番人',hp:120,extra:8,trait:'溶鉱炉',
-  moves:[[-18],[19],[12]],rule:'ブロック直後の攻撃は、ブロックを全て破壊すると威力が12下がる。残っていると威力＋5。',tip:'ブロックを貫通するだけでは装甲は壊れない。'},
+  moves:[[-18],[19],[12]],rule:'ブロック直後の攻撃は、ブロックを全て破壊すると威力が12下がる。残っていると被弾時に火傷2枚。',tip:'ブロックを貫通するだけでは装甲は壊れない。'},
  {kind:'elite',place:'環状高架橋',name:'音速の残影',hp:100,trait:'残像連打',
   moves:[[5,3],[4,4],[8,2]],rule:'攻撃ターンにHPを15以上削ると、そのターンの攻撃回数が1回減る。',tip:'先に攻撃してからブロック量を決めよう。'},
  {kind:'elite',place:'真紅の劇場',name:'夜宴の伯爵',hp:108,trait:'吸血',
@@ -51,10 +51,10 @@ const ocean=[
  ['潜水作業兵','干潮時に装甲を修復。',-22,17,15],
  ['水晶甲殻種','満潮時に強固な殻を閉じる。',16,14,-32],
  ['歌う人魚','増水時の被弾で次のドローが2枚減る。',11,10,18],
- ['浮遊機雷','満潮時に自爆。先に倒すか防御で耐えよう。',6,9,34],
+ ['浮遊機雷','開幕に時限爆弾。満潮時に自爆。',6,9,19],
  ['水門の守護者','満潮を毎周期1ラウンド延長。',-18,16,11],
  ['双頭海蛇','干潮は単発、満潮は多段攻撃。',24,12,8],
- ['失敗作No.09','水位が変わるたび攻撃力＋2。',10,12,14],
+ ['失敗作No.09','水位が変わるたび攻撃力＋1。',10,12,14],
  ['深海の歌姫','増水の被弾でドロー減、満潮の被弾でエネルギー減。',20,14,17],
  ['装甲潜航艇','増水時に潜航し、被ダメージ半減。',19,-14,26],
  ['渦潮の魔人','隔周期で増水を飛ばし満潮へ。',13,18,23],
@@ -69,12 +69,12 @@ const circuits=[
  ['医療管理機','修復','本体を毎ターン12回復。'],
  ['狙撃型ドローン','照準','3ターンごとの狙撃に威力＋18。'],
  ['量産型天使','分身','分身が隔ターンに追撃。'],
- ['電磁拘束兵','妨害','本体の攻撃でHPを失うと次のドロー−1。'],
+ ['電磁拘束兵','妨害','2手目に封印。装置破壊で解除。'],
  ['自律砲台','副砲','副砲が毎ターン攻撃。'],
  ['廃棄処理機','燃料','3ターン目に装置を消費して威力＋20。'],
  ['六翼の裁定者','増幅','攻撃力＋6。壊れた装置を一度だけ再建。'],
  ['双極の守護者','増幅 防壁','奇数ターンに攻撃力＋6、偶数に被ダメージ35%軽減。'],
- ['処刑機構・GUILTY','処刑','3ターンごとに処刑装置が大技を放つ。'],
+ ['処刑機構・GUILTY','処刑','3ターンごとに処刑装置が15ダメージ。装置破壊で時限爆弾も解除。'],
  ['統制官・ORDER','増幅 修復','2ターンごとに装置の機能を交換。'],
  ['機械聖母・MARIA','修復 副砲','本体を毎ターン12回復し、副砲で追撃。'],
  ['暴走機兵・RAGE','動力 動力','稼働装置1基につき攻撃力＋5。'],
@@ -120,7 +120,7 @@ function sectorPlan(g,e){
      if(index===2&&g.disrupted)hits=2;
    }
  }else if(e.i){
-   value=({副砲:6,分身:g.turn%2?0:10,処刑:index===2?30:0})[e.device]||0;
+   value=({副砲:6,分身:g.turn%2?0:10,処刑:index===2?15:0})[e.device]||0;
    hits=1;notice=e.device+(value?' 発射':' 稼働中');
  }else{
    const count=d=>g.enemies.filter(x=>x.hp&&x.device===d).length;
@@ -128,7 +128,7 @@ function sectorPlan(g,e){
    if(count('修復'))heal=12;
    if(count('照準')&&index===2)value+=18;
    if(count('燃料')&&index===2)value+=20;
-   if(count('妨害'))delay=1;
+
    value+=5*count('動力');
    if(i===15)value+=9*g.enemies.filter(x=>x.device&&!x.hp&&x.aliveAtStart).length;
    notice=heal?'修復＋12':'本体';
@@ -152,7 +152,7 @@ function finishSectorRound(g,team){
      p.tide=next;
    }
    if(i===7&&next===0)head.hp=0;
-   if(i===10)head.str+=2;
+   if(i===10)head.str++;
  }
  if(sector!==3||!head.hp)return;
  if(i===16)head.str++;
@@ -198,7 +198,7 @@ function forecast(g,e){
    case 8:if(index===2)disrupt(12,16);break;
    case 9:if(e.charged&&value>0){mod=3;notice='通電 ＋3'}break;
    case 10:if(solo){value=8;hits=2;notice='単独追跡'}break;
-   case 11:if(index===1){mod=e.block?5:-12;notice=e.block?'装甲稼働':'装甲破壊'}break;
+   case 11:if(index===1){mod=e.block?0:-12;notice=e.block?'装甲稼働':'装甲破壊'}break;
    case 12:if(!threshold(15))hits--;notice=threshold(15)?'あと'+threshold(15)+'で減速':'減速成功';break;
    case 13:if(value>0){drain=12;notice='吸血'}break;
    case 14:if(index===1){mod=Math.min(14,e.largest);notice='鏡写し ＋'+mod}break;

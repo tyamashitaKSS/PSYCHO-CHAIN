@@ -95,7 +95,50 @@ const seals=(()=>{
    const y=((top+bottom)*scale/2-(thumbnail?50:38.5))*100/(h-100);
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
- function art(c,thumbnail=false){
+ function art(c,thumbnail=false,damage=0){
+   if(c.origin){
+     const i=['barricade','claw','lance','palm','alS-1','alF-1','kn4'].indexOf(c.origin);
+     return 'background-image:url(assets/images/deck-amane.png);background-size:400% 200%;background-position:'+i%4*100/3+'% '+(i<4?0:100)+'%';
+   }
+   if(c.ailment)return 'background-image:url(assets/images/deck-ailments.png);background-size:408% 158%;background-position:'+
+     (0.4+c.art%4*33.06)+'% '+(c.art<4?1:137)+'%';
+   if(c.owner==='alcor'){
+     const n=c.n;
+     let tile,sheet;
+     if(c.fused){
+       const stage=Math.min(3,Math.floor(damage/30));
+       return 'background-image:url(assets/images/aurora-blade.png);background-size:204% 152%;background-position:'+
+         (stage%2?99:1)+'% '+(stage>=2?148:2)+'%';
+     }
+     if(n===14)return 'background:url(assets/images/deck-alcor-limit.png) center top / 106% 76% no-repeat';
+     if(n===39||n===40)return 'background:url(assets/images/aurora-rares.png) center '+(n===39?3:146)+'% / 110% 158% no-repeat';
+     if(c.id==='alAsh'){sheet='support';tile=14}
+     else if(n>=31){
+       sheet='rare';
+       tile=(c.fire?[34,39,48,40,57]:[0,1,18,16,10,55,69,60,70,68])[n-31];
+     }else if(n===-3&&!c.fire){
+       // Single blade parry. Never use the crossed swords panel.
+       sheet='support';tile=10;
+     }else if(!c.pair){
+       sheet='support';tile=n<16?n-12:n-21;
+     }else{
+       sheet=c.fire?'fire':'blade';tile=n<16?n+4:n;
+     }
+     const cols=sheet==='rare'?8:5,row=Math.floor(tile/cols);
+     const edges={fire:[0,209,411,618,827,1060],blade:[0,207,411,618,825,1060],
+       support:[0,223,446,645,840,1060],rare:[0,140,280,420,560,700,840,980,1106,1249,1402]}[sheet];
+     if(sheet==='rare'){
+       // Square paintings fill a 150 × 108 window inside a 150 × 140 art layer.
+       // Keep the atlas at its native aspect and center-crop each panel.
+       const width=cols*102,height=width*1402/1122;
+       const h=thumbnail?100:100*140/150;
+       const x=((tile%cols+.5)*102-50)*100/(width-100);
+       const center=(edges[row]+edges[row+1])/2;
+       const y=(center*height/1402-(thumbnail?50:38.5*h/100))*100/(height-h);
+       return `background-image:url(assets/images/deck-alcor-rare.png);background-size:${width}% auto;background-position:${x}% ${y}%`;
+     }
+     return panelArt({cols,x:tile%cols,top:edges[row],bottom:edges[row+1],height:edges.at(-1)},thumbnail,'deck-alcor-'+sheet+'.png');
+   }
    if(c.owner==='kanade'){
      if(c.n>=47&&c.n<=52){
        const index=c.n-47,row=Math.floor(index/3);
@@ -395,5 +438,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.owner==="kanade"?c.rarity!=="rare":panels.has(c.base||c.id)};
+   hasPanel:c=>c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

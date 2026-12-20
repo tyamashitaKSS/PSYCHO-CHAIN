@@ -1,0 +1,101 @@
+.card.framed.alCard{--metal:#ffac53;--dark:#442111}
+.card.alCard.burning{--metal:#ff7c22;--dark:#6b2409;filter:drop-shadow(0 0 .25cqw #ff7020)}
+.card.alCard.alCritical{--metal:#ffdc52;filter:drop-shadow(0 0 .6cqw #ffc51f)}
+.hand .card.alCard:disabled,.hand .card.alCard:disabled:hover{
+ filter:grayscale(.85) brightness(.52);box-shadow:none;cursor:not-allowed;
+ transform:translateY(var(--lift)) rotate(var(--tilt))!important;
+}
+.hand .alCard:disabled .cost{background:#252631;color:#ccc;border-color:#aaa}
+.battle[data-hero=alcor] .hand{position:relative}
+.alShift{position:absolute;top:36%;left:1%;font:bold .88cqw/1.45 system-ui;padding:0 .32cqw;
+ background:#24150bee;border:1px solid #ffb353;border-radius:.22cqw;color:#ffe2ae}
+.hand .card.alOldFace{position:absolute;margin:0;pointer-events:none}
+.hero .sprite.alFighter{scale:1.14;transform-origin:50% 100%;background:none;position:relative;aspect-ratio:1;width:auto;max-height:18.5cqw}
+.hero.ally .sprite.alFighter{scale:1.08}
+.hand .card.alCard.ashForming:disabled{filter:sepia(.4) brightness(1.25);z-index:6}
+.ashEmbers{pointer-events:none;position:absolute;z-index:8;inset:100% 0 auto;height:.32cqw;
+ background:linear-gradient(90deg,transparent,#ff9134 8%,#fff6b6 50%,#ff9134 92%,transparent);
+ box-shadow:0 0 .55cqw .15cqw #ff9134,0 .48cqw 1.2cqw .18cqw #ff551c}
+.ashEmbers i{position:absolute;width:.19cqw;height:.44cqw;border-radius:60%;opacity:0;background:#fff3aa;
+ box-shadow:0 0 .3cqw .13cqw #ff5813;rotate:24deg}
+.ashEmbers i:nth-child(3n){rotate:-14deg;height:.25cqw;background:#ffb744}
+.pile:has(.ashOverflow){position:relative}
+.ashOverflow{position:absolute;bottom:102%;left:0;width:100%;color:#ffca7a;font-weight:bold;
+ text-shadow:0 0 .4cqw #ff6117;pointer-events:none}
+.ashFusion{position:absolute;inset:0;z-index:25;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 40%,#0a0817e8 0%,#100916ac 34%,transparent 75%)}
+.ashFusion .card,.fusionCore{position:absolute;left:50%;top:43%;translate:-50% -50%;pointer-events:none}
+.ashFusion .fusionAsh,.fusionCore,.ashFusion .fusionResult{opacity:0}
+.ashFusion .fusionAsh{box-shadow:0 0 1.1cqw #ff7b2a80;border-color:#ea9f6a}
+.ashFusion .fusionResult{z-index:2;box-shadow:0 0 .55cqw #ffe6a2,0 0 2cqw #ff5f1c}
+.fusionTitle{position:absolute;top:11%;width:100%;display:grid;gap:.22cqw;justify-items:center;
+ font-weight:bold;color:#fff6de;text-shadow:0 .12cqw .34cqw #080415,0 0 1cqw #ff6117}
+.fusionTitle b{font-size:2.15cqw;letter-spacing:.1em}
+.fusionTitle span{color:#ffcd85;font-size:1.34cqw;letter-spacing:.06em}
+.fusionCore{width:29cqw;aspect-ratio:1;border-radius:50%;background:
+ radial-gradient(circle,#fffff5 4%,#ffce69 17%,#ff5913b0 36%,transparent 65%),
+ repeating-conic-gradient(from 10deg,#ffb049aa 0deg,transparent 2deg 16deg);
+ mask-image:radial-gradient(circle,black 25%,transparent 69%)}
+.alFighter>span{display:block;position:absolute;bottom:0;left:0;width:100%;aspect-ratio:1;
+ background:url(../assets/images/aurora-sword.png) 0 0/200% auto no-repeat;clip-path:inset(0 16% 0 0)}
+.alFighter:is([data-swing=fire],[data-stance=fire]:not([data-swing]))>span{
+ background-image:url(../assets/images/aurora-fire.png);clip-path:polygon(0 0,94% 0,94% 62%,78% 74%,78% 100%,0 100%);left:6%}
+.alFighter[data-al-pose=strike]>span{
+ width:116%;left:-13%;bottom:-15%;background-size:172.42% auto;background-position:right top;clip-path:inset(0 0 14% 0)}
+.alFighter[data-swing=fire][data-al-pose=strike]>span{
+ width:156%;aspect-ratio:3/2;left:-15%;bottom:-4%;background:url(../assets/images/aurora-finish.png) center bottom/contain no-repeat;clip-path:none}
+.alFighter[data-stance=fire]::before{content:"";position:absolute;width:0;height:0;
+ background-image:url(../assets/images/aurora-trail.png),url(../assets/images/aurora-finish.png)}
+.alFlameTrail{position:absolute;aspect-ratio:2;pointer-events:none;z-index:5;transform-origin:10% 20%;
+ background:url(../assets/images/aurora-trail.png) center/contain no-repeat;mix-blend-mode:screen;
+ filter:drop-shadow(0 0 .46cqw #ff4900)}
+.alFlameTrail i{position:absolute;width:3%;height:1%;border-radius:50%;background:#ffec97;box-shadow:0 0 .3cqw #ff6500}
+.alFighter[data-al-pose=hurt]>span{background-position:left bottom;clip-path:inset(1% 4% 0 0)}
+.alFighter[data-stance=fire][data-al-pose=hurt]>span{width:104%;left:4%;clip-path:polygon(0 0,94% 0,94% 58%,84% 65%,84% 100%,0 100%)}
+.alFighter[data-al-pose=guard]>span{background-position:right bottom;left:0;clip-path:inset(0);filter:drop-shadow(0 0 .45cqw #6efaff)}
+.alStatus{position:absolute;top:104%;width:116%;left:-8%;display:flex;justify-content:center;flex-wrap:wrap;gap:.15cqw;pointer-events:none}
+.alStatus span{color:#ffe6bd;background:#170d16e8;border:1px solid #bc7552;padding:.1cqw .28cqw;font-size:.78cqw;border-radius:.3cqw;white-space:nowrap}
+.alGauge{
+ --dial:#47dcff;position:absolute;right:calc(100% + 1.4cqw);bottom:.1cqw;
+ width:13cqw;aspect-ratio:1;border-radius:50%;color:#fff;
+ background:radial-gradient(circle,#202431 0%,#0c101b 55%,#050610 68%,#444a58 69%,#121524 71%);
+ box-shadow:0 .35cqw 1cqw #050512c9,inset 0 0 .65cqw #969db844;pointer-events:auto;
+ font-variant-numeric:tabular-nums;text-align:center;
+}
+.alGauge.fire{--dial:#ff852f}
+.alGauge.critical{--dial:#ffcb56}
+.alGauge.maxed{--dial:#ff5026;box-shadow:0 0 1.1cqw #ff4818,0 0 .3cqw #ffd352 inset}
+.alGauge svg{stroke:none;display:block;width:100%;height:100%;overflow:visible;margin:0}
+.alGauge text{font:bold 15px Arial,sans-serif;text-anchor:middle;dominant-baseline:central}
+.alRev{stroke:var(--dial);filter:drop-shadow(0 0 4px var(--dial))}
+.alNeedle{transform-origin:100px 100px;filter:drop-shadow(0 0 3px #ff4519)}
+.alDigits{position:absolute;top:55%;left:0;width:100%;display:grid;justify-items:center;line-height:1.1}
+.alDigits span{font-size:.85cqw;letter-spacing:.13em;color:#c6ccdc}
+.alDigits b{font:italic 900 2.12cqw/1.04 Arial,sans-serif;letter-spacing:-.04em}
+.alDigits small{font-size:1.08cqw;margin-left:.1em}
+.alDigits em{color:var(--dial);font:bold .92cqw/1.15 system-ui;letter-spacing:.12em}
+.alNext{position:absolute;bottom:-.52cqw;left:50%;transform:translateX(-50%);white-space:nowrap;
+ background:#10101e;border:1px solid var(--dial);border-radius:.3cqw;padding:.12cqw .6cqw;
+ font:600 .9cqw/1.25 system-ui}
+.partyBattle .alGauge{right:auto;left:calc(100% + .4cqw);width:11.4cqw}
+.alCompare{text-align:center}
+.alCompare .compare>div{display:grid;gap:.4em;color:#ffbd66}
+.alCompare .compare{display:flex;justify-content:center;gap:1em}
+.alCompare button[data-variant]{margin:.5em}
+.fx.alcor{color:#ffca58;white-space:nowrap}
+.alFlash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 25% 63%,#ffbf5088,transparent 45%);animation:alPulse calc(.52s / var(--speed)) both}
+.alFlash.alAwake{background:radial-gradient(circle at 50% 80%,#fffcde,#ff691d70 20%,transparent 55%)}
+.alFlash.alCut{background:url(../assets/images/alcor-cut.png) center/100% auto no-repeat;animation:alSlash calc(1.08s / var(--speed)) both}
+.alCut:after{content:"";position:absolute;inset:0;background:linear-gradient(163deg,transparent 46%,#ff751f 49%,white 50%,#ff751f 51%,transparent 54%),radial-gradient(ellipse 12% 80% at 74% 52%,#fffde2,#ff7b00aa 44%,transparent);animation:alPulse calc(.4s / var(--speed)) calc(.63s / var(--speed)) both}
+@keyframes alPulse{0%,100%{opacity:0}28%{opacity:1}}
+@keyframes alSlash{0%{opacity:0;transform:translateX(-45%)}18%,58%{opacity:1;transform:translateX(0)}72%{filter:brightness(2)}100%{opacity:0;transform:translateX(12%)}}
+.card.aurora{--flare:#93e1ff}
+.card.aurora.tier1{--flare:#ff9c32}
+.card.aurora.tier2{--flare:#ff502b}
+.card.aurora.tier3{--flare:#fff5c4}
+.card.framed.aurora{--metal:var(--flare);box-shadow:0 0 .65em var(--flare),inset 0 0 .55em #ff631847}
+.swordMeter,.swordRise{position:absolute;display:flex;align-items:center;justify-content:center;z-index:4;color:var(--flare,#fff0b2);background:#170c19ed;border-radius:1em;pointer-events:none;font-weight:bold;white-space:nowrap}
+.swordMeter{top:4%;left:21%;width:62%;height:10%;font-size:.88em;gap:2%}
+.swordMeter svg{width:9%;height:78%;margin:0;stroke:none;fill:#635969}
+.swordMeter svg[fill="currentColor"]{fill:currentColor;filter:drop-shadow(0 0 2px var(--flare))}
+.swordRise{top:6%;left:10%;width:80%;padding:.2em 0;border:1px solid currentColor}

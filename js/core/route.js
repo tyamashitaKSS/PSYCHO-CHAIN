@@ -7,6 +7,7 @@ const routeTypes={
  elite:['強敵','elite','#ff8385','異常物品・レアを含む3択・75 G'],
  rest:['休憩所','rest','#6cf6cf','HP回復・最大HP強化・カード強化'],
  shop:['ショップ','shop','#ffd077','異常物品・カード購入・削除'],
+ treasure:['異常物品','chest','#ffe274','宝箱から異常物品を1つ獲得'],
  event:['イベント','event','#dc9bff','街で起こる異変に対処'],
  boss:['ボス','boss','#ff4c86','都市中枢を支配する異能を撃破']
 };
@@ -26,17 +27,74 @@ const incidents=[
  ['時を刻まない時計','駅の時計が逆回転を始めた。次の一歩を踏み出す前に、未来の自分と目が合った。',2,
   ['未来を覗く','次の戦闘の初手に2枚追加・エネルギー＋1',{boost:1}],['記憶を持ち帰る','アンコモンを獲得',{tier:'uncommon'}]]
 ];
+const discoveries=[
+ ['遺された戦闘記録','破損を免れた端末に、二つの戦闘記録が残っている。復元できるのは一つだけだ。',3,
+  ['記録を復元する','アンコモンを獲得',{tier:'uncommon'}],['機密記録を復元する','レアを獲得',{tier:'rare'}],['見送る','デッキを変えない',{}]],
+ ['忘れられた保管庫','崩れた壁の奥で、封印ケースが低く唸っている。中にある異常物品はまだ使えそうだ。',1,
+  ['封印を解く','異常物品を獲得',{findRelic:true}],['部品を回収する','50 G 獲得',{gold:50}]]
+];
 const cityPlans=[
  ['fight'],['fight','event','fight'],['fight','fight'],['shop','fight','event'],
  ['elite','fight'],['rest','shop','fight'],['fight','fight'],['elite','event','fight'],
  ['rest','shop'],['fight','elite','fight'],['event','fight'],['shop','elite','rest'],
  ['fight','fight'],['elite','fight','elite'],['rest'],['boss']
 ];
-function generateCity(shuffle,legacyReplay,sector=1){
+// A lane's weight is the number of distinct prefixes reaching it.
+// Splitting adds that weight to the final path count. Merging preserves it.
+function campaignPlan(shuffle,compact){
+ const boss=compact?13:16;
+ const random=n=>Math.floor(shuffle.random()*n);
+ const count=4+random(2),target=6+random(3);
+ let weights=Array(count).fill(1),paths=count;
+ const rows=[weights.map(()=> 'fight')],links=[];
+ const forks=shuffle(compact?[3,5,7,9,11]:[4,6,8,10,12,14]).slice(0,target-count);
+ const merges=shuffle([3,4,5,6,7,8,9,10,11,12,13,14].filter(n=>n<boss-1&&!forks.includes(n))).slice(0,target-3);
+ let events=0;
+ for(let floor=2;floor<=boss;floor++){
+   // Each new lane lists its parents in vertical order. Adjacent merges
+   // and forks cannot cross. Reserve a single-prefix lane for each fork.
+   const parents=weights.map((_,i)=>[i]);
+   if(floor>=boss-1)parents.splice(0,parents.length,weights.map((_,i)=>i));
+   else if(forks.includes(floor)&&paths<target){
+     const candidates=parents.filter(([i])=>weights[i]<=target-paths);
+     const [i]=shuffle(candidates)[0];
+     paths+=weights[i];
+     parents.splice(i,0,[i]);
+   }else if((merges.includes(floor)||forks.includes(floor)||weights.length>=5)&&weights.length>3){
+     const options=parents.slice(1).map((_,i)=>i).filter(i=>paths===target||weights.some((w,j)=>w===1&&j!==i&&j!==i+1));
+     const i=shuffle(options)[0];
+     parents.splice(i,2,[i,i+1]);
+   }
+   weights=parents.map(p=>p.reduce((sum,i)=>sum+weights[i],0));
+   links.push(parents);
+   const types=weights.map(()=> 'fight');
+   if(floor>=boss-1)types[0]=floor===boss-1?'rest':'boss';
+   else if(compact&&floor===7)types.fill('treasure');
+   else{
+     const lanes=shuffle(types.map((_,i)=>i));
+     if((compact?[4,6,8,10]:[5,8,10,12,14]).includes(floor)){
+       // Make elites a commitment several steps before the encounter.
+       const committed=lanes.filter(i=>parents[i].every(p=>parents.filter(q=>q.includes(p)).length===1));
+       const i=committed[0]??lanes[0];
+       lanes.splice(lanes.indexOf(i),1);types[i]='elite';
+     }
+     if((compact?[3,6,9]:[4,6,9,12]).includes(floor))types[lanes.pop()]='shop';
+     if((compact?[5,8,11]:[6,9,12,14]).includes(floor))types[lanes.pop()]='rest';
+     if(compact){
+       types[lanes.pop()]='event';
+       if(lanes.length>=3&&random(3)===0)types[lanes.pop()]='event';
+     }else if(events<incidents.length&&lanes.length>1&&random(3)!==0){types[lanes.pop()]='event';events++}
+   }
+   rows.push(types);
+ }
+ return {rows,links};
+}
+function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false){
+ const plan=sparse?campaignPlan(shuffle,compact):null;
  const map=[];
  const bags={};
  function drawEncounter(kind,used){
-   if(!bags[kind]?.length){
+   if(!bags[kind]?.length||plan&&bags[kind].every(id=>used.has(id))){
      const ids=enemyCatalog.flatMap((enemy,id)=>enemy.kind===kind&&(enemy.sector||1)===sector?[id]:[]);
      // Two fair draws preserve the RNG position of the original three-boss shuffle.
      if(kind==='boss'&&ids.length===4){
@@ -51,20 +109,30 @@ function generateCity(shuffle,legacyReplay,sector=1){
    used.add(id);
    return id;
  }
- let previous=[],events=shuffle(legacyReplay?incidents.slice(1):incidents);
- cityPlans.forEach((types,index)=>{
+ const pool=compact?[...incidents,...discoveries,...discoveries]:legacyReplay?incidents.slice(1):incidents;
+ let previous=[],events=shuffle(pool);
+ (plan?.rows||cityPlans).forEach((types,index)=>{
    const floor=index+1;
    const used=new Set();
-   const current=shuffle(types).map((type,lane)=>{
+   const current=(plan?types:shuffle(types)).map((type,lane)=>{
      const stage=floor===1?enemyCatalog.findIndex(e=>(e.sector||1)===sector&&e.kind==='fight'):['fight','elite','boss'].includes(type)?drawEncounter(type,used):null;
      const node={id:map.length,floor,lane,type,stage,next:[],
        y:types.length===1?50:types.length===2?30+lane*40:11+lane*39};
-     if(type==='event')node.incident=events.pop();
+     if(plan&&types.length>1)node.y=10+80*lane/(types.length-1)+(shuffle.random()-.5)*(types.length>=5?3:10);
+     if(type==='event'){
+       if(!events.length)events=shuffle(pool);
+       node.incident=events.pop();
+       if(compact){
+         // Roll from the shared map stream. Personal rewards never split a party.
+         node.riskRoll=Math.floor(shuffle.random()*100);
+         node.ambushStage=drawEncounter('fight',new Set());
+       }
+     }
      map.push(node);
      return node;
    });
    for(const p of previous){
-     p.next=current.filter(q=>Math.abs(q.y-p.y)<=40).map(q=>q.id);
+     p.next=current.filter(q=>plan?plan.links[index-1][q.lane].includes(p.lane):Math.abs(q.y-p.y)<=40).map(q=>q.id);
    }
    previous=current;
  });
@@ -80,13 +148,15 @@ class CityRoute{
    this.gold=55;this.boost=0;this.victories=0;this.elites=0;this.note='';
  }
  enterSector(sector,shuffle){
-   this.sector=sector;
-   this.map=generateCity(shuffle,false,sector);
+   this.sector=sector;delete this.ink;
+   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact);
    this.path=[];
  }
+ get floorCount(){return this.map.at(-1).floor}
+ get eventRisk(){return this.compact?Math.min(50,(this.eventVisits||0)*10)/(this.sharedDie||this.owns('die')?2:1):0}
  get node(){return this.map[this.path.at(-1)]}
  get floor(){return this.node?.floor||0}
- get options(){return this.node?this.node.next:[0]}
+ get options(){return this.node?this.node.next:this.map.filter(n=>n.floor===1).map(n=>n.id)}
  get elite(){return this.node?.type==='elite'}
  get first(){return this.floor===1&&!(this.sector>1)}
  owns(id){return this.relics.includes(id)}
@@ -96,14 +166,29 @@ class CityRoute{
    return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].boss&&!this.owns(id)))[0];
  }
  availableRelics(){
-   return this.randomOrder(Object.values(relicCatalog)
-     .filter(r=>!r.boss&&(!r.owner||r.owner===this.key)&&!this.owns(r.id)).map(r=>r.id));
+   const eligible=Object.values(relicCatalog).filter(r=>!r.boss&&!r.kuze&&(this.seriesRelics||r.seriesArt==null)&&(this.compact||r.atlas==null)&&(!r.owner||r.owner===this.key)&&!this.owns(r.id));
+   const ids=this.randomOrder(eligible.map(r=>r.id));
+   if(!this.compact)return ids;
+   // Weighted draws without replacement. Only the first two are offered.
+   for(let i=0;i<Math.min(2,ids.length);i++){
+     const roll=this.randomOrder.random();
+     const rarity=roll<.55?'common':roll<.85?'uncommon':'rare';
+     const j=ids.findIndex((id,k)=>k>=i&&relicCatalog[id].rarity===rarity);
+     if(j>=0)[ids[i],ids[j]]=[ids[j],ids[i]];
+   }
+   return ids;
  }
  acquire(id){
    const r=relicCatalog[id];
-   if(!r||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
+   if(!r||r.kuze||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
    this.relics.push(id);
+   if(r.hpGain){this.max+=r.hpGain;this.hp+=r.hpGain}
+   if(r.category&&this.phase==='shop'){
+     for(const item of this.stock)if(!item.sold)item.id=this.offerCard(item.id);
+   }
    if(id==='secondHeart'){this.max+=25;this.hp+=25}
+   if(id==='purse')this.gold+=100;
+   if(id==='apple'){this.max+=6;this.hp+=6}
    if(id==='kit'){this.max+=10;this.hp+=10}
    return true;
  }
@@ -120,7 +205,27 @@ class CityRoute{
    if(this.phase!=='map'||!this.options.includes(id))return false;
    this.path.push(id);this.note='';
    const {stage,type,incident}=this.node;
-   if(type==='rest')this.phase='rest';
+   if(type==='event'&&this.compact){
+     const fight=this.node.riskRoll<this.eventRisk;
+     this.eventVisits=(this.eventVisits||0)+1;
+     if(fight){
+       Object.assign(this.node,{stage:this.node.ambushStage,type:'fight',ambush:true});
+       this.start(this.node.stage);return true;
+     }
+   }
+   if(type==='treasure'){
+     const id=this.availableRelics()[0]||'kit';
+     // If the entire pool has been collected, the kit still grants its instant bonus.
+     if(!this.acquire(id)){this.max+=10;this.hp+=10}
+     this.node.treasure=id;
+     this.phase='event';
+     this.choices=[{label:'宝箱を開けた',desc:'「'+relicCatalog[id].name+'」を獲得'}];
+   }
+   else if(type==='rest'){
+     this.phase='rest';this.restUsed=null;
+     if(this.owns('feather'))this.gold+=35;
+     if(this.owns('kuze_repair'))this.hp=Math.min(this.max,this.hp+20);
+   }
    else if(type==='shop'){
      this.phase='shop';this.removed=false;
      this.shopAction='enter';
@@ -130,23 +235,34 @@ class CityRoute{
      this.stock=this.pickCards(tiers).map((id,i)=>({id,price:[35,35,65,65,115,80,140][i],sold:false}));
    }else if(type==='event'){
      this.phase='event';
-     this.choices=incident.slice(3).map(([label,desc,change])=>({
-       label,desc,...change,card:change.tier?this.pickCards([change.tier])[0]:null
-     }));
+     this.choices=incident.slice(3).map(([label,desc,change])=>{
+       if(change.findRelic){
+         const relic=this.availableRelics()[0];
+         if(!relic)return {label:'換金する',desc:'100 G 獲得',gold:100};
+         return {label,desc:'「'+relicCatalog[relic].name+'」を獲得',relic};
+       }
+       return {label,desc,...change,card:change.tier?this.pickCards([change.tier])[0]:null};
+     });
    }else this.start(stage);
    return true;
  }
  finishRoom(note){
    this.note=note;this.phase='map';
  }
+ completeRest(action,note){
+   if(this.supply==='repair'&&!this.restUsed&&
+      (action!=='train'||this.hp<this.max||this.deck.some((_,i)=>this.canUpgrade(i)))){
+     this.restUsed=action;this.note=note;
+   }else this.finishRoom(note);
+ }
  rest(action){
-   if(this.phase!=='rest')return;
+   if(this.phase!=='rest'||this.restUsed===action)return false;
    if(action==='sleep'){
      const n=Math.min(this.max-this.hp,Math.ceil(this.max*.35)+(this.owns('rx')?5:0));
      if(!n)return;
-     this.hp+=n;this.finishRoom('休息で HP ＋'+n);
+     this.hp+=n;this.completeRest('sleep','休息で HP ＋'+n);
    }else if(action==='train'){
-     this.hp+=5;this.max+=5;this.finishRoom('最大HP・現在HP ＋5');
+     this.hp+=5;this.max+=5;this.completeRest('train','最大HP・現在HP ＋5');
    }
  }
  allowed(change){
@@ -162,6 +278,7 @@ class CityRoute{
    this.gold+=choice.gold||0;
    this.boost+=choice.boost||0;
    if(choice.card)this.deck.push(choice.card);
+   if(choice.relic)this.acquire(choice.relic);
    this.finishRoom(choice.label+'　'+(choice.hp>0?'HP ＋'+(this.hp-before):choice.desc));
  }
  buy(i){
@@ -174,7 +291,7 @@ class CityRoute{
  }
  remove(i){
    if(this.phase!=='shop'||this.removed||this.gold<60||!this.deck[i]||this.deck.length<=5)return;
-   this.gold-=60;this.removed=true;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
+   this.gold-=60;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
    this.shopAction='remove';
  }
  leave(){

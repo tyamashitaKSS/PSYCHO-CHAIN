@@ -27,7 +27,7 @@ const glossary={
  捨て札:'使用済みのカード（廃棄・パワーを除く）とターン終了時に保留しなかった手札が移ります。山札を補充するときに再び使えます。',
  廃棄:'この戦闘中、山札の補充に含まれません。デッキに入っていたカードは次の戦闘で戻ります。',
  パワー:'使うとカードが消滅し、戦闘終了まで効果が続きます。発動中の効果はHP下のアイコンで確認できます。次の戦闘ではデッキに戻ります。',
- 異常物品:'持っているだけで効果を発揮します。強敵の撃破かショップで入手し、今回のラン中は有効です。',
+ 異常物品:'持っているだけで効果を発揮します。宝箱やイベント、強敵の撃破、ショップなどで入手し、今回のラン中は有効です。',
  物体:'投擲に使うカード。即席防壁で選ぶと、物体の攻撃力が基本ブロックに加算されます。',
  攻撃力:'攻撃の基準となる威力です。物体の場合、投擲の強化を含む攻撃力が即席防壁のブロックにも反映されます。',
  投擲:'物体のコストを支払い、敵にダメージを与えます。使った物体は廃棄されます。',
@@ -38,7 +38,8 @@ const glossary={
  自傷:'自分のHPを直接消費します。ブロックは減らず、失ったHPは血液になります。',
  獣化:'HPが半分以下になるか、獣化するカードを使うと一部のカードが強化されます。回復しても戦闘終了まで続き、次の戦闘では開始時のHPで再判定します。',
  闘争本能:'このカード自体の自傷は、そのカードの成長に含みません。発動後に自傷でHPを失うたびに1回数えます。進捗はターンをまたぎ、複数枚は個別に成長します。',
- 筋力:'戦闘中、紅牙の攻撃の各ヒットに数値分のダメージを加えます。',
+ 敏捷:'カードで得るブロックが数値分増えます。',
+ 筋力:'戦闘中、攻撃の各ヒットに数値分のダメージを加えます。',
  傷:'敵のHPが傷の値以下になると即座に撃破します。傷はターン経過や傷を参照する攻撃では減りません。HPゲージ左の金色が傷の範囲です。',
  咆哮:'戦闘中、自傷するたびに表示値だけ筋力が上がります。',
  保留:'ターン終了時に捨てず手札に残します。氷弾は通常の手札上限とは別に最大5枚。ターン開始時に1段階成長し、敵へのドラッグで無料発射できます。合成氷塊は成長しません。',
@@ -61,7 +62,8 @@ const glossary={
  剣舞:'このターン、刀と居合が命中するたびに表示値分のブロックを得ます。',
  抜刀反撃:'次の1ヒットを受けた後、'+combatRules.iaiBase+'ダメージ。陰'+combatRules.iaiNeed+'以上で'+combatRules.iaiBoost+'ダメージ。ブロックを超えた分はHPが減ります。',
  弱体:'敵には現在と新規のブロックを25％減少。味方には新しく得るブロックだけを25％減少。端数切り捨てで、数字は残りターン数です。',
- 脱力:'敵の攻撃力を各ヒットごとに25％減らします。数字は残りターン数。ブロックや強化でも1ターン経過します。',
+ 状態異常:'戦闘中だけ存在する妨害カード。捨て札や廃棄の対象にできます。',
+ 脱力:'攻撃力を各ヒットごとに25％減らします。数字は残りターン数。ブロックや強化でも1ターン経過します。',
  看破:'対象の予告の死線を復元し、山札から引きます。',
  魔眼:'予告に合う攻撃で深紅の死線を1本切断。連撃を1発でも完全防御すると自由死線＋1。敵ごとに3本切断で死点穿ちを保留。',
  死線:'刀・居合・体術の指定に合わせて切断。強化の予告は任意の攻撃で切断可能。予告の死線は毎ターン更新。',
@@ -84,6 +86,15 @@ iceIds.forEach((id,i)=>{
 
 // Match longer terms first so 自傷 and 二刀流 stay intact. Skip markup in UI fragments.
 const keywords=new RegExp('<[^>]+>|'+Object.keys(glossary).sort((a,b)=>b.length-a.length).join('|'),'g');
+function activeTerm(term){
+ const key=game?.awake;
+ if(key==='chain2'&&term==='連射')return '鎖槍を発射するたびに＋1、最大8本。次ターンも本数を維持し、毎ターン最初の鎖槍のコストが1減ります。';
+ if(key==='chain1'&&term==='拘束')return '付与量＋2、付与時に3ブロック。敵の行動前に拘束値とその半分（切り捨て）の合計を与え、拘束が1減ります。';
+ if(key==='kanade2'&&term==='共鳴')return '演者を交代すると1増加。共鳴4と2エネルギーで合体技を発動。各戦闘の初回は攻撃型と防御型を同時に使います。';
+ if(key==='kanade1'&&term==='音紋')return '付与量＋2。起爆で音紋数×4.5（切り捨て）のダメージを与え、他の敵にもその半分を与えます。';
+ if(key==='ice1'&&['凍結','砕氷'].includes(term))return '凍結1段階ごとに威力＋'+combatRules.frostPercent*1.5+'％。上限で攻撃すると砕氷し、凍結が'+Math.floor(combatRules.frostLimit/2)+'残ります。毎ターン2回までエネルギー＋1。';
+ return glossary[term];
+}
 function terms(text){
  return text.replace(keywords,word=>word.startsWith('<')?word:'<u data-term="'+word+'">'+word+'</u>');
 }
@@ -105,20 +116,23 @@ function setupTooltips(){
    if(!node)return;
    const foe=encounters[node.dataset.foe];
    const item=relics[node.dataset.relic];
-   if(node.closest('.frailBadge')){
+   if(node.classList.contains('ailIntent')){
+     heading.textContent=node.textContent;
+     body.textContent=node.dataset.hint;
+   }else if(node.closest('.frailBadge')){
      heading.textContent='弱体 ／ 残り '+node.closest('.frailBadge').textContent.match(/\d+/)[0]+'ターン';
      body.textContent='新たに獲得するブロックが25％減少します（端数切り捨て）。既存のブロックと持ち越し分は維持します。';
    }else if(node.dataset.power||node.hasAttribute("data-eye-cuts")){
      heading.textContent=node.dataset.title;
      body.textContent=node.dataset.hint;
    }else if(item){
-     heading.textContent=item.name;
+     heading.textContent=rarityName(item.id)+'　'+item.name;
      body.textContent=item.desc+node.dataset.hint;
    }else{
      heading.textContent=foe?foe.trait:node.dataset.term;
      const blood=node.closest('.bloodSeal');
      if(blood)heading.textContent+='　'+blood.dataset.value+' / 20';
-     body.textContent=foe?foe.rule+' '+foe.tip:glossary[node.dataset.term];
+     body.textContent=foe?foe.rule+' '+foe.tip:activeTerm(node.dataset.term);
    }
    current=node;
    node.setAttribute('aria-describedby',tip.id);

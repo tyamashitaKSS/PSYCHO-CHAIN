@@ -32,7 +32,8 @@ window.addEventListener('DOMContentLoaded',()=>{
    const {room,members,code}=state,p=Run.restore(room.players[j]);
    modal((j+1)+'P　'+members[j].name+' ／ '+p.hero.name,
     '<article>招待コード　'+code+'　照準 '+(p.enemies?.[p.target]?.name||'—')+
-    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0)+(p.duet?'　共鳴 '+p.duet.res+'/5　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
+    (p.alcor?'　'+(p.alcor.fire?'炎':alcorKit.critical(p)?'臨界':'極光剣')+'　侵蝕率 '+p.alcor.invasion+'%':'')+
+    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0)+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
     '<p>パワー　'+(powerIcons(p)||'なし')+'</p><p>手札　'+[...p.hand||[],...p.reserve||[]].map(id=>cards[id].name).join(' ／ ')+'</p>'+
     '<nav>'+['よろしく！','攻撃します','待って！','防御します','ありがとう！','準備OK'].map((x,k)=>button('say-'+k,x)).join('')+'</nav>'+
     (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+cards[id].name)).join(''):'')+
@@ -57,9 +58,9 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       (p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+       (p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P'+bloodBuffs(p)+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
+       '<span class="seatLabel">'+(j+1)+'P'+bloodBuffs(p)+(p.down?' <b data-term="脱力">脱力 '+p.down+'T</b>':'')+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
        '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>'+
        (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
      field.append(unit);
@@ -90,7 +91,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
    if(state.room.votes[j]!=null)return '投票済み';
    const choice=state.room.choices?.[j];
-   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
+   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
  }
  function announce(entry){
    const actor=el(seat(entry.i));
@@ -188,7 +189,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  },400);
  function paint(){
    if(!state)return;
-   if(busy||document.body.classList.contains('aiming')){
+   if(routeInk.active||busy||document.body.classList.contains('aiming')){
      if(!painting){painting=true;setTimeout(()=>{painting=false;paint()},50)}
      return;
    }
@@ -387,6 +388,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!player.hp||player.phase!=='battle'||player.floor!==game.floor||player.turn!==game.turn)return null;
    return {player,allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
  }
- window.online={previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
+ window.online={get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
  if(el('.title'))title();
 });

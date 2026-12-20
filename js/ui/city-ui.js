@@ -26,6 +26,7 @@ const sectorArt=(()=>{
 })();
 
 const cityIcons={
+ chest:'M2 11V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V11h8m4 0h8M6 4v16M18 4v16M10 9h4v5h-4z',
  relic:'M3 8l5-5h8l5 5-9 13L3 8zm0 0h18M8 8l4 13 4-13-4-5-4 5',
  elite:'M3 4l5 2 4-3 4 3 5-2-1 10-4 4v3H8v-3l-4-4zM7 10l3 2m7-2-3 2M10 18v2m4-2v2',
  rest:'M3 20h18M6 17h10V7H4v6q0 4 2 4M16 8h2a3 3 0 0 1 0 6h-2M8 2v2m5-2v2',
@@ -39,18 +40,20 @@ const cityIcons={
 function cityHeader(g){
  return `<header><strong style="color:${g.hero.color}">${g.hero.name}</strong>
  <b class="life">♥　${g.hp} / ${g.max}</b><b class="gold">${icon('coin')}${g.gold} G</b>
- <span class="line"></span><b>${g.sector?'第'+g.sector+'面　':''}地点　${g.floor} / ${cityPlans.length}</b>
+ <span class="line"></span><b>${g.sector?'第'+g.sector+'面　':''}地点　${g.floor} / ${g.floorCount}</b>
  ${g.phase==='map'?'':btn('peek',icon('map')+'マップ')}
- ${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
+ ${journey.badges(g)}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
 }
 function nodeName(node){
  if(node.type==='shop'&&game?.sector>1)return game.sector===2?'水中の闇市':'無人販売端末';
  if(node.type==='rest'&&game?.sector>1)return game.sector===2?'減圧室':'修復カプセル';
  if(node.stage!==null)return encounters[node.stage].name;
- return {rest:'屋上の隠れ家',shop:'冷泉の個室',event:'未知の遭遇'}[node.type];
+ return {rest:'屋上の隠れ家',shop:'冷泉の個室',treasure:'封印された宝箱',event:'未知の遭遇'}[node.type];
 }
 function routeChart(g,preview=false){
- const x=n=>3.5+93*(n.floor-1)/(cityPlans.length-1);
+ // Both chart views use the same endpoints so map ink stays aligned.
+ const first=g.map[0].floor,last=g.map.at(-1).floor;
+ const x=n=>2.45+(96.05-2.45)*(n.floor-first)/(last-first);
  const can=new Set(g.options),visited=new Set(g.path);
  const future=new Set(g.options);
  const lines=[],nodes=[];
@@ -63,14 +66,18 @@ function routeChart(g,preview=false){
      const target=here?' data-to="'+id+'" pathLength="1"':'';
      if(g.sector===3){
        const a=x(n),b=x(next),mid=(a+b)/2;
-       lines.push('<path class="'+cls+'"'+target+' vector-effect="non-scaling-stroke" d="M'+a+' '+n.y+' H'+mid+' V'+next.y+' H'+b+'"/>');
+       const bend=g.newRoutes?' H'+(a+1)+' L'+(b-1)+' '+next.y:' H'+mid+' V'+next.y;
+       lines.push('<path class="'+cls+'"'+target+' vector-effect="non-scaling-stroke" d="M'+a+' '+n.y+bend+' H'+b+'"/>');
      }else lines.push('<line class="'+cls+'"'+target+' x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
    }
    const [label,symbol,color]=routeTypes[n.type];
    const cls='stop '+n.type+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
    const desc=n.floor+'　'+label+'　'+nodeName(n)+(n.stage!==null?'　／　'+encounters[n.stage].rule:'');
-   nodes.push(btn(!preview&&active?'visit:'+n.id:'',icon(done&&!here?'check':symbol)+
-     (here?'<small>現在地</small>':active?'<small>'+label+'</small>':''),cls,
+   const mark=n.type==='boss'
+     ?'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(n.stage)+'"></span></span>'+icon('boss')
+     :icon(done&&!here?'check':symbol);
+   nodes.push(btn(!preview&&active?'visit:'+n.id:'',mark+
+     (here?'<small>現在地</small>':active?'<small>'+(g.floor?label:'ルート '+(n.lane+1))+'</small>':''),cls,
      'style="--tone:'+color+';left:'+x(n)+'%;top:'+n.y+'%" title="'+desc+'" aria-label="'+desc+'" '+(preview||!active?'disabled':'')));
  }
  return '<div class="chart"><svg class="edges" aria-hidden="true" '+(g.sector===3?'viewBox="0 0 100 100" preserveAspectRatio="none"':'')+'>'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
@@ -100,18 +107,20 @@ function legend(){
 }
 function sectorName(g){return ['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
 function cityMap(g){
- const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase==='alice'||p.phase==='aliceCards'||p.phase==='reward');
+ const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase!=='map');
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
-   const bonus=g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
+   if(!g.floor&&g.options.length>1)return btn('visit:'+id,icon(symbol)+'ルート '+(n.lane+1),'destination startRoute','style="--tone:'+color+'"');
+   const bonus=n.type==='event'&&g.compact?'　戦闘確率 '+g.eventRisk+'％':g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
    return btn('visit:'+id,icon(symbol)+'<span><b>'+label+'　'+nodeName(n)+'</b><small>'+desc+bonus+'</small></span>'+icon('arrow'),'destination','style="--tone:'+color+'"');
  }).join('');
  main.innerHTML=`<section class="city">${cityHeader(g)}
  <div class="map-title"><h2>${sectorName(g)}</h2>${btn('foe:'+g.map.at(-1).stage,icon('boss')+(g.sector<3?'エリアボス　':'最終ボス　')+encounters[g.map.at(-1).stage].name,'bossIntel')}${legend()}</div>
  ${routeChart(g)}
- <div class="directions"><div><b>${waiting?(g.sector>1?'仲間が報酬を選択中':'仲間が贈り物を選択中'):g.floor?'次の行き先を選択':(g.sector>1?sectorName(g):'封鎖交差点')+'から出発'}</b>
- <span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
+ <div class="directions"><div><b>${waiting?(g.sector>1?'仲間の準備を待っています':'仲間が贈り物を選択中'):g.floor?'次の行き先を選択':'出発地点を選択'}</b>
+ ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回　次のイベント戦闘率 '+g.eventRisk+'％</span>':''}<span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
+ routeInk.mount(main,g);
  if(g.sector>1&&!g.floor&&main.dataset.arrived!==String(g.sector)){
    main.dataset.arrived=g.sector;
    const banner=document.createElement('div');
@@ -137,15 +146,24 @@ function cityRoom(g){
  if(g.phase==='rest'){
   const n=Math.min(g.max-g.hp,Math.ceil(g.max*.35)+(g.owns('rx')?5:0));
   const count=g.deck.filter((_,i)=>g.canUpgrade(i)).length;
-  return scene(g,0,nodeName(g.node),(['','','隔壁が閉じ、水圧がゆっくりと下がっていく。','白い光が傷ついた身体を包む。'][g.sector]||'街の喧騒が遠のく。')+'次の戦いに備え、行動を1つ選ぼう。',
-   roomChoice('rest:sleep','身体を休める',n?'HP ＋'+n+'（最大HPの35%'+(g.owns('rx')?'＋5':'')+'）':'HP は満タン',!n)+
-   roomChoice('rest:train','肉体を鍛える','最大HP・現在HP ＋5')+
+  return scene(g,0,nodeName(g.node),(['','','隔壁が閉じ、水圧がゆっくりと下がっていく。','白い光が傷ついた身体を包む。'][g.sector]||'街の喧騒が遠のく。')+(g.restUsed?g.note+'。もう1つ選ぼう。':g.supply==='repair'?'異なる行動を2つ選べる。':'次の戦いに備え、行動を1つ選ぼう。'),
+   roomChoice('rest:sleep','身体を休める',n?'HP ＋'+n+'（最大HPの35%'+(g.owns('rx')?'＋5':'')+'）':'HP は満タン',!n||g.restUsed==='sleep')+
+   roomChoice('rest:train','肉体を鍛える','最大HP・現在HP ＋5',g.restUsed==='train')+
    roomChoice('upgradeList','カードを強化する',count?'デッキから1枚を選択　／　強化可能 '+count+' 枚':'すべて強化済み',!count));
+ }
+ if(g.node.type==='treasure'){
+   const id=g.node.treasure;
+   main.innerHTML=`<section class="treasureRoom ${relics[id].rarity}">${cityHeader(g)}
+     <div class="chestReward"><small>第${g.sector}面　／　地点 7</small>
+     <div class="chestSeal">${icon('chest')}</div><h2>異常物品を獲得</h2>
+     <div class="relicRow">${relicInfo(id,'入手済み')}</div>
+     ${btn('respond:0','先へ進む　›','primary')}</div></section>`;
+   return;
  }
  const [title,story,frame]=g.node.incident;
  scene(g,frame,title,story,g.choices.map((c,i)=>{
    const item=cards[c.card];
-   const info=item?c.desc+'「'+item.name+'」<br>コスト '+item.cost+'　'+item.desc+(item.exile?'（廃棄）':''):c.desc;
+   const info=c.relic?rarityName(c.relic)+'　'+c.desc+'<br>'+relics[c.relic].desc:item?c.desc+'「'+item.name+'」<br>コスト '+item.cost+'　'+item.desc+(item.exile?'（廃棄）':''):c.desc;
    return roomChoice('respond:'+i,c.label,info,!g.allowed(c));
  }).join(''));
 }
@@ -211,6 +229,7 @@ function upgradeList(g){
    '<div class="list catalog">'+options+'</div>');
 }
 function cardComparison(before,after,left,right){
+ if(cards[before].pair)return alcorCompare(right==='現在（強化済み）'?after:before);
  return '<div class="compare"><div>'+left+tile(before)+'</div>'+icon('arrow')+
    '<div>'+right+tile(after)+'</div></div>';
 }
@@ -236,7 +255,7 @@ function upgradePreview(g,i){
  const change=c.cost!==next.cost?'消費エネルギー　'+c.cost+' → '+next.cost:'効果強化　／　'+next.desc;
  modal('カード強化　／　'+c.name,
    cardComparison(c.id,next.id,'強化前','強化後')+
-   '<p class="change">'+terms(change)+'</p><p class="upgrade-note">この1枚だけを強化し、休憩所を出ます。再強化はできません。</p>'+
+   '<p class="change">'+terms(change)+'</p><p class="upgrade-note">この1枚だけを強化します。再強化はできません。</p>'+
    '<nav class="upgrade-actions">'+btn('upgradeList','選び直す')+btn('upgrade:'+i,'強化を確定','primary')+'</nav>');
 }
 function showEventCard(g,previousSize){
@@ -271,15 +290,15 @@ function cityCommand(g,cmd,arg){
    return showEventCard(g,previousSize);
  }
  case 'leave':g.leave();break;
- case 'peek':modal('攻略マップ　／　地点 '+g.floor,legend()+routeChart(g,true));return;
+ case 'peek':modal('攻略マップ　／　地点 '+g.floor,legend()+routeChart(g,true));routeInk.mount(dialog,g);return;
  case 'buy':{
    const item=g.stock[+arg];
    if(!item||item.sold||item.price>g.gold)return;
-   modal('カード購入', '<div class="purchase">'+tile(item.id)+btn('pay:'+arg,item.price+' G で購入','primary')+btn('close','キャンセル')+'</div>');return;
+   modal('カード購入', '<div class="purchase">'+(cards[item.id].pair?alcorCompare(item.id):tile(item.id))+btn('pay:'+arg,item.price+' G で購入','primary')+btn('close','キャンセル')+'</div>');return;
  }
  case 'pay':dialog.close();g.buy(+arg);break;
- case 'purge':modal('削除するカードを選択　／　60 G','<div class="list catalog">'+g.deck.map((id,i)=>tile(id,'confirmRemove:'+i)).join('')+'</div>');return;
- case 'confirmRemove':modal('このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+btn('remove:'+arg,'60 G で削除','primary')+btn('close','キャンセル')+'</div>');return;
+ case 'purge':modal('削除するカードを選択　／　60 G'+(g.priority!=null?'（指定カードを削除すると初手指定も解除）':''),'<div class="list catalog">'+g.deck.map((id,i)=>tile(id,'confirmRemove:'+i)).join('')+'</div>');return;
+ case 'confirmRemove':modal(g.priority===+arg?'初手指定を解除して削除しますか？':'このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+btn('remove:'+arg,'60 G で削除','primary')+btn('close','キャンセル')+'</div>');return;
  case 'remove':dialog.close();g.remove(+arg);break;
  default:return;
  }

@@ -1,11 +1,11 @@
 'use strict';
 function selectionPortrait(key){
- const focus={chain:70,blood:75,ice:65,eye:90}[key];
+ const focus={alcor:50,chain:70,blood:75,ice:65,eye:90}[key];
  if(focus===undefined)return portrait(key);
  return `background:url(assets/images/select-${key}.png) ${focus}% center / cover no-repeat`;
 }
 function heroBetaLabel(key){
- return key==='kanade'?'（ベータ版）':'';
+ return ['kanade','alcor'].includes(key)?'（ベータ版）':'';
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
@@ -29,7 +29,7 @@ const duetUI=(()=>{
    const d=g.duet,unit=duetKit.followPower(g);
    const follow=d.follow.map((count,i)=>
      '<b>'+duetKit.roles[i]+' '+count+' → '+duetKit.roles[1-i]+'＋'+count*unit+'</b>').join('');
-   return `<div class="musicMeter"><b>共鳴 ${d.res}/5</b>${Array.from({length:5},(_,i)=>'<i class="'+(i<d.res?'lit':'')+'"></i>').join('')}
+   return `<div class="musicMeter"><b>共鳴 ${d.res}/${g.resonanceLimit}</b>${Array.from({length:g.resonanceLimit},(_,i)=>'<i class="'+(i<d.res?'lit':'')+'"></i>').join('')}
    <span>直前 ${duetKit.roles[d.last]||'―'}　呼応${d.used.response?'済':'可'}${d.pending?
      '　<b class="relayPending" data-term="掛け合い" title="'+cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]+'">♫ 掛け合い待機</b>':''}</span>
    <span class="followMeter" data-term="追奏">追奏${follow}</span></div>`;
@@ -93,7 +93,7 @@ const duetUI=(()=>{
      commitCard(i,c.id,held,actor==null&&slot==null?undefined:{actor,slot});
    }
    function face(a){
-     const variant=held?duetKit.finaleCard(a):duetKit.perform(c,a);
+     const variant=held?game.finaleCard(a):duetKit.perform(c,a);
      variant.cost=game.cost(i,held);
      return tile(c.id,'','performCard',variant);
    }

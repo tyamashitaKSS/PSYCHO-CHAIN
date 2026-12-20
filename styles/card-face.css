@@ -1,6 +1,11 @@
 .framed.attack{--metal:#faa074;--dark:#512322;--window:polygon(11% 2%,89% 2%,99% 38%,89% 75%,11% 75%,1% 38%)}
 .framed.skill{--metal:#79cbff;--dark:#133962;--window:inset(2% 2.6% 25% round 13%)}
 .framed.power{--metal:#dea2ff;--dark:#462074;--window:circle(35.1% at 50% 38.7%)}
+.card.framed.ailCard,.miniFrame.ailCard{--metal:#ef91b9;--dark:#3b1634;--stone:#cc507a}
+.ailLock{position:absolute;top:29%;left:0;width:100%;text-align:center;background:#250927ee;color:#ffd8fa;border-block:1px solid #ec90fb;z-index:4;font-weight:bold}
+.intent .ailIntent{display:inline-flex;align-items:center;gap:.25em;border-left:1px solid #ff859b;padding-left:.5em;color:#ffdce7;white-space:nowrap;font-size:.95cqw}
+.ailIntent i{width:1.55cqw;height:1.55cqw;border-radius:30%;border:1px solid #fd9fad}
+.tags .ailDanger{color:#ffdce1;background:#67152a}
 .framed.basic{--stone:#9296a1}
 .framed.common{--stone:#efffff}
 .framed.uncommon{--stone:#368fff;--trim:#84c4ff}

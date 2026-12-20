@@ -13,6 +13,10 @@ const combat=(()=>{
  const wait=ms=>new Promise(done=>setTimeout(done,ms/effectSpeed()));
  function pose(sprite,key,n,guard=false){
    if(key==='blood'&&sprite.classList.contains('beast'))key='blood-beast';
+   if(key==='alcor'){
+     sprite.dataset.alPose=guard?'guard':['idle','strike','hurt'][n];
+     return;
+   }
    if(!sheets[key]?.naturalWidth||sprite.dataset.slam)return;
    if(key==='eye'){
      sprite.dataset.frame=guard?3:n;
@@ -37,6 +41,8 @@ const combat=(()=>{
      if(active.get(sprite)!==a)return;
      delete sprite.dataset.frame;
      delete sprite.dataset.duetPose;
+     delete sprite.dataset.alPose;
+     delete sprite.dataset.swing;
    };
    return a;
  }
@@ -102,11 +108,49 @@ const combat=(()=>{
    if(!howl&&actor.beast)unit?.querySelector('.sprite')?.classList.add('beast');
    return Math.max(howl,attackPose(unit,actor,events));
  }
+ // Leave the fire trail in world space as the attacker steps back.
+ function flameTrail(sprite){
+   const stage=sprite.closest('.battle');
+   if(!stage)return;
+   const box=stage.getBoundingClientRect(),r=sprite.getBoundingClientRect();
+   const trail=document.createElement('div');
+   trail.className='alFlameTrail';
+   // Anchor to the end of the lunge even if a frame arrives late.
+   const current=parseFloat(getComputedStyle(sprite).translate)||0;
+   const reach=sprite.offsetWidth*(46-current)/100;
+   trail.style.left=(r.left+reach-box.left+r.width*.59)/box.width*100+'%';
+   trail.style.top=(r.top-box.top-r.height*.015)/box.height*100+'%';
+   trail.style.width=r.width*1.39/box.width*100+'%';
+   stage.append(trail);
+   const speed=effectSpeed();
+   const flare=trail.animate([
+     {transform:'scale(.45,.55)',opacity:0},
+     {transform:'scale(1)',opacity:1,offset:.16},
+     {transform:'scale(1.04)',opacity:.95,offset:.38},
+     {transform:'translate(14%,-9%) scale(1.12,.8)',opacity:0}
+   ],{duration:410/speed,fill:'forwards'});
+   flare.onfinish=()=>trail.remove();
+   for(let i=0;i<18;i++){
+     const spark=document.createElement('i'),t=Math.random();
+     spark.style.left=(12+t*78)+'%';
+     spark.style.top=(18+t*72)+'%';
+     trail.append(spark);
+     spark.animate([{transform:'rotate(24deg)',opacity:1},
+       {transform:'translate('+(200+Math.random()*800)+'%,-'+(250+Math.random()*2300)+'%) rotate(-22deg)',opacity:0}],
+       {duration:310/speed,delay:Math.random()*90/speed,fill:'both'});
+   }
+ }
  function attackPose(unit,actor,events){
    const {key}=actor;
    if(!motion||!unit||!events.some(([i,,kind])=>i>=0&&kind==='hit'))return 0;
    if(events.some(([,id,type])=>type==='throw'&&['auto','cargo','train'].includes(id)))return 400;
    const sprite=unit.querySelector('.sprite');
+   if(key==='alcor'){
+     // Solo has already rendered the new stance, while party replay still has the old one.
+     const shift=events.find(([,id,t])=>t==='alcor'&&['再起動','オーバーヒート'].includes(id));
+     sprite.dataset.swing=events.some(([,id,t])=>t==='alcor'&&id==='極光剣')?'fire':
+       shift?(shift[1]==='再起動'?'fire':'sword'):sprite.dataset.stance;
+   }
    const special=events.find(ev=>ev[2]==='eclipse');
    const pierce=events.find(ev=>ev[2]==='deathPoint');
    if(pierce){
@@ -127,7 +171,7 @@ const combat=(()=>{
      return 1500;
    }
    pose(sprite,key,0);
-   const distance=key==='blood'||key==='eye'?'30%':'13%';
+   const distance=key==='alcor'?(sprite.dataset.swing==='fire'?'46%':'65%'):key==='blood'||key==='eye'?'30%':'13%';
    const anim=move(sprite,[{translate:'0'},{translate:'-5%',offset:.25},
      {translate:distance,offset:.46},{translate:distance,offset:.57},{translate:'0'}],400);
    setTimeout(()=>{
@@ -136,6 +180,7 @@ const combat=(()=>{
        const strike=events.find(([,id,type])=>type==='sfx'&&(id==='kanadeHit'||id==='shionHit'));
        if(strike)sprite.dataset.duetPose=strike[1];
      }else pose(sprite,key,1);
+     if(key==='alcor'&&sprite.dataset.swing==='fire')flameTrail(sprite);
    },105/effectSpeed());
    return 400;
  }

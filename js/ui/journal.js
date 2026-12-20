@@ -19,13 +19,13 @@ const journal=(()=>{
  const current=()=>read(slot,null);
  const history=()=>read(archive,[]);
  function init(g){
-   g.record={rules:6,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
+   g.record={rules:10,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
  }
  function save(g){
    if(!g.record||g.lab||stopped)return;
    const r=g.record,now=Date.now();
    r.ms+=Math.max(0,Math.min(120000,now-last));last=now;
-   Object.assign(r,{phase:g.phase,floor:((g.sector||1)-1)*16+g.floor,deck:g.deck.slice(),relics:g.relics.slice(),damage:g.stats.damage});
+   Object.assign(r,{phase:g.phase,floor:((g.sector||1)-1)*g.floorCount+g.floor,deck:g.deck.slice(),relics:g.relics.slice(),damage:g.stats.damage});
    if((current()?.revision??null)!==revision){stopped=true;warn('別タブの進行を検出。保存を停止しました。再読み込みしてください');return}
    const done=['won','lost'].includes(g.phase);
    if(g.phase==='won')write('level',Math.max(read('level',0),Math.min(3,g.difficulty+1)));
@@ -54,7 +54,7 @@ const journal=(()=>{
      return result;
    }
  }
- const operations=['meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
+ const operations=['itomeChoice','amaneChoice','supplyChoice','awaken','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
  for(const op of operations){
    Solo.prototype[op]=function(...args){
      const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:null;
@@ -62,15 +62,25 @@ const journal=(()=>{
      const result=Run.prototype[op].apply(this,args);
      if(!r||result===false)return result;
      const battle=phase==='battle'&&op!=='aim'&&op!=='selectPerformer'&&op!=='selectFinale';
-     const action={op,args,turn:op==='visit'?this.turn:turn,floor:((sector||1)-1)*16+(sector===this.sector?this.floor:priorFloor),card,target,details:battle?this.breakdown:[],hp:this.hp};
+     const action={op,args,turn:op==='visit'?this.turn:turn,floor:((sector||1)-1)*this.floorCount+(sector===this.sector?this.floor:priorFloor),card,target,details:battle?this.breakdown:[],hp:this.hp};
      if(r.rules===4)r.sharedFrom??=r.actions.length;
      r.actions.push(action);
      if(card)r.uses.push(base(card));
+     if(op==='amaneChoice'&&i==='polish')r.upgrades.push(...args[1].map(slot=>base(before[slot])));
+     if(op==='amaneChoice'&&i==='light')this.lightOffers.forEach((row,j)=>r.offers.push({ids:row.map(base),choice:base(args[1][j])}));
      if(op==='upgrade')r.upgrades.push(base(before[i]));
+     if(op==='choose'&&sector===1&&this.sector===2&&r.rules===9)r.rules=10;
+     if(op==='choose'&&this.phase==='kuze')r.seenRelics.push(...this.supplies.map(k=>'kuze_'+k));
      if(op==='meetAlice'&&this.giftRelic)r.seenRelics.push(this.giftRelic);
      if(op==='takeGift'&&i==='upgrade')r.upgrades.push(...before.filter((id,j)=>id!==this.deck[j]));
-     if(op==='choose')r.offers.push({ids:this.offers.slice(),choice:i||null});
-     if(this.deck.length>before.length)r.found.push(base(this.deck.at(-1)));
+     if(op==='choose')r.offers.push({ids:this.offers.map(base),choice:i?base(i):null});
+     if(this.deck.length>before.length){
+       const added=this.deck.at(-1);
+       r.found.push(base(added));
+       if(['choose','respond','buy'].includes(op)&&cards[added].base)r.upgrades.push(base(added));
+     }
+     if(op==='visit'&&this.node?.treasure)r.seenRelics.push(this.node.treasure);
+     if(op==='visit'&&this.phase==='event')r.seenRelics.push(...this.choices.map(c=>c.relic).filter(Boolean));
      if(op==='visit'&&this.phase==='shop')r.seenRelics.push(...this.relicStock);
      if(op==='visit'&&this.phase==='battle')r.fights.push({stage:this.stage,floor:action.floor});
      if(this.phase==='battle'||battle){
@@ -119,7 +129,7 @@ const journal=(()=>{
    return rows;
  }
  function line(a){
-   const verbs={selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   const verbs={itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
    return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(cards[a.card]?.name||verbs[a.op]||a.op)+(cards[a.card]?.owner==='kanade'?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
      (a.details||[]).map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
  }
@@ -151,8 +161,8 @@ const journal=(()=>{
  }
  function replay(index){
    const r=history()[index];if(!r)return;
-   if(r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
-   const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules===6)g.campaign();g.difficulty=r.difficulty||0;
+   if(r.rules!==10&&r.rules!==9&&r.rules!==8&&r.rules!==7&&r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
+   const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules>=6)g.campaign(r.rules>=7,r.rules>=8,r.rules>=9);g.difficulty=r.difficulty||0;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
    for(const a of r.actions){
      if(!operations.includes(a.op))return;
      if(r.rules===4&&g.legacyReplay&&r.sharedFrom===frames.length)delete g.legacyReplay;
@@ -195,5 +205,5 @@ const journal=(()=>{
    a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:format==='csv'?'text/csv':'application/json'}));
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  }
- return {slot,archive,read,write,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
+ return {slot,archive,save,read,write,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
 })();

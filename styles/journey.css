@@ -1,0 +1,133 @@
+/* The pen and nodes use the same responsive coordinate system. */
+.city .map-title{height:5cqw}
+.city .legend{font-size:.96cqw}
+.inkTools{position:relative;display:flex;width:max-content;align-items:center;gap:.55em;margin:0 auto;background:#080d25ec;border:1px solid #acbfff66;border-radius:.6em;padding:.25em .85em;font-size:1cqw;z-index:4}
+.inkTools button{padding:.36em .9em;border:1px solid transparent;background:transparent}
+.inkTools button[aria-pressed=true]{color:#ffdf70;border-color:currentColor;background:#ffdf701e}
+.inkTools button:hover{border-color:#fff}
+.inkTools button:disabled{opacity:.45;cursor:default}
+.inkTools button.swatch{background:var(--ink);border-radius:50%;padding:0;width:1.35em;height:1.35em;margin:0 .22em}
+.inkTools button.swatch[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:.2em}
+.inkSheet{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none;z-index:7;stroke-width:clamp(2px,.28vw,6px);filter:drop-shadow(0 1px 1px #050318)}
+.inking .inkSheet{pointer-events:all;touch-action:none;cursor:crosshair}
+.erasing .inkSheet{cursor:cell}
+.inking,.inkTools{user-select:none}
+.inking .stop{pointer-events:none}
+.city:has(.inking) .destination{opacity:.5}
+.city .chart{height:29.6cqw}
+.city .chart,dialog .chart{width:97%}
+.city .chart .stop.boss,dialog .chart .stop.boss{
+ width:6.8cqw;border:.18cqw solid #ff7994;background:#210c20;color:#ffe5ac;
+ box-shadow:0 0 0 .22cqw #240a22,0 0 0 .32cqw #ff4567,0 0 1.6cqw #ff285998
+}
+dialog .chart .stop:not(.boss){width:3.8cqw}
+dialog .chart .stop.boss{width:7.6cqw}
+.city .chart .stop.boss.available{width:7.4cqw;border-color:#fff;box-shadow:0 0 0 .27cqw #ef295a,0 0 0 .42cqw #fff,0 0 2cqw #ff385e}
+.city .chart .stop.boss.available:is(:hover,:focus-visible){filter:brightness(1.26)}
+.stop.boss .bossPortrait{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at center,#ad3557,#230e2b 78%)}
+.stop.boss .foeArt{display:block;position:absolute;width:114%;height:114%;left:-7%;top:-3%;filter:drop-shadow(0 0 .18cqw #ffcf99)}
+.stop.boss>svg{position:absolute;left:32%;top:-26%;width:36%;height:36%;filter:drop-shadow(0 1px 2px #170615);fill:#70203d;stroke:#ffe292}
+.stop.boss .votes{bottom:130%}
+
+.city .stop:not(.boss){width:3.2cqw}
+.city .stop.available{width:3.7cqw}
+.city .stop small{top:104%;font-size:.78cqw}
+.city .directions{height:12.2cqw}
+.startRoute{justify-content:center;color:var(--tone);font-size:1.35cqw}
+.startRoute svg:last-child{margin:0;width:2em}
+dialog .inkTools{margin-top:1em;font-size:1.2cqw}
+.city header:has(.supplyBadge),.battle header:has(.supplyBadge){font-size:.92cqw;gap:.7em;padding-inline:1.2cqw}
+.supplyBadge,.awakeBadge{color:#87fafa;padding-inline:.8em}
+.awakeBadge{color:var(--glow);border-color:currentColor;text-shadow:0 0 .8em currentColor}
+.inkSheet polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.encounter{background:#090d1f center / cover}
+.encounter header{position:relative;z-index:1}
+.conversation{position:absolute;bottom:2%;left:6%;width:88%;height:19%;text-align:left;padding:1.2em 3em;background:linear-gradient(100deg,#05091efc,#0b1024dc);border:1px solid var(--glow);box-shadow:0 0 2em #030517aa;font-size:1.48cqw;white-space:normal}
+.conversation small{position:absolute;bottom:91%;left:2em;color:var(--glow);background:#090e26;padding:.35em 1.6em;border-left:.25em solid;letter-spacing:.14em;font-size:1.05em}
+.conversation span{position:absolute;bottom:.8em;right:2em;color:var(--glow);font-size:.73em}
+.giftPanel{height:100%;background:linear-gradient(#06091caa,#07091cea);backdrop-filter:blur(.5cqw);text-align:center;padding-top:1cqw}
+.giftPanel header{position:absolute;top:0;width:100%;border:0;background:none}
+.giftPanel header strong{font-size:1.65cqw;border-left:.25em solid var(--glow);padding-left:.7em}
+.giftPanel h2,.giftPanel p,.giftItem b,.giftItem strong{margin:0;font-family:"Yu Mincho",serif}
+.giftPanel h2{font-size:4.1cqw;letter-spacing:.2em;text-shadow:0 0 .5em var(--glow);line-height:1.3}
+.giftPanel p{font-size:1.6cqw;letter-spacing:.15em}
+.giftRow{margin:2cqw 2%;display:grid;grid-template-columns:repeat(3,1fr);gap:1.65cqw}
+.giftItem{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:.25cqw .25cqw 1.3cqw;height:42.5cqw;border:double .3cqw #cdd5ffbc;border-radius:1.2cqw;background:linear-gradient(170deg,#121731ef,#06081af5);overflow:hidden;white-space:normal}
+.giftItem:hover,.giftItem:focus-visible{transform:translateY(-.5cqw);border-color:var(--glow);box-shadow:0 0 1.5cqw var(--glow);background:#090e29}
+.giftArt{height:16cqw;background-size:136% auto;background-position:center top;mask-image:linear-gradient(black 82%,transparent)}
+.giftItem b{font-size:2.55cqw;letter-spacing:.05em;line-height:1.55}
+.giftItem>span{font-size:1.09cqw;text-align:left;margin:0 1.1cqw;padding:.6cqw 0;border-top:1px solid #bdcaff45}
+.giftItem>span:before{content:'◆';font-size:.8em;color:var(--glow);margin-right:.55em}
+.giftItem strong{margin:auto auto 0;padding:.5cqw 3.4cqw;border:1px solid #ccc;font-size:1.6cqw;letter-spacing:.12em}
+.giftItem:is(:hover,:focus-visible) strong{background:color-mix(in srgb,var(--glow) 56%,#080d20);box-shadow:0 0 1em var(--glow)}
+.supplyArt{margin:3cqw auto 2cqw;width:13cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:1.3cqw;overflow:hidden;color:var(--glow);border:.15cqw solid;box-shadow:inset 0 0 3em #1bd3f44a,0 0 2em #1bd3f422}
+.supplyArt svg{width:56%;height:56%;margin:0;filter:drop-shadow(0 0 8px #3bf)}
+
+.supplyList .card.marked{outline:.3em solid #7effed;box-shadow:0 0 1em cyan}
+.supplyList+nav{position:sticky;bottom:0;background:#10152a;padding:.8em;justify-content:center;z-index:5}
+main:has(.awakeningCut){position:relative}
+.awakeningCut{position:absolute;inset:0;z-index:200;background:#02030a;overflow:hidden;animation:cutFlash var(--duration) both}
+.awakeningSource{position:absolute;inset:0;animation:commitFlash var(--duration) both}
+.awakeningSource .chosen{border-color:white;box-shadow:0 0 3cqw var(--glow);filter:brightness(1.6)}
+@keyframes commitFlash{0%,5%{opacity:1}12%,100%{opacity:0}}
+.awakeningCut>i{position:absolute;inset:0;background:var(--image) center/cover no-repeat;animation:cutArt var(--duration) both}
+.awakeningCut>i:first-of-type{clip-path:polygon(0 56%,48% 70%,54% 100%,100% 100%,100% 0,0 0)}
+.awakeningCut>i:nth-of-type(2){clip-path:polygon(0 55%,49% 69%,50% 77%,0 77%);animation-name:cutLabel}
+.awakeningCut>i:last-child{clip-path:polygon(0 76.8%,51% 76.8%,55% 100%,0 100%);animation-name:cutTitle}
+@keyframes cutFlash{0%,6%{background:var(--glow);opacity:1}11%{background:#02030a}87%{opacity:1}100%{opacity:0}}
+@keyframes cutArt{0%,16%{opacity:0;transform:scale(1.18)}27%{opacity:1;filter:brightness(1.7)}34%,100%{opacity:1;transform:none;filter:none}}
+@keyframes cutLabel{0%,30%{opacity:0;transform:translateX(-8%)}38%,100%{opacity:1;transform:none}}
+@keyframes cutTitle{0%,39%{opacity:0;transform:translateX(-25%)}43%{opacity:1;filter:brightness(2)}48%,100%{transform:none;opacity:1;filter:none}}
+
+/* The guaranteed chest and rarity colours share the same visual language. */
+.city .legend{gap:1em;padding:.6em 1em}
+.city .riskLabel{color:#e9bdff;white-space:nowrap}
+.stop.treasure{box-shadow:0 0 1cqw #ffc94466}
+.common{--grade:#d9e2fe}.uncommon{--grade:#69e9ff}.rare{--grade:#ffda70}
+.relicCopy small.grade{color:var(--grade);letter-spacing:.04em}
+.relicIcon.emblem{border:1px solid var(--grade);background-image:url(../assets/images/relics-extended.webp);background-size:600% 600%;background-origin:border-box;aspect-ratio:1}
+.supplyArt .emblem{width:100%;border-radius:1.3cqw;border-color:var(--glow)}
+.supplyBadge .emblem{width:1.6em;vertical-align:middle;margin-right:.35em;border-radius:.25em;border-color:#75fff5}
+.kuze .giftItem>span{font-size:1.26cqw;line-height:1.55;padding:1cqw .6cqw}
+.kuze .giftPanel h2{font-size:3.65cqw}
+.treasureRoom{background:radial-gradient(ellipse at 50% 36%,#43366b99,#060719e8 66%),url(../assets/images/city-map.png) center/cover}
+.chestReward{margin:3.5cqw auto 0;width:46cqw;text-align:center}
+.chestReward>small{font-size:1.2cqw;letter-spacing:.24em;color:#e8d7ff}
+.chestSeal{position:relative;margin:2.7cqw auto 1.8cqw;display:grid;place-items:center;width:10cqw;aspect-ratio:1;color:var(--grade);border:1px solid;border-radius:50%;box-shadow:0 0 4cqw color-mix(in srgb,currentColor 35%,transparent),inset 0 0 2cqw #ffffff24}
+.chestSeal:before{content:"";position:absolute;inset:-.55cqw;border:1px dashed;border-radius:50%;opacity:.6}
+.chestSeal svg{width:60%;height:60%;margin:0;filter:drop-shadow(0 0 .6cqw currentColor)}
+.chestReward h2{font:700 3.1cqw/1.3 "Yu Mincho",serif;letter-spacing:.18em;margin:0 0 1.65cqw;color:var(--grade)}
+.chestReward .relicRow{padding:1.6cqw 2cqw;text-align:left;background:#090c23ed;border:1px solid var(--grade);font-size:1.4cqw;border-radius:.7cqw;min-height:9.8cqw}
+.chestReward .relicIcon{width:6.4cqw}
+.chestReward button{margin-top:2.1cqw;padding:.75em 4em;font-size:1.42cqw}
+
+.relicIcon.emblem.relicSeries{background-image:url(../assets/images/relics-series.webp);background-size:300% 200%}
+
+.amane .giftPanel{background:linear-gradient(105deg,#170c2a91,#090720ed 34%,#0e0a21f7)}
+.amanePortrait{position:absolute;left:0;bottom:-2%;height:93%;width:27%;object-fit:contain;object-position:bottom}
+.amane .giftPanel h2{font-size:3.25cqw;margin-top:.4cqw}
+.amane .giftPanel p{margin-top:.45cqw}
+.amane .giftRow{margin-left:25%;position:relative;gap:1cqw}
+.amane .giftItem{height:41cqw;border-color:#c999e4;background:linear-gradient(#322147db,#150f26)}
+.amane .giftItem b{font-size:2.1cqw;margin:.6cqw 0}
+.amane .giftItem>span{font-size:1.28cqw;line-height:1.65}
+.lessonArt{height:19cqw;background-image:url(../assets/images/deck-amane.png);background-size:400% 200%;mask-image:linear-gradient(black 80%,transparent)}
+
+/* 鋳留 有吾 */
+.encounter.itome{--glow:#93e4ff;background:radial-gradient(ellipse at 48% 36%,#28577a99,#030918ea 84%),url(../assets/images/sector-3-map.png) center/cover}
+.itomePortrait{position:absolute;inset:0;background:url(../assets/images/awakening/itome.png) center 1.2cqw/51cqw auto no-repeat;filter:drop-shadow(0 0 2cqw #6ac8ff44)}
+.itome .conversation{height:21%;line-height:1.55;padding:1em 2.4em 1.5em}
+.itome .conversation em{font:normal .66em sans-serif;letter-spacing:.18em}
+.gravityEye{position:absolute;left:61%;top:25%;width:4cqw;aspect-ratio:1;border-radius:50%;background:#00030e;box-shadow:inset 0 0 .7cqw #5d53a7,0 0 .24cqw #fff,0 0 1.6cqw #8ccfff;opacity:0}
+.gravityEye:after{content:'';position:absolute;inset:34% -45%;border:.12cqw solid #c7edff;border-radius:50%;transform:rotate(-20deg);box-shadow:0 0 .5cqw #ac7aff}
+.reacting .gravityEye{animation:itomePulse .75s ease-in-out}
+@keyframes itomePulse{0%,100%{opacity:0;transform:scale(.25)}45%,60%{opacity:.94;transform:scale(1)}}
+.itome .giftPanel{position:relative;background:linear-gradient(#040920ad,#070919ed)}
+.itome .giftPanel h2{font-size:3.05cqw;margin:.4cqw 0}
+.itome .giftItem{--glow:#ff977b;border-color:color-mix(in srgb,var(--glow) 68%,#121628);background:radial-gradient(circle at 50% 31%,color-mix(in srgb,var(--glow) 24%,#090d20),#0a1024 55%);height:41cqw}
+.itome .giftItem:nth-child(2){--glow:#88c9ff}
+.itome .giftItem:nth-child(3){--glow:#70f5cc}
+.itome .giftItem small{font-size:1.45cqw;color:var(--glow);margin:2cqw auto;letter-spacing:.3em}
+.itome .giftItem svg{width:10cqw;height:10cqw;margin:0 auto 2cqw;padding:1.8cqw;fill:none;stroke:var(--glow);stroke-width:1.7;stroke-linejoin:round;border:1px solid var(--glow);border-radius:50%;filter:drop-shadow(0 0 .7cqw var(--glow))}
+.itome .giftItem b{font-size:2.24cqw;margin-bottom:1cqw}
+.itome .giftItem>span{font-size:1.48cqw;line-height:1.65;padding:1.4cqw .8cqw}

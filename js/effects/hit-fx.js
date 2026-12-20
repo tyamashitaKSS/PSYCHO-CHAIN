@@ -1,7 +1,7 @@
 'use strict';
 // Draw in the battle canvas so contact marks share the projectile's clock.
 const hitFX=(()=>{
- const accents={chain:'#c0a0fc',blood:'#d58b93',ice:'#72e1fc',eye:'#ffce75'};
+ const accents={alcor:'#ff932e',chain:'#c0a0fc',blood:'#d58b93',ice:'#72e1fc',eye:'#ffce75'};
  const tau=Math.PI*2;
  function add(unit,hero,amount,delay,index,flight){
    const sprite=unit.querySelector('.sprite'),r=sprite.getBoundingClientRect();
