@@ -6,7 +6,7 @@ function cardTuning(cards){
  const special={
   car:{auto:1},sign:{road:1},pole:{wire:2},box:{cargo:1},lift:{recover:3},double:{bindScale:2},
   road:{bind:2},auto:{rock:2},bloodarm:{bloodStep:4,hit:10,minHits:1},
-  spawn:{shard:1},lance:{spear:1},blizzard:{all:6,shard:1},leap:{replays:3},
+  spawn:{shard:1},lance:{spear:1},blizzard:{all:13,spear:2},'blizzard+':{all:15,berg:2},leap:{replays:3},
   dual:{extraHits:1},point:{weak:1,down:1,fist:20},
   barricade:{block:6},
   hit:{hit:7},guard:{block:6,down:2},bind:{hit:3,bind:3},quake:{all:4,rock:2},
@@ -15,10 +15,10 @@ function cardTuning(cards){
   wall:{block:7,bind:2},focus:{draw:2},
   unlock:{energy:2,self:3},spread:{bind:6},recycle:{hit:10},
   claw:{self:2,hit:12},skin:{block:8,beastBlock:12},cut:{hit:7,wound:5,weak:2},
-  thorn:{block:5,beastDraw:1},clot:{pay:3,block:14},rage:{self:2,str:1},scent:{draw:1,beastDraw:2},
-  burst:{self:5,energy:2},harden:{block:16},roar:{initialStr:1,selfStr:1},instinct:{beastDraw:1,beastBlock:4},bite:{hit:8},
+  thorn:{block:5,beastDraw:1},clot:{pay:3,block:14},rage:{self:2,str:2},scent:{draw:1,beastDraw:2},
+  burst:{self:5,energy:2},harden:{block:16},roar:{initialStr:2,selfStr:1},instinct:{beastDraw:1,beastBlock:4},bite:{hit:8},
   rash:{self:3,all:8,wounds:4,weakAll:2},rend:{hit:6,scale:2,wound:4},
-  fury:{self:3,hit:7,hits:3},ram:{scale:2},venom:{wound:11,scar:2},
+  fury:{self:3,hit:7,hits:4},ram:{scale:2},venom:{wound:11,scar:2},
   frost:{hit:8,freeze:2},icewall:{block:8,freeze:1},chill:{all:5,freezeAll:3},
   grow:{grow:1,block:6},borrow:{energy:2,debt:1},future:{draw:3,drawDebt:1},
   shatter:{hit:21},sleet:{all:7,shard:1},winter:{block:6,scale:4},pierce:{hit:3,freeze:2},
@@ -37,7 +37,7 @@ function cardTuning(cards){
   if(c.ice)d.ice=c.ice;
   if(c.bonusBlock)d.bonusBlock=c.bonusBlock;
   if(c.bonusDraw)d.bonusDraw=c.bonusDraw;
-  if(!c.actions)Object.assign(d,special[c.base||c.id]);
+  if(!c.actions)Object.assign(d,special[c.id]||special[c.base]);
   for(const [op,n] of c.actions||[]){
    if(fixed.has(op))continue;
    if(Object.hasOwn(d,op))throw Error(c.id+' duplicate '+op);
@@ -65,9 +65,7 @@ function cardTuning(cards){
     if(fixed.has(op))return [op,n];
     const next=v[op];
     if(op==='beastGuard')nums[1]=v.block+next;
-    else if(c.id.startsWith('blood_追い打ち')&&!c.base){
-     if(next!==n)desc='対象の傷の'+next+'倍ダメージ';
-    }else if(c.id.startsWith('ice_蒼月の槍')){
+    else if(c.id.startsWith('ice_蒼月の槍')){
      if(next!==n||v.glacier!==v.spear)desc='巨大氷塊を'+v.glacier+'枚、氷槍を'+v.spear+'枚保留。'+v.bonusBlock+'ブロック';
     }else if(op==='counter'&&!nums.slice(pos).includes(n)){
      if(next!==n)desc=desc.replace('次の被攻撃時','次の@回の被攻撃時');
@@ -85,7 +83,7 @@ function cardTuning(cards){
    if(id==='power+')nums[1]=v.bound;
    if(v.beastHit!=null)nums[1]=v.beastHit;
   }else{
-   Object.keys(special[c.base||id]||{}).forEach((k,i)=>nums[i]=v[k]);
+   Object.keys(special[id]||special[c.base]||{}).forEach((k,i)=>nums[i]=v[k]);
    if(c.ice)nums[0]=v.ice;
   }
   if((c.base||id)==='rage'){nums[2]=v.rageEvery;nums[3]=v.rageGain}

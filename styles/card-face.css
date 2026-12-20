@@ -30,6 +30,11 @@
 .card.framed.rare small{color:#ffe595;border-color:#ffda7d}
 .card.framed strong{top:8.56cqw;color:#fff4ea;text-shadow:0 1px 3px #000;font-size:1.04cqw}
 .card.framed.enhanced strong{color:#79ffd1}
+.card.framed.bossPower strong{font-family:Georgia,serif;letter-spacing:.045em;font-size:1.17cqw}
+.card.framed.bossPower .desc.dense{font-size:.82cqw;line-height:1.28;line-break:strict}
+.card.framed.bossPower .desc i{font-style:normal;font-weight:700;color:#ffda86;font-size:1em}
+.card.framed.bossPower .desc u{color:inherit}
+.card .bloodPrice{position:absolute;top:.2cqw;left:2.1cqw;padding:.1em .4em;border:1px solid #ff8097;border-radius:.3em;color:#fff;background:#79042c;font-size:.82cqw}
 .card.framed .desc{top:10.48cqw;font-size:.93cqw;line-height:1.32;left:.58cqw;right:.58cqw}
 .card.framed .desc.dense{font-size:.83cqw;line-height:1.24}
 .card.framed:is(:hover,:focus-visible,.chosen):not(:disabled){border-color:white;box-shadow:0 0 1cqw var(--metal)}

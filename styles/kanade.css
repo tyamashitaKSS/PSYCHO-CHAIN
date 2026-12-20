@@ -117,7 +117,7 @@ body:not(.still) .hand .card.relayGlow::before{animation:duetPass 2.15s linear i
 body:not(.still) .hand .card.soloGlow{animation:duetPulse .85s ease-in-out infinite alternate}
 @keyframes duetPass{to{--shine:360deg}}
 @keyframes duetPulse{to{box-shadow:0 0 .18cqw white,0 0 .65cqw var(--glow),inset 0 0 .62cqw var(--glow)}}
-.relicIcon[data-relic=tape]{background:url(../assets/images/deck-kanade.jpg) 50% 100% / 700% 700% !important}
+.relicIcon[data-relic=tape]{background:url(../assets/images/relics-tape.webp) center / cover !important}
 dialog:has(.partCompare){width:min(65vw,115dvh);padding:1.3em 2em}
 .partCompare{display:grid;grid-template-columns:1fr 1fr;gap:2em;align-items:center;margin:1em auto}
 .partChoice{display:grid;justify-items:center;gap:.65em;--voice:#85fff1}

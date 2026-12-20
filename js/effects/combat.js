@@ -8,6 +8,25 @@ const combat=(()=>{
  }
  const howlImage=new Image();
  howlImage.src='assets/images/blood-howl.png';
+ const eyes=new Image();
+ eyes.src='assets/images/hero-eyes.webp';
+ function eyeFlash(key){
+   // Keep the strip independent of hand redraws and input timing.
+   const box=main.getBoundingClientRect();
+   const strip=document.createElement('div');
+   strip.className='heroEyes '+key;
+   strip.setAttribute('aria-hidden','true');
+   strip.style.cssText=`left:${box.left}px;top:${box.top+box.height*.19}px;width:${box.width}px`;
+   document.querySelector('#effects').append(strip);
+   const flash=strip.animate([
+     {clipPath:'inset(47% 100% 47% 0)',filter:'brightness(2)'},
+     {clipPath:'inset(0)',filter:'brightness(1.25)',offset:.2},
+     {clipPath:'inset(0)',filter:'brightness(1)',offset:.76},
+     {clipPath:'inset(48% 0 48% 100%)',filter:'brightness(1.6)'}
+   ],400);
+   flash.playbackRate=effectSpeed();
+   flash.onfinish=flash.oncancel=()=>strip.remove();
+ }
  let playing=false;
  const fadeDuration=750;
  const wait=ms=>new Promise(done=>setTimeout(done,ms/effectSpeed()));
@@ -362,5 +381,5 @@ const combat=(()=>{
      }
    }
  }
- return {opening,round,quickRound,attack,fadeDuration,get playing(){return playing}};
+ return {opening,round,quickRound,attack,eyeFlash,fadeDuration,get playing(){return playing}};
 })();

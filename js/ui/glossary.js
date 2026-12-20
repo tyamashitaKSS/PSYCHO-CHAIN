@@ -1,5 +1,7 @@
 'use strict';
 const glossary={
+ 霊体化:'通常攻撃・貫通・必殺技・効果を含む全ダメージが1回につき最大1になります。傷は蓄積しますが、霊体化中は傷による撃破が無効です。装置は対象外です。',
+ エセリアル:'ターン終了時に手札に残っていると、保留していても廃棄されます。先に捨て札に送れば廃棄されません。強化で解除。',
  共鳴:'演者を交代すると1増加。5で合体技を保留し、2エネルギーと共鳴5で発動します。',
  呼応:'毎ターン最初の交代で1枚引きます。前ターンの最後の演者も判定に含めます。',
  掛け合い:'交代時に待機中の効果を発動。待機がなければ交代先のカードの掛け合いを即発動し、次に持ち越しません。毎ターン最初の掛け合いで2ブロックを得ます。共演と合体技を挟んでも維持します。',
@@ -49,12 +51,12 @@ const glossary={
  残響:'次の攻撃を追加コストなしでもう一度実行します。ターン終了時に消えます。',
  再演:'攻撃の効果をコストを払わずに再実行します。再演した分は攻撃履歴に追加されません。',
  吹雪:cards.blizzard.desc,
- 構え:'陰と陽は各'+combatRules.stanceLimit+'まで。片方が上限で必殺技を保留し、使用時にその側が0になります。両方が上限で全消費し、天地開闢を専用枠に生成します。',
+ 構え:'陰と陽は各'+combatRules.stanceLimit+'まで。片方が上限で必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限で全消費し、天地開闢を専用枠に生成します。陰陽奥義はターン終了時に消滅します。',
  陰の構え:'防御で獲得。抜刀反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBoost+'、大居合は陰'+combatRules.voidNeed+'で'+combatRules.iaiBoost*combatRules.voidScale+'。足りないときは'+combatRules.iaiBase+'、'+combatRules.iaiBase*combatRules.voidScale+'。',
  陽の構え:'攻撃で獲得。抜刀時に陽'+combatRules.iaiNeed+'以上で'+combatRules.iaiBoost+'ダメージ。不足時は'+combatRules.iaiBase+'ダメージ。',
- '玄月・黒龍護身':'陰'+combatRules.stanceLimit+'で保留。'+cards.moonGuard.desc,
- '烈日・白龍一閃':'陽'+combatRules.stanceLimit+'で保留。'+cards.sunStrike.desc,
- 天地開闢:cards.eclipse.desc+'。1枚まで保留。二刀流・剣舞の対象外。',
+ '玄月・黒龍護身':'陰'+combatRules.stanceLimit+'で生成。ターン終了時に消滅。'+cards.moonGuard.desc,
+ '烈日・白龍一閃':'陽'+combatRules.stanceLimit+'で生成。ターン終了時に消滅。'+cards.sunStrike.desc,
+ 天地開闢:cards.eclipse.desc+'。ターン終了時に消滅。二刀流・剣舞の対象外。',
  居合:'構えに応じて威力が増す抜刀攻撃。基本威力15以上の単発攻撃の死線を切断。',
  体術:'ブロックを無視して敵のHPを直接削ります。防御の死線を切断。',
  刀:'基本威力14以下の単発攻撃の死線を切断。二刀流や剣舞の効果が乗ります。',
@@ -119,10 +121,7 @@ function setupTooltips(){
    if(node.classList.contains('ailIntent')){
      heading.textContent=node.textContent;
      body.textContent=node.dataset.hint;
-   }else if(node.closest('.frailBadge')){
-     heading.textContent='弱体 ／ 残り '+node.closest('.frailBadge').textContent.match(/\d+/)[0]+'ターン';
-     body.textContent=glossary.弱体;
-   }else if(node.dataset.power||node.hasAttribute("data-eye-cuts")){
+   }else if(node.dataset.status||node.dataset.power||node.hasAttribute("data-eye-cuts")){
      heading.textContent=node.dataset.title;
      body.textContent=node.dataset.hint;
    }else if(item){
@@ -148,7 +147,7 @@ function setupTooltips(){
    tip.style.left=clamp(x,innerWidth-w)+'px';
    tip.style.top=clamp(y,innerHeight-h)+'px';
  }
- const selector='[data-eye-cuts],[data-term],[data-foe],[data-relic],[data-power]';
+ const selector='[data-status],[data-eye-cuts],[data-term],[data-foe],[data-relic],[data-power]';
 
  // A hand card rises under a stationary pointer. Only actual pointer movement
  // should change the selected word during that transition.

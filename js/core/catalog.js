@@ -41,13 +41,13 @@ function defineUpgrades(cards){
     skin:['12ブロック。獣化時は16','block:12 beastGuard:4'],
     thorn:['8ブロック。獣化中は1枚引く','block:8 beastDraw:1'],
     clot:['血液3消費。20ブロック','pay:3 block:20'],
-    rage:['自傷2。筋力＋2。以後、自傷2回ごとに筋力＋1','self:2 str:2'],
+    rage:['自傷2。筋力＋3。以後、自傷2回ごとに筋力＋1','self:2 str:3'],
     burst:['自傷2。エネルギー＋2','self:2 energy:2'],
     blood_赤拳:['4ダメージを3回','triple:4'],
     blood_双爪:['7ダメージを2回。獣化中は3回','beastMulti:7'],
     blood_採血:['自傷3。3枚引く','self:3 draw:3'],
-    blood_反撃態勢:['6ブロック。筋力＋1','block:6 str:1'],
-    blood_追い打ち:['対象の傷の2倍ダメージ','scar:2'],
+    blood_反撃態勢:['8ブロック。筋力＋1','block:8 str:1'],
+    blood_追い打ち:['対象に傷がなければ傷4。その後、傷の2倍ダメージ','firstWound:4 scar:2'],
     blood_赤い盾:['血液2消費。11ブロック','pay:2 block:11'],
     blood_紅の代償:['自傷4。筋力＋3','self:4 str:3'],
     blood_生命転換:['血液6消費。HP8回復','pay:6 heal:8'],
@@ -60,6 +60,7 @@ function defineUpgrades(cards){
     future:['3枚ドロー','draw:3'],
     pierce:['6ダメージ、凍結3','hit:6 freeze:3'],
     ice_冬至:['氷塊を2枚保留','berg:2'],
+    ice_氷竜咆哮:['全体に30ダメージ。凍結7','all:30 freezeAll:7'],
     ice_氷刃:['27ダメージ','hit:27'],
     ice_針の雨:['全体に18ダメージ','all:18'],
     ice_時の重み:['19＋保留枚数×3ダメージ','heldHit:19'],
@@ -94,6 +95,8 @@ function defineUpgrades(cards){
     const enhanced={...c,id,base:c.id,name:c.name+'＋'};
     if(c.evolved){
       enhanced.desc=c.evolved[0];enhanced.actions=parseActions(c.evolved[1]);
+    }else if(c.id==='blizzard'){
+      enhanced.desc='敵全体に15ダメージ。毎ターン開始時、氷塊を2個作成。';
     }else if(variants[c.id]){
       const [desc,ops]=variants[c.id];
       enhanced.desc=desc;
@@ -206,15 +209,15 @@ function expandPools(heroes,cards){
         ['双爪',1,19,'5ダメージを2回。獣化中は3回','beastMulti:5'],
         ['獣の突撃',2,18,'16ダメージ。獣化時は24','beast:16'],
         ['採血',0,28,'自傷3。2枚引く','self:3 draw:2',1],
-        ['血の刻印',1,17,'4ブロック。傷4','block:4 wound:4',0,'blood_血の棘'],
+        ['血の刻印',1,17,'7ブロック。傷4','block:7 wound:4',0,'blood_血の棘'],
         ['引き裂き',1,19,'2ダメージを2回。傷6','multi:2 wound:6'],
         ['血の鞭',1,19,'全体に6ダメージ','all:6'],
         ['骨鎧',2,17,'17ブロック。獣化時は25','block:17 beastGuard:8'],
         ['血管強化',1,28,'6ブロック。血液3獲得','block:6 blood:3'],
         ['反動蹴り',1,16,'自傷3。14ダメージ','self:3 hit:14'],
-        ['攻勢の構え',0,17,'3ブロック。筋力＋1','block:3 str:1',1,'blood_反撃態勢'],
+        ['攻勢の構え',0,17,'5ブロック。筋力＋1','block:5 str:1',1,'blood_反撃態勢'],
         ['血塗れの拳',1,16,'血液3消費。15ダメージ','pay:3 hit:15'],
-        ['追い打ち',0,18,'対象の傷の分だけダメージ','scar:1',1],
+        ['追い打ち',0,18,'対象に傷がなければ傷4。その後、傷の1倍ダメージ','firstWound:4 scar:1',1],
         ['獣の息吹',1,18,'5ブロック。2枚引く','block:5 draw:2'],
         ['傷の共鳴',1,28,'全体に傷5','wounds:5'],
         ['獣性解放',1,19,'自傷6。8ブロック。獣化','self:6 block:8 transform:1',1,'blood_血爪の構え'],
@@ -293,7 +296,7 @@ function expandPools(heroes,cards){
       rare:[
         ['零時の鐘',0,21,'次のカードを無料にする','free:1',1],
         ['永久凍土',2,22,'全体に凍結5。18ブロック','freezeAll:5 block:18',1],
-        ['氷竜咆哮',3,23,'全体に26ダメージ。凍結5','all:26 freezeAll:5'],
+        ['氷竜咆哮',2,23,'全体に26ダメージ。凍結5','all:26 freezeAll:5'],
         ['永劫回帰',0,29,'2枚引く。次ターンエネルギー＋3','draw:2 nextEnergy:3',1],
         ['時間跳躍',1,21,'2枚引く。次の攻撃を再演。次の1枚無料','draw:2 repeat:1 free:1',1],
         ['氷蝶乱舞',2,23,'保留中の氷弾が最大成長。全体に凍結5','grow:4 freezeAll:5',1]
@@ -398,12 +401,12 @@ function expandPools(heroes,cards){
     ['影縫い・月蝕',1,'陰2以上。10ダメージ。脱力1、弱体1','needYin:2 blade:10 down:1 weak:1'],
     ['宵闇の刃',1,'陰3以上。ブロック無視18ダメージ','needYin:3 pierceBlade:18'],
     ['黒龍穿',2,'陰5以上。20＋ブロック分のダメージ','needYin:5 guardBlade:20'],
-    ['陽炎',0,'陽2以上。8ブロック','needYang:2 block:8'],
-    ['日輪の盾',1,'陽3以上。14ブロック。陰＋3','needYang:3 block:14 yin:3'],
+    ['陽炎',0,'陽1以上。8ブロック','needYang:1 block:8'],
+    ['日輪の盾',1,'陽2以上。14ブロック。陰＋3','needYang:2 block:14 yin:3'],
     ['白龍纏',1,'陽5以上。20ブロック','needYang:5 block:20'],
     ['陰陽転換',0,'陰と陽を入れ替える','swap:1'],
     ['月下流水',1,'陰1消費。陽＋3。1枚引く','spendYin:1 yang:3 draw:1'],
-    ['日月交代',1,'陽1消費。陰＋3。6ブロック','spendYang:1 yin:3 block:6'],
+    ['日月交代',1,'陽1消費。陰＋3。9ブロック','spendYang:1 yin:3 block:9'],
     ['天地調和',2,'陰＋4、陽＋4。8ブロック','yin:4 yang:4 block:8']
   ];
   const eye=heroes.eye;

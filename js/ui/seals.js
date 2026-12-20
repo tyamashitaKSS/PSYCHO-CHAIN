@@ -96,6 +96,7 @@ const seals=(()=>{
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
  function art(c,thumbnail=false,damage=0){
+   if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
    if(c.origin){
      const i=['barricade','claw','lance','palm','alS-1','alF-1','kn4'].indexOf(c.origin);
      return 'background-image:url(assets/images/deck-amane.png);background-size:400% 200%;background-position:'+i%4*100/3+'% '+(i<4?0:100)+'%';
@@ -140,7 +141,12 @@ const seals=(()=>{
      return panelArt({cols,x:tile%cols,top:edges[row],bottom:edges[row+1],height:edges.at(-1)},thumbnail,'deck-alcor-'+sheet+'.png');
    }
    if(c.owner==='kanade'){
-     if(c.n>=47&&c.n<=52){
+     if(c.n===39||c.n===41||c.n===52){
+       const file={39:'kanade-shadow-solo.webp',41:'kanade-blackout.webp',52:'kanade-applause.webp'}[c.n];
+       const crop=thumbnail?'center / cover':c.n===41?'center bottom / 100% auto':'center 6% / 69% auto';
+       return `background:url(assets/images/${file}) ${crop} no-repeat`;
+     }
+     if(c.n>=47&&c.n<=51){
        const index=c.n-47,row=Math.floor(index/3);
        return panelArt({cols:3,x:index%3,top:row,bottom:row+1,height:2},thumbnail,'deck-kanade-follow.png');
      }
@@ -438,5 +444,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

@@ -233,7 +233,7 @@ class CityRoute{
      this.eventVisits=(this.eventVisits||0)+1;
      if(fight){
        Object.assign(this.node,{stage:this.node.ambushStage,type:'fight',ambush:true});
-       this.start(this.node.stage);return true;
+       this.start(this.node.stage,true);return true;
      }
    }
    if(type==='treasure'){
@@ -266,7 +266,7 @@ class CityRoute{
        }
        return {label,desc,...change,card:change.tier?this.pickCards([change.tier])[0]:null};
      });
-   }else this.start(stage);
+   }else this.start(stage,type==='fight');
    return true;
  }
  finishRoom(note){

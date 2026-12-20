@@ -5,7 +5,7 @@ const encounters=[
  {kind:'fight',place:'封鎖交差点',name:'暴走した異能力者',hp:38,trait:'窮地の暴走',
   moves:[[8],[12]],rule:'HPが残り4分の1以下になると、攻撃力が4上がる。',tip:'追い詰めたら一気に倒そう。'},
  {kind:'fight',place:'崩落した商店街',name:'群体型異形',hp:26,pair:true,trait:'群れの怒り',
-  moves:[[6],[4,2]],rule:'2体で出現。残り1体になると、各ヒットの威力が2上がる。',tip:'全体攻撃で同時に削ろう。'},
+  moves:[[6],[4,2]],rule:'残り1体になると、各ヒットの威力が2上がる。',tip:'全体攻撃で同時に削ろう。'},
  {kind:'fight',place:'地下駐車場',name:'鉄皮の変異体',hp:65,extra:9,trait:'装甲突進',
   moves:[[-12],[11],[10]],rule:'攻撃時に残ったブロックを最大8まで威力に加算する。',tip:'突進の前にブロックを削ろう。'},
  {kind:'fight',place:'高速道路跡地',name:'加速能力者',hp:78,extra:4,trait:'加速',
@@ -58,10 +58,10 @@ const ocean=[
  ['深海の歌姫','増水の被弾でドロー減、満潮の被弾でエネルギー減。',20,14,17],
  ['装甲潜航艇','増水時に潜航し、被ダメージ半減。',19,-14,26],
  ['渦潮の魔人','隔周期で増水を飛ばし満潮へ。',13,18,23],
- ['深海母体リヴァイア','干潮に25ダメージを与えると次の満潮の連撃が半減。',15,-18,9],
- ['溺没の聖女ネレイス','満潮を延長。幻影が追撃し、延長時に攻撃が増える。',13,17,9],
- ['水葬機関ノーチラス','増水中に22ダメージで魚雷を半減。',16,-15,10],
- ['海淵の王ダゴン','HP半分以下で潮の順序が逆転。',20,12,28]
+ ['深海母体リヴァイア','干潮に25ダメージで次の満潮の連撃が半減。満潮終了ごとに筋力＋1（最大＋3）。',15,-18,9],
+ ['溺没の聖女ネレイス','満潮を延長。延長時の連撃は周期ごとに4→5→6回と増える。',13,17,9],
+ ['水葬機関ノーチラス','増水中にHPを22削ると魚雷が半減。失敗すると次の干潮に1ターン霊体化。',16,-15,10],
+ ['海淵の王ダゴン','HP半分以下で潮の順序が逆転し、干潮終了ごとに筋力＋1（最大＋3）。',20,12,28]
 ];
 const circuits=[
  ['監視執行機','増幅','本体の攻撃力＋6。'],
@@ -78,16 +78,17 @@ const circuits=[
  ['統制官・ORDER','増幅 修復','2ターンごとに装置の機能を交換。'],
  ['機械聖母・MARIA','修復 副砲','本体を毎ターン12回復し、副砲で追撃。'],
  ['暴走機兵・RAGE','動力 動力','稼働装置1基につき攻撃力＋5。'],
- ['都市統括AI・EDEN','増幅 修復','攻撃力＋6と毎ターン12回復。'],
- ['最終執行者・JUSTICE','防壁 副砲','装置が壊れるとそのターン本体の攻撃力＋9。'],
- ['永久機関・INFINITY','修復','3ターンごとに修復装置を再建。毎ターン攻撃力＋1。'],
- ['創造主・GENESIS','防壁 増幅','HP半分以下で次ラウンドから修復と副砲に換装。']
+ ['都市統括AI・EDEN','増幅 修復','開幕45ブロック。攻撃力＋6と毎ターン12回復。増幅稼働中は3ターンごとに筋力＋1（最大＋3）。'],
+ ['最終執行者・JUSTICE','防壁 副砲','装置が壊れるたびそのターン本体の攻撃力＋9。7ターン目から副砲が6→8。'],
+ ['永久機関・INFINITY','修復','開幕1ターンは本体が霊体化。3ターンごとに修復装置を再建。毎ターン攻撃力＋1。'],
+ ['創造主・GENESIS','防壁 増幅','HP半分以下でターンを終えると修復と副砲に換装し、次の1ターンは本体が霊体化。']
 ];
 for(const sector of [2,3]){
  const sea=sector===2;
  (sea?ocean:circuits).forEach((row,local)=>{
    const kind=local<8?'fight':local<14?'elite':'boss';
-   const hp=(sea?[68,132,265]:[97,170,340])[local<8?0:local<14?1:2];
+   const hp=kind==='boss'?(sea?[475,345,510,385]:[555,420,550,340])[local-14]:
+     (sea?[68,132]:[97,170])[local<8?0:1];
    const power=local<8?12:local<14?16:20;
    const hits=sea?({0:3,8:2,9:3,14:4,15:3,16:4}[local]||1):1;
    const moves=sea?[[row[2]],[row[3],local===17?2:1],[row[4],hits]]:
@@ -96,8 +97,12 @@ for(const sector of [2,3]){
    encounters.push({sector,local,kind,name:row[0],hp,finalHP:hp,moves,devices,
      place:sea?['水没駅','海底研究棟','深淵水槽'][local<8?0:local<14?1:2]:['浮遊回廊','監視塔','中枢演算室'][local<8?0:local<14?1:2],
      trait:sea?'潮汐・'+['捕食','露出','放電','吸血','修復','硬化','忘却','自爆','閉門','双牙','変異','歌声','潜航','渦潮','発光器','幻影','魚雷','逆流'][local]:'制御・'+row[1],
-     rule:sea?row[1]:row[2],tip:sea?row[1]:'本体撃破で勝利。'+row[2]});
+     rule:sea?row[1]:row[2],tip:sea?row[1]:(kind==='fight'?'本体をすべて倒すと勝利。':'本体撃破で勝利。')+row[2]});
  });
+}
+function groupSize(fights,roll){
+ if(fights<4)return roll<40?1:2;
+ return roll<20?1:roll<65?2:roll<90?3:4;
 }
 function nextTide(g){
  const e=g.enemies[0],i=g.foe.local,t=g.tide;
@@ -105,25 +110,27 @@ function nextTide(g){
  if(i===13&&t===0&&g.turn%5===1)return 2;
  return (t+(i===17&&e.hp*2<=e.max?2:1))%3;
 }
-function sectorPlan(g,e){
- const i=g.foe.local,h=g.enemies[0],sea=g.foe.sector===2;
+function sectorPlan(g,e,spec){
+ const i=spec.local,h=e.device?g.enemies[e.owner??0]:e,sea=spec.sector===2;
  const index=sea?g.tide:(g.turn-1)%3;
- let [value,hits=1]=g.foe.moves[index],notice='',heal=0,delay=0,tax=0,drain=0;
+ let [value,hits=1]=spec.moves[index],notice='',heal=0,delay=0,tax=0,drain=0;
  if(sea){
    notice=tideNames[index]+' → '+tideNames[nextTide(g)];
    if(i===3&&index===1)drain=99;
    if((i===6||i===11)&&index===1)delay=2;
    if(i===11&&index===2)tax=1;
-   if(i===15&&g.extended)hits++;
+   if(i===15&&g.extended)hits+=1+(h.extensions||0);
+   if(i===16&&index===2&&!g.disrupted)notice+=' ／ 次に霊体化';
    if(i===14||i===16){
      if(index===(i===14?0:1))notice+=' ／ 弱化まで '+Math.max(0,(i===14?25:22)-h.taken);
      if(index===2&&g.disrupted)hits=2;
    }
- }else if(e.i){
+ }else if(e.device){
    value=({副砲:6,分身:g.turn%2?0:10,処刑:index===2?15:0})[e.device]||0;
+   if(i===15&&e.device==='副砲'&&g.turn>=7)value=8;
    hits=1;notice=e.device+(value?' 発射':' 稼働中');
  }else{
-   const count=d=>g.enemies.filter(x=>x.hp&&x.device===d).length;
+   const count=d=>g.enemies.filter(x=>x.hp&&x.device===d&&(x.owner??0)===e.i).length;
    if(count('増幅')&&(i!==9||g.turn%2))value+=6;
    if(count('修復'))heal=12;
    if(count('照準')&&index===2)value+=18;
@@ -134,30 +141,43 @@ function sectorPlan(g,e){
    notice=heal?'修復＋12':'本体';
    if(i===10)notice='処刑まで '+(3-index)+'T';
    if(i===9)notice=g.turn%2?'増幅モード':'防壁モード';
-   if(i===17&&h.hp*2<=h.max&&!h.changed)notice='次に換装';
+   if(i===17&&h.hp*2<=h.max&&!h.changed)notice='次に換装・霊体化';
  }
  const guard=Math.max(0,-value);
- const base=value>0?value+e.str+g.attackBonus:0;
+ const base=value>0?scaledAttack(e,value+e.str+g.attackBonus):0;
  return {index,value:value<0?-guard:value,base,attack:e.down?reduced(base):base,hits,notice,heal,drain,delay,tax,guard,defense:Math.max(0,-value),strength:0,move:{strength:0}};
 }
 function finishSectorRound(g,team){
  const {sector,local:i}=g.foe;
  const [head,...devices]=g.enemies;
+ // After all end-of-turn damage, update the shared enemy once for the whole party.
+ if(head.spectral)head.spectral=false;
  if(sector===2){
    const next=nextTide(g);
+   if((i===14&&g.tide===2)||(i===17&&g.tide===0&&head.hp*2<=head.max)){
+     if(head.str<3)head.str++;
+   }
+   if(i===15&&g.extended)head.extensions=Math.min(2,(head.extensions||0)+1);
+   if(i===16&&g.tide===2&&!g.disrupted)head.spectral=true;
    for(const p of team){
      if(i===14&&g.tide===0)p.disrupted=head.taken>=25;
      if(i===16&&g.tide===1)p.disrupted=head.taken>=22;
      p.extended=g.tide===2&&next===2;
      p.tide=next;
    }
-   if(i===7&&next===0)head.hp=0;
+   if(next===0)for(const e of g.enemies)if(encounters[e.stage??g.stage].local===7)e.hp=0;
    if(i===10)head.str++;
  }
- if(sector!==3||!head.hp)return;
+ if(sector!==3)return;
+ if(head.stage!=null){
+   for(const d of devices)if(d.device&&encounters[d.stage].local===7&&g.turn===3)d.hp=0;
+   return;
+ }
+ if(!head.hp)return;
+ if(i===14&&g.turn%3===0&&head.str<3&&devices.some(d=>d.hp&&d.device==='増幅'))head.str++;
  if(i===16)head.str++;
  const change=i===17&&!head.changed&&head.hp*2<=head.max;
- if(change)head.changed=true;
+ if(change){head.changed=true;head.spectral=true}
  const swap=i===11&&g.turn%2===0;
  const previous=devices.map(x=>x.device);
  devices.forEach((d,j)=>{
@@ -173,9 +193,12 @@ function finishSectorRound(g,team){
  });
 }
 function reduced(value){return Math.floor(value*0.75)}
+function scaledAttack(e,n){
+ return e.attackRate==null?n:Math.max(0,Math.round(n*e.attackRate));
+}
 function forecast(g,e){
- const id=g.stage, spec=encounters[id];
- if(spec.sector)return sectorPlan(g,e);
+ const id=e.stage??g.stage, spec=encounters[id];
+ if(spec.sector)return sectorPlan(g,e,spec);
  const wounded=e.hp<=e.max/2;
  const solo=spec.pair&&g.enemies.every(other=>other===e||!other.hp);
  const index=(g.turn-1+(id===10?e.i:0))%spec.moves.length;
@@ -211,10 +234,10 @@ function forecast(g,e){
      if(index===2)disrupt(20,14);
      break;
  }
- const base=value+e.str+g.attackBonus+mod;
+ const base=scaledAttack(e,value+e.str+g.attackBonus+mod);
  const defense=value<0?-value:move.guard||0;
  const guard=defense;
  if(value<0)value=-guard;
  return {value,hits,base,defense,guard,move,strength:!value?(move.strength??1):0,attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }
-if(typeof module!=='undefined')module.exports={encounters,forecast,reduced,finishSectorRound};
+if(typeof module!=='undefined')module.exports={groupSize,encounters,forecast,reduced,finishSectorRound};

@@ -24,7 +24,7 @@ const journey=(()=>{
  "blood": [
   [
    "不滅の血脈",
-   "自傷で得る血液が2倍",
+   "戦闘開始時に筋力＋2。自傷で得る血液が2倍",
    "ターン終了時に自傷分の50％回復",
    "回復は毎ターン最大10"
   ],
@@ -123,12 +123,12 @@ const journey=(()=>{
  ]
 };
  const supplies={
-   erase:['記憶消去装置','選んだカード2枚をデッキから削除する。','close'],
-   copy:['複製端末','カード1枚を強化状態ごと複製する。','deck'],
-   priority:['戦術記録装置','指定した1枚を毎戦闘の初手に含める。そのカードを削除すると効果を失う。','bolt'],
-   revive:['緊急蘇生装置','HPが0になると最大HPの40％で復活。ラン中1回。','rest'],
-   redraw:['予備兵装','手札をすべて捨て、同じ枚数を引き直す。各戦闘1回。','map'],
-   repair:['携帯型修復装置','休憩所で異なる行動を2つ選べる。','relic']
+   erase:['記憶消去装置','選んだカード2枚をデッキから削除する。',0],
+   copy:['複製端末','カード1枚を強化状態ごと複製する。',1],
+   priority:['戦術記録装置','指定した1枚を毎戦闘の初手に含める。そのカードを削除すると効果を失う。',2],
+   revive:['緊急蘇生装置','HPが0になると最大HPの40％で復活。ラン中1回。',3],
+   redraw:['予備兵装','手札をすべて捨て、同じ枚数を引き直す。各戦闘1回。',4],
+   repair:['携帯型修復装置','休憩所で異なる行動を2つ選べる。',5]
  };
  function supplyData(g,k){
    if(!g.compact)return supplies[k];
@@ -175,15 +175,17 @@ const journey=(()=>{
    optimize:['神経系最適化','毎ターンのエネルギー＋1']
  };
  function itomeMenu(g,host){
-   const paths=['M6 26L22 4L20 15H30L11 32L14 21H6Z','M18 3L31 8V16Q31 26 18 33Q5 26 5 16V8Z M11 17L16 22L25 12','M2 18H10L15 6L21 30L26 18H34'];
+   const tiles=['muscle','nerve','vision','bone','circulation','repair','parallel','gravity','optimize'];
    host.innerHTML=`<div class="giftPanel"><header><strong>鋳留 有吾</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
      <h2>身体機能の修繕・拡張</h2><p>ひとつ選択　／　今回の探索終了まで有効</p>
      <div class="giftRow">${g.itomeOffers.map((key,i)=>{
        const [name,detail]=repairs[key];
+       const tile=tiles.indexOf(key);
        return `<button class="giftItem" data-repair="${key}">
-         <small>${['攻撃','防御','補助'][i]}</small>
-         <svg viewBox="0 0 36 36" aria-hidden="true"><path d="${paths[i]}"/></svg>
-         <b>${name}</b><span>${detail}</span><strong>選択する</strong></button>`;
+         <div class="repairArt" style="background-position:${1+tile%3*49}% ${1+Math.floor(tile/3)*49}%">
+           <small>${['攻撃','防御','補助'][i]}</small>
+         </div>
+         <b>${name}</b><span>${detail.replace(/＋?\d+%?/g,'<em>$&</em>')}</span><strong>選択する</strong></button>`;
      }).join('')}</div></div>`;
    for(const el of host.querySelectorAll('[data-repair]'))el.onclick=()=>{
      if(!busy)commit('itomeChoice',el.dataset.repair);
@@ -243,12 +245,15 @@ const journey=(()=>{
    next();talk.onclick=()=>{gameAudio.play('confirm');next()};
    if(kuon)skills[g.key].forEach((_,i)=>{new Image().src=art(g.key+i)});
  }
+ function choiceArt(sheet,i){
+   return '<div class="choiceArt" style="background-image:url(assets/images/awakening/'+sheet+'.webp);background-position:'+(1+i%3*49)+'% '+(i<3?1:99)+'%"></div>';
+ }
  const lessons={
-   forge:['光刃の錬成','固有カードを上位版に変える。',7],
-   light:['光の導き','共通アンコモンと共通レアを、それぞれ3枚から1枚ずつ選ぶ。',6],
-   training:['戦技の伝授','毎戦闘開始時に筋力＋2、敏捷＋2。',3],
-   polish:['剣技の研鑽','デッキから好きなカードを最大3枚まで強化する。',4],
-   ward:['光の護り','最大HPと現在HPが15増加。毎戦闘開始時に10ブロックを得る。',0],
+   forge:['光刃の錬成','固有カードを上位版に変える。',0],
+   light:['光の導き','共通アンコモンと共通レアを、それぞれ3枚から1枚ずつ選ぶ。',1],
+   training:['戦技の伝授','毎戦闘開始時に筋力＋2、敏捷＋2。',2],
+   polish:['剣技の研鑽','デッキから好きなカードを最大3枚まで強化する。',3],
+   ward:['光の護り','最大HPと現在HPが15増加。毎戦闘開始時に10ブロックを得る。',4],
    flash:['閃光の追撃','毎ターン最初の攻撃カード使用後、敵全体に8ダメージ。',5]
  };
  function amaneMenu(g){
@@ -259,7 +264,7 @@ const journey=(()=>{
      '<img class="amanePortrait" alt="" src="assets/images/amane.png"><h2>光の手ほどき</h2><p>ひとつ選択</p><div class="giftRow">'+
      g.lessons.map(k=>{
        const [name,desc,i]=lessons[k];
-       return '<button class="giftItem" data-lesson="'+k+'"><div class="lessonArt" style="background-position:'+i%4*100/3+'% '+(i<4?0:100)+'%"></div><b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
+       return '<button class="giftItem" data-lesson="'+k+'">'+choiceArt('lessons',i)+'<b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
      }).join('')+'</div></div>';
    for(const button of host.querySelectorAll('[data-lesson]'))button.onclick=()=>{
      const k=button.dataset.lesson;
@@ -290,7 +295,7 @@ const journey=(()=>{
    host.innerHTML=`<div class="giftPanel"><header><strong>${kuon?g.hero.name:names[0]}</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
     <h2>${kuon?'異能覚醒':'久世限定・異常物品'}</h2><p>${kuon?'覚醒する能力':'受け取る支給品'}をひとつ選択</p>
     <div class="giftRow">${options.map(([title,...detail],i)=>`<button class="giftItem" data-index="${i}">
-     ${kuon?'<div class="giftArt" style="background-image:url('+art(g.key+i)+')"></div>':'<div class="supplyArt">'+relicIcon('kuze_'+g.supplies[i])+'</div>'}
+     ${kuon?'<div class="giftArt" style="background-image:url('+art(g.key+i)+')"></div>':choiceArt('supplies',supplies[g.supplies[i]][2])}
      <b>${title}</b>${(kuon?detail:detail.slice(0,1)).map(d=>'<span>'+d+'</span>').join('')}
      <strong>${kuon?'覚醒する':'受け取る'}</strong></button>`).join('')}</div></div>`;
    for(const button of host.querySelectorAll('[data-index]'))button.onclick=()=>{
@@ -366,5 +371,5 @@ const journey=(()=>{
    gameAudio.schedule('awakenRise',300);gameAudio.schedule('awakenStrike',1300);
    setTimeout(()=>{el.remove();busy=false},3200/effectSpeed());
  }
- return {encounter,commit,badges,info,cut};
+ return {encounter,commit,badges,info,cut,choiceArt};
 })();

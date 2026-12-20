@@ -16,7 +16,7 @@ function createAilments(cards){
  });
  // Each row belongs to an encounter, not an individual hit. The same rule drives intent and resolution.
  const rules=[
-  ['down','瀕死時の初撃',p=>p.e.hp*4<=p.e.max&&!p.g.rampaged,true],
+  ['down','瀕死時の初撃',p=>p.e.hp*4<=p.e.max&&!p.g.rampaged&&!p.e.rampaged,true],
   ['injury','残り1体',solo,false,'discard',1,'frail'],
   ['debris','装甲突進',p=>p.value>0&&p.e.block,true,'draw',1,'frail'],
   ['down','加速',at(2)],
@@ -90,10 +90,10 @@ function createAilments(cards){
    return {id,condition,test,hit,pile,count,label,text};
  }
  function predict(g,e,plan){
-   const r=rule(g.stage,g);
-   if(!r||!e.hp||!!e.device!==[40,42].includes(g.stage))return;
-   if(g.stage===20&&g.shockTurn===g.turn)return {id:'down',label:'脱力1T',text:r.text};
-   const has=name=>g.enemies.some(d=>d.device===name&&d.hp);
+   const stage=e.stage??g.stage,r=rule(stage,g);
+   if(!r||!e.hp||!!e.device!==[40,42].includes(stage))return;
+   if(stage===20&&g.shockTurn===g.turn)return {id:'down',label:'脱力1T',text:r.text};
+   const has=name=>g.enemies.some(d=>d.device===name&&d.hp&&(d.owner??0)===e.i);
    if(r.test({...plan,e,g,has})){
      const {test,...effect}=r;
      return effect;
@@ -121,9 +121,9 @@ function createAilments(cards){
      g.events.push([-1,cards[id].name,'ailment']);
    }
  }
- function resolve(g,r,lost,recovery){
-   if(!r||(r.hit&&lost<=0)||(g.stage===13&&recovery<8)||(g.stage===5&&!recovery))return;
-   if(g.stage===20||g.stage===46)return;
+ function resolve(g,r,lost,recovery,stage=g.stage){
+   if(!r||(r.hit&&lost<=0)||(stage===13&&recovery<8)||(stage===5&&!recovery))return;
+   if(stage===20||stage===46)return;
    inflict(g,r);
  }
  function reset(g){
@@ -140,7 +140,8 @@ function createAilments(cards){
    else g.sealedKey=g.handKeys[i];
  }
  function begin(g){
-   if((g.turn===1&&g.stage===25)||(g.stage===46&&g.turn%3===1&&g.enemies[1]?.hp))inflict(g,rule(g.stage,g));
+   if(g.turn===1&&g.enemies.some(e=>(e.stage??g.stage)===25))inflict(g,rule(25,g));
+   if(g.stage===46&&g.turn%3===1&&g.enemies[1]?.hp)inflict(g,rule(g.stage,g));
    for(const id of g.incoming.splice(0)){
      const space=g.hand.length<g.handLimit;
      g.give(id);
@@ -180,7 +181,7 @@ function createAilments(cards){
  }
  function sync(g){
    if(g.stage===46&&!g.enemies[1]?.hp)remove(g,'timeBomb');
-   if(g.stage===41&&!g.enemies[1]?.hp)remove(g,'sealLock');
+   if(g.enemies.some(e=>(e.stage??g.stage)===41)&&!g.enemies.some(e=>e.device==='妨害'&&e.hp))remove(g,'sealLock');
    if(!g.hand.includes('sealLock'))g.sealedKey=null;
    if(!copies(g,'timeBomb'))g.fuse=0;
  }

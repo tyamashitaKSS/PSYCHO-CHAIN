@@ -1,4 +1,8 @@
 .battle .field{padding:0 11.5cqw 0 20.5cqw}
+.heroEyes{position:fixed;z-index:90;pointer-events:none;aspect-ratio:6.4;transform:skewY(-2deg);background:url(../assets/images/hero-eyes.webp) center var(--row)/100% auto no-repeat;box-shadow:inset 0 2px var(--glint),inset 0 -2px var(--glint),inset 0 0 18px #08041b}
+.heroEyes.blood{--row:8%;--glint:#ff5366}
+.heroEyes.ice{--row:49%;--glint:#93f7ff}
+.heroEyes.chain{--row:94%;--glint:#da90ff}
 body.partyBattle .battle .field{padding-right:6cqw;padding-left:0}
 .foe{cursor:default}
 .hand .card{transform:translateY(var(--lift)) rotate(var(--tilt));cursor:grab;transition:transform .15s,filter .15s}

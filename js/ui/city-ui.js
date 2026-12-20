@@ -1,28 +1,10 @@
 'use strict';
-// Compact labelled control modules remain readable next to the boss.
 const sectorArt=(()=>{
- const cache=new Map();
- const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
- const path=(d,fill='none',stroke='none',w=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
- const ring=(x,y,r,c,w=1,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
- function image(id,w,h,draw){
-   if(!cache.has(id)){
-     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${draw()}</svg>`;
-     cache.set(id,'url(data:image/svg+xml,'+encodeURIComponent(svg).replaceAll('(','%28').replaceAll(')','%29').replaceAll("'",'%27')+')');
-   }
-   return cache.get(id);
- }
- function device(name){
-   if(name==='増幅')return 'url(assets/images/device-amplifier.png)';
-   if(name==='修復')return 'url(assets/images/device-repair.png)';
-   return image('device'+name,240,240,()=>{
-     const core=path('M120 28L200 91L178 178L120 212L62 178L40 91Z','#acbfd8','#151832',6)+
-        ring(120,120,60,'#ff385c',5,'#141838')+ring(120,120,50,'#e7edff',2);
-     return repeat(4,j=>'<g transform="rotate('+90*j+' 120 120)">'+path('M95 39L120 5L145 39L120 79Z','#eff8ff','#181936',4)+'</g>')+core+
-       '<text x="120" y="141" font-family="sans-serif" font-size="62" font-weight="900" text-anchor="middle" fill="white">'+name[0]+'</text>';
-   });
- }
- return {device};
+ const devices={
+   増幅:'amplifier',修復:'repair',防壁:'barrier',照準:'target',分身:'double',
+   妨害:'jammer',副砲:'cannon',燃料:'fuel',処刑:'execution',動力:'power'
+ };
+ return {device:name=>'url(assets/images/device-'+devices[name]+'.png)'};
 })();
 
 const cityIcons={
@@ -136,8 +118,17 @@ function scene(g,frame,title,story,options){
  <div class="story"><small>${icon(routeTypes[g.phase][1])}${routeTypes[g.phase][0]}　／　地点 ${g.floor}</small>
  <h2>${title}</h2><p>${story}</p>${options}</div></div></section>`;
 }
+const incidentTiles={
+ '記憶を読み取る':0,'深く同調する':1,'その場を離れる':2,'車両へ踏み込む':3,
+ '忘れ物を探す':4,'応急手当をする':5,'青い薬剤を使う':6,'カードを引き取る':7,
+ '情報を売る':8,'見張りを引き受ける':9,'仮眠する':10,'未来を覗く':11,
+ '記憶を持ち帰る':12,'記録を復元する':13,'機密記録を復元する':14,'部品を回収する':15,
+ '見送る':2,'換金する':8
+};
 function roomChoice(cmd,label,desc,locked){
- return btn(cmd,'<strong>'+label+'</strong><span>'+terms(desc)+'</span>'+icon('arrow'),'decision',locked?'disabled':'');
+ const i=incidentTiles[label];
+ const art=label==='封印を解く'?journey.choiceArt('gifts',2):i==null?'':`<i class="incidentArt" style="background-position:${1+i%4*98/3}% ${1+Math.floor(i/4)*98/3}%"></i>`;
+ return btn(cmd,art+'<strong>'+label+'</strong><span>'+terms(desc)+'</span>'+icon('arrow'),'decision',locked?'disabled':'');
 }
 function cityRoom(g){
  if(g.phase==='map')return cityMap(g);

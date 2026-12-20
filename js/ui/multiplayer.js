@@ -34,7 +34,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     '<article>招待コード　'+code+'　照準 '+(p.enemies?.[p.target]?.name||'—')+
     (p.alcor?'　'+(p.alcor.fire?'炎':alcorKit.critical(p)?'臨界':'極光剣')+'　侵蝕率 '+p.alcor.invasion+'%':'')+
     '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0)+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
-    '<p>パワー　'+(powerIcons(p)||'なし')+'</p><p>手札　'+[...p.hand||[],...p.reserve||[]].map(id=>cards[id].name).join(' ／ ')+'</p>'+
+    '<p>パワー　'+(p.activePowers.map(id=>cards[id].name).join(' ／ ')||'なし')+'</p><p>手札　'+[...p.hand||[],...p.reserve||[]].map(id=>cards[id].name).join(' ／ ')+'</p>'+
     '<nav>'+['よろしく！','攻撃します','待って！','防御します','ありがとう！','準備OK'].map((x,k)=>button('say-'+k,x)).join('')+'</nav>'+
     (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+cards[id].name)).join(''):'')+
     '<p>'+room.log.slice(-10).reverse().join('<br>')+'</p></article>');
@@ -60,9 +60,8 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
        (p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P'+bloodBuffs(p)+(p.down?' <b data-term="脱力">脱力 '+p.down+'T</b>':'')+(p.frail?' <b class="frailBadge" data-term="弱体">弱体 '+p.frail+'T</b>':'')+'</span>'+
-       '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>'+
-       (p.activePowers?.length?'<div class="powerRow">'+powerIcons(p)+'</div>':'');
+       '<span class="seatLabel">'+(j+1)+'P</span>'+
+       '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);
    }

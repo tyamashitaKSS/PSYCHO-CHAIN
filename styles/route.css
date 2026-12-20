@@ -66,6 +66,19 @@ dialog .stop small{font-size:1.3cqw}
 .decision strong{font-size:1.2cqw}
 .decision span{display:block;width:95%;font-size:1cqw;color:#c5bef7;margin-top:.35em}
 .decision svg{position:absolute;right:.85em;color:#c4a7ff}
+.venue.event .story button.decision:has(.incidentArt,.choiceArt){
+ display:grid;grid-template-columns:4.9em 1fr;gap:0 1em;padding:.48em 2.2em .48em .48em;
+ border:1px solid #ac875d;background:linear-gradient(115deg,#36203f,#12152e);box-shadow:inset 0 0 0 .19em #100e20,inset 0 0 0 .25em #e2bc773d
+}
+.event .decision :is(.incidentArt,.choiceArt){grid-row:1/3;aspect-ratio:1;border-radius:.28em;border:1px solid #f4d09299}
+.event .decision .incidentArt{background:url(../assets/images/awakening/incidents.webp) no-repeat;background-size:408% 408%}
+.event .story h2{margin:.35em 0}
+.event .story p{line-height:1.65;min-height:0}
+.event .story{max-height:100%;overflow:auto;padding-block:1.1em}
+.event .decision strong{color:#ffe1a4;align-self:end}
+.event .decision span{align-self:start;color:#eee6ff;width:100%}
+.event .decision svg{color:#fcd78b}
+.venue.event .story button.decision:enabled:is(:hover,:focus-visible){border-color:#ffe5a5;box-shadow:0 0 1em #efb56466;background:linear-gradient(115deg,#663956,#1e2451)}
 .story button:disabled,.market button:disabled{opacity:.48;cursor:default}
 .market{background:linear-gradient(transparent 35%,#0e08068c),url(../assets/images/private-room.png) center/cover}
 .vendor{position:absolute;inset:5cqw auto 0 0;width:27cqw;padding:0 1.6cqw 2cqw;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 53%,#100c0be8 78%,#100c0b),url(../assets/images/reizei.png) center top/cover;border-right:1px solid #d8ac6e80}
@@ -195,13 +208,37 @@ main[data-sector="3"] .enemies[data-count="3"] .sprite{width:15.5cqw;height:15.5
 main:is([data-sector="2"],[data-sector="3"]) .battle{background:linear-gradient(#09102436,#04082542 40%,#08081aef 69%),var(--world) center top / 100% 78% no-repeat,#070819}
 .still .sectorEntry{display:none}
 .still main[data-sector="2"] .battle:before{animation:none}
-main[data-sector="3"] .foe:not(#unit0) .sprite{background-size:64% auto!important}
-main[data-sector="3"] .foe:not(#unit0):before{content:"";position:absolute;top:45%;right:55%;height:.17cqw;width:100%;background:#ff4c69;box-shadow:0 0 .6cqw red;z-index:-1;pointer-events:none}
+main[data-sector="3"] .foe.device .sprite{background-size:64% auto!important}
+main[data-sector="3"] .enemies[data-group=false] .foe.device:before{content:"";position:absolute;top:45%;right:55%;height:.17cqw;width:100%;background:#ff4c69;box-shadow:0 0 .6cqw red;z-index:-1;pointer-events:none}
 main[data-sector="3"] .foe .plate{border-left:.26cqw solid #ff4868;background:#11162af5}
 main[data-sector="3"] .battle:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(transparent 0 4px,#91e1ff17 5px)}
 main[data-sector="3"] .tags{flex-wrap:wrap}
 .sectorEntry{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.2cqw;background:linear-gradient(transparent,var(--panel) 37% 63%,transparent);pointer-events:none;z-index:20;animation:sectorReveal 2s both;color:white;font-size:4cqw;font-weight:900;letter-spacing:.32em}
 .sectorEntry small{color:var(--trim);font-size:1.35cqw;font-family:monospace}
 @keyframes sectorReveal{0%{opacity:0;transform:translateY(2cqw)}15%,66%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-1cqw)}}
-.relicIcon.coreIcon{display:inline-grid;place-items:center;color:white;border:1px solid hsl(var(--h) 90% 80%);background:radial-gradient(hsl(var(--h) 75% 46%),#140e26 72%);border-radius:32%}
+.relicIcon.emblem.coreIcon{background-image:url(../assets/images/relics-boss.webp);background-size:600% 300%}
 @media(prefers-reduced-motion:reduce){.sectorEntry{display:none}main[data-sector="2"] .battle:before{animation:none}}
+
+/* Only route-generated groups use the compact layout. */
+main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:48cqw;gap:.55cqw;
+  --art:14cqw;--label:.94cqw
+}
+main .battle .field .enemies[data-group=true][data-count="4"]{
+  grid-template-columns:repeat(4,minmax(0,1fr));--art:11cqw;--label:.87cqw
+}
+main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .unit{
+  width:100%;min-width:0;justify-content:center;zoom:1
+}
+main .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .sprite{
+  width:var(--art);height:var(--art);margin-block:.4cqw
+}
+main .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .plate{
+  width:100%;font-size:var(--label);padding:.35cqw;line-height:1.18
+}
+.enemies[data-group=true] .plate>div:first-child{flex-wrap:wrap;gap:.1em}
+.enemies[data-group=true] .plate strong{margin-left:auto}
+.enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .intent{
+  max-width:100%;height:auto;min-height:2.3cqw;flex-wrap:wrap;padding:.18em .32em;font-size:calc(var(--label)*1.2)
+}
+.enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .tags{width:100%;left:0;row-gap:.14em}

@@ -102,6 +102,10 @@ function createDuet(heroes,cards){
  function followPower(g){return 2+applause(g)}
  function mode(g,c,actor=c.actor){
    const last=g.duet.last;
+   if(g.bossPower==='REQUIEM'&&actor<=1){
+     return {change:last!=null&&actor!==last,solo:c.solo,immediate:c.relay,
+       relay:c.relay?{id:c.id,target:g.target}:null};
+   }
    if(actor>1||last==null)return {};
    const change=last!==actor;
    // A waiting bonus takes priority. Otherwise the incoming card can answer immediately.
@@ -314,10 +318,15 @@ function createDuet(heroes,cards){
        g.events.push([-1,a,'duetFinal']);
        return;
    }
-   if(relay){
+   // A bonus queued before REQUIEM came online still belongs to the next switch.
+   const waiting=g.bossPower==='REQUIEM'&&change&&d.pending;
+   if(relay||waiting){
      if(!d.used.relayGuard){d.used.relayGuard=true;shield(2,0)}
      const times=1+power(35,1);
-     for(let j=0;j<times;j++)bonus(relay);
+     for(let j=0;j<times;j++){
+       if(waiting)bonus(waiting);
+       if(relay)bonus(relay);
+     }
      const v=power(24,4,7);if(v)shield(v,0);
    }
    if(solo){
@@ -329,7 +338,8 @@ function createDuet(heroes,cards){
      const cardsDrawn=power(39,1,2);
      if(cardsDrawn){draw(cardsDrawn);g.energy+=g.activePowers.filter(k=>cards[k].n===39).length}
    }
-   if(relay||solo)resonate(power(34,1));
+   if(relay||waiting||solo)resonate(power(34,1));
+   if(g.bossPower==='REQUIEM'&&a<=1&&d.last===a)resonate(1);
    if(change){
      g.stats.switches++;resonate(1);
      if(!d.used.response){d.used.response=true;draw(1);cue('answer')}
@@ -337,8 +347,9 @@ function createDuet(heroes,cards){
    if(d.res>initialRes)cue('resonance',d.res);
    if(c.actor===3)cue('together');
    if(c.actor!==3){
-     d.last=a;d.pending=c.relay&&!immediate?{id:c.id,target:e.i}:null;
-     if(relay)g.events.push([-1,a,'duetRelay']);
+     d.last=a;
+     if(g.bossPower!=='REQUIEM'||change)d.pending=c.relay&&!immediate?{id:c.id,target:e.i}:null;
+     if(relay||waiting)g.events.push([-1,a,'duetRelay']);
    }
  }
  return {roles,fresh,burstDamage,followPower,mode,perform,targets,choices,valid,play,finale,finaleCard};

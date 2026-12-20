@@ -25,18 +25,17 @@ header strong svg{color:#ba8aff;font-size:1.23em}
 .opening{background:#291d18 url(../assets/images/alice-opening.png?v=smile2) center/cover}
 .opening .readOpening{width:100%;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(transparent 60%,#1a0c088c);text-align:left;white-space:normal}
 .aliceDialogue{position:absolute;inset:auto 8% 4%;padding:1.2cqw 3cqw 1cqw;color:#fff6e5;background:linear-gradient(105deg,#1e1413f7,#302021ed);border:1px solid #f0c986;outline:1px solid #d8ab6666;outline-offset:-.42cqw;box-shadow:0 .5cqw 2cqw #21100780;font:600 1.8cqw/1.7 "Yu Mincho","Hiragino Mincho ProN",serif}
-.aliceDialogue strong{display:flex;align-items:center;gap:1em;color:#ffdc9d;letter-spacing:.18em;font-size:1.55cqw;margin-bottom:.35cqw}
-.aliceDialogue strong::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89556,transparent)}
+.aliceDialogue>strong{display:flex;align-items:center;gap:1em;color:#ffdc9d;letter-spacing:.18em;font-size:1.55cqw;margin-bottom:.35cqw}
+.aliceDialogue>strong::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89556,transparent)}
 .aliceDialogue small{display:block;text-align:right;color:#ffdc9d;font-size:1.18cqw}
 .readOpening:is(:hover,:focus-visible) small{color:white;text-shadow:0 0 .6em #ffbc54}
 .opening .skipOpening{position:absolute;top:3%;right:2%;background:#221511cc;border-color:#f0c986;color:#fff6e5}
 .opening .skipOpening:is(:hover,:focus-visible){background:#643f27;outline:1px solid #fff6e5}
 .aliceGifts>button{position:absolute;right:2%;top:3%;background:#221511df;border-color:#f0c986}
-.aliceGifts .aliceDialogue{left:5%;right:5%;padding:1.3cqw 2.4cqw 2cqw}
-.giftChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;margin-top:1cqw}
-.giftChoices button{white-space:normal;color:#ffdc9d;background:linear-gradient(#533626,#2b1d19);border-color:#cca26c;font-size:1.42cqw;padding:.9cqw}
-.giftChoices button:is(:hover,:focus-visible){background:#734827;border-color:#fff2bc;box-shadow:0 0 1cqw #ffcc7266}
-.giftChoices span{display:block;font:600 1.15cqw/1.5 "Yu Gothic UI",sans-serif;color:#fff6e5;margin-top:.45cqw}
+.aliceGifts{background-position:-39cqw center;background-repeat:no-repeat}
+.aliceGifts:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 14%,#251616e8 32%,#110e1f 75%)}
+.aliceGifts .aliceDialogue{inset:0 0 0 24%;padding:2cqw 2cqw 0 0;background:none;border:0;outline:0;box-shadow:none;text-shadow:0 1px .4em #130617}
+.aliceGifts .aliceDialogue>strong{max-width:52cqw}
 .summary.aliceCards{background:linear-gradient(#24140fd4,#1c1211ef),url(../assets/images/alice-opening.png?v=smile2) center/cover}
 .aliceCards>small{color:#ffdc9d}
 .brand{position:absolute;top:11cqw;left:8cqw;width:35cqw;text-align:center}
@@ -80,9 +79,7 @@ s{opacity:.6}
 .health .bindRange{background:repeating-linear-gradient(120deg,#48147d 0 3px,#ddacff 3px 6px);box-shadow:inset 1px 0 white}
 .health .woundRange:has(+ .bindRange){bottom:45%;z-index:1}
 .health .woundRange + .bindRange{top:45%}
-.foe .tags .woundTag,.fx.woundKill{color:#ffcf62}
-.foe .tags .bindTag{color:#dfbaff}
-.foe .tags .bindTag strong{color:#fff;text-shadow:0 0 .35em #bc70ff}
+.fx.woundKill{color:#ffcf62}
 .health div{height:100%;background:linear-gradient(90deg,#c93069,#ff797d)}
 .hero .health div{background:linear-gradient(90deg,#17bcad,#7effeb)}
 .blockShield+.health{background:#12264a;box-shadow:0 0 0 1px #5cd3ff,0 0 .45cqw #1685ff99}
@@ -276,13 +273,26 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 @keyframes chainOrbit{to{transform:rotate(360deg)}}
 .lanceArt{width:100%;height:76%;background:linear-gradient(135deg,#1b082ebb,#41086d55);filter:drop-shadow(0 0 .28cqw #c376ff);pointer-events:none}
 
-.hero:has(.powerRow) .tags{width:165%;left:-32.5%;white-space:nowrap}
-.powerRow{display:flex;position:absolute;top:calc(100% + 1.8cqw);left:-20%;width:140%;gap:.65cqw;justify-content:center;z-index:2}
-.powerToken{display:inline-grid;place-items:center;position:relative;vertical-align:middle;width:2.3cqw;aspect-ratio:1;border:1px solid #ffd786;border-radius:30%;background:radial-gradient(#7235a8,#210938);box-shadow:0 0 .45cqw #bb58ff99;color:#fff0c4}
-.powerToken svg{width:72%;height:72%;margin:0;stroke-width:1.8}
-.powerToken i{position:absolute;right:-.48cqw;bottom:-.23cqw;font:800 .89cqw/1.13 Arial;color:#ffecc2;background:#19092c;border-radius:.35em;padding:0 .16em}
+.hero .tags{width:165%;left:-32.5%;white-space:nowrap}
+.tags{flex-wrap:wrap;row-gap:.45cqw}
+.statusIcon,.powerToken{display:inline-grid;place-items:center;position:relative;vertical-align:middle;width:2.3cqw;aspect-ratio:1;border:1px solid #ffd786;border-radius:25%;background:radial-gradient(#682e92,#210938);box-shadow:0 0 .35cqw #bb58ff77;color:#fff0c4}
+.statusIcon{flex:none;margin:.17cqw .28cqw .22cqw;border-color:#e2b377}
+.statusIcon img,.powerToken img{min-width:0;min-height:0;width:96%;height:96%;pointer-events:none}
+.statusIcon i,.powerToken i{position:absolute;right:-.38cqw;bottom:-.24cqw;font:900 .92cqw/1.05 Arial;color:#fff8db;background:#180c2cf5;border-radius:.3em;padding:.06em .15em;white-space:nowrap}
+.statusIcon[data-status="終了時ダメージ"]{border-color:#ff4564}
+.statusIcon[data-status="終了時ダメージ"] i{background:#951735}
+.statusIcon:hover,.powerToken:hover{filter:brightness(1.3);z-index:4}
+.powerRow{display:flex;position:absolute;top:calc(100% + 2.95cqw);left:-32.5%;width:165%;gap:.65cqw;justify-content:center;z-index:2;flex-wrap:wrap}
+.powerRow:has(:nth-child(10)){gap:.5cqw}
+.powerRow:has(:nth-child(10)) .powerToken{width:1.84cqw}
+@media (min-width:701px) and (pointer:fine){
+ .battle:has(.powerRow) .controls{display:grid;grid-template-columns:36cqw minmax(0,1fr) auto}
+ .battle:has(.powerRow) .prompt{justify-content:center}
+ .battle:has(.powerRow) .prompt button{flex:none}
+ .partyBattle .battle:has(.powerRow) .controls{grid-template-columns:49cqw minmax(0,1fr) auto}
+}
+.tags:empty+.powerRow{top:calc(100% + .4cqw)}
 .powerToken sup{position:absolute;top:-.27cqw;left:-.55cqw;padding:0 .18em;border-radius:.3em;background:#61199c;color:white;font:800 .85cqw/1.26 Arial;box-shadow:0 0 .22cqw #060415}
-.powerToken:hover{filter:brightness(1.35)}
 .powerGhost{position:fixed!important;pointer-events:none;z-index:15;box-shadow:0 0 24px #ca69ff!important}
 .castSeal{position:absolute;top:1%;left:16%;width:68%;height:auto;margin:0;stroke:#fff5ff;filter:drop-shadow(0 0 5px #cc52ff);animation:chainOrbit 1s linear infinite}
 .powerSpark{position:fixed;top:0;left:0;width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 6px 2px #ce64ff;z-index:16;pointer-events:none}
@@ -291,8 +301,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .fx.strength{color:#ffe689;font-size:1.5em}
 .powerToken[data-power="rage"] i{color:#ffdc95;right:-.68cqw;padding:.08em .22em;border:1px solid #965195}
 
-.frailBadge,.reducedBlock,.fx.frail{color:#ffab79!important;font-weight:900;font-style:normal}
-.frailBadge{pointer-events:auto;cursor:help}
+.reducedBlock,.fx.frail{color:#ffab79!important;font-weight:900;font-style:normal}
 .gaius .plate{width:21cqw}
 .gaius .intent{background:#26121af5;border-color:#ffab66;white-space:nowrap;font-size:1.08cqw}
 .gaius.heavy .intent{background:#a50f28;border-color:#ff8064;color:#fff;box-shadow:0 0 1.2em #ff302788}

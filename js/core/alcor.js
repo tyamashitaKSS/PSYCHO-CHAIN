@@ -5,7 +5,7 @@ function createAlcor(heroes,cards){
  // Number, cost, blade (negative power = block), invasion gain, flame, invasion cost.
  const pairs=[
  [-4,1,'極光斬',6,9,12,'火炎弾',8,11,15],
- [-3,1,'光刃防御',-5,-8,10,'炎壁',-7,-10,12],
+ [-3,1,'光刃防御',-6,-9,10,'炎壁',-8,-11,12],
  [-2,1,'閃光一閃',8,12,10,'灼熱一閃',12,17,18],
  [-1,1,'限界出力',10,14,25,'完全燃焼',16,22,25],
  [0,1,'光刃結界',-10,-14,15,'爆炎葬',16,22,18],
@@ -17,7 +17,7 @@ function createAlcor(heroes,cards){
  [6,1,'円月光',6,9,12,'火炎波',8,11,10],
  [7,2,'光刃乱舞',4,5,25,'火炎旋風',5,7,20],
  [8,1,'受け流し',-7,-10,5,'火流し',-9,-12,8],
- [9,1,'光膜',-6,-9,3,'陽炎',-10,-14,5],
+ [9,1,'光膜',-8,-11,3,'陽炎',-10,-14,5],
  [10,2,'極光障壁',-16,-22,25,'紅蓮障壁',-20,-26,25],
  [11,1,'刺突',12,16,18,'炎の衣',-13,-17,12],
  [16,1,'縫い止め',9,12,3,'残火',7,10,3],
@@ -61,12 +61,12 @@ function createAlcor(heroes,cards){
    [12,'精密制御',0,'侵蝕率−15%。1枚引く。'+(u?'4ブロック。':'')],
    [13,'瞬身',1,(5+3*u)+'ブロック。2枚引いて1枚捨てる。','dash'],
    [14,'限界制御',1,(7+3*u)+'ブロック。臨界なら次の剣技のコスト−1（持ち越し）。'],
-   [15,'灰の外套',1,(5+2*u)+'＋手札の灰燼×'+(3+u)+'ブロック。'],
+   [15,'灰の外套',1,(7+2*u)+'＋手札の灰燼×'+(3+u)+'ブロック。'],
    [25,'出力固定',0,'今ターン侵蝕率の上限99%。'+(1+u)+'枚引く。'],
    [26,'灰拾い',0,'捨て札の灰燼を最大'+(2+u)+'枚回収。1枚につき5ブロック。'],
    [27,'燃料転化',0,'手札1枚を廃棄。エネルギー＋1。'+(1+u)+'枚引く。','fuel'],
    [28,'点火準備',1-u,'山札の剣技・炎技か、山札・捨て札・廃棄札の極光剣を手札へ。今ターンそのコスト−1。','ignite'],
-   [29,'燻り',1,'カードを1枚廃棄するたびに'+(2+u)+'ブロック。'],
+   [29,'燻り',1,'5ブロック。カードを1枚廃棄するたびに'+(2+u)+'ブロック。'],
    [30,'余炎',1,'カードを1枚廃棄するたびに全体'+(6+3*u)+'ダメージ。'],
    [36,'灰葬',0,'手札を好きな枚数廃棄。1枚につき全体'+(10+4*u)+'ダメージ。自身を廃棄。','bury'],
    [37,'極光制御',1-u,'臨界時の侵蝕率の上昇を10軽減（最低0）。'],
@@ -241,7 +241,7 @@ function createAlcor(heroes,cards){
    const adjusted=base+(c.fire&&[23,32].includes(c.n)?count(g)*(c.base?3:2):0);
    return c.value>0?(c.fire?(g.awake==='alcor1'?3:2)*adjusted:boosted(g,adjusted)):adjusted;
  }
- function play(g,c,e,selected){
+ function play(g,c,e,selected,paired=false){
    const a=g.alcor,n=c.n,u=Number(!!c.base),draw=k=>g.take(k,'card');
    if(c.fused){
      g.events.push([e.i,'極光剣','alcor']);
@@ -252,7 +252,9 @@ function createAlcor(heroes,cards){
    }
    if(c.pair){
      const hot=!c.fire&&critical(g),repeat=c.fire&&a.doubles>0;
-     if(c.fire)a.fireOff=0;else a.bladeOff=0;
+     if(!paired){
+       if(c.fire)a.fireOff=0;else a.bladeOff=0;
+     }
      if(repeat)a.doubles--;
      const hits=c.fire&&n===20?count(g)+2:hot&&n===31?2:c.hits;
      const v=value(g,c);
@@ -281,7 +283,15 @@ function createAlcor(heroes,cards){
        if(shield)g.gainBlock(shield);
        if(!a.kindled){a.kindled=true;draw(1)}
      }
-     change(g,invasionDelta(g,c));
+     // Resolve both against the same form. Only the card played shifts invasion.
+     if(!paired){
+       const delta=invasionDelta(g,c);
+       if(g.bossPower==='APOCALYPSE'){
+         g.pulse('APOCALYPSE');
+         play(g,cards[c.pair],e.hp?e:g.enemies.find(x=>x.hp)||e,selected,true);
+       }
+       change(g,delta);
+     }
      if(c.fire)a.flameUsed=true;else a.swordUsed=true;
      return;
    }
@@ -290,7 +300,7 @@ function createAlcor(heroes,cards){
      case 13:g.gainBlock(5+3*u);break;
      case 14:g.gainBlock(7+3*u);if(critical(g))a.bladeOff++;break;
      case 39:a.doubles++;break;
-     case 15:g.gainBlock(5+2*u+count(g)*(3+u));break;
+     case 15:g.gainBlock(7+2*u+count(g)*(3+u));break;
      case 25:a.lock=true;draw(1+u);break;
      case 26:
        for(let j=0;j<2+u&&g.hand.length<g.handLimit;j++){
@@ -300,6 +310,7 @@ function createAlcor(heroes,cards){
        }
        break;
      case 27:g.energy++;draw(1+u);break;
+     case 29:g.gainBlock(5);break;
      case 36:
        for(const slot of selected)all(g,10+4*u);
        break;
