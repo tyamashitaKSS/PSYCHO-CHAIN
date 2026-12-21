@@ -99,7 +99,7 @@ function createDuet(heroes,cards){
  function fresh(){return {form:null,last:null,res:0,follow:[0,0],pending:null,marks:[],used:{},parts:{}}}
  function applause(g){return g.activePowers.filter(k=>cards[k].n===52).length}
  function burstDamage(g,count){return Math.floor(count*(g.awake==='kanade1'?4.5:3))}
- function followPower(g){return 2+applause(g)}
+ function followPower(g){return 2+g.activePowers.reduce((s,k)=>s+(cards[k].n===52?(cards[k].base?2:1):0),0)}
  function mode(g,c,actor=c.actor){
    const last=g.duet.last;
    if(g.bossPower==='REQUIEM'&&actor<=1){
@@ -123,14 +123,14 @@ function createDuet(heroes,cards){
      16:[(up?8:6)+'ブロック。敵1体に音紋'+(up?3:2)+'を付与。',
          '敵1体に'+(up?8:5)+'ダメージ。全敵の音紋を起爆。'],
      17:[(up?5:3)+'ブロック。','敵1体に'+(up?5:3)+'ダメージ。'],
-     30:[(up?8:5)+'ブロック。','敵1体に'+(up?10:6)+'ダメージ。'],
+     30:[(up?8:5)+'ブロック。','敵1体に'+(up?9:6)+'ダメージ。'],
      31:[(up?14:10)+'ブロック。全敵に音紋'+(up?3:2)+'を付与。',
          '敵全体に'+(up?10:7)+'ダメージ。全敵の音紋を起爆。'],
      42:concerto(up).parts,
      51:[c.desc,c.desc]
    };
    let desc=c.n===32?(up?3:2)+'枚引く。'+partner+'専用カード1枚を保留できる。':texts[c.n][actor];
-   if(c.n===30)desc+='独奏でエネルギー＋1。';
+   if(c.n===30)desc+='独奏でエネルギー＋'+(up?2:1)+'。';
    if(c.n===42)desc+=concerto(up).extra;
    const target=targets(c,actor);
    return {...c,actor,desc,target,duetArt:common.indexOf(c.n)*2+actor,
@@ -207,7 +207,7 @@ function createDuet(heroes,cards){
          if(g.awake==='kanade1')for(const other of live())if(other!==x)g.hurt(other,Math.floor(burst/2),false,'effect');
        }
        if(n===28)mark(x,up?3:2);
-       if(n===40)mark(x,up?Math.ceil(count/2):Math.floor(count/2));
+       if(n===40)mark(x,Math.ceil(count/2));
      }
    }
    function resonate(v){
@@ -250,7 +250,6 @@ function createDuet(heroes,cards){
        const j=m.slot;
        if(recover){
          g.give(pile.splice(j,1)[0]);
-         if(up)g.discounts[g.hand.length-1]=1;
        }else if(n===19){
          g.discard.push(g.hand.splice(j,1)[0]);
          g.handKeys.splice(j,1);g.discounts.splice(j,1);
@@ -271,13 +270,13 @@ function createDuet(heroes,cards){
      case 10:draw(up?3:2);if(solo)select();break;
      case 11:hit(up?11:7);detonate();break;
      case 12:hit(up?8:5);break;
-     case 13:hit(up?5:3);break;
+     case 13:hit(up?7:5);break;
      case 14:shield(solo?(up?14:10):(up?8:6));break;
-     case 15:all(up?9:6);break;
+     case 15:spread(up?2:1);all(up?9:6);break;
      case 16:if(a){hit(up?8:5);detonate()}else{shield(up?8:6);mark(e,up?3:2)}break;
      case 17:a?hit(up?5:3):shield(up?5:3);break;
      case 18:hit(up?7:5);shield(up?7:5);break;
-     case 19:draw(2);select();resonate(1);break;
+     case 19:draw(up?3:2);select();resonate(up?2:1);break;
      case 20:shield(up?9:5);break;
      case 21:case 26:select();break;
      case 22:all(up?11:8);if(solo)spread(up?4:3);break;
@@ -285,14 +284,14 @@ function createDuet(heroes,cards){
      case 25:hit(up?9:6);break;
      case 27:shield(up?10:6);if(solo)draw(2);break;
      case 28:all(up?11:8);detonate();break;
-     case 30:a?hit(up?10:6):shield(up?8:5);if(solo)g.energy++;break;
+     case 30:a?hit(up?9:6):shield(up?8:5);if(solo)g.energy+=up?2:1;break;
      case 31:if(a){all(up?10:7);detonate()}else{shield(up?14:10);spread(up?3:2)}break;
      case 32:draw(up?3:2);select();break;
-     case 33:draw((up?2:1)+Number(!!d.pending));break;
+     case 33:draw((up?2:1)*(d.pending?2:1));break;
      case 36:shield(up?22:16);if(solo)g.nextShield+=g.blockGain(up?22:16);break;
      case 37:spread(up?4:3);break;
-     case 38:hit(up?7:5,e,solo?5:3);break;
-     case 40:all(up?16:12);detonate();break;
+     case 38:hit(up?8:5,e,solo?8:4);break;
+     case 40:all(up?20:16);spread(up?4:2);detonate();break;
      case 41:hit(up?13:10);break;
      case 42:{
        const part=concerto(up);
@@ -302,15 +301,15 @@ function createDuet(heroes,cards){
        resonate(2);
        break;
      }
-     case 44:if(d.pending)bonus(d.pending);if(up||!d.pending)draw(up?2:1);break;
+     case 44:if(d.pending)bonus(d.pending);draw(up?3:2);break;
      case 47:shield(up?9:6);break;
      case 48:hit(up?9:6);break;
      case 49:draw(up?3:2);d.follow[a]+=up?3:2;break;
-     case 50:shield(up?12:8);break;
+     case 50:shield(up?11:8);break;
      case 51:d.follow[a]+=up?4:2;select();break;
      case 46:
        d.form=null;d.res=0;g.stats.finales++;
-       resonate(Math.min(4,power(43,2,3)));
+       resonate(power(43,3,5));
        const both=g.awake==='kanade2'&&!d.finalPlayed;
        d.finalPlayed=true;
        if(a||both){all(20,3);detonate()}
@@ -336,7 +335,7 @@ function createDuet(heroes,cards){
      if(n===50)d.follow[a]*=2;
      const v=power(29,5,8);if(v)live().forEach(x=>strike(v,x,1,1));
      const cardsDrawn=power(39,1,2);
-     if(cardsDrawn){draw(cardsDrawn);g.energy+=g.activePowers.filter(k=>cards[k].n===39).length}
+     if(cardsDrawn){draw(cardsDrawn);g.energy+=cardsDrawn}
    }
    if(relay||waiting||solo)resonate(power(34,1));
    if(g.bossPower==='REQUIEM'&&a<=1&&d.last===a)resonate(1);

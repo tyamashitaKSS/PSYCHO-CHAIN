@@ -96,6 +96,13 @@ const seals=(()=>{
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
  function art(c,thumbnail=false,damage=0){
+   if(c.defArt===18||c.id==='dizzy'){
+     return panelArt({cols:2,x:c.id==='dizzy'?1:0,top:0,bottom:1,height:1},thumbnail,'deck-core-dizzy.png');
+   }
+   if(c.def){
+     const i=c.defArt,row=Math.floor(i/4),edges=[0,232,464,697,930,1190];
+     return panelArt({cols:4,x:i%4,top:edges[row]+3,bottom:edges[row+1]-3,height:1190},thumbnail,'deck-defense.png');
+   }
    if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
    if(c.origin){
      const i=['barricade','claw','lance','palm','alS-1','alF-1','kn4'].indexOf(c.origin);
@@ -444,5 +451,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

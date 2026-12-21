@@ -114,7 +114,7 @@ function createAlcor(heroes,cards){
    return next===100?'炎技へ':next>=criticalStart&&!critical(g)?'臨界へ':'';
  }
  function begin(g){
-   Object.assign(g.alcor,{swordUsed:false,flameUsed:false,accelerated:false,doubles:power(g,39),kindled:false,spent:false,lock:false,fireOff:0});
+   Object.assign(g.alcor,{swordUsed:false,flameUsed:false,accelerated:false,reps:g.activePowers.filter(k=>cards[k].n===39).map(k=>cards[k].base?2:1),doubles:power(g,39),kindled:false,spent:false,lock:false,fireOff:0});
  }
  function grow(g){
    const sword=g.alcor.sword;
@@ -145,7 +145,7 @@ function createAlcor(heroes,cards){
      return false;
    }
 
-   a.fire=!a.fire;
+   a.fire=!a.fire;const bonus=g.defensePower('相転移障壁',14,20);if(bonus)g.gainBlock(bonus);
    for(const pile of [g.hand,g.draw,g.discard,g.prepared])for(let i=0;i<pile.length;i++)pile[i]=form(g,pile[i]);
    if(a.fire&&g.awake==='alcor1'&&!a.accelerated){
      a.accelerated=true;g.energy+=2;g.take(2,'card');
@@ -259,13 +259,13 @@ function createAlcor(heroes,cards){
      const hits=c.fire&&n===20?count(g)+2:hot&&n===31?2:c.hits;
      const v=value(g,c);
      // Replay the effect only. Payment, selection and form changes belong to the card.
-     for(let copy=0;copy<(repeat?2:1);copy++){
+     const copies=repeat?1+(a.reps?.shift()||1):1;for(let copy=0;copy<copies;copy++){
        if(c.value<0)g.gainBlock(v);
        if(c.value>0)for(let j=0;j<hits;j++){
          if(c.target)g.hurt(e,v+g.strength,false,'attack',true);
          else all(g,v+g.strength,true);
        }
-       if(n===19)for(const enemy of g.enemies)if(enemy.hp)g.debuff(enemy,c.fire?'weak':'down',1+copy);
+       if(n===19)for(const enemy of g.enemies)if(enemy.hp)g.debuff(enemy,c.fire?'weak':'down',1);
        if(n===16&&(hot||c.fire))g.debuff(e,'weak',(hot?2:1)+u);
        if(n===35&&!c.fire)g.debuff(e,'down',2+u);
        if([4,8].includes(n)||n===18&&hot||n===24&&!c.fire||c.fire&&[21,23].includes(n))draw(1);
@@ -296,23 +296,19 @@ function createAlcor(heroes,cards){
      return;
    }
    switch(n){
+     case 81:g.gainBlock(6+3*u+Math.floor(a.invasion/10));break;
+     case 82:g.gainBlock(5+3*u);change(g,-10);break;
      case 12: change(g,invasionDelta(g,c));draw(1);if(u)g.gainBlock(4);break;
      case 13:g.gainBlock(5+3*u);break;
      case 14:g.gainBlock(7+3*u);if(critical(g))a.bladeOff++;break;
-     case 39:a.doubles++;break;
+     case 39:a.doubles++;(a.reps??=[]).push(1+u);break;
      case 15:g.gainBlock(7+2*u+count(g)*(3+u));break;
-     case 25:a.lock=true;draw(1+u);break;
-     case 26:
-       for(let j=0;j<2+u&&g.hand.length<g.handLimit;j++){
-         const i=g.discard.indexOf(ash);
-         if(i<0)break;
-         g.discard.splice(i,1);g.give(ash);g.gainBlock(5);
-       }
-       break;
+     case 25:a.lock=true;change(g,30);draw(2+u);break;
+     case 26:g.gainBlock(7+2*u+(2+u)*[...g.draw,...g.discard,...g.gone].filter(k=>k===ash).length);break;
      case 27:g.energy++;draw(1+u);break;
-     case 29:g.gainBlock(5);break;
+     case 29:g.gainBlock(6+2*u);break;
      case 36:
-       for(const slot of selected)all(g,10+4*u);
+       for(const slot of selected)all(g,7+2*u);
        break;
    }
  }
@@ -320,7 +316,7 @@ function createAlcor(heroes,cards){
    exhausted(g,start){
      const total=g.gone.length-start;
      if(total<=0)return;
-     const shield=power(g,29,2,3),damage=power(g,30,6,9);
+     const shield=power(g,29,3,4),damage=power(g,30,7,9);
      for(let i=0;i<total;i++){
        if(shield)g.gainBlock(shield);
        all(g,damage);

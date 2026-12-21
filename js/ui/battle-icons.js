@@ -25,6 +25,13 @@ const battleIcons=(()=>{
  const ray=Array.from({length:8},(_,i)=>turn(i*45,path('M26 14L32 1 38 14Z',gold,2))).join('');
  const waves=line('M6 33H16L24 13 34 52 44 22 49 33H59',ink,10)+line('M6 33H16L24 13 34 52 44 22 49 33H59',mint,5);
  const status={
+ blood_血界開放:['ff89b2','cc1329',ray+at(9,9,.72,heart)],
+ ice_時間断裂:['c2ffff','3391ff',dot(32,32,27,'url(#paint)')+line('M32 10V32L46 42',ink,5)+at(0,26,.58,ice)],
+ def_血肉再生:['ff98ba','ba1533',shield+at(14,11,.55,heart)],
+ def_氷河装甲:['ddffff','184dbb',shield+at(12,10,.62,ice)],
+ def_不動の境地:['fff8bd','985813',shield+at(14,11,.56,star)],
+ def_臨界維持機構:['ffa534','cc390d',ray+dot(32,32,19,ink)+dot(32,32,12,'url(#paint)')],
+ def_相転移障壁:['ffe4a2','da4700',shield+at(10,10,.7,bolt)],
  弱体:['ffdb49','ff5100',path('M5 12Q17 12 35 3L24 23 34 27 20 40 26 56Q6 44 5 12ZM43 7L59 12Q58 45 32 60L29 43 45 24 34 20Z')+line('M10 17L25 12M44 13L53 16 51 29',white)+path('M12 25L20 30 16 36ZM35 44L51 29 36 50Z','#dc3800',0)],
  脱力:['f9dcff','8740fa',path('M6 53L20 39 26 45 12 59 5 60Z','#a873ef')+path('M16 35L33 18 32 27 43 28 27 45Z M39 13L59 4 52 23 46 21 40 23Z')+line('M23 34L29 28M44 14L53 9')+path('M8 34L13 30 34 51 30 56Z',gold)+dot(36,11,2,white,0)],
  拘束:['ffffff','897dc6',chain],
@@ -112,9 +119,8 @@ function powerIcons(g){
    }else if(values[0].str){
      badge='+'+sum('str');text='筋力'+badge;
    }else if(id==='echo'){
-     badge='+'+sum('echo');text='拘束の継続ダメージ'+badge;
-   }else if(id==='roar')text='発動時に筋力＋'+sum('initialStr')+'。自傷するたびに筋力＋'+sum('selfStr');
-   else if(id==='instinct')text='獣化中、自ターン開始時に'+sum('beastDraw')+'枚引き、'+sum('beastBlock')+'ブロック';
+     badge='+'+sum('echo');text='拘束の継続ダメージが追加で'+sum('echo')+'回発動';
+   }else if(id==='instinct')text='獣化中、自ターン開始時にエネルギー＋'+n+'、'+sum('beastDraw')+'枚引き、'+sum('beastBlock')+'ブロック';
    else if(id==='dual')text='刀・居合の各攻撃が'+(n+1)+'ヒット';
    else if(id==='blizzard'){
      const spears=values.reduce((v,t)=>v+(t.spear||0),0),bergs=values.reduce((v,t)=>v+(t.berg||0),0);
@@ -127,7 +133,7 @@ function powerIcons(g){
      text=(g.bossPower===id?'':'次のターンから発動。')+cards[id].lines.join('');
      if(id==='BERSERK'&&g.bossPower===id)badge=g.berserkUsed?'済':'可';
    }
-   else text=cards[g.activePowers.find(k=>(cards[k].base||k)===id)].desc;
+   else text=cards[g.activePowers.find(k=>(cards[k].base||k)===id)].desc.replace(/。$/,'');
    const title=cards[id].name+'　×'+n;
    const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1?'\n'+g.activePowers.filter(k=>(cards[k].base||k)===id).map(k=>cards[k].name+'　'+cards[k].desc).join('\n'):'');
    return '<span class="powerToken" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
@@ -137,7 +143,7 @@ function powerIcons(g){
 function statusIcon(name,value,detail='',hint=activeTerm(name)){
  const title=name+'　'+value;
  return '<span class="statusIcon'+(name==='拘束'?' bindTag':'')+'" role="img" data-status="'+name+'" data-title="'+title+'" data-hint="'+(detail?detail+'。\n':'')+hint+'" aria-label="'+title+' '+detail+'">'+
-   '<img alt="" draggable="false" src="'+battleIcons[name]+'"><i>'+value+'</i></span>';
+   '<img alt="" draggable="false" src="'+battleIcons[name==='拘束追加'?'拘束威力':name]+'"><i>'+value+'</i></span>';
 }
 function debuffIcons(weak,down){
  return (weak?statusIcon('弱体',weak,'残り'+weak+'ターン'):'')+

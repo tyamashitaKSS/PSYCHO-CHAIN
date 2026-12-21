@@ -43,7 +43,7 @@ const guides={
  kanade:'交代で共鳴＋1、毎ターン初回は1枚引く。交代時は待機中の掛け合いを優先し、なければ交代先の掛け合いを即発動。即発動した効果は持ち越しません。毎ターン最初の掛け合いで2ブロック。独奏で追奏を1得る。相方の直接攻撃で全消費し、1につき2ダメージを追加。共演と合体技は直前の演者と掛け合いを維持。音紋は自分の印だけを1個3ダメージで起爆。共通カードはタップか上ドラッグで演者を選択。手札で変化したカードをドラッグして使用。タップで選び直せます。',
  blood:'闘争本能は発動後の自傷回数に応じて筋力を得ます。HP下の炎は次の成長が最も近い1枚の進捗です。HPを失った分だけ血液を獲得（最大20）。自傷はブロックを無視します。HP半分以下またはカード効果で戦闘終了まで獣化。次の戦闘では開始時のHPで再判定します。筋力は攻撃の各ヒットに加算。傷を参照しても傷は減りません。傷は蓄積し、敵のHPが傷の値以下になると即座に撃破します。HPゲージ左の金色が傷の範囲です。裂傷などで弱体を複数ターン付与し、敵が受けるダメージを25％増やせます。勝利時にHPを11回復。',
  ice:'時間加速攻撃は時の楔や雪隠れなどのカードで引くと、そのターンだけ0コストになります。氷鏡の盾で手札を上にドラッグするか、記憶の凍結で捨て札を山札へドラッグして次の1枚を仕込めます。初手・ターン開始・異常物品によるドローは対象外です。氷晶解放を使った後、破壊する氷弾を上にドラッグするとレベル分引けます。氷弾は手札の右側に最大5枚まで保留。通常の手札上限には含みません。セツナの周囲の氷槍は手札の氷弾に対応し、敵へのドラッグで1枚ずつ無料で発射できます。ターン開始時に氷弾→氷槍→氷塊→巨大氷塊→永久氷山と成長し、威力は'+iceIds.map(k=>cards[k].ice).join('→')+'。空き枠を超えた分は生成されません。凍結は1段階ごとに攻撃の威力が'+combatRules.frostPercent+'％上昇。攻撃ごとに凍結が'+combatRules.frostLoss+'減り、'+combatRules.frostLimit+'で攻撃すると砕氷して0に戻ります。連撃は1回、再演は別の攻撃として数えます。左から2個を合成した氷塊は成長しません。タイムリープは攻撃を最大'+cards.leap.tune.replays+'枚再演します。',
- eye:'深紅の死線を切断。基本威力14以下は刀、15以上は居合、防御は体術、強化は任意。連撃を1発でも完全防御すると自由死線を1本獲得。予告を優先し、敵ごとに1攻撃で1本まで。3本以上で死点穿ちを保留。基本威力は5＋5×切断数×（切断数−1）÷2。使用した相手の切断数だけリセット。体術はブロックを無視。陰と陽は各'+combatRules.stanceLimit+'まで持ち越し。片方が上限で専用必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限なら天地開闢に合体し、両方0になります。陰陽奥義はターン終了時に消滅します。通常技は必要値に達すれば消費なしで使えます。月下流水・日月交代は変換で消費します。抜刀は陽'+combatRules.iaiNeed+'、反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBase+'から'+combatRules.iaiBoost+'に強化。大居合は陰'+combatRules.voidNeed+'で強化。反撃は攻撃を受けた後に発動。未発動の反撃は持ち越せますが、ブロックは次ターンに消えます。'
+ eye:'深紅の死線を切断。基本威力14以下は刀、15以上は居合、防御は体術、強化は任意。連撃を1発でも完全防御すると自由死線を1本獲得。予告を優先し、通常は敵ごとに1攻撃で1本まで。天眼開放は複数本を切断。3本以上で死点穿ちを保留。基本威力は5＋5×切断数×（切断数−1）÷2。使用した相手の切断数だけリセット。陰と陽は各'+combatRules.stanceLimit+'まで持ち越し。片方が上限で専用必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限なら天地開闢に合体し、両方0になります。陰陽奥義はターン終了時に消滅します。通常技は必要値に達すれば消費なしで使えます。月下流水・日月交代は変換で消費します。抜刀は陽'+combatRules.iaiNeed+'、反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBase+'から'+combatRules.iaiBoost+'に強化。大居合は陰'+combatRules.voidNeed+'で強化。反撃は攻撃を受けた後に発動。未発動の反撃は持ち越せますが、ブロックは次ターンに消えます。'
 };
 const paths={
  ...cityIcons,
@@ -209,7 +209,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href=patch-notes.html style=color:#81f2df>パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=defense1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -313,7 +313,7 @@ function tile(id,cmd='',css='',c=cards[id]){
  const glow=(inHand||cmd.startsWith('held:'))&&game.duet&&!c.bossPower&&c.owner==='kanade'&&duetUI.glow(c,index,disabled,!inHand);
  if(glow)css+=' '+glow.cls;
  if(c.owner==='alcor')css+=' alCard'+(c.fire&&!disabled?' burning':'')+(inHand&&!disabled&&c.critical&&alcorKit.critical(game)?' alCritical':'');
- const shift=inHand&&c.fire&&game.alcor?.doubles?'炎天 ×2':inHand&&!disabled&&c.owner==='alcor'?alcorKit.shiftLabel(game,c):'';
+ const shift=inHand&&c.fire&&game.alcor?.doubles?'炎天 ×'+(1+(game.alcor.reps?.[0]||1)):inHand&&!disabled&&c.owner==='alcor'?alcorKit.shiftLabel(game,c):'';
  const label=c.bossPower?'レア・パワー':c.pair?(c.fire?'♨ 炎技':'◢ 剣技')+'・'+type:c.form!=null?(c.form?'攻撃型':'防御型')+'・合体技':c.owner==='kanade'?(retained?'保留・':'')+duetKit.roles[c.actor]+'・'+type:retained?'保留・'+type:c.shared?'共通・'+type:!c.owner?type:tierLabels[c.rarity]+'・'+type;
  const volley=inHand&&(c.tune.lancePower||c.tune.lanceAll)?game.lancePreview(c):null;
  const forge=picking&&cards[game.hand[selected]].tune.forge;
@@ -323,8 +323,8 @@ function tile(id,cmd='',css='',c=cards[id]){
  const held=cmd.startsWith('held:'),point=id==='deathPoint'&&held;
  const combatFace=inHand||held||css.includes('performCard');
  const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held?game.cost(index,held):c.cost;
- let effect=id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで15ダメージ。使用で解除・廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速 ","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
-   volley?c.desc.replace(/威力\d+の鎖槍(を連射の\d+倍発射)?/, '鎖槍 '+game.displayedAttack(volley.power)+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
+ let effect=id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで15ダメージ。使用で解除・廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
+   volley?c.desc.replace(/威力\d+の鎖槍(を連射数?の\d+倍発射)?/, '鎖槍 '+game.displayedAttack(volley.power)+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
  if(combatFace&&c.ultimate&&!point){
    const power=c.tune.moonGuard||c.tune.sunStrike||c.tune.eclipse||(id===duetKit.finale&&c.form!==0?20:0);
    if(power)effect=effect.replace(String(power),String(game.displayedAttack(power)));
@@ -472,7 +472,8 @@ function fighter(e){
    if(danger)tags+=statusIcon('終了時ダメージ',danger,'','現在の手札のままターンを終了した場合に受けるダメージです。');
    if(game.key==='chain')tags+=statusIcon('連射',game.volley+'/'+game.volleyLimit,'初期値 '+game.volleyBase);
    if(game.power)tags+=statusIcon('投擲威力','+'+game.power,'','物体を投げたときの威力が上がります。');
-   if(game.echo)tags+=statusIcon('拘束威力','+'+game.echo,'','拘束による継続ダメージが増えます。');
+   if(game.personalWound)tags+=statusIcon('傷',game.personalWound,'','傷が残りHP以上になると戦闘不能になります。');
+   if(game.echo)tags+=statusIcon('拘束追加','+'+game.echo,'','拘束の継続ダメージが追加で発動します。');
  }
  const duet=hero&&game.duet;
  const count=e&&game.duet?.marks[e.i];
@@ -682,7 +683,7 @@ function help(){
  <h4>物体で身を守る</h4>「即席防壁」や「廃鉄錬成」を上にドラッグし、光った物体をもう一度上にドラッグ。即席防壁では物体を廃棄し、カードに記載された基本ブロックに、投擲の強化を含む攻撃力を加えた分のブロックを得ます。念動装甲があればさらに加算します。物体のコストは不要です。物体を選ぶ前なら右クリックか Esc で取り消せます。
  <h4>レアカードの使い方</h4>「瓦礫再利用」は廃棄した物体を最大 3 枚参照し、念動加速の補正を含めて単体にダメージを与えます。物体は廃棄札に残ります。「天鎖崩落（てんさほうらく）」は現在の連射数の2倍、最大10本を発射します。
  <h4>鎖で敵を拘束</h4>念動障壁などで脱力を2ターン付与できます。HPゲージ右の紫の斜線は次の拘束ダメージです。敵の行動直前に拘束分のダメージをブロック無視で与え、拘束が 1 減ります。<h4>鎖槍連射</h4>鎖槍を発射するたびに次の発射数が1本増えます（最大5本）。別のカードを挟んでも維持され、次ターンに初期値に戻ります。廃鉄錬成では手札の物体を選んで速射鎖槍を生成します。`}
- <h4>弱体と脱力</h4>弱体は受けるダメージを25％増やし、脱力は攻撃の威力を25％減らします。各ヒットで端数を切り捨ててからブロックを引きます。数字は残りターン数で、敵の行動後に1減ります。再付与すると残りと新しい効果の長いほうが適用されます。
+ <h4>弱体と脱力</h4>弱体は受けるダメージを25％増やし、脱力は攻撃の威力を25％減らします。各ヒットで端数を切り捨ててからブロックを引きます。数字は残りターン数で、敵の行動後に1減ります。敵に同じ効果を重ねると、残りターン数に付与したターン数が加算されます。
  <h4>予告を読んでターン終了</h4>敵の頭上に次の行動が表示されます。ブロックは次の自ターンまで有効。「敵情報」で固有能力と行動順を確認できます。マップ上の「最終ボス」をクリックすると、今回のボスの能力も確認できます。
  <h4>カードの種類</h4>赤銅は攻撃、青はスキル、紫はパワー。パワーは戦闘終了まで持続し、同じカードを重ねると効果が加算されます。双鎖陣による初期連射は最大5本です。HP下のアイコンにマウスを合わせると詳細が表示されます。<h4>カード図鑑とレアリティ</h4>ベーシックは初期デッキ専用。初戦から通常戦闘は20%の確率でレアが1枚入り、強敵戦はレアが1枚確定します。生成物は図鑑の対象外です。
  <h4>デッキと報酬</h4>残った手札はターン終了時に捨て札へ。山札が尽きると捨て札を混ぜて補充。手札は最大 10 枚で、あふれた生成物は捨て札へ移動します。廃棄カードは通常の補充対象外です。生成物は戦闘後に消滅。紅牙だけは勝利でHPが11回復します。通常プレイはこのブラウザに自動保存されます。</article>`));
@@ -853,7 +854,7 @@ function selectShared(index,card){
 }
 function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
  const discard=['discard','dash','reverse','exchange','cycle'].includes(kind);
- const label=discard?'捨てる':{bury:'廃棄する',fuel:'廃棄する',topdeck:'山札の上に置く',ignite:'手札に加える',purgeHand:'廃棄する',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
+ const label=discard?'捨てる':{bury:'廃棄する',fuel:'廃棄する',topdeck:'山札の上に置く',ignite:'手札に加える',scrap:'廃棄する',purgeHand:'廃棄する',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
  const selectedSlots=new Set();
  modal(card.name+'　／　'+label+'カードを'+(min?min+'枚':'最大'+max+'枚')+'選択',
    '<p>'+card.desc+'</p><nav class="pickConfirm">'+btn('confirmPick','決定','primary')+btn('close','取消')+'</nav>'+
@@ -864,7 +865,7 @@ function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
    confirm.disabled=selectedSlots.size<min;
    const count=selectedSlots.size;
    if(discard)confirm.textContent=count?count+'枚捨てる':min?'カードを選択':'捨てずに使う';
-   else confirm.textContent=count+(kind==='bury'||kind==='fuel'?'枚廃棄する':kind==='topdeck'&&!count?'戻さずに防御':'枚で決定');
+   else confirm.textContent=count+(kind==='bury'||kind==='fuel'||kind==='scrap'?'枚廃棄する':kind==='topdeck'&&!count?'戻さずに進む':'枚で決定');
    for(const el of buttons){
      const picked=selectedSlots.has(Number(el.dataset.do.split(':')[1]));
      el.setAttribute('aria-pressed',String(picked));
