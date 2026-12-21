@@ -43,7 +43,7 @@ const guides={
  kanade:'交代で共鳴＋1、毎ターン初回は1枚引く。交代時は待機中の掛け合いを優先し、なければ交代先の掛け合いを即発動。即発動した効果は持ち越しません。毎ターン最初の掛け合いで2ブロック。独奏で追奏を1得る。相方の直接攻撃で全消費し、1につき2ダメージを追加。共演と合体技は直前の演者と掛け合いを維持。音紋は自分の印だけを1個3ダメージで起爆。共通カードはタップか上ドラッグで演者を選択。手札で変化したカードをドラッグして使用。タップで選び直せます。',
  blood:'闘争本能は発動後の自傷回数に応じて筋力を得ます。HP下の炎は次の成長が最も近い1枚の進捗です。HPを失った分だけ血液を獲得（最大20）。自傷はブロックを無視します。HP半分以下またはカード効果で戦闘終了まで獣化。次の戦闘では開始時のHPで再判定します。筋力は攻撃の各ヒットに加算。傷を参照しても傷は減りません。傷は蓄積し、敵のHPが傷の値以下になると即座に撃破します。HPゲージ左の金色が傷の範囲です。裂傷などで弱体を複数ターン付与し、敵が受けるダメージを25％増やせます。勝利時にHPを11回復。',
  ice:'時間加速カードは時の楔や雪隠れなどのカードで引くと、そのターンだけ0コストになります。氷鏡の盾で手札を上にドラッグするか、記憶の凍結で捨て札を山札へドラッグして次の1枚を仕込めます。初手・通常配布・異常物品のドローは対象外です。加速中は固有の追加効果も発動します。氷晶解放を使った後、破壊する氷弾を上にドラッグするとレベル分引けます。氷弾は手札の右側に最大5枚まで保留。通常の手札上限には含みません。セツナの周囲の氷槍は手札の氷弾に対応し、敵へのドラッグで1枚ずつ無料で発射できます。ターン開始時に氷弾→氷槍→氷塊→巨大氷塊→永久氷山と成長し、威力は'+iceIds.map(k=>cards[k].ice).join('→')+'。空き枠を超えた分は生成されません。凍結は1段階ごとに攻撃の威力が'+combatRules.frostPercent+'％上昇。攻撃ごとに凍結が'+combatRules.frostLoss+'減り、'+combatRules.frostLimit+'で攻撃すると砕氷して0に戻ります。連撃は1回、再演は別の攻撃として数えます。左から2個を合成した氷塊は成長しません。タイムリープは攻撃を最大'+cards.leap.tune.replays+'枚再演します。',
- eye:'深紅の死線を切断。基本威力14以下は刀、15以上は居合、防御は体術、強化は任意。連撃を1発でも完全防御すると自由死線を1本獲得。予告を優先し、通常は敵ごとに1攻撃で1本まで。天眼開放は複数本を切断。3本以上で死点穿ちを保留。基本威力は5＋5×切断数×（切断数−1）÷2。使用した相手の切断数だけリセット。陰と陽は各'+combatRules.stanceLimit+'まで持ち越し。片方が上限で専用必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限なら天地開闢に合体し、両方0になります。陰陽奥義はターン終了時に消滅します。通常技は必要値に達すれば消費なしで使えます。月下流水・日月交代は変換で消費します。抜刀は陽'+combatRules.iaiNeed+'、反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBase+'から'+combatRules.iaiBoost+'に強化。大居合は陰'+combatRules.voidNeed+'で強化。反撃は攻撃を受けた後に発動。未発動の反撃は持ち越せますが、ブロックは次ターンに消えます。'
+ eye:'深紅の死線を切断。基本威力14以下は刀、15以上は居合、防御は体術、強化は任意。連撃を1発でも完全防御すると自由死線を1本獲得。予告を優先し、通常は敵ごとに1攻撃で1本まで。天眼開放は複数本を切断。3本以上で死点穿ちを保留。基本威力は5＋5×切断数×（切断数−1）÷2。使用した相手の切断数だけリセット。陰と陽は各'+combatRules.stanceLimit+'まで持ち越し。片方が上限で専用必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限なら天地開闢に合体し、両方0になります。陰陽奥義はターン終了時に消滅します。構えの必要値だけが書かれた技は構えを消費しません。陽光返しは陰と陽を各1消費し、月下流水・日月交代は変換で消費します。抜刀は陽'+combatRules.iaiNeed+'、反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBase+'から'+combatRules.iaiBoost+'に強化。大居合は陰'+combatRules.voidNeed+'で強化。反撃は攻撃を受けた後に発動。未発動の反撃は持ち越せますが、ブロックは次ターンに消えます。'
 };
 const paths={
  ...cityIcons,
@@ -209,7 +209,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=compare1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=cards18" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -277,9 +277,10 @@ function blockText(c,text){
 function alcorText(c){
  const delta=alcorKit.invasionDelta(game,c);
  const change='侵蝕率'+(delta>=0?'＋':'−')+Math.abs(delta)+'%';
- const amount=alcorKit.value(game,c);
+ const amount=alcorKit.value(game,c)+(c.value>0?game.strength:0);
  if(c.crit&&alcorKit.critical(game))return amount+(c.value>0?'ダメージ':'ブロック')+'（臨界）。'+(c.n===9?'捨て札の1枚を山札の上へ。':'')+change;
  let text=c.desc.replace(/侵蝕率.*$/,change);
+ if(c.n===44&&!c.fire&&alcorKit.critical(game))text=text.replace('×2。臨界で計4回','×4（臨界）');
  if(c.value>0){
    text=text.replace(/\d+ダメージ/,amount+'ダメージ').replace(/。＋手札の灰燼×\d/,'');
    if(c.crit)text=text.replace(/臨界で\d+/,'臨界で基本'+c.crit);
@@ -326,6 +327,10 @@ function tile(id,cmd='',css='',c=cards[id]){
  const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held?game.cost(index,held):c.cost;
  let effect=id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで15ダメージ。使用で解除・廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
    volley?c.desc.replace(/威力\d+の鎖槍(を連射数?の\d+倍発射)?/, '鎖槍 '+game.displayedAttack(volley.power)+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
+ if(inHand&&base==='blood_鮮血葬送'){
+   effect='血液'+c.tune.pay+'消費。敵全体に'+game.funeralDamage(c,c.tune.pay)+'ダメージ。'+
+     (game.beast?'累計消費'+(game.bloodSpent||0)+'＋今回分を反映':'獣化中は累計消費で威力増加');
+ }
  if(inHand&&base==='ice_終末時計'){
    const count=game.acceleratedCount;
    if(stopped)effect=effect.replace(String(c.tune.hit),String(c.tune.hit+count*(c.base?6:5)));

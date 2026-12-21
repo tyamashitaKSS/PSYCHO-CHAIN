@@ -87,7 +87,8 @@ function defineUpgrades(cards){
     eye_踏み込み:['陽＋3','yang:3'],
     eye_残心:['6ブロック。1枚引く','block:6 draw:1'],
     eye_神速抜刀:['陽＋3後、抜刀（陽3で強化）','yang:3 iai:1'],
-    eye_気合溜め:['陽＋4。エネルギー＋1','yang:4 energy:1']
+    eye_気合溜め:['陽＋4。エネルギー＋1','yang:4 energy:1'],
+    eye_明鏡止水:['陰＋3。14ブロック','yin:3 block:14']
   };
   for(const c of Object.values(cards)){
     if(!c.owner)continue;
@@ -315,7 +316,7 @@ function expandPools(heroes,cards){
         ['虎爪',1,26,'6ダメージ。弱体1','fist:6 weak:1'],
         ['気配断ち',1,24,'8ブロック。脱力1','block:8 down:1'],
         ['霞斬り',1,27,'5ダメージを2回','pair:5'],
-        ['斬り上げ',2,25,'17ダメージ。陽＋2','blade:17 yang:2'],
+        ['斬り上げ',2,25,'22ダメージ。陽＋3','blade:22 yang:3'],
         ['肩打ち',1,26,'5ダメージ。陽＋2','fist:5 yang:2'],
         ['心眼',1,24,'5ブロック。1枚引く','block:5 draw:1'],
         ['受け流し',2,30,'14ブロック。陰＋2','block:14 yin:2'],
@@ -331,7 +332,7 @@ function expandPools(heroes,cards){
         ['鳳凰脚',2,26,'全体に11ダメージ。脱力1','sweepFist:11 lowerAll:1'],
         ['神速抜刀',0,30,'抜刀（陽3で強化）','iai:1',1],
         ['燕返し',1,25,'6ブロック。陰＋3。次の被攻撃時に抜刀反撃','block:6 yin:3 counter:1',1],
-        ['明鏡止水',2,24,'陰＋3。8ブロック','yin:3 block:8'],
+        ['明鏡止水',1,24,'陰＋3。10ブロック','yin:3 block:10'],
         ['先の先',1,24,'陽＋3。1枚引く','yang:3 draw:1'],
         ['影分身',1,25,'12ブロック','block:12',1],
         ['剣の雨',2,27,'全体に10ダメージ。弱体1','sweepBlade:10 weakAll:1'],
@@ -397,9 +398,9 @@ function expandPools(heroes,cards){
     ['玄武陣',1,'陰5以上。25ブロック。半分を持ち越す','needYin:5 block:25 carry:1'],
     ['日輪斬',0,'陽2以上。12ダメージ','needYang:2 blade:12'],
     ['烈陽一閃',1,'陽3以上。22ダメージ','needYang:3 blade:22'],
-    ['天照',2,'陽6以上。全体に32ダメージ','needYang:6 sweepBlade:32'],
+    ['天照',2,'陽5以上。全体に40ダメージ','needYang:5 sweepBlade:40'],
     ['影縫い・月蝕',1,'陰2以上。10ダメージ。脱力1、弱体1','needYin:2 blade:10 down:1 weak:1'],
-    ['宵闇の刃',1,'陰3以上。ブロック無視18ダメージ','needYin:3 pierceBlade:18'],
+    ['宵闇の刃',1,'陰3以上。22ダメージ','needYin:3 blade:22'],
     ['黒龍穿',2,'陰5以上。20＋ブロック分のダメージ','needYin:5 guardBlade:20'],
     ['陽炎',0,'陽1以上。8ブロック','needYang:1 block:8'],
     ['日輪の盾',1,'陽2以上。14ブロック。陰＋3','needYang:2 block:14 yin:3'],
@@ -507,6 +508,40 @@ function expandPools(heroes,cards){
     h.pool=[...tiers.common,...tiers.uncommon,...tiers.rare];
     h.rares=tiers.rare;
   }
+  const bloodCards=[
+    ['血牙',1,'common','攻撃','10ダメージ。獣化中は20ダメージ。血液4獲得','fang:10 blood:4',
+      ['13ダメージ。獣化中は26ダメージ。血液5獲得','fang:13 blood:5']],
+    ['獣血解放',0,'common','スキル','自傷5。獣化。1枚引く','self:5 transform:1 draw:1',
+      ['自傷5。獣化。2枚引く','self:5 transform:1 draw:2'],true],
+    ['紅蓮乱爪',1,'uncommon','攻撃','血液4消費。6ダメージを3回。獣化中は5回','pay:4 beastFlurry:6',
+      ['血液4消費。8ダメージを3回。獣化中は5回','pay:4 beastFlurry:8']],
+    ['血の循環',1,'uncommon','パワー','毎ターン開始時、血液5獲得','circulate:5',
+      ['毎ターン開始時、血液8獲得','circulate:8']],
+    ['血獣の心臓',1,'rare','パワー','獣化。以降、血液を累計5消費するたび筋力＋1、HPを2回復','transform:1 heartStep:5',
+      ['獣化。以降、血液を累計4消費するたび筋力＋1、HPを2回復','transform:1 heartStep:4']],
+    ['鮮血葬送',2,'rare','攻撃','血液8消費。敵全体に30ダメージ。獣化中は今回を含む戦闘中の累計血液消費量を加算','pay:8 funeral:30',
+      ['血液8消費。敵全体に40ダメージ。獣化中は今回を含む戦闘中の累計血液消費量の1.5倍を加算','pay:8 funeral:40'],true]
+  ];
+  bloodCards.forEach(([name,cost,rarity,type,desc,ops,evolved,exile=false],bloodArt)=>{
+    addCard('blood','blood_'+name,name,cost,rarity,type,desc,ops,null,{bloodArt,evolved,exile});
+  });
+  const yatoCards=[
+    ['陽光返し',1,'common','刀','陰1・陽1消費。10ダメージ。8ブロック','spendYin:1 spendYang:1 blade:10 block:8',
+      ['陰1・陽1消費。14ダメージ。11ブロック','spendYin:1 spendYang:1 blade:14 block:11']],
+    ['月影斬',1,'common','刀','9ダメージ。陰＋2','blade:9 yin:2',
+      ['13ダメージ。陰＋2','blade:13 yin:2']],
+    ['暁天',0,'uncommon','スキル','陽＋3。2枚引く','yang:3 draw:2',
+      ['陽＋4。3枚引く','yang:4 draw:3'],true],
+    ['紅鏡',1,'uncommon','パワー','毎ターン最初に陽を獲得した時、6ブロック','sunGuard:6',
+      ['毎ターン最初に陽を獲得した時、9ブロック','sunGuard:9']],
+    ['残照',1,'rare','パワー','烈日・白龍一閃を使用した時、陽＋3。1枚引く','afterSun:3',
+      ['烈日・白龍一閃を使用した時、陽＋5。1枚引く','afterSun:5']],
+    ['月読',2,'rare','居合','敵全体に15＋陰×3ダメージ','moonSweep:15 yinScale:3',
+      ['敵全体に20＋陰×4ダメージ','moonSweep:20 yinScale:4']]
+  ];
+  yatoCards.forEach(([name,cost,rarity,type,desc,ops,evolved,exile=false],yatoArt)=>{
+    addCard('eye','eye_'+name,name,cost,rarity,type,desc,ops,null,{yatoArt,evolved,exile});
+  });
   const timeCards=[
     ['氷刻の盾','common','スキル','13ブロック。加速時、残りブロックを持ち越す','block:13',['18ブロック。加速時、残りブロックを持ち越す','block:18']],
     ['刻み直し','common','攻撃','14ダメージ。加速時、捨て札1枚を山札の上に戻す','hit:14',['19ダメージ。加速時、捨て札を最大2枚山札の上に戻す','hit:19'],'rewind'],
@@ -624,10 +659,10 @@ expandPools.applyBalance=function(heroes,cards){
   "thorn+":{"desc":"10ブロック。獣化中は1枚引く。","cost":1,"tune":{"block":10,"beastDraw":1,"cost":1},"actions":[["block",10],["beastDraw",1]]},
   "burst":{"desc":"自傷5。エネルギー＋2。廃棄。","cost":0,"tune":{"self":5,"energy":2,"cost":0},"actions":[["self",5],["energy",2]]},
   "burst+":{"desc":"自傷5。エネルギー＋3。廃棄。","cost":0,"tune":{"self":5,"energy":3,"cost":0},"actions":[["self",5],["energy",3]]},
-  "roar":{"desc":"敵にダメージを与えたとき、ダメージ分の傷を付与。","cost":3,"tune":{"cost":3},"actions":[]},
-  "roar+":{"desc":"敵にダメージを与えたとき、ダメージ分の傷を付与。","cost":2,"tune":{"cost":2},"actions":[]},
-  "instinct":{"desc":"獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、4ブロック得る。","cost":2,"tune":{"cost":2,"beastDraw":1,"beastBlock":4}},
-  "instinct+":{"desc":"獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、6ブロック得る。","cost":2,"tune":{"cost":2,"beastDraw":1,"beastBlock":6}},
+  "roar":{"desc":"敵にダメージを与えたとき、ダメージ分の傷を付与。","cost":2,"tune":{"cost":2},"actions":[]},
+  "roar+":{"desc":"敵にダメージを与えたとき、ダメージ分の傷を付与。","cost":1,"tune":{"cost":1},"actions":[]},
+  "instinct":{"desc":"獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、4ブロック得る。","cost":1,"tune":{"cost":1,"beastDraw":1,"beastBlock":4}},
+  "instinct+":{"desc":"獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、6ブロック得る。","cost":1,"tune":{"cost":1,"beastDraw":1,"beastBlock":6}},
   "bite":{"desc":"8ダメージ。与えたダメージ分の半分を回復。廃棄。","cost":1,"tune":{"cost":1,"hit":8}},
   "bite+":{"desc":"12ダメージ。与えたダメージ分の半分を回復。廃棄。","cost":1,"tune":{"cost":1,"hit":12}},
   "rash":{"desc":"自傷3。敵全体に8ダメージ、傷5、弱体2。","cost":1,"tune":{"cost":1,"self":3,"all":8,"wounds":5,"weakAll":2}},
@@ -798,8 +833,6 @@ expandPools.applyBalance=function(heroes,cards){
   "eye_落葉帰根+":{"desc":"陰＋4。13ブロック。次の被攻撃時に大居合。","cost":2,"tune":{"yin":4,"block":13,"void":1,"cost":2},"actions":[["yin",4],["block",13],["void",1]],"exile":false},
   "eye_玄武陣":{"desc":"陰5以上。25ブロック。次のターン12ブロック。","cost":1,"tune":{"needYin":5,"block":25,"nextShield":12,"cost":1},"actions":[["needYin",5],["block",25],["nextShield",12]]},
   "eye_玄武陣+":{"desc":"陰5以上。30ブロック。次のターン15ブロック。","cost":1,"tune":{"needYin":5,"block":30,"nextShield":15,"cost":1},"actions":[["needYin",5],["block",30],["nextShield",15]]},
-  "eye_宵闇の刃":{"desc":"陰3以上。18ダメージ。","cost":1,"tune":{"needYin":3,"blade":18,"cost":1},"actions":[["needYin",3],["blade",18]]},
-  "eye_宵闇の刃+":{"desc":"陰3以上。23ダメージ。","cost":1,"tune":{"needYin":3,"blade":23,"cost":1},"actions":[["needYin",3],["blade",23]]},
   "eye_陰陽転換":{"desc":"陰と陽を入れ替える。1枚引く。廃棄。","cost":0,"tune":{"swap":1,"draw":1,"cost":0},"actions":[["swap",1],["draw",1]]},
   "eye_陰陽転換+":{"desc":"陰と陽を入れ替える。1枚引く。","cost":0,"tune":{"swap":1,"draw":1,"cost":0},"actions":[["swap",1],["draw",1]],"exile":false},
   "chain_無限鎖界":{"desc":"毎ターン開始時、速射鎖槍を2枚生成。","cost":2,"tune":{"autoLance":2,"cost":2},"actions":[["autoLance",2]]},

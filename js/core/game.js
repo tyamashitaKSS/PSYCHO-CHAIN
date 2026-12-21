@@ -169,8 +169,13 @@ for(const plus of [false,true]){
 }
 for(const c of Object.values(cards))if(c.cityCard&&!c.base)sharedTiers[c.rarity].push(c.id);
 // Targeting depends on effects, including non-damaging debuffs and conditional defence.
-const singleOps=new Set('finishHit quadHit deathPoint expose cuts convertLine restoreLine sunStrike hit multi triple beastMulti five down weak bind boundWall spent launch lancePower beast wound scar bloodHit slam freeze frostHit heldHit heldSmash blade fist pair iai ambush tiger petals guardBlade pierceBlade'.split(' '));
+const singleOps=new Set('beastFlurry finishHit quadHit deathPoint expose cuts convertLine restoreLine sunStrike hit multi triple beastMulti five down weak bind boundWall spent launch lancePower beast wound scar bloodHit slam freeze frostHit heldHit heldSmash blade fist pair iai ambush tiger petals guardBlade pierceBlade'.split(' '));
 const areaOps=new Set('exposeAll moonGuard eclipse all bloodAll lowerAll bindAll rain boundAll prison lanceAll wounds scarAll freezeAll sweepBlade sweepFist weakAll'.split(' '));
+singleOps.add('fang');
+areaOps.add('funeral');
+areaOps.add('moonSweep');
+clawCards.add('blood_紅蓮乱爪');
+clawCards.add('blood_血牙');
 for(const c of Object.values(cards)){
   const id=c.base||c.id;
   if(c.needsObject)c.targetMode='material';
@@ -529,7 +534,7 @@ class Run extends routeRules.CityRoute {
     Object.assign(this,{stage,phase:'battle',turn:0,hand:[],draw:this.randomOrder(this.deck),
       acceleratedKeys:[],fixedSlots:[],fixedKeys:[],acceleratedCount:0,infiniteStarts:0,retained:[],delayedHits:[],nextShield:0,fullCarry:false,prepared:[],discard:[],gone:[],activePowers:[],power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,events:[],
       beast:this.key==='blood'&&this.hp*2<=this.max,
-      blood:0,strength:0,rageCounters:[],roar:0,carry:false,block:0,frail:0,
+      blood:0,bloodSpent:0,heartCounters:[],strength:0,rageCounters:[],roar:0,carry:false,block:0,frail:0,
       reserve:[],sight:[],debt:0,drawDebt:0,blizzard:0,
       yin:0,yang:0,cardSerial:0,handKeys:[],counter:0,dual:0,void:false,
       enemies:Array.from({length:count},(_,i)=>({
@@ -639,6 +644,7 @@ class Run extends routeRules.CityRoute {
   }
   begin(){
     this.turn++;this.cutsNow=this.frostNow=0;
+    if(this.key==='eye')this.gainedYang=false;
     if(this.turn===1||this.personalWound==null)this.personalWound=0;
     for(const k of this.activePowers)if((cards[k].base||k)==='blood_血界開放')this.personalWound+=3;
     if(this.personalWound>=this.hp){this.hp=0;this.check();return}
@@ -745,6 +751,10 @@ class Run extends routeRules.CityRoute {
     }
     for(const id of this.activePowers){
       const {base,tune}=cards[id];
+      if(tune.circulate){
+        this.gainBlood(tune.circulate);
+        this.pulse(base||id);
+      }
       if(this.beast&&(base||id)==='instinct'){
         this.pulse('instinct');
         this.energy++;this.take(tune.beastDraw);
@@ -807,6 +817,7 @@ class Run extends routeRules.CityRoute {
   }
   endDefense(){
     if(this.alcor&&alcorKit.critical(this)){
+      alcorKit.endCritical(this);
       const n=this.defensePower('臨界維持機構',9,13);if(n)this.gainBlock(n)
     }
     if(this.key!=='ice')return
@@ -970,6 +981,29 @@ class Run extends routeRules.CityRoute {
   gainBlood(n){
     const gain=Math.min(20-this.blood,n);
     this.blood+=gain;this.stats.blood+=gain;
+  }
+  spendBlood(n){
+    if(!n)return;
+    this.blood-=n;
+    this.bloodSpent=(this.bloodSpent||0)+n;
+    if(!this.beast)return;
+    // Each copy counts from activation. Keep simulated plays isolated.
+    if(this.heartCounters?.length){
+      let gains=0;
+      this.heartCounters=this.heartCounters.map(({step,count})=>{
+        gains+=Math.floor((count+n)/step);
+        return {step,count:(count+n)%step};
+      });
+      if(gains){
+        this.strength+=gains;
+        this.hp=Math.min(this.max,this.hp+2*gains);
+        this.pulse('blood_血獣の心臓');
+        this.events.push([-1,'筋力＋'+gains,'strength']);
+      }
+    }
+  }
+  funeralDamage(c,extra=0){
+    return c.tune.funeral+(this.beast?Math.floor(((this.bloodSpent||0)+extra)*(c.base?1.5:1)):0);
   }
   rageCounter(id){
     const {rageEvery:every,rageGain:gain}=cards[id].tune;
@@ -1137,7 +1171,12 @@ class Run extends routeRules.CityRoute {
           for(let j=0;j<n;j++)this.give(op);break;
         case 'self':this.lose(n,true);break;
         case 'blood':this.gainBlood(n);break;
-        case 'pay':this.blood-=n;break;
+        case 'pay':this.spendBlood(n);break;
+        case 'fang':hit(this.beast?2*n:n);break;
+        case 'beastFlurry':hit(n,e,this.beast?5:3);break;
+        case 'circulate':break;
+        case 'heartStep':this.heartCounters=[...(this.heartCounters||[]),{step:Math.max(1,n),count:0}];break;
+        case 'funeral':all(x=>hit(this.funeralDamage(c),x));break;
         case 'bloodHit':hit(n+this.blood);break;
         case 'bloodAll':all(x=>hit(n+bloodBeforePayment,x));break;
         case 'str':this.strength+=n;break;
@@ -1166,6 +1205,13 @@ class Run extends routeRules.CityRoute {
         case 'pair':this.strike(e,'刀',n,2);break;
         case 'petals':this.anyCut=true;all(x=>this.strike(x,'刀',4,c.base?4:3));break;
         case 'sweepBlade':all(x=>this.strike(x,'刀',n));break;
+        case 'moonSweep':{
+          // A cut can raise yin mid-attack. Use the same starting value for every target.
+          const damage=n+this.yin*c.tune.yinScale;
+          all(x=>this.strike(x,'居合',this.awake==='eye2'?Math.floor(damage*1.5):damage));
+          break;
+        }
+        case 'yinScale':case 'sunGuard':case 'afterSun':break;
         case 'sweepFist':all(x=>this.strike(x,'体術',n));break;
         case 'fist':this.strike(e,'体術',n);break;
         case 'tiger':this.strike(e,'体術',n,c.base?5:4);break;
@@ -1210,6 +1256,14 @@ class Run extends routeRules.CityRoute {
           if(op==='sunStrike')this.yang=0;
           for(const target of op==='sunStrike'?[e]:this.enemies){
             for(let i=0;i<hits&&target.hp;i++)this.hurt(target,n,false,'finisher');
+          }
+          if(op==='sunStrike')for(const id of this.activePowers){
+            const amount=cards[id].tune.afterSun;
+            if(amount){
+              this.pulse('eye_残照');
+              this.gainStance('yang',amount);
+              this.take(1,'card');
+            }
           }
           break;
         }
@@ -1299,7 +1353,7 @@ class Run extends routeRules.CityRoute {
       case 'skin':this.gainBlock(this.beast?v.beastBlock:v.block);break;
       case 'cut':hit(v.hit);this.addWound(e,v.wound);this.debuff(e,'weak',v.weak);break;
       case 'thorn':this.gainBlock(v.block);if(this.beast)this.take(v.beastDraw,'card');break;
-      case 'clot':this.blood-=v.pay;this.gainBlock(v.block);break;
+      case 'clot':this.spendBlood(v.pay);this.gainBlock(v.block);break;
       case 'rage':this.lose(v.self,true);this.strength+=v.str;break;
       case 'scent':this.take(this.beast?v.beastDraw:v.draw);break;
       case 'burst':this.lose(v.self,true);this.energy+=v.energy;break;
@@ -1318,7 +1372,7 @@ class Run extends routeRules.CityRoute {
       case 'hunt':this.gainBlood(e.wound);break;
       case 'bloodarm':
         for(let i=0;i<Math.max(v.minHits,Math.floor(this.blood/v.bloodStep));i++)hit(v.hit);
-        this.blood=0;break;
+        this.spendBlood(this.blood);break;
       case 'ram':hit(v.scale*this.block);break;
       case 'venom':this.addWound(e,v.wound);hit(e.wound*v.scar);break;
     }
@@ -1488,7 +1542,15 @@ class Run extends routeRules.CityRoute {
     this.gainStance(this.yin<=this.yang?'yin':'yang',n);
   }
   gainStance(side,n){
+    const previous=this[side];
     this[side]=Math.min(combatRules.stanceLimit,this[side]+n+(this.awake==='eye1'&&n>0?1:0));
+    if(side==='yang'&&this.yang>previous&&!this.gainedYang){
+      this.gainedYang=true;
+      for(const id of this.activePowers){
+        const block=cards[id].tune.sunGuard;
+        if(block){this.pulse('eye_紅鏡');this.gainBlock(block)}
+      }
+    }
   }
   sealEclipse(){
     if(this.key!=='eye'||this.phase!=='battle')return;

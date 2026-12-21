@@ -33,10 +33,13 @@ function createAlcor(heroes,cards){
  [32,2,'光輪',14,18,0,'火砕流',18,22,25],
  [33,2,'光の残像',-18,-24,-10,'不知火',-20,-26,8],
  [34,1,'封光',-12,-16,50,'紅蓮抜刀',18,24,50],
- [35,1,'影縫い',10,14,5,'火渡り',0,0,3]
+ [35,1,'影縫い',10,14,5,'火渡り',0,0,3],
+ // Alcor wields one sword. Multi-hit attacks are successive swings of that blade.
+ [42,1,'光刃循環',4,6,0,'火輪返し',6,8,15],
+ [44,1,'臨界連刃',4,5,5,'焔返し',5,7,25]
  ];
  function register(n,fire,u,name,cost,desc,data){
-   const base=key(n,fire),id=base+(u?'+':''),rarity=n<=0?'basic':n<=15?'common':n<=30?'uncommon':'rare';
+   const base=key(n,fire),id=base+(u?'+':''),rarity=n<=0?'basic':n<=15||n===41||n===42?'common':n<=30||n===43||n===44?'uncommon':'rare';
    if(!u&&!fire)tiers[rarity].push(base);
    cards[id]={owner:'alcor',id,n,name:name+(u?'＋':''),cost,desc,rarity,art:0,artIndex:tiers[rarity].indexOf(key(n)),
      type:'スキル',targetMode:'self',target:false,...data,...(u?{base}:{upgrade:id+'+'})};
@@ -45,11 +48,11 @@ function createAlcor(heroes,cards){
    const value=fire?(u?y:x):(u?b:a),delta=fire?-cool:h;
    const crit=fire?0:({[-2]:u?22:16,1:u?12:8,9:u?16:12,17:u?40:32,21:u?18:14,23:u?22:16}[n]||0);
    const area=[6,7,19,32].includes(n)||fire&&n===24;
-   const hits=n===3?2:n===7||n===20&&!fire?3:1;
-   const extra=(fire?{16:'弱体'+(1+u),18:'1枚捨てて1枚引く',20:'手札の灰燼＋2回',21:'1枚引く',
+   const hits=n===42||n===44?(fire?(n===42?1:3):2):n===3?2:n===7||n===20&&!fire?3:1;
+   const extra=(fire?{42:(5+2*u)+'ブロック',16:'弱体'+(1+u),18:'1枚捨てて1枚引く',20:'手札の灰燼＋2回',21:'1枚引く',
      23:'＋手札の灰燼×'+(2+u)+'。1枚引く',32:'＋手札の灰燼×'+(2+u),33:'最大'+(2+u)+'枚捨て、同数引く',
      34:'手札の極光剣−1コスト（今ターン）',35:(2+u)+'枚引く。次の炎技−1コスト（今ターン）'}:
-     {16:'臨界で弱体'+(2+u),18:'臨界で1枚引く',24:'1枚引く',31:'臨界で2回',32:'臨界で追加全体'+(8+2*u),33:'臨界で次ターンも'+(12+4*u)+'ブロック',35:'脱力'+(2+u)})[n]||
+     {42:'臨界で'+(6+3*u)+'ブロック',44:'臨界で計4回',16:'臨界で弱体'+(2+u),18:'臨界で1枚引く',24:'1枚引く',31:'臨界で2回',32:'臨界で追加全体'+(8+2*u),33:'臨界で次ターンも'+(12+4*u)+'ブロック',35:'脱力'+(2+u)})[n]||
      (crit?'臨界で'+crit:[4,8].includes(n)?'1枚引く':n===19?(fire?'全体に弱体1':'全体に脱力1'):'');
    const desc=(area?'全体':'')+(value<0?-value+'ブロック':value?value+'ダメージ':'')+(hits>1?'×'+hits:'')+
      (extra?(value?'。':'')+extra:'')+(n===9?'。捨て札の1枚を山札の上へ':'')+'。侵蝕率'+(delta>=0?'＋':'')+delta+'%';
@@ -74,6 +77,12 @@ function createAlcor(heroes,cards){
    [39,'炎天',2-u,'毎ターン最初の炎技を2回発動。重ねると対象枚数＋1。使用直後から有効。'],
    [40,'灰燼炉',2-u,'毎ターン最初の廃棄時、エネルギー＋1。1枚引く。']
  ])register(n,false,u,name,cost,desc,{pick,type:n===29||n===30||n>=37?'パワー':'スキル',exile:[25,28,36].includes(n)});
+ for(const u of [0,1]){
+   register(41,false,u,'臨界起動',0,'侵蝕率＋'+(20+10*u)+'%。臨界または炎技なら代わりに'+(1+u)+'枚引く。',{});
+   register(43,false,u,'出力増幅',1,'筋力＋'+(1+u)+'。臨界なら代わりに＋'+(3+u)+'。1枚引く。廃棄。',{exile:true});
+   register(45,false,u,'永久臨界',2-u,'2枚引く。臨界時、剣技による侵蝕率の上昇を5軽減（最低0）。自ターン終了時に臨界なら、次ターンにエネルギー＋1、追加で1枚引く。',{type:'パワー'});
+   register(46,false,u,'超臨界',1,'筋力＋'+(2+u)+'。自ターン終了時に臨界ならさらに筋力＋'+(2+u)+'。',{type:'パワー'});
+ }
  const ash='alAsh',inferno='alInferno';
  cards[ash]={id:ash,name:'灰燼',owner:'alcor',art:0,rarity:'basic',cost:0,type:'状態異常',targetMode:'self',keep:true,desc:'使用不可。保留。侵蝕率100%で極光剣に統合。'};
  // Numbered IDs are only used when loading a pre-growth save.
@@ -102,7 +111,10 @@ function createAlcor(heroes,cards){
    if(c.n===12)return -15;
    if(!c.fire&&g.awake==='alcor0'&&!g.alcor.swordUsed&&c.delta>0)return 0;
    if(c.fire&&g.awake==='alcor1'&&!g.alcor.flameUsed)return Math.trunc(c.delta/2);
-   return !c.fire&&critical(g)&&c.delta>0?Math.max(0,c.delta-power(g,37,10)):c.delta;
+   if(!c.fire&&critical(g)&&c.delta>0){
+     return Math.max(0,c.delta-power(g,37,10)-power(g,45,5));
+   }
+   return c.delta;
  }
  function nextInvasion(a,delta){
    return Math.max(0,Math.min(a.lock&&!a.fire?99:100,a.invasion+delta));
@@ -256,11 +268,12 @@ function createAlcor(heroes,cards){
        if(c.fire)a.fireOff=0;else a.bladeOff=0;
      }
      if(repeat)a.doubles--;
-     const hits=c.fire&&n===20?count(g)+2:hot&&n===31?2:c.hits;
+     const hits=c.fire&&n===20?count(g)+2:hot&&n===31?2:hot&&n===44?4:c.hits;
      const v=value(g,c);
      // Replay the effect only. Payment, selection and form changes belong to the card.
      const copies=repeat?1+(a.reps?.shift()||1):1;for(let copy=0;copy<copies;copy++){
        if(c.value<0)g.gainBlock(v);
+       if(n===42&&(c.fire||hot))g.gainBlock(c.fire?5+2*u:6+3*u);
        if(c.value>0)for(let j=0;j<hits;j++){
          if(c.target)g.hurt(e,v+g.strength,false,'attack',true);
          else all(g,v+g.strength,true);
@@ -296,6 +309,10 @@ function createAlcor(heroes,cards){
      return;
    }
    switch(n){
+     case 41:if(a.fire||critical(g))draw(1+u);else change(g,20+10*u);break;
+     case 43:g.strength+=(critical(g)?3:1)+u;draw(1);break;
+     case 45:draw(2);break;
+     case 46:g.strength+=2+u;g.events.push([-1,'筋力＋'+(2+u),'strength']);break;
      case 81:g.gainBlock(6+3*u+Math.floor(a.invasion/10));break;
      case 82:g.gainBlock(5+3*u);change(g,-10);break;
      case 12: change(g,invasionDelta(g,c));draw(1);if(u)g.gainBlock(4);break;
@@ -313,6 +330,11 @@ function createAlcor(heroes,cards){
    }
  }
  return {fresh,begin,migrate,boosted,invasionDelta,criticalStart,critical,shiftLabel,form,play,value,deliver,ash,inferno,
+   endCritical(g){
+     const extra=power(g,45),strength=power(g,46,2,3);
+     if(extra){g.debt-=extra;g.drawDebt-=extra;g.pulse(key(45))}
+     if(strength){g.strength+=strength;g.pulse(key(46));g.events.push([-1,'筋力＋'+strength,'strength'])}
+   },
    exhausted(g,start){
      const total=g.gone.length-start;
      if(total<=0)return;

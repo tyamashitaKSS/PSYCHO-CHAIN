@@ -62,11 +62,15 @@ const battleIcons=(()=>{
  rage:['ffaf4f','eb1452',flame+at(14,21,.55,slash)],
  roar:['ffbe5c','ef2643',path('M3 6L21 16 32 11 43 16 61 6 54 43 40 59H24L10 43Z')+path('M12 21L28 29 18 32Z M52 21L36 29 46 32Z',gold,2)+path('M16 38H48L41 55H23Z',ink)+path('M20 38H28L25 48ZM36 38H44L39 48Z',white,0)],
  instinct:['ffcb41','ed482a',paw+line('M24 43L30 37')],
+ blood_血の循環:['ff9571','b60947',dot(32,32,27,red)+line('M16 30A16 16 0 0 1 48 30L40 24M48 34A16 16 0 0 1 16 34L24 40',white,5)],
+ blood_血獣の心臓:['ff4767','930b3b',heart+at(14,12,.56,paw)],
  blood_紅の代償:['ff7899','d60031',path('M32 2Q58 33 54 44C48 66 14 66 10 44Q8 32 32 2Z')+line('M17 43Q19 52 27 53')+at(27,5,.54,blade)],
  blood_月蝕の獣:['ffbf9b','ef1941',moon+at(23,8,.61,paw)],
  blizzard:['e2ffff','54bcff',turn(-25,line('M5 22H52Q64 22 51 12M7 34H55M6 46H27Q40 46 30 56',blue,6))+at(15,4,.75,ice)],
  dual:['ffffff','69baff',turn(-44,blade)+turn(44,blade)],
  eye_剣聖の境地:['fffac7','fe7c45',ray+dot(32,32,19,red)+blade],
+ eye_紅鏡:['ff9944','a30832',dot(32,32,28,gold)+dot(32,32,23,'url(#paint)')+at(6,-3,.72,star)],
+ eye_残照:['fff5b5','ff6728',ray+dot(32,32,18,'url(#paint)')+line('M4 38H60M10 45H54M18 52H46',ink,4)],
  // Shared powers.
  shared_危機察知:['fffaaa','f57616',eye+at(33,-3,.5,star)],
  shared_戦闘学習:['b6f8ff','347bff',path('M4 10Q18 7 32 16Q45 7 60 10V51Q43 48 32 56Q18 48 4 51Z')+line('M32 18V51',ink)+line('M11 20L24 24M11 30L24 34M40 24L53 20M40 34L53 30')],
@@ -80,6 +84,8 @@ const battleIcons=(()=>{
  alS37:['b8ffff','42bdf4',dot(32,32,25,'url(#paint)')+dot(32,32,16,ink)+waves],
  alS38:['ff8567','e20c3d',heart+at(17,14,.5,flame)],
  alS39:['ffeb6c','ff4d00',ray+dot(32,32,17,'url(#paint)')+dot(28,26,7,white,0)],
+ alS45:['bfffff','007d99',dot(32,32,28,'url(#paint)')+line('M32 32C6 0 3 62 32 32S58 64 32 32',ink,9)+line('M32 32C6 0 3 62 32 32S58 64 32 32',gold,4)],
+ alS46:['ffdd58','ed3100',ray+dot(32,32,20,ink)+at(13,10,.62,flame)],
  alS40:['ffcf69','e9331e',path('M5 10H59L51 56H13Z','#9989b4')+path('M15 50V30Q32 4 49 30V50Z',ink)+at(16,18,.52,flame)+line('M5 9H59',gold,5)],
  // Kanade.
  kn24:['f9bfff','d449ff',note+line('M6 11Q-1 24 9 32M14 15Q10 21 16 26',blue,4)],
@@ -107,7 +113,17 @@ function powerIcons(g){
  return [...groups].map(([id,values])=>{
    const n=values.length,sum=k=>values.reduce((v,t)=>v+t[k],0);
    let badge=null,text;
-   if(id==='ice_無限の刹那'){
+   if(id==='eye_紅鏡'){
+     text='毎ターン最初に陽を獲得した時、'+sum('sunGuard')+'ブロック';
+     if(g.gainedYang)text+='。このターンは陽を獲得済み';
+   }else if(id==='eye_残照'){
+     text='烈日・白龍一閃を使用した時、陽＋'+sum('afterSun')+'。'+n+'枚引く';
+   }else if(id==='blood_血獣の心臓'){
+     text='血液を消費するたびに進行。達成ごとに筋力＋1、HPを2回復。進捗 '+
+       (g.heartCounters||[]).map(c=>c.count+'/'+c.step).join('、');
+   }else if(id==='blood_血の循環'){
+     text='毎ターン開始時、血液'+sum('circulate')+'獲得';
+   }else if(id==='ice_無限の刹那'){
      badge=g.acceleratedCount||0;
      text='加速中のカードを使うたび'+sum('accelerateDraw')+'枚引く。戦闘中の加速使用数 '+badge+'回';
      if(g.infiniteStarts)text+='。毎ターン配布前に'+g.infiniteStarts+'枚引き、時間加速X→0を付与';

@@ -76,6 +76,7 @@ function cardTuning(cards){
      if(index<0)throw Error(id+' '+op);
      nums[index]=next;pos=index+1;
      if(op==='beast')nums[index+1]=next*1.5;
+     if(op==='fang')nums[index+1]=next*2;
     }
     return [op,next];
    });

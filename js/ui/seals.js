@@ -96,6 +96,16 @@ const seals=(()=>{
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
  function art(c,thumbnail=false,damage=0){
+   if(c.yatoArt!=null){
+     const i=c.yatoArt,row=Math.floor(i/2),edges=[0,341,682,1024];
+     return panelArt({cols:2,x:i%2,top:edges[row]+3,bottom:edges[row+1]-3,height:1024},
+       thumbnail,'deck-yato-six.png');
+   }
+   if(c.bloodArt!=null){
+     const i=c.bloodArt,rare=i>=4,row=Math.floor(i/2);
+     return panelArt({cols:2,x:i%2,top:row+.008,bottom:row+.992,height:rare?3:2},
+       thumbnail,rare?'deck-blood-beast-rare.png':'deck-blood-beast.png');
+   }
    if(c.timeArt!=null){
      const row=Math.floor(c.timeArt/2),edges=[0,413,796,1298];
      return panelArt({cols:2,x:c.timeArt%2,top:edges[row]+3,bottom:edges[row+1]-3,height:1298},thumbnail,'deck-ice-time.png');
@@ -116,6 +126,17 @@ const seals=(()=>{
      (0.4+c.art%4*33.06)+'% '+(c.art<4?1:137)+'%';
    if(c.owner==='alcor'){
      const n=c.n;
+     if(n===45||n===46){
+       // Two 3:2 paintings stacked vertically. The card window clips the lower frame.
+       const y=thumbnail?(n===45?0:100):(n===45?3:136);
+       return 'background-image:url(assets/images/alcor-critical-rares.png);background-size:112% auto;background-position:50% '+y+'%';
+     }
+     if(n>=41&&n<=44){
+       // Single-blade attacks and their flame forms have separate illustrations.
+       const tile=n===41?0:n===42?(c.fire?2:1):n===43?3:c.fire?5:4;
+       const row=Math.floor(tile/4);
+       return panelArt({cols:4,x:tile%4,top:row+.025,bottom:row+.95,height:2},thumbnail,'deck-alcor-critical.png');
+     }
      let tile,sheet;
      if(c.fused){
        const stage=Math.min(3,Math.floor(damage/30));
@@ -209,7 +230,7 @@ const seals=(()=>{
  }
  function blood(g){
    const n=g.blood,beast=g.beast;
-   return `<aside class="bloodSeal${beast?' beast':''}${n===20?' full':''}" data-value="${n}">
+   return `<aside class="bloodSeal${beast?' beast':''}${n===20?' full':''}" data-value="${n}" data-spent="${g.bloodSpent||0}">
      <div data-term="血液" aria-label="血液 ${n} / 20">
      <img src="assets/images/heart.png" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
      <footer>${beast?'<b>◈ 獣化中</b>':''}</footer></aside>`;
@@ -455,5 +476,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.timeArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

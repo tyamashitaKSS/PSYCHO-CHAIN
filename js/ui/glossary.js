@@ -130,7 +130,7 @@ function setupTooltips(){
    }else{
      heading.textContent=foe?foe.trait:node.dataset.term;
      const blood=node.closest('.bloodSeal');
-     if(blood)heading.textContent+='　'+blood.dataset.value+' / 20';
+     if(blood)heading.textContent+='　'+blood.dataset.value+' / 20　累計消費 '+blood.dataset.spent;
      body.textContent=foe?foe.rule+' '+foe.tip:activeTerm(node.dataset.term);
    }
    current=node;
