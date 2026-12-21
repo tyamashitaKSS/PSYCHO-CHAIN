@@ -209,7 +209,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=iceTime1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=compare1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};

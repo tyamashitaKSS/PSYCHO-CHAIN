@@ -30,13 +30,29 @@ dt{border-top:1px solid #484060;padding-top:.75rem;margin-top:.9rem;font-weight:
 dt small{color:#cabaff;font-weight:400;letter-spacing:0}
 dd{display:grid;grid-template-columns:4rem auto;margin:.3rem 0;font-size:.93rem;line-height:1.65}
 dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
+
+.compare dt{font-size:1.1rem;margin-top:1.6rem}
+.compare dd{display:block;margin-top:.85rem}
+.compare em,.changed{color:#ffd88a;font-style:normal;font-size:.85rem}
+.version,.jump{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:baseline}
+.version{font-weight:700;color:#eeeaff;font-size:.9rem}
+.version span{font-size:.84rem}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.compare p{padding:.6rem .8rem;border-radius:.4rem;margin:.35rem 0 0;overflow-wrap:anywhere}
+.pair p:first-child,.identical{background:#28243d;color:#ded9ef}
+.pair p:last-child{background:#11363b;color:#f1fffd}
+.compare p b{display:block;color:#cac1e2;font-size:.8rem}
+.pair p:last-child b{color:#81f2df}
+.jump a{padding:.22rem .55rem;border:1px solid #484060;border-radius:.4rem}
+@media(max-width:36rem){.pair{grid-template-columns:1fr;gap:0}.compare{padding:.75rem}.compare p{padding:.55rem .65rem}}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
 <header class="balance"><small>封鎖都市 ／ パッチノート</small><h1>氷室 刹那に<br>時間加速カード6枚を追加</h1><time datetime="2026-12-21">2026年12月21日</time></header>
 <p>「時の楔」や「雪隠れ」などのカード効果で時間加速カードを引くと、そのターンは<strong>0コスト</strong>で使えます。新しい6枚は「加速中」に使うと追加効果が発動します。初手・通常配布・異常物品で引いた場合は加速しません。</p>
 <p>たとえば、加速中の「未来観測」で「終末時計」を山札の上に置けば、そのまま引いて0コストで攻撃できます。</p>
+<p><a href="#balance">全6組のカード調整を変更前と比較する ↓</a></p>
 <h2>新しい時間加速カード</h2>
-<p>6枚それぞれに専用イラストを追加しました。括弧内は強化後の数値です。</p>
+<p>6枚とも今回初登場です。旧版にはなかった「加速中に使うと追加効果が発動する」カードで、各カードに専用イラストがあります。括弧内は強化後の数値です。</p>
 <dl>
 <dt>氷刻の盾 <small>コモン ／ スキル ／ 2コスト</small></dt>
 <dd><b>通常</b><span>13（18）ブロックを得る。</span></dd>
@@ -61,199 +77,478 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <p>「時間転移」で固定したカードは、氷弾の保留枠を使わず次のターンまで手札に残り、そのターンは0コストになります。時間加速を持つカードなら追加効果も発動します。</p>
 <p>手札で「加速中」と「時間固定」を見分けられるようにしました。「終末時計」には加速中のカードを使った回数を表示し、加速中はその分を威力に反映します。</p>
 <h2>弱体・脱力の重ねがけ</h2>
-<p>プレイヤーも敵と同じく、弱体や脱力を重ねて受けると残りターン数が加算されます。弱体の被ダメージ増加と脱力の攻撃威力低下は、それぞれ25％のままです。</p>
-<header class="archive balance"><small>同日の更新</small><h1>防御カード20枚追加<br>全6組のカード調整</h1><time datetime="2026-12-21">2026年12月21日</time></header>
+<p>以前はプレイヤーが同じ弱体・脱力を重ねて受けても、持続時間は延びませんでした。今回から残りターン数に加算されます。たとえば、脱力が残り1ターンのときに脱力1を受けると、残り2ターンになります。弱体の被ダメージ増加と脱力の攻撃威力低下は、それぞれ25％のままです。</p>
+<header id="balance" class="archive balance"><small>同日の更新</small><h1>防御カード20枚追加<br>全6組のカード調整</h1><time datetime="2026-12-21">2026年12月21日</time></header>
 <p>零司・紅牙・刹那・夜刀・アルコルに、コモンとアンコモンを各2枚追加しました。奏＆シオンを含む全6組で、既存カードのコストや効果、廃棄の有無を調整しました。</p>
 <p><strong>新しい状態異常「目眩」</strong>は緊急遮蔽で捨て札に加わります。使用できず、ターン終了時に手札にあれば廃棄されます。廃材障壁で廃棄することもできます。</p>
-<p>弱体と脱力を重ねると残りターンが加算されます。効果の倍率は変わりません。</p>
-<p>各カードの数字は使用コストです。通常版と強化後の効果を順に掲載しています。</p>
-<h2>黒羽 零司</h2><p>投擲物を用意しやすくし、鎖槍のコストを見直しました。拘束転用と鎖槍結界は拘束も連射も消費しません。</p>
+<p>敵に同じ弱体・脱力を重ねたとき、従来は残りターン数と新たな付与ターン数の大きい方を採用していました。変更後は両方を足します。たとえば、弱体が残り2ターンの敵に弱体3を付与すると、従来の3ターンから5ターンに延びます。</p>
+<p>各キャラクターの「既存カードの変更前・変更後」を開くと、防御カード20枚の追加直前に公開されていた仕様と比較できます。コストは変更前 → 変更後の順です。新規カードの「通常」「強化」の横の数字は使用コストです。</p>
+<nav class="jump" aria-label="キャラクター別の変更点"><a href="#compare-chain">零司</a> <a href="#compare-blood">紅牙</a> <a href="#compare-ice">刹那</a> <a href="#compare-kanade">奏＆シオン</a> <a href="#compare-eye">夜刀</a> <a href="#compare-alcor">アルコル</a></nav>
+<h2 id="compare-chain">黒羽 零司</h2><p>投擲物を用意しやすくし、鎖槍のコストを見直しました。拘束転用と鎖槍結界は拘束も連射も消費しません。</p>
 <details open><summary>新規カード（4枚）</summary><dl>
 <dt>緊急遮蔽 <small>コモン ／ スキル</small></dt><dd><b>通常 0</b><span>6ブロック。目眩を1枚捨て札に加える。</span></dd><dd><b>強化 0</b><span>9ブロック。目眩を1枚捨て札に加える。</span></dd>
 <dt>廃材障壁 <small>コモン ／ スキル</small></dt><dd><b>通常 0</b><span>手札のカードを1枚廃棄し、9ブロック。</span></dd><dd><b>強化 0</b><span>手札のカードを1枚廃棄し、13ブロック。</span></dd>
 <dt>拘束転用 <small>アンコモン ／ スキル</small></dt><dd><b>通常 1</b><span>4＋敵全体の拘束合計ブロック。</span></dd><dd><b>強化 1</b><span>7＋敵全体の拘束合計ブロック。</span></dd>
 <dt>鎖槍結界 <small>アンコモン ／ スキル</small></dt><dd><b>通常 1</b><span>6＋連射数ブロック。</span></dd><dd><b>強化 1</b><span>9＋連射数ブロック。</span></dd>
 </dl></details>
-<details><summary>既存カードの効果（30枚）</summary><dl>
-<dt>車両徴収 <small>スキル</small></dt><dd><b>通常 0</b><span>自動車を1枚生成。</span></dd><dd><b>強化 0</b><span>自動車を2枚生成。</span></dd>
-<dt>標識引き抜き <small>スキル</small></dt><dd><b>通常 0</b><span>道路標識を1枚生成。</span></dd><dd><b>強化 0</b><span>道路標識を2枚生成。</span></dd>
-<dt>電柱引き抜き <small>スキル</small></dt><dd><b>通常 0</b><span>電柱を1枚生成。</span></dd><dd><b>強化 0</b><span>電柱を2枚生成。</span></dd>
-<dt>重量物徴収 <small>スキル</small></dt><dd><b>通常 0</b><span>コンテナを1枚生成。</span></dd><dd><b>強化 0</b><span>エネルギー＋1。コンテナを1枚生成。</span></dd>
-<dt>大地震 <small>攻撃</small></dt><dd><b>通常 2</b><span>敵全体に16ダメージ。瓦礫を3枚生成。</span></dd><dd><b>強化 2</b><span>敵全体に18ダメージ。瓦礫を5枚生成。</span></dd>
-<dt>再浮遊 <small>スキル</small></dt><dd><b>通常 0</b><span>直近の廃棄物体を最大2枚回収。</span></dd><dd><b>強化 0</b><span>直近の廃棄物体を最大4枚回収。</span></dd>
-<dt>締め上げ <small>攻撃</small></dt><dd><b>通常 1</b><span>拘束3。拘束×2 ダメージ。</span></dd><dd><b>強化 1</b><span>拘束3。拘束×3 ダメージ。</span></dd>
-<dt>鎖の檻 <small>攻撃</small></dt><dd><b>通常 1</b><span>敵全体に拘束4。</span></dd><dd><b>強化 1</b><span>敵全体に拘束6。</span></dd>
-<dt>重圧 <small>攻撃</small></dt><dd><b>通常 1</b><span>拘束を2倍にする。廃棄。</span></dd><dd><b>強化 1</b><span>拘束を2倍にする。</span></dd>
-<dt>鎖の共鳴 <small>パワー</small></dt><dd><b>通常 1</b><span>拘束ダメージが追加で1回発動する。</span></dd><dd><b>強化 1</b><span>拘束ダメージが追加で2回発動する。</span></dd>
-<dt>鎖の防壁 <small>攻撃</small></dt><dd><b>通常 1</b><span>6ブロック、拘束3。</span></dd><dd><b>強化 1</b><span>8ブロック、拘束5。</span></dd>
-<dt>螺旋鎖槍 <small>攻撃</small></dt><dd><b>通常 2</b><span>連射＋1。威力10の鎖槍。</span></dd><dd><b>強化 2</b><span>連射＋2。威力13の鎖槍。</span></dd>
-<dt>穿孔鎖槍 <small>攻撃</small></dt><dd><b>通常 1</b><span>威力9の鎖槍。</span></dd><dd><b>強化 1</b><span>威力12の鎖槍。</span></dd>
-<dt>超能力解放 <small>スキル</small></dt><dd><b>通常 0</b><span>エネルギー+2、HPを3失う。廃棄。</span></dd><dd><b>強化 0</b><span>エネルギー+2、HPを3失う。</span></dd>
-<dt>瓦礫再利用 <small>攻撃</small></dt><dd><b>通常 2</b><span>12＋直近の廃棄物体3枚の投擲威力合計ダメージ。</span></dd><dd><b>強化 2</b><span>12＋直近の廃棄物体5枚の投擲威力合計ダメージ。</span></dd>
-<dt>連鎖拘束 <small>スキル</small></dt><dd><b>通常 1</b><span>拘束10を付与後、その敵の拘束を他の敵全体に加算。廃棄。</span></dd><dd><b>強化 1</b><span>拘束10を付与後、その敵の拘束を他の敵全体に加算。</span></dd>
-<dt>天鎖崩落 <small>攻撃</small></dt><dd><b>通常 1</b><span>威力3の鎖槍を連射数の5倍発射。</span></dd><dd><b>強化 1</b><span>威力5の鎖槍を連射数の5倍発射。</span></dd>
-<dt>封鎖線 <small>スキル</small></dt><dd><b>通常 1</b><span>ランダムな敵に拘束2×3。</span></dd><dd><b>強化 1</b><span>ランダムな敵に拘束3×3。</span></dd>
-<dt>路面剥離 <small>攻撃</small></dt><dd><b>通常 2</b><span>14ダメージ。瓦礫2枚。</span></dd><dd><b>強化 2</b><span>14ダメージ。瓦礫4枚。</span></dd>
-<dt>共振破砕 <small>攻撃</small></dt><dd><b>通常 2</b><span>敵全体に8＋敵全体の拘束×2ダメージ。</span></dd><dd><b>強化 2</b><span>敵全体に10＋敵全体の拘束×3ダメージ。</span></dd>
-<dt>瓦礫の雨 <small>攻撃</small></dt><dd><b>通常 3</b><span>敵全体に15＋廃棄瓦礫数×3ダメージ。</span></dd><dd><b>強化 3</b><span>敵全体に20＋廃棄瓦礫数×4ダメージ。</span></dd>
-<dt>縛鎖穿ち <small>攻撃</small></dt><dd><b>通常 1</b><span>威力5の鎖槍。拘束中は威力＋5。</span></dd><dd><b>強化 1</b><span>威力7の鎖槍。拘束中は威力＋7。</span></dd>
-<dt>電磁網 <small>スキル</small></dt><dd><b>通常 1</b><span>敵全体に拘束3。電柱1枚を生成。</span></dd><dd><b>強化 1</b><span>敵全体に拘束3。電柱2枚を生成。</span></dd>
-<dt>巨神の掌 <small>スキル</small></dt><dd><b>通常 1</b><span>エネルギー+2。自動車2枚を生成。</span></dd><dd><b>強化 1</b><span>エネルギー+4。コンテナ2枚を生成。</span></dd>
-<dt>双鎖陣 <small>パワー</small></dt><dd><b>通常 2</b><span>戦闘中、連射＋1（上限5）。</span></dd><dd><b>強化 1</b><span>戦闘中、連射＋1（上限5）。</span></dd>
-<dt>鎖獄崩壊 <small>攻撃</small></dt><dd><b>通常 2</b><span>敵全体に拘束10、敵全体の拘束×3ダメージ。</span></dd><dd><b>強化 2</b><span>敵全体に拘束15、敵全体の拘束×3ダメージ。</span></dd>
-<dt>一斉投擲 <small>攻撃</small></dt><dd><b>通常 2</b><span>コンテナと道路標識を各1枚生成し、手札の物体とまとめて無料で投擲。</span></dd><dd><b>強化 2</b><span>コンテナと道路標識と自動車を各1枚生成し、手札の物体とまとめて無料で投擲。</span></dd>
-<dt>念動王冠 <small>パワー</small></dt><dd><b>通常 1</b><span>戦闘中、投擲威力＋5。2枚引く。</span></dd><dd><b>強化 1</b><span>戦闘中、投擲威力＋7。2枚引く。</span></dd>
-<dt>無限鎖界 <small>パワー</small></dt><dd><b>通常 2</b><span>毎ターン開始時、速射鎖槍を2枚生成。</span></dd><dd><b>強化 2</b><span>毎ターン開始時、速射鎖槍を4枚生成。</span></dd>
-<dt>鎖槍豪雨 <small>攻撃</small></dt><dd><b>通常 1</b><span>敵全体に威力5の鎖槍を連射の2倍発射。</span></dd><dd><b>強化 1</b><span>敵全体に威力7の鎖槍を連射の2倍発射。</span></dd>
+<details class="compare"><summary>既存カードの変更前・変更後（30枚）</summary><dl>
+<dt>車両徴収 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><p class="identical"><b>効果は同じ</b>自動車を1枚生成。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>自動車1枚を生成。5ブロック。</p><p><b>変更後</b>自動車を2枚生成。</p></div></dd>
+<dt>標識引き抜き <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>道路標識を1枚生成。廃棄。</p><p><b>変更後</b>道路標識を1枚生成。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>道路標識を2枚生成。廃棄。</p><p><b>変更後</b>道路標識を2枚生成。</p></div></dd>
+<dt>電柱引き抜き <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>電柱を2枚生成。</p><p><b>変更後</b>電柱を1枚生成。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><p class="identical"><b>変更なし</b>電柱を2枚生成。</p></dd>
+<dt>重量物徴収 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><p class="identical"><b>効果は同じ</b>コンテナを1枚生成。</p></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>コンテナを1枚生成。</p><p><b>変更後</b>エネルギー＋1。コンテナを1枚生成。</p></div></dd>
+<dt>大地震 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に10ダメージ。瓦礫を3枚生成。</p><p><b>変更後</b>敵全体に16ダメージ。瓦礫を3枚生成。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>敵全体に10ダメージ。瓦礫を3枚生成。</p><p><b>変更後</b>敵全体に18ダメージ。瓦礫を5枚生成。</p></div></dd>
+<dt>再浮遊 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>直近の廃棄物体を最大3枚回収。</p><p><b>変更後</b>直近の廃棄物体を最大2枚回収。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>直近の廃棄物体を最大3枚回収。</p><p><b>変更後</b>直近の廃棄物体を最大4枚回収。</p></div></dd>
+<dt>締め上げ <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5＋拘束×2ダメージ。</p><p><b>変更後</b>拘束3。拘束×2ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>5＋拘束×2ダメージ。</p><p><b>変更後</b>拘束3。拘束×3ダメージ。</p></div></dd>
+<dt>鎖の檻 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><p class="identical"><b>効果は同じ</b>敵全体に拘束4。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に拘束4。</p><p><b>変更後</b>敵全体に拘束6。</p></div></dd>
+<dt>重圧 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><p class="identical"><b>効果は同じ</b>拘束を2倍にする。廃棄。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>拘束を2倍にする。廃棄。</p><p><b>変更後</b>拘束を2倍にする。</p></div></dd>
+<dt>鎖の共鳴 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>戦闘中、拘束の継続ダメージ＋2。</p><p><b>変更後</b>拘束ダメージが追加で1回発動する。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>戦闘中、拘束の継続ダメージ＋2。</p><p><b>変更後</b>拘束ダメージが追加で2回発動する。</p></div></dd>
+<dt>鎖の防壁 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>7ブロック、拘束2。</p><p><b>変更後</b>6ブロック、拘束3。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>9ブロック、拘束3。</p><p><b>変更後</b>8ブロック、拘束5。</p></div></dd>
+<dt>螺旋鎖槍 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>威力10の鎖槍。</p><p><b>変更後</b>連射＋1。威力10の鎖槍。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>威力13の鎖槍。</p><p><b>変更後</b>連射＋2。威力13の鎖槍。</p></div></dd>
+<dt>穿孔鎖槍 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>威力7の鎖槍。</p><p><b>変更後</b>威力9の鎖槍。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>威力10の鎖槍。</p><p><b>変更後</b>威力12の鎖槍。</p></div></dd>
+<dt>超能力解放 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><p class="identical"><b>変更なし</b>エネルギー＋2、HPを3失う。廃棄。</p></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>エネルギー＋2、HPを1失う。廃棄。</p><p><b>変更後</b>エネルギー＋2、HPを3失う。</p></div></dd>
+<dt>瓦礫再利用 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>10＋直近の廃棄物体3枚の投擲威力合計ダメージ。廃棄。</p><p><b>変更後</b>12＋直近の廃棄物体3枚の投擲威力合計ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>10＋直近の廃棄物体3枚の投擲威力合計ダメージ。廃棄。</p><p><b>変更後</b>12＋直近の廃棄物体5枚の投擲威力合計ダメージ。</p></div></dd>
+<dt>連鎖拘束 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>拘束6を付与後、その敵の拘束を他の敵全体に加算。廃棄。</p><p><b>変更後</b>拘束10を付与後、その敵の拘束を他の敵全体に加算。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>拘束6を付与後、その敵の拘束を他の敵全体に加算。廃棄。</p><p><b>変更後</b>拘束10を付与後、その敵の拘束を他の敵全体に加算。</p></div></dd>
+<dt>天鎖崩落 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>威力6の鎖槍を連射の2倍発射。廃棄。</p><p><b>変更後</b>威力3の鎖槍を連射数の5倍発射。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 2 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>威力8の鎖槍を連射の2倍発射。廃棄。</p><p><b>変更後</b>威力5の鎖槍を連射数の5倍発射。</p></div></dd>
+<dt>封鎖線 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に拘束2。</p><p><b>変更後</b>ランダムな敵に拘束2×3。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>敵全体に拘束2。</p><p><b>変更後</b>ランダムな敵に拘束3×3。</p></div></dd>
+<dt>路面剥離 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>14ダメージ。瓦礫3枚。</p><p><b>変更後</b>14ダメージ。瓦礫2枚。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>14ダメージ。瓦礫3枚。</p><p><b>変更後</b>14ダメージ。瓦礫4枚。</p></div></dd>
+<dt>共振破砕 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に8＋各敵の拘束×2ダメージ。</p><p><b>変更後</b>敵全体に8＋敵全体の拘束×2ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>敵全体に8＋各敵の拘束×2ダメージ。</p><p><b>変更後</b>敵全体に10＋敵全体の拘束×3ダメージ。</p></div></dd>
+<dt>瓦礫の雨 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>敵全体に8＋廃棄瓦礫数×3ダメージ。</p><p><b>変更後</b>敵全体に15＋廃棄瓦礫数×3ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span></div><div class="pair"><p><b>変更前</b>敵全体に8＋廃棄瓦礫数×3ダメージ。</p><p><b>変更後</b>敵全体に20＋廃棄瓦礫数×4ダメージ。</p></div></dd>
+<dt>縛鎖穿ち <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>威力4の鎖槍。拘束中は威力＋3。</p><p><b>変更後</b>威力5の鎖槍。拘束中は威力＋5。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>威力5の鎖槍。拘束中は威力＋4。</p><p><b>変更後</b>威力7の鎖槍。拘束中は威力＋7。</p></div></dd>
+<dt>電磁網 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に拘束2。電柱1枚を生成。</p><p><b>変更後</b>敵全体に拘束3。電柱1枚を生成。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>敵全体に拘束2。電柱1枚を生成。</p><p><b>変更後</b>敵全体に拘束3。電柱2枚を生成。</p></div></dd>
+<dt>巨神の掌 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><div class="pair"><p><b>変更前</b>20ブロック。自動車2枚を生成。</p><p><b>変更後</b>エネルギー＋2。自動車2枚を生成。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>20ブロック。自動車2枚を生成。</p><p><b>変更後</b>エネルギー＋4。コンテナ2枚を生成。</p></div></dd>
+<dt>双鎖陣 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>戦闘中、次ターンから初期連射＋1（上限5）。</p><p><b>変更後</b>戦闘中、連射＋1（上限5）。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>戦闘中、次ターンから初期連射＋1（上限5）。</p><p><b>変更後</b>戦闘中、連射＋1（上限5）。</p></div></dd>
+<dt>鎖獄崩壊 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に12＋各敵の拘束×3ダメージ。</p><p><b>変更後</b>敵全体に拘束10、敵全体の拘束×3ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>敵全体に12＋各敵の拘束×3ダメージ。</p><p><b>変更後</b>敵全体に拘束15、敵全体の拘束×3ダメージ。</p></div></dd>
+<dt>一斉投擲 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>コンテナと道路標識を各1枚生成し、手札の物体とまとめて無料で投擲。廃棄。</p><p><b>変更後</b>コンテナと道路標識を各1枚生成し、手札の物体とまとめて無料で投擲。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>コンテナと道路標識を各1枚生成し、手札の物体とまとめて無料で投擲。廃棄。</p><p><b>変更後</b>コンテナと道路標識と自動車を各1枚生成し、手札の物体とまとめて無料で投擲。</p></div></dd>
+<dt>念動王冠 <small>パワー</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><p class="identical"><b>効果は同じ</b>戦闘中、投擲威力＋5。2枚引く。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>戦闘中、投擲威力＋5。2枚引く。</p><p><b>変更後</b>戦闘中、投擲威力＋7。2枚引く。</p></div></dd>
+<dt>無限鎖界 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>毎ターン開始時、速射鎖槍を1枚生成。</p><p><b>変更後</b>毎ターン開始時、速射鎖槍を2枚生成。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>毎ターン開始時、速射鎖槍を2枚生成。</p><p><b>変更後</b>毎ターン開始時、速射鎖槍を4枚生成。</p></div></dd>
+<dt>鎖槍豪雨 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に威力3の鎖槍を連射の2倍発射。廃棄。</p><p><b>変更後</b>敵全体に威力5の鎖槍を連射の2倍発射。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 2 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に威力5の鎖槍を連射の2倍発射。廃棄。</p><p><b>変更後</b>敵全体に威力7の鎖槍を連射の2倍発射。</p></div></dd>
 </dl></details>
-<h2>鬼灯 紅牙</h2><p>自傷や獣化を防御につなげられます。獣王の咆哮は与えたダメージ分の傷を付与します。</p>
+<h2 id="compare-blood">鬼灯 紅牙</h2><p>自傷や獣化を防御につなげられます。獣王の咆哮は与えたダメージ分の傷を付与します。</p>
 <details open><summary>新規カード（4枚）</summary><dl>
 <dt>痛覚遮断 <small>コモン ／ スキル</small></dt><dd><b>通常 0</b><span>4ブロック。このターンに自傷していれば追加5ブロック。</span></dd><dd><b>強化 0</b><span>6ブロック。このターンに自傷していれば追加7ブロック。</span></dd>
 <dt>筋肉の鎧 <small>コモン ／ スキル</small></dt><dd><b>通常 1</b><span>7＋筋力分のブロック。</span></dd><dd><b>強化 1</b><span>9＋筋力分のブロック。</span></dd>
 <dt>獣の威圧 <small>アンコモン ／ スキル</small></dt><dd><b>通常 1</b><span>9ブロック。獣化中なら敵全体に脱力2。</span></dd><dd><b>強化 1</b><span>12ブロック。獣化中なら敵全体に脱力3。</span></dd>
 <dt>血肉再生 <small>アンコモン ／ パワー</small></dt><dd><b>通常 1</b><span>毎ターン最初に自傷したとき、7ブロック。</span></dd><dd><b>強化 1</b><span>毎ターン最初に自傷したとき、10ブロック。</span></dd>
 </dl></details>
-<details><summary>既存カードの効果（34枚）</summary><dl>
-<dt>獣皮 <small>スキル</small></dt><dd><b>通常 1</b><span>7ブロック。獣化中は1枚引く。</span></dd><dd><b>強化 1</b><span>10ブロック。獣化中は1枚引く。</span></dd>
-<dt>限界突破 <small>スキル</small></dt><dd><b>通常 0</b><span>自傷5。エネルギー＋2。廃棄。</span></dd><dd><b>強化 0</b><span>自傷5。エネルギー＋3。廃棄。</span></dd>
-<dt>獣王の咆哮 <small>パワー</small></dt><dd><b>通常 3</b><span>敵にダメージを与えたとき、ダメージ分の傷を付与。</span></dd><dd><b>強化 2</b><span>敵にダメージを与えたとき、ダメージ分の傷を付与。</span></dd>
-<dt>狩猟本能 <small>パワー</small></dt><dd><b>通常 2</b><span>獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、4ブロック得る。</span></dd><dd><b>強化 2</b><span>獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、6ブロック得る。</span></dd>
-<dt>吸血牙 <small>攻撃</small></dt><dd><b>通常 1</b><span>8ダメージ。与えたダメージ分の半分を回復。廃棄。</span></dd><dd><b>強化 1</b><span>12ダメージ。与えたダメージ分の半分を回復。廃棄。</span></dd>
-<dt>血の雨 <small>攻撃</small></dt><dd><b>通常 1</b><span>自傷3。敵全体に8ダメージ、傷5、弱体2。</span></dd><dd><b>強化 1</b><span>自傷3。敵全体に10ダメージ、傷10、弱体2。</span></dd>
-<dt>紅蓮連爪 <small>攻撃</small></dt><dd><b>通常 3</b><span>自傷3。7ダメージを5回。</span></dd><dd><b>強化 3</b><span>自傷3。7ダメージを6回。</span></dd>
-<dt>血液武装 <small>攻撃</small></dt><dd><b>通常 2</b><span>全血液消費。4ごとに10ダメージ。</span></dd><dd><b>強化 2</b><span>全血液消費。2ごとに10ダメージ。</span></dd>
-<dt>装甲体当たり <small>攻撃</small></dt><dd><b>通常 2</b><span>ブロック10、ブロックの2倍のダメージ。</span></dd><dd><b>強化 2</b><span>ブロック15、ブロックの2倍のダメージ。</span></dd>
-<dt>猛毒の裂傷 <small>攻撃</small></dt><dd><b>通常 2</b><span>傷10。付与後の傷×2ダメージ。</span></dd><dd><b>強化 2</b><span>傷15。付与後の傷×2ダメージ。</span></dd>
-<dt>連拳 <small>攻撃</small></dt><dd><b>通常 1</b><span>3ダメージを3回。</span></dd><dd><b>強化 1</b><span>3ダメージを4回。</span></dd>
-<dt>双爪 <small>攻撃</small></dt><dd><b>通常 1</b><span>5ダメージを2回。獣化中は10ダメージを2回。</span></dd><dd><b>強化 1</b><span>7ダメージを2回。獣化中は12ダメージを2回。</span></dd>
-<dt>血の刻印 <small>スキル</small></dt><dd><b>通常 1</b><span>7ブロック。傷7。</span></dd><dd><b>強化 1</b><span>10ブロック。傷10。</span></dd>
-<dt>引き裂き <small>攻撃</small></dt><dd><b>通常 1</b><span>4ダメージを2回。傷8。</span></dd><dd><b>強化 1</b><span>6ダメージを2回。傷12。</span></dd>
-<dt>骨鎧 <small>スキル</small></dt><dd><b>通常 2</b><span>13ブロック。次のターンに7ブロック。獣化時は20ブロック。次のターンに10ブロック。</span></dd><dd><b>強化 2</b><span>16ブロック。次のターンに10ブロック。獣化時は25ブロック。次のターンに15ブロック。</span></dd>
-<dt>攻勢の構え <small>スキル</small></dt><dd><b>通常 0</b><span>自傷4。筋力＋2。廃棄。</span></dd><dd><b>強化 0</b><span>自傷4。筋力＋4。廃棄。</span></dd>
-<dt>追い打ち <small>攻撃</small></dt><dd><b>通常 1</b><span>対象に傷がなければ傷7。その後、傷と同じダメージ。</span></dd><dd><b>強化 1</b><span>対象に傷がなければ傷10。その後、傷と同じダメージ。</span></dd>
-<dt>獣の息吹 <small>スキル</small></dt><dd><b>通常 1</b><span>自傷2。6ブロック。2枚引く。</span></dd><dd><b>強化 1</b><span>自傷2。8ブロック。3枚引く。</span></dd>
-<dt>傷の共鳴 <small>スキル</small></dt><dd><b>通常 1</b><span>敵全体に傷10。</span></dd><dd><b>強化 1</b><span>敵全体に傷15。</span></dd>
-<dt>獣性解放 <small>スキル</small></dt><dd><b>通常 1</b><span>自傷6。獣化。廃棄。</span></dd><dd><b>強化 0</b><span>自傷6。獣化。廃棄。</span></dd>
-<dt>穿孔 <small>攻撃</small></dt><dd><b>通常 3</b><span>20ダメージ。傷15、弱体2。</span></dd><dd><b>強化 3</b><span>25ダメージ。傷18、弱体3。</span></dd>
-<dt>紅の代償 <small>パワー</small></dt><dd><b>通常 0</b><span>自傷4。筋力+2、エネルギー+1。</span></dd><dd><b>強化 0</b><span>自傷4。筋力+3、エネルギー+2。</span></dd>
-<dt>裂傷爆発 <small>攻撃</small></dt><dd><b>通常 1</b><span>対象の傷の2倍ダメージ。</span></dd><dd><b>強化 1</b><span>対象の傷の3倍ダメージ。</span></dd>
-<dt>血の沸騰 <small>スキル</small></dt><dd><b>通常 1</b><span>血液を10獲得。1枚引く。廃棄。</span></dd><dd><b>強化 1</b><span>血液を10獲得。2枚引く。廃棄。</span></dd>
-<dt>野性解放 <small>攻撃</small></dt><dd><b>通常 3</b><span>筋力+4。10ダメージを2回。</span></dd><dd><b>強化 3</b><span>筋力+5。12ダメージを2回。</span></dd>
-<dt>傷の檻 <small>攻撃</small></dt><dd><b>通常 2</b><span>15ブロック。敵全体に傷10。</span></dd><dd><b>強化 2</b><span>18ブロック。敵全体に傷15。</span></dd>
-<dt>反射神経 <small>スキル</small></dt><dd><b>通常 1</b><span>6ブロック。次ターンにエネルギー+1。</span></dd><dd><b>強化 1</b><span>8ブロック。次ターンにエネルギー+2。</span></dd>
-<dt>狩人の刻印 <small>スキル</small></dt><dd><b>通常 0</b><span>傷9。血液7獲得。廃棄。</span></dd><dd><b>強化 0</b><span>傷14。血液10獲得。廃棄。</span></dd>
-<dt>不滅の心臓 <small>スキル</small></dt><dd><b>通常 1</b><span>HP10回復。血液10獲得。廃棄。</span></dd><dd><b>強化 1</b><span>HP15回復。血液15獲得。廃棄。</span></dd>
-<dt>紅蓮再誕 <small>攻撃</small></dt><dd><b>通常 2</b><span>敵全体に18ダメージ。HP4回復。</span></dd><dd><b>強化 2</b><span>敵全体に22ダメージ。HP6回復。</span></dd>
-<dt>大地穿ち <small>攻撃</small></dt><dd><b>通常 2</b><span>自傷6。筋力+3、20ダメージ。</span></dd><dd><b>強化 2</b><span>自傷6。筋力+5、25ダメージ。</span></dd>
-<dt>完全獣化 <small>スキル</small></dt><dd><b>通常 2</b><span>獣化。18ブロック。筋力＋4。7点回復。廃棄。</span></dd><dd><b>強化 2</b><span>獣化。22ブロック。筋力＋5。10点回復。廃棄。</span></dd>
-<dt>血界開放 <small>パワー</small></dt><dd><b>通常 0</b><span>カードを3枚ドローし、エネルギー+3。毎ターン自身に傷3を付与。</span></dd><dd><b>強化 0</b><span>カードを5枚ドローし、エネルギー+3。毎ターン自身に傷3を付与。</span></dd>
-<dt>獣王乱舞 <small>攻撃</small></dt><dd><b>通常 2</b><span>自傷6。5ダメージを6回。</span></dd><dd><b>強化 2</b><span>自傷6。5ダメージを8回。</span></dd>
+<details class="compare"><summary>既存カードの変更前・変更後（34枚）</summary><dl>
+<dt>獣皮 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ブロック。獣化中は1枚引く。</p><p><b>変更後</b>7ブロック。獣化中は1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>8ブロック。獣化中は1枚引く。</p><p><b>変更後</b>10ブロック。獣化中は1枚引く。</p></div></dd>
+<dt>限界突破 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><p class="identical"><b>変更なし</b>自傷5。エネルギー＋2。廃棄。</p></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>自傷2。エネルギー＋2。廃棄。</p><p><b>変更後</b>自傷5。エネルギー＋3。廃棄。</p></div></dd>
+<dt>獣王の咆哮 <small>パワー</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>筋力＋2。以後、自傷ごとに筋力＋1。</p><p><b>変更後</b>敵にダメージを与えたとき、ダメージ分の傷を付与。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>筋力＋2。以後、自傷ごとに筋力＋1。</p><p><b>変更後</b>敵にダメージを与えたとき、ダメージ分の傷を付与。</p></div></dd>
+<dt>狩猟本能 <small>パワー</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>獣化中、自ターン開始時に1枚引き、4ブロック。</p><p><b>変更後</b>獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、4ブロック得る。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 2</span></div><div class="pair"><p><b>変更前</b>獣化中、自ターン開始時に1枚引き、4ブロック。</p><p><b>変更後</b>獣化。自ターン開始時に1枚追加でカードを引き、1エネルギーを得て、6ブロック得る。</p></div></dd>
+<dt>吸血牙 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>8ダメージ。与えた分の半分を回復。廃棄。</p><p><b>変更後</b>8ダメージ。与えたダメージ分の半分を回復。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>8ダメージ。与えた分の半分を回復。廃棄。</p><p><b>変更後</b>12ダメージ。与えたダメージ分の半分を回復。廃棄。</p></div></dd>
+<dt>血の雨 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>自傷3。敵全体に8ダメージ、傷4、弱体2。</p><p><b>変更後</b>自傷3。敵全体に8ダメージ、傷5、弱体2。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>自傷3。敵全体に8ダメージ、傷4、弱体2。</p><p><b>変更後</b>自傷3。敵全体に10ダメージ、傷10、弱体2。</p></div></dd>
+<dt>紅蓮連爪 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>自傷3。7ダメージを4回。</p><p><b>変更後</b>自傷3。7ダメージを5回。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span></div><div class="pair"><p><b>変更前</b>自傷3。7ダメージを4回。</p><p><b>変更後</b>自傷3。7ダメージを6回。</p></div></dd>
+<dt>血液武装 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>全血液消費。4ごとに10ダメージ。最低1回。廃棄。</p><p><b>変更後</b>全血液消費。4ごとに10ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>全血液消費。4ごとに10ダメージ。最低1回。廃棄。</p><p><b>変更後</b>全血液消費。2ごとに10ダメージ。</p></div></dd>
+<dt>装甲体当たり <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>ブロックの2倍のダメージ。廃棄。</p><p><b>変更後</b>ブロック10、ブロックの2倍のダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>ブロックの2倍のダメージ。廃棄。</p><p><b>変更後</b>ブロック15、ブロックの2倍のダメージ。</p></div></dd>
+<dt>猛毒の裂傷 <small>スキル → 攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>傷11。付与後の傷×2ダメージ。廃棄。</p><p><b>変更後</b>傷10。付与後の傷×2ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>傷11。付与後の傷×2ダメージ。廃棄。</p><p><b>変更後</b>傷15。付与後の傷×2ダメージ。</p></div></dd>
+<dt>連拳 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>3ダメージを3回。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>4ダメージを3回。</p><p><b>変更後</b>3ダメージを4回。</p></div></dd>
+<dt>双爪 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ダメージを2回。獣化中は3回。</p><p><b>変更後</b>5ダメージを2回。獣化中は10ダメージを2回。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>7ダメージを2回。獣化中は3回。</p><p><b>変更後</b>7ダメージを2回。獣化中は12ダメージを2回。</p></div></dd>
+<dt>血の刻印 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>7ブロック。傷4。</p><p><b>変更後</b>7ブロック。傷7。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>7ブロック。傷4。</p><p><b>変更後</b>10ブロック。傷10。</p></div></dd>
+<dt>引き裂き <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>2ダメージを2回。傷6。</p><p><b>変更後</b>4ダメージを2回。傷8。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>2ダメージを2回。傷6。</p><p><b>変更後</b>6ダメージを2回。傷12。</p></div></dd>
+<dt>骨鎧 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>17ブロック。獣化時は25。</p><p><b>変更後</b>13ブロック。次のターンに7ブロック。獣化時は20ブロック。次のターンに10ブロック。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>17ブロック。獣化時は25。</p><p><b>変更後</b>16ブロック。次のターンに10ブロック。獣化時は25ブロック。次のターンに15ブロック。</p></div></dd>
+<dt>攻勢の構え <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>5ブロック。筋力＋1。廃棄。</p><p><b>変更後</b>自傷4。筋力＋2。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>8ブロック。筋力＋1。廃棄。</p><p><b>変更後</b>自傷4。筋力＋4。廃棄。</p></div></dd>
+<dt>追い打ち <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>対象に傷がなければ傷4。その後、傷の1倍ダメージ。廃棄。</p><p><b>変更後</b>対象に傷がなければ傷7。その後、傷と同じダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>対象に傷がなければ傷4。その後、傷の2倍ダメージ。廃棄。</p><p><b>変更後</b>対象に傷がなければ傷10。その後、傷と同じダメージ。</p></div></dd>
+<dt>獣の息吹 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ブロック。2枚引く。</p><p><b>変更後</b>自傷2。6ブロック。2枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ブロック。3枚引く。</p><p><b>変更後</b>自傷2。8ブロック。3枚引く。</p></div></dd>
+<dt>傷の共鳴 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に傷5。</p><p><b>変更後</b>敵全体に傷10。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>敵全体に傷5。</p><p><b>変更後</b>敵全体に傷15。</p></div></dd>
+<dt>獣性解放 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>自傷6。8ブロック。獣化。廃棄。</p><p><b>変更後</b>自傷6。獣化。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>自傷6。8ブロック。獣化。廃棄。</p><p><b>変更後</b>自傷6。獣化。廃棄。</p></div></dd>
+<dt>穿孔 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>14ダメージ。傷9、弱体3。</p><p><b>変更後</b>20ダメージ。傷15、弱体2。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span></div><div class="pair"><p><b>変更前</b>14ダメージ。傷9、弱体3。</p><p><b>変更後</b>25ダメージ。傷18、弱体3。</p></div></dd>
+<dt>紅の代償 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>自傷4。筋力＋2。</p><p><b>変更後</b>自傷4。筋力＋2、エネルギー＋1。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>自傷4。筋力＋3。</p><p><b>変更後</b>自傷4。筋力＋3、エネルギー＋2。</p></div></dd>
+<dt>裂傷爆発 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>対象の傷の3倍ダメージ。</p><p><b>変更後</b>対象の傷の2倍ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><p class="identical"><b>効果は同じ</b>対象の傷の3倍ダメージ。</p></dd>
+<dt>血の沸騰 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>血液を10獲得。1枚引く。廃棄。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>血液を10獲得。1枚引く。廃棄。</p><p><b>変更後</b>血液を10獲得。2枚引く。廃棄。</p></div></dd>
+<dt>野性解放 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>筋力＋1。10ダメージを2回。廃棄。</p><p><b>変更後</b>筋力＋4。10ダメージを2回。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>筋力＋1。10ダメージを2回。廃棄。</p><p><b>変更後</b>筋力＋5。12ダメージを2回。</p></div></dd>
+<dt>傷の檻 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>12ブロック。敵全体に各自の傷×1ダメージ。</p><p><b>変更後</b>15ブロック。敵全体に傷10。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>12ブロック。敵全体に各自の傷×1ダメージ。</p><p><b>変更後</b>18ブロック。敵全体に傷15。</p></div></dd>
+<dt>反射神経 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>6ブロック。次ターンに半分持越。</p><p><b>変更後</b>6ブロック。次ターンにエネルギー＋1。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>6ブロック。次ターンに半分持越。</p><p><b>変更後</b>8ブロック。次ターンにエネルギー＋2。</p></div></dd>
+<dt>狩人の刻印 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>傷9。血液6獲得。獣化中は付与後の傷×1ダメージ。廃棄。</p><p><b>変更後</b>傷9。血液7獲得。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>傷9。血液6獲得。獣化中は付与後の傷×1ダメージ。廃棄。</p><p><b>変更後</b>傷14。血液10獲得。廃棄。</p></div></dd>
+<dt>不滅の心臓 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>HP10回復。血液10獲得。廃棄。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>HP10回復。血液10獲得。廃棄。</p><p><b>変更後</b>HP15回復。血液15獲得。廃棄。</p></div></dd>
+<dt>紅蓮再誕 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に18ダメージ。HP8回復。廃棄。</p><p><b>変更後</b>敵全体に18ダメージ。HP4回復。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に18ダメージ。HP8回復。廃棄。</p><p><b>変更後</b>敵全体に22ダメージ。HP6回復。</p></div></dd>
+<dt>大地穿ち <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>自傷4。14ダメージを2回。</p><p><b>変更後</b>自傷6。筋力＋3、20ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>自傷4。14ダメージを2回。</p><p><b>変更後</b>自傷6。筋力＋5、25ダメージ。</p></div></dd>
+<dt>完全獣化 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>18ブロック。獣化。筋力＋2。廃棄。</p><p><b>変更後</b>獣化。18ブロック。筋力＋4。7点回復。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>18ブロック。獣化。筋力＋2。廃棄。</p><p><b>変更後</b>獣化。22ブロック。筋力＋5。10点回復。廃棄。</p></div></dd>
+<dt>血界開放 <small>攻撃 → パワー</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に傷10。各敵の傷×2ダメージ。廃棄。</p><p><b>変更後</b>カードを3枚ドローし、エネルギー＋3。毎ターン自身に傷3を付与。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に傷10。各敵の傷×2ダメージ。廃棄。</p><p><b>変更後</b>カードを5枚ドローし、エネルギー＋3。毎ターン自身に傷3を付与。</p></div></dd>
+<dt>獣王乱舞 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 3 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>自傷5。8ダメージを5回。廃棄。</p><p><b>変更後</b>自傷6。5ダメージを6回。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>自傷5。8ダメージを5回。廃棄。</p><p><b>変更後</b>自傷6。5ダメージを8回。</p></div></dd>
 </dl></details>
-<h2>氷室 刹那</h2><p>山札の一番上を操作する2枚が報酬に復帰。時間断裂は全体攻撃とドローを兼ねるパワーになりました。凍土形成と加速結晶からは時間加速を削除しました。</p>
+<h2 id="compare-ice">氷室 刹那</h2><p>山札の一番上を操作する2枚が報酬に復帰。時間断裂は全体攻撃とドローを兼ねるパワーになりました。凍土形成はブロックを得る効果がドローに変わり、加速結晶は強化後のコストと氷弾の効果が変わりました。どちらも変更前・変更後ともに時間加速はありません。</p>
 <details open><summary>新規カード（4枚）</summary><dl>
 <dt>静止する時間 <small>コモン ／ スキル</small></dt><dd><b>通常 1</b><span>8ブロック。自ターン終了時、山札の一番上にあれば自動プレイ。</span></dd><dd><b>強化 1</b><span>11ブロック。自ターン終了時、山札の一番上にあれば自動プレイ。</span></dd>
 <dt>逆行障壁 <small>コモン ／ スキル</small></dt><dd><b>通常 1</b><span>7ブロック。捨て札1枚を山札の上に戻す。</span></dd><dd><b>強化 1</b><span>9ブロック。捨て札1枚を山札の上に戻す。</span></dd>
 <dt>氷河装甲 <small>アンコモン ／ パワー</small></dt><dd><b>通常 1</b><span>凍結を付与した敵1体につき3ブロック。毎ターン4回まで。</span></dd><dd><b>強化 1</b><span>凍結を付与した敵1体につき4ブロック。毎ターン4回まで。</span></dd>
 <dt>時の防壁 <small>アンコモン ／ スキル</small></dt><dd><b>通常 3</b><span>20ブロック。2枚引く。時間加速3→0。</span></dd><dd><b>強化 3</b><span>26ブロック。2枚引く。時間加速3→0。</span></dd>
 </dl></details>
-<details><summary>既存カードの効果（34枚）</summary><dl>
-<dt>氷塊合成 <small>スキル</small></dt><dd><b>通常 1</b><span>氷弾を1枚作成。保留した右端の氷弾2枚を合成。</span></dd><dd><b>強化 1</b><span>氷槍を作成。保留した右端の氷弾2枚を合成。</span></dd>
-<dt>先読み <small>スキル</small></dt><dd><b>通常 0</b><span>3枚ドロー。次ターンのドロー－1。廃棄。</span></dd><dd><b>強化 0</b><span>4枚ドロー。次ターンのドロー－1。廃棄。</span></dd>
-<dt>時間圧縮 <small>スキル</small></dt><dd><b>通常 1</b><span>8ブロック。保留中の氷弾が1段階成長。3枚引く。</span></dd><dd><b>強化 1</b><span>11ブロック。保留中の氷弾が1段階成長。3枚引く。</span></dd>
-<dt>残響 <small>スキル</small></dt><dd><b>通常 1</b><span>次の攻撃をもう一度実行。再演後に保留中の氷弾が1段階成長。</span></dd><dd><b>強化 1</b><span>次の攻撃をもう一度実行。再演後に保留中の氷弾が2段階成長。</span></dd>
-<dt>砕氷槍 <small>攻撃</small></dt><dd><b>通常 2</b><span>21ダメージ。2枚引く。</span></dd><dd><b>強化 1</b><span>25ダメージ。3枚引く。</span></dd>
-<dt>氷雨 <small>攻撃</small></dt><dd><b>通常 1</b><span>敵全体に7ダメージと凍結2。氷弾を1枚保留。</span></dd><dd><b>強化 1</b><span>敵全体に10ダメージと凍結3。氷槍を1枚保留。</span></dd>
-<dt>冬の帳 <small>スキル</small></dt><dd><b>通常 1</b><span>6＋保留枚数×4ブロック。</span></dd><dd><b>強化 1</b><span>7＋保留枚数×5ブロック。</span></dd>
-<dt>氷針 <small>攻撃</small></dt><dd><b>通常 0</b><span>3ダメージ、凍結3。廃棄。</span></dd><dd><b>強化 0</b><span>3ダメージ、凍結3。</span></dd>
-<dt>白銀の結界 <small>スキル</small></dt><dd><b>通常 1</b><span>9ブロック。氷弾を1枚作成。</span></dd><dd><b>強化 1</b><span>12ブロック。氷槍を1枚作成。</span></dd>
-<dt>タイムリープ <small>スキル</small></dt><dd><b>通常 2</b><span>このターン直近の攻撃3枚を順に再演。廃棄。</span></dd><dd><b>強化 2</b><span>このターン直近の攻撃3枚を順に再演。</span></dd>
-<dt>氷晶採取 <small>スキル</small></dt><dd><b>通常 0</b><span>氷弾を1枚作成。1枚引く。</span></dd><dd><b>強化 0</b><span>氷槍を1枚作成。1枚引く。</span></dd>
-<dt>秒針 <small>攻撃</small></dt><dd><b>通常 0</b><span>5ダメージ。凍結2。2枚引く。廃棄。</span></dd><dd><b>強化 0</b><span>8ダメージ。凍結4。2枚引く。廃棄。</span></dd>
-<dt>底冷え <small>攻撃</small></dt><dd><b>通常 1</b><span>凍結5。1枚引く。</span></dd><dd><b>強化 1</b><span>凍結5。2枚引く。</span></dd>
-<dt>寒波 <small>スキル</small></dt><dd><b>通常 1</b><span>敵全体に凍結3、弱体2、脱力2。</span></dd><dd><b>強化 0</b><span>敵全体に凍結3、弱体2、脱力2。</span></dd>
-<dt>霜柱 <small>攻撃</small></dt><dd><b>通常 1</b><span>6＋対象の凍結分ダメージ。</span></dd><dd><b>強化 0</b><span>8＋対象の凍結分ダメージ。</span></dd>
-<dt>凍土形成 <small>スキル</small></dt><dd><b>通常 1</b><span>凍結5。2枚引く。</span></dd><dd><b>強化 0</b><span>凍結5。3枚引く。</span></dd>
-<dt>白夜 <small>スキル</small></dt><dd><b>通常 1</b><span>氷弾を3枚保留。2枚引く。廃棄。</span></dd><dd><b>強化 1</b><span>氷弾を3枚保留。2枚引く。</span></dd>
-<dt>氷牢 <small>スキル</small></dt><dd><b>通常 2</b><span>14ブロック。敵全体に凍結3。</span></dd><dd><b>強化 2</b><span>17ブロック。敵全体に凍結5。</span></dd>
-<dt>加速結晶 <small>スキル</small></dt><dd><b>通常 1</b><span>保留中の氷弾が2段階成長。氷槍を1枚保留。1枚引く。</span></dd><dd><b>強化 1</b><span>保留中の氷弾が3段階成長。氷塊を1枚保留。1枚引く。</span></dd>
-<dt>蒼月の槍 <small>スキル</small></dt><dd><b>通常 3</b><span>氷槍を2枚保留。2枚引く。時間加速3→0。</span></dd><dd><b>強化 3</b><span>氷槍を3枚保留。3枚引く。時間加速3→0。</span></dd>
-<dt>時間断裂 <small>パワー</small></dt><dd><b>通常 3</b><span>敵全体に12ダメージ。2枚引く。以後、元々のコストが3のカードを使うたびに1枚引く。時間加速3→0。</span></dd><dd><b>強化 3</b><span>敵全体に16ダメージ。2枚引く。以後、元々のコストが3のカードを使うたびに2枚引く。時間加速3→0。</span></dd>
-<dt>氷河落とし <small>攻撃</small></dt><dd><b>通常 3</b><span>15＋保留枚数×5ダメージ。時間加速3→0。</span></dd><dd><b>強化 3</b><span>15＋保留枚数×7ダメージ。時間加速3→0。</span></dd>
-<dt>零時の鐘 <small>スキル</small></dt><dd><b>通常 3</b><span>手札のカードを全て0コストにする。廃棄。</span></dd><dd><b>強化 3</b><span>手札のカードを全て0コストにする。</span></dd>
-<dt>永久凍土 <small>スキル</small></dt><dd><b>通常 2</b><span>敵全体に凍結10。18ブロック。</span></dd><dd><b>強化 2</b><span>敵全体に凍結10。22ブロック。</span></dd>
-<dt>氷竜咆哮 <small>攻撃</small></dt><dd><b>通常 2</b><span>敵全体に30ダメージ。凍結10。</span></dd><dd><b>強化 2</b><span>敵全体に40ダメージ。凍結10。</span></dd>
-<dt>永劫回帰 <small>スキル</small></dt><dd><b>通常 3</b><span>山札をシャッフルして5枚ドローする。時間加速3→0。</span></dd><dd><b>強化 3</b><span>山札をシャッフルして7枚ドローする。時間加速3→0。</span></dd>
-<dt>時間跳躍 <small>スキル</small></dt><dd><b>通常 1</b><span>2枚引く。引いたカードは時間加速X→0を持つ。廃棄。</span></dd><dd><b>強化 1</b><span>3枚引く。引いたカードは時間加速X→0を持つ。廃棄。</span></dd>
-<dt>氷蝶乱舞 <small>スキル</small></dt><dd><b>通常 2</b><span>保留中の氷弾が最大成長。敵全体に凍結5。廃棄。</span></dd><dd><b>強化 2</b><span>保留中の氷弾が最大成長。敵全体に凍結10。廃棄。</span></dd>
-<dt>時間逆行 <small>スキル</small></dt><dd><b>通常 0</b><span>4ブロック。手札1枚を山札の上に戻す。</span></dd><dd><b>強化 0</b><span>7ブロック。手札1枚を山札の上に戻す。</span></dd>
-<dt>記憶の凍結 <small>スキル</small></dt><dd><b>通常 1</b><span>8ブロック。捨て札1枚を山札の上に戻す。敵全体に凍結2。</span></dd><dd><b>強化 1</b><span>11ブロック。捨て札1枚を山札の上に戻す。敵全体に凍結3。</span></dd>
-<dt>氷晶再構築 <small>スキル</small></dt><dd><b>通常 0</b><span>捨て札1枚を山札の一番上に戻す。廃棄。</span></dd><dd><b>強化 0</b><span>捨て札1枚を山札の一番上に戻す。</span></dd>
-<dt>絶対零時 <small>スキル</small></dt><dd><b>通常 2</b><span>捨て札を2枚まで山札の上に戻す。2枚引く。</span></dd><dd><b>強化 2</b><span>捨て札を3枚まで山札の上に戻す。3枚引く。</span></dd>
-<dt>氷晶解放 <small>スキル</small></dt><dd><b>通常 0</b><span>保留中の氷弾を1枚破壊し、Lv分引く。</span></dd><dd><b>強化 0</b><span>保留中の氷弾を1枚破壊し、Lv+1分引く。</span></dd>
-<dt>ETERNITY <small>パワー</small></dt><dd><b>通常 3</b><span>エセリアル。次の自分のターンから戦闘終了まで、カード効果で引いたカードはそのターン中、すべて0コストになる。</span></dd><dd><b>強化 3</b><span>次の自分のターンから戦闘終了まで、カード効果で引いたカードはそのターン中、すべて0コストになる。</span></dd>
+<details class="compare"><summary>既存カードの変更前・変更後（34枚）</summary><dl>
+<dt>氷塊合成 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>保留した左端の氷弾2枚を合成。合成後の威力は合計の1.5倍。</p><p><b>変更後</b>氷弾を1枚作成。保留した右端の氷弾2枚を合成。合成後の威力は合計の1.5倍。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>保留した左端の氷弾2枚を合成。合成後の威力は合計の1.5倍。</p><p><b>変更後</b>氷槍を作成。保留した右端の氷弾2枚を合成。合成後の威力は合計の1.5倍。</p></div></dd>
+<dt>先読み <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><p class="identical"><b>変更なし</b>3枚ドロー。次ターンのドロー－1。廃棄。</p></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>3枚ドロー。廃棄。</p><p><b>変更後</b>4枚ドロー。次ターンのドロー－1。廃棄。</p></div></dd>
+<dt>時間圧縮 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>9ブロック。3枚引く。</p><p><b>変更後</b>8ブロック。保留中の氷弾が1段階成長。3枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>12ブロック。3枚引く。</p><p><b>変更後</b>11ブロック。保留中の氷弾が1段階成長。3枚引く。</p></div></dd>
+<dt>残響 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>次の攻撃をもう一度実行。再演後に保留中の氷弾が1段階成長。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>次の攻撃をもう一度実行。再演後に保留中の氷弾が1段階成長。</p><p><b>変更後</b>次の攻撃をもう一度実行。再演後に保留中の氷弾が2段階成長。</p></div></dd>
+<dt>砕氷槍 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>21ダメージ。</p><p><b>変更後</b>21ダメージ。2枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>21ダメージ。</p><p><b>変更後</b>25ダメージ。3枚引く。</p></div></dd>
+<dt>氷雨 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に7ダメージ。氷弾を1枚保留。3ブロック。</p><p><b>変更後</b>敵全体に7ダメージと凍結2。氷弾を1枚保留。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>敵全体に7ダメージ。氷弾を1枚保留。3ブロック。</p><p><b>変更後</b>敵全体に10ダメージと凍結3。氷槍を1枚保留。</p></div></dd>
+<dt>冬の帳 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>6＋保留枚数×4ブロック。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>6＋保留枚数×4ブロック。</p><p><b>変更後</b>7＋保留枚数×5ブロック。</p></div></dd>
+<dt>氷針 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>3ダメージ、凍結2。廃棄。</p><p><b>変更後</b>3ダメージ、凍結3。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>6ダメージ、凍結3。廃棄。</p><p><b>変更後</b>3ダメージ、凍結3。</p></div></dd>
+<dt>白銀の結界 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>9ブロック。氷弾を1枚保留。</p><p><b>変更後</b>9ブロック。氷弾を1枚作成。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>9ブロック。氷弾を1枚保留。</p><p><b>変更後</b>12ブロック。氷槍を1枚作成。</p></div></dd>
+<dt>タイムリープ <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><p class="identical"><b>変更なし</b>このターン直近の攻撃3枚を順に再演。廃棄。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>このターン直近の攻撃3枚を順に再演。廃棄。</p><p><b>変更後</b>このターン直近の攻撃3枚を順に再演。</p></div></dd>
+<dt>氷晶採取 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>氷弾を1枚保留。1枚引く。廃棄。</p><p><b>変更後</b>氷弾を1枚作成。1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>氷弾を2枚保留。1枚引く。廃棄。</p><p><b>変更後</b>氷槍を1枚作成。1枚引く。</p></div></dd>
+<dt>秒針 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>4ダメージ。2枚引く。廃棄。</p><p><b>変更後</b>5ダメージ。凍結2。2枚引く。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>7ダメージ。2枚引く。廃棄。</p><p><b>変更後</b>8ダメージ。凍結4。2枚引く。廃棄。</p></div></dd>
+<dt>底冷え <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>4ダメージ。凍結4。</p><p><b>変更後</b>凍結5。1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>4ダメージ。凍結4。</p><p><b>変更後</b>凍結5。2枚引く。</p></div></dd>
+<dt>寒波 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に凍結3。3ブロック。</p><p><b>変更後</b>敵全体に凍結3、弱体2、脱力2。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>敵全体に凍結3。3ブロック。</p><p><b>変更後</b>敵全体に凍結3、弱体2、脱力2。</p></div></dd>
+<dt>霜柱 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>6＋対象の凍結ダメージ。</p><p><b>変更後</b>6＋対象の凍結分ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>6＋対象の凍結ダメージ。</p><p><b>変更後</b>8＋対象の凍結分ダメージ。</p></div></dd>
+<dt>凍土形成 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>凍結5。4ブロック。</p><p><b>変更後</b>凍結5。2枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>凍結5。4ブロック。</p><p><b>変更後</b>凍結5。3枚引く。</p></div></dd>
+<dt>白夜 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>氷弾を3枚保留。2枚引く。廃棄。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>氷弾を3枚保留。2枚引く。廃棄。</p><p><b>変更後</b>氷弾を3枚保留。2枚引く。</p></div></dd>
+<dt>氷牢 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>14ブロック。敵全体に凍結4。</p><p><b>変更後</b>14ブロック。敵全体に凍結3。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>14ブロック。敵全体に凍結4。</p><p><b>変更後</b>17ブロック。敵全体に凍結5。</p></div></dd>
+<dt>加速結晶 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>保留中の氷弾が2段階成長。氷槍を1枚保留。1枚引く。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>保留中の氷弾が2段階成長。氷槍を1枚保留。1枚引く。</p><p><b>変更後</b>保留中の氷弾が3段階成長。氷塊を1枚保留。1枚引く。</p></div></dd>
+<dt>蒼月の槍 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>巨大氷塊と氷槍を1枚ずつ保留。8ブロック。</p><p><b>変更後</b>氷槍を2枚保留。2枚引く。時間加速3→0。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span></div><div class="pair"><p><b>変更前</b>巨大氷塊と氷槍を1枚ずつ保留。8ブロック。</p><p><b>変更後</b>氷槍を3枚保留。3枚引く。時間加速3→0。</p></div></dd>
+<dt>時間断裂 <small>攻撃 → パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 3</span></div><div class="pair"><p><b>変更前</b>11ダメージを2回。2枚引く。時間加速3→0。</p><p><b>変更後</b>敵全体に12ダメージ。2枚引く。以後、元々のコストが3のカードを使うたびに1枚引く。時間加速3→0。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 3</span></div><div class="pair"><p><b>変更前</b>14ダメージを2回。2枚引く。時間加速3→0。</p><p><b>変更後</b>敵全体に16ダメージ。2枚引く。以後、元々のコストが3のカードを使うたびに2枚引く。時間加速3→0。</p></div></dd>
+<dt>氷河落とし <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 3</span></div><div class="pair"><p><b>変更前</b>14＋保留枚数×5ダメージ。</p><p><b>変更後</b>15＋保留枚数×5ダメージ。時間加速3→0。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 3</span></div><div class="pair"><p><b>変更前</b>14＋保留枚数×5ダメージ。</p><p><b>変更後</b>15＋保留枚数×7ダメージ。時間加速3→0。</p></div></dd>
+<dt>零時の鐘 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 3</span></div><div class="pair"><p><b>変更前</b>次のカードを無料にする。廃棄。</p><p><b>変更後</b>手札のカードを全て0コストにする。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>1枚引く。次のカードを無料にする。廃棄。</p><p><b>変更後</b>手札のカードを全て0コストにする。</p></div></dd>
+<dt>永久凍土 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に凍結5。18ブロック。廃棄。</p><p><b>変更後</b>敵全体に凍結10。18ブロック。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>敵全体に凍結5。18ブロック。廃棄。</p><p><b>変更後</b>敵全体に凍結10。22ブロック。</p></div></dd>
+<dt>氷竜咆哮 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に26ダメージ。凍結5。</p><p><b>変更後</b>敵全体に30ダメージ。凍結10。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に30ダメージ。凍結7。</p><p><b>変更後</b>敵全体に40ダメージ。凍結10。</p></div></dd>
+<dt>永劫回帰 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>山札をシャッフルして5枚ドローする。時間加速3→0。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>3枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>山札をシャッフルして7枚ドローする。時間加速3→0。</p></div></dd>
+<dt>時間跳躍 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>2枚引く。次の攻撃を再演。次の1枚無料。廃棄。</p><p><b>変更後</b>2枚引く。引いたカードは時間加速X→0を持つ。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>2枚引く。次の攻撃を再演。次の1枚無料。廃棄。</p><p><b>変更後</b>3枚引く。引いたカードは時間加速X→0を持つ。廃棄。</p></div></dd>
+<dt>氷蝶乱舞 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><p class="identical"><b>変更なし</b>保留中の氷弾が最大成長。敵全体に凍結5。廃棄。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>保留中の氷弾が最大成長。敵全体に凍結5。廃棄。</p><p><b>変更後</b>保留中の氷弾が最大成長。敵全体に凍結10。廃棄。</p></div></dd>
+<dt>時間逆行 <small>スキル</small> <em>報酬に復帰</em></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>手札1枚を山札の上に戻す。</p><p><b>変更後</b>4ブロック。手札1枚を山札の上に戻す。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>4ブロック。手札1枚を山札の上に戻す。</p><p><b>変更後</b>7ブロック。手札1枚を山札の上に戻す。</p></div></dd>
+<dt>記憶の凍結 <small>スキル</small> <em>報酬に復帰</em></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>8ブロック。捨て札1枚を山札の上に戻す。</p><p><b>変更後</b>8ブロック。捨て札1枚を山札の上に戻す。敵全体に凍結2。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>11ブロック。捨て札1枚を山札の上に戻す。</p><p><b>変更後</b>11ブロック。捨て札1枚を山札の上に戻す。敵全体に凍結3。</p></div></dd>
+<dt>氷晶再構築 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>捨て札1枚を山札の上に戻す。廃棄。</p><p><b>変更後</b>捨て札1枚を山札の一番上に戻す。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>5ブロック。捨て札1枚を山札の上に戻す。廃棄。</p><p><b>変更後</b>捨て札1枚を山札の一番上に戻す。</p></div></dd>
+<dt>絶対零時 <small>攻撃 → スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>敵全体に12ダメージ、凍結2。捨て札1枚を山札の上に戻す。</p><p><b>変更後</b>捨て札を2枚まで山札の上に戻す。2枚引く。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>敵全体に16ダメージ、凍結2。捨て札1枚を山札の上に戻す。</p><p><b>変更後</b>捨て札を3枚まで山札の上に戻す。3枚引く。</p></div></dd>
+<dt>氷晶解放 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><p class="identical"><b>効果は同じ</b>保留中の氷弾を1枚破壊し、Lv分引く。</p></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>保留中の氷弾を1枚破壊し、Lv分引く。</p><p><b>変更後</b>保留中の氷弾を1枚破壊し、Lv＋1分引く。</p></div></dd>
+<dt>ETERNITY <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 3</span></div><p class="identical"><b>変更なし</b>エセリアル。次の自分のターンから戦闘終了まで、カード効果で引いたカードはそのターン中、すべて0コストになる。</p></dd>
+<dd><div class="version">強化後<span>コスト 3</span></div><p class="identical"><b>変更なし</b>次の自分のターンから戦闘終了まで、カード効果で引いたカードはそのターン中、すべて0コストになる。</p></dd>
 </dl></details>
-<h2>鳴瀬 奏＆シオン</h2><p>掛け合いや独奏で繰り返し使えるカードを増やしました。残響狩りは音紋を付与してから起爆し、生き残った敵に半分を切り上げて付け直します。</p>
-<details><summary>既存カードの効果（15枚）</summary><dl>
-<dt>影渡り <small>攻撃</small></dt><dd><b>通常 0</b><span>5ダメージ。掛け合いで1枚引く。</span></dd><dd><b>強化 0</b><span>7ダメージ。掛け合いで2枚引く。</span></dd>
-<dt>影払い <small>攻撃</small></dt><dd><b>通常 1</b><span>敵全体に音紋1付与し6ダメージ。</span></dd><dd><b>強化 1</b><span>敵全体に音紋2付与し9ダメージ。</span></dd>
-<dt>リハーサル <small>スキル</small></dt><dd><b>通常 1</b><span>2枚引き、手札1枚を捨てる。共鳴を1増やす。</span></dd><dd><b>強化 1</b><span>3枚引き、手札1枚を捨てる。共鳴を2増やす。</span></dd>
-<dt>拍子替え <small>スキル</small></dt><dd><b>通常 1</b><span>捨て札からシオン専用カードを1枚選んで手札に戻す。</span></dd><dd><b>強化 0</b><span>捨て札からシオン専用カードを1枚選んで手札に戻す。</span></dd>
-<dt>闇からの招待 <small>スキル</small></dt><dd><b>通常 1</b><span>捨て札から奏専用カードを1枚選んで手札に戻す。</span></dd><dd><b>強化 0</b><span>捨て札から奏専用カードを1枚選んで手札に戻す。</span></dd>
-<dt>二番手 <small>スキル</small></dt><dd><b>通常 1</b><span>奏なら5ブロック、シオンなら6ダメージ。独奏ならエネルギー1を得る。</span></dd><dd><b>強化 1</b><span>奏なら8ブロック、シオンなら9ダメージ。独奏ならエネルギー2を得る。</span></dd>
-<dt>間奏 <small>スキル</small></dt><dd><b>通常 0</b><span>1枚引く。掛け合いが待機中ならさらに1枚引く。</span></dd><dd><b>強化 0</b><span>2枚引く。掛け合いが待機中ならさらに2枚引く。</span></dd>
-<dt>千切れた五線譜 <small>攻撃</small></dt><dd><b>通常 1</b><span>敵1体に5ダメージを4回与える。独奏なら8回になる。</span></dd><dd><b>強化 1</b><span>敵1体に8ダメージを4回与える。独奏なら8回になる。</span></dd>
-<dt>影の独壇場 <small>パワー</small></dt><dd><b>通常 1</b><span>毎ターン最初の独奏で1枚引き、エネルギー1を得る。</span></dd><dd><b>強化 1</b><span>毎ターン最初の独奏で2枚引き、エネルギー2を得る。</span></dd>
-<dt>残響狩り <small>攻撃</small></dt><dd><b>通常 2</b><span>全敵に16ダメージを与え、音紋を2付与し、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。</span></dd><dd><b>強化 2</b><span>全敵に20ダメージを与え、音紋を4付与し、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。</span></dd>
-<dt>アンコール <small>パワー</small></dt><dd><b>通常 1</b><span>合体技の発動後、共鳴を消費した直後に共鳴を3得る。毎ターン1回まで。</span></dd><dd><b>強化 1</b><span>合体技の発動後、共鳴を消費した直後に共鳴を5得る。毎ターン1回まで。</span></dd>
-<dt>最後の一小節 <small>スキル</small></dt><dd><b>通常 0</b><span>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。カードを2枚引く。廃棄。</span></dd><dd><b>強化 0</b><span>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。カードを3枚引く。廃棄。</span></dd>
-<dt>影の蓄積 <small>スキル</small></dt><dd><b>通常 1</b><span>8ブロック。独奏で獲得後の追奏を2倍にする。</span></dd><dd><b>強化 1</b><span>11ブロック。独奏で獲得後の追奏を2倍にする。</span></dd>
-<dt>出番待ち <small>スキル</small></dt><dd><b>通常 0</b><span>追奏2を得る。手札1枚を保留。</span></dd><dd><b>強化 0</b><span>追奏4を得る。手札1枚を保留。</span></dd>
-<dt>鳴り止まぬ拍手 <small>パワー</small></dt><dd><b>通常 1</b><span>追奏1ごとの威力＋1。独奏で追加の追奏1を得る。</span></dd><dd><b>強化 1</b><span>追奏1ごとの威力＋2。独奏で追加の追奏1を得る。</span></dd>
+<h2 id="compare-kanade">鳴瀬 奏＆シオン</h2><p>掛け合いや独奏で繰り返し使えるカードを増やしました。残響狩りは音紋を付与してから起爆し、生き残った敵に半分を切り上げて付け直します。</p>
+<details class="compare"><summary>既存カードの変更前・変更後（15枚）</summary><dl>
+<dt>影渡り <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>3ダメージ。掛け合いで1枚引く。廃棄。</p><p><b>変更後</b>5ダメージ。掛け合いで1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>5ダメージ。掛け合いで2枚引く。廃棄。</p><p><b>変更後</b>7ダメージ。掛け合いで2枚引く。</p></div></dd>
+<dt>影払い <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に6ダメージ。</p><p><b>変更後</b>敵全体に音紋1付与し6ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵全体に9ダメージ。</p><p><b>変更後</b>敵全体に音紋2付与し9ダメージ。</p></div></dd>
+<dt>リハーサル <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引き、手札1枚を捨てる。共鳴を1増やす。廃棄。</p><p><b>変更後</b>2枚引き、手札1枚を捨てる。共鳴を1増やす。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引き、手札1枚を捨てる。共鳴を1増やす。廃棄。</p><p><b>変更後</b>3枚引き、手札1枚を捨てる。共鳴を2増やす。</p></div></dd>
+<dt>拍子替え <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>捨て札からシオン専用カードを1枚選んで手札に戻す。廃棄。</p><p><b>変更後</b>捨て札からシオン専用カードを1枚選んで手札に戻す。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>捨て札からシオン専用カードを1枚選んで手札に戻す。そのカードのコストをこのターン中だけ1下げる（最低0）。廃棄。</p><p><b>変更後</b>捨て札からシオン専用カードを1枚選んで手札に戻す。</p></div></dd>
+<dt>闇からの招待 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>捨て札から奏専用カードを1枚選んで手札に戻す。廃棄。</p><p><b>変更後</b>捨て札から奏専用カードを1枚選んで手札に戻す。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>捨て札から奏専用カードを1枚選んで手札に戻す。そのカードのコストをこのターン中だけ1下げる（最低0）。廃棄。</p><p><b>変更後</b>捨て札から奏専用カードを1枚選んで手札に戻す。</p></div></dd>
+<dt>二番手 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>奏なら5ブロック、シオンなら6ダメージ。独奏ならエネルギー1を得る。廃棄。</p><p><b>変更後</b>奏なら5ブロック、シオンなら6ダメージ。独奏ならエネルギー1を得る。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>奏なら8ブロック、シオンなら10ダメージ。独奏ならエネルギー1を得る。廃棄。</p><p><b>変更後</b>奏なら8ブロック、シオンなら9ダメージ。独奏ならエネルギー2を得る。</p></div></dd>
+<dt>間奏 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>1枚引く。掛け合いが待機中ならさらに1枚引く。廃棄。</p><p><b>変更後</b>1枚引く。掛け合いが待機中ならさらに1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引く。掛け合いが待機中ならさらに1枚引く。廃棄。</p><p><b>変更後</b>2枚引く。掛け合いが待機中ならさらに2枚引く。</p></div></dd>
+<dt>千切れた五線譜 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵1体に5ダメージを3回与える。独奏なら5回になる。</p><p><b>変更後</b>敵1体に5ダメージを4回与える。独奏なら8回になる。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>敵1体に7ダメージを3回与える。独奏なら5回になる。</p><p><b>変更後</b>敵1体に8ダメージを4回与える。独奏なら8回になる。</p></div></dd>
+<dt>影の独壇場 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>毎ターン最初の独奏で1枚引き、エネルギー1を得る。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>毎ターン最初の独奏で2枚引き、エネルギー1を得る。</p><p><b>変更後</b>毎ターン最初の独奏で2枚引き、エネルギー2を得る。</p></div></dd>
+<dt>残響狩り <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>全敵に12ダメージを与え、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り捨てで付け直す。</p><p><b>変更後</b>全敵に16ダメージを与え、音紋を2付与し、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>全敵に16ダメージを与え、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。</p><p><b>変更後</b>全敵に20ダメージを与え、音紋を4付与し、全敵の音紋を起爆する。生き残った敵には起爆した印の半分を端数切り上げで付け直す。</p></div></dd>
+<dt>アンコール <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>合体技の発動後、共鳴を消費した直後に共鳴を2得る。毎ターン1回まで。同名カードを重ねても1回の回復量は最大4。</p><p><b>変更後</b>合体技の発動後、共鳴を消費した直後に共鳴を3得る。毎ターン1回まで。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>合体技の発動後、共鳴を消費した直後に共鳴を3得る。毎ターン1回まで。同名カードを重ねても1回の回復量は最大4。</p><p><b>変更後</b>合体技の発動後、共鳴を消費した直後に共鳴を5得る。毎ターン1回まで。</p></div></dd>
+<dt>最後の一小節 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。なければ1枚引く。廃棄。</p><p><b>変更後</b>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。カードを2枚引く。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。待機の有無にかかわらず2枚引く。廃棄。</p><p><b>変更後</b>待機中の掛け合いがあれば、その追加効果を今すぐ1回だけ適用し、待機状態を維持する。カードを3枚引く。廃棄。</p></div></dd>
+<dt>影の蓄積 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>8ブロック。独奏で獲得後の追奏を2倍にする。廃棄。</p><p><b>変更後</b>8ブロック。独奏で獲得後の追奏を2倍にする。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>12ブロック。独奏で獲得後の追奏を2倍にする。廃棄。</p><p><b>変更後</b>11ブロック。独奏で獲得後の追奏を2倍にする。</p></div></dd>
+<dt>出番待ち <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>追奏2を得る。手札1枚を保留。廃棄。</p><p><b>変更後</b>追奏2を得る。手札1枚を保留。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>追奏4を得る。手札1枚を保留。廃棄。</p><p><b>変更後</b>追奏4を得る。手札1枚を保留。</p></div></dd>
+<dt>鳴り止まぬ拍手 <small>パワー</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><p class="identical"><b>効果は同じ</b>追奏1ごとの威力＋1。独奏で追加の追奏1を得る。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>追奏1ごとの威力＋1。独奏で追加の追奏1を得る。</p><p><b>変更後</b>追奏1ごとの威力＋2。独奏で追加の追奏1を得る。</p></div></dd>
 </dl></details>
-<h2>月城 夜刀</h2><p>体術や一部の奥義からブロック無視を削除。天眼開放は属性を問わず複数の死線を切断します。日月一体は陰と陽を消費しません。</p>
+<h2 id="compare-eye">月城 夜刀</h2><p>以前はすべての体術がブロックを無視していました。変更後は「崩し」「連環脚」「点穴・破」などを含むすべての体術と、奥義「烈日・白龍一閃」「天地開闢」がブロックで軽減されます。「死点穿ち」は引き続きブロックを無視します。天眼開放は属性を問わず複数の死線を切断します。日月一体は陰と陽を消費しません。</p>
 <details open><summary>新規カード（4枚）</summary><dl>
 <dt>朝霞 <small>コモン ／ スキル</small></dt><dd><b>通常 1</b><span>7ブロック。陽＋2。</span></dd><dd><b>強化 1</b><span>10ブロック。陽＋2。</span></dd>
 <dt>紙一重 <small>コモン ／ スキル</small></dt><dd><b>通常 0</b><span>4ブロック。このターンに死線を切断していれば追加6ブロック。</span></dd><dd><b>強化 0</b><span>6ブロック。このターンに死線を切断していれば追加8ブロック。</span></dd>
 <dt>不動の境地 <small>アンコモン ／ パワー</small></dt><dd><b>通常 1</b><span>死線を切断するたびに4ブロック。毎ターン3回まで。</span></dd><dd><b>強化 1</b><span>死線を切断するたびに6ブロック。毎ターン3回まで。</span></dd>
 <dt>日月一体 <small>アンコモン ／ スキル</small></dt><dd><b>通常 1</b><span>6＋（陰＋陽）×2ブロック。</span></dd><dd><b>強化 1</b><span>9＋（陰＋陽）×2ブロック。</span></dd>
 </dl></details>
-<details><summary>既存カードの効果（20枚）</summary><dl>
-<dt>掌底 <small>攻撃</small></dt><dd><b>通常 1</b><span>5ダメージ。脱力1、弱体1。</span></dd><dd><b>強化 1</b><span>7ダメージ。脱力2、弱体2。</span></dd>
-<dt>急所突き <small>攻撃</small></dt><dd><b>通常 0</b><span>6ダメージ。死線切断時に弱体1、脱力1。</span></dd><dd><b>強化 0</b><span>9ダメージ。死線切断時に弱体2、脱力2。</span></dd>
-<dt>瞬閃 <small>攻撃</small></dt><dd><b>通常 0</b><span>6ダメージ。属性を問わず死線を切断。</span></dd><dd><b>強化 0</b><span>9ダメージ。属性を問わず死線を切断。</span></dd>
-<dt>看破 <small>スキル</small></dt><dd><b>通常 1</b><span>予告の死線を復元。1枚引く。</span></dd><dd><b>強化 1</b><span>予告の死線を復元。2枚引く。</span></dd>
-<dt>神速抜刀 <small>攻撃</small></dt><dd><b>通常 1</b><span>陽＋1後、抜刀。10ダメージ。陽3以上で25。</span></dd><dd><b>強化 1</b><span>陽＋2後、抜刀。13ダメージ。陽3以上で30。</span></dd>
-<dt>燕返し <small>スキル</small></dt><dd><b>通常 1</b><span>6ブロック。陰＋2。次の被攻撃時に抜刀反撃。</span></dd><dd><b>強化 1</b><span>9ブロック。陰＋3。次の被攻撃時に抜刀反撃。</span></dd>
-<dt>秘孔 <small>スキル</small></dt><dd><b>通常 1</b><span>弱体1。脱力1。切断数＋1。</span></dd><dd><b>強化 1</b><span>弱体2。脱力2。切断数＋2。</span></dd>
-<dt>双月 <small>スキル</small></dt><dd><b>通常 1</b><span>このターン刀と居合の各ヒットで4ブロック。</span></dd><dd><b>強化 1</b><span>このターン刀と居合の各ヒットで6ブロック。</span></dd>
-<dt>霧隠れ <small>スキル</small></dt><dd><b>通常 0</b><span>3ブロック。敵全体に自由死線＋1。</span></dd><dd><b>強化 0</b><span>5ブロック。敵全体に自由死線＋1。</span></dd>
-<dt>白虎連牙 <small>攻撃</small></dt><dd><b>通常 2</b><span>5ダメージを4回。</span></dd><dd><b>強化 2</b><span>5ダメージを5回。</span></dd>
-<dt>剣聖の境地 <small>パワー</small></dt><dd><b>通常 2</b><span>死線を切断するたび、陰と陽＋1。</span></dd><dd><b>強化 1</b><span>死線を切断するたび、陰と陽＋1。</span></dd>
-<dt>天眼開放 <small>攻撃</small></dt><dd><b>通常 1</b><span>10ダメージ。属性を問わず死線2本を切断。1枚引く。</span></dd><dd><b>強化 1</b><span>13ダメージ。属性を問わず死線3本を切断。1枚引く。</span></dd>
-<dt>朧月夜 <small>攻撃</small></dt><dd><b>通常 1</b><span>10ダメージ。全員の予告の死線を復元。</span></dd><dd><b>強化 0</b><span>10ダメージ。全員の予告の死線を復元。</span></dd>
-<dt>百花繚乱 <small>攻撃</small></dt><dd><b>通常 2</b><span>属性を問わず死線を切断。敵全体に4ダメージを3回。12ブロック。</span></dd><dd><b>強化 2</b><span>属性を問わず死線を切断。敵全体に4ダメージを4回。16ブロック。</span></dd>
-<dt>落葉帰根 <small>スキル</small></dt><dd><b>通常 2</b><span>陰＋3。10ブロック。次の被攻撃時に大居合。</span></dd><dd><b>強化 2</b><span>陰＋4。13ブロック。次の被攻撃時に大居合。</span></dd>
-<dt>玄武陣 <small>スキル</small></dt><dd><b>通常 1</b><span>陰5以上。25ブロック。次のターン12ブロック。</span></dd><dd><b>強化 1</b><span>陰5以上。30ブロック。次のターン15ブロック。</span></dd>
-<dt>宵闇の刃 <small>攻撃</small></dt><dd><b>通常 1</b><span>陰3以上。18ダメージ。</span></dd><dd><b>強化 1</b><span>陰3以上。23ダメージ。</span></dd>
-<dt>陰陽転換 <small>スキル</small></dt><dd><b>通常 0</b><span>陰と陽を入れ替える。1枚引く。廃棄。</span></dd><dd><b>強化 0</b><span>陰と陽を入れ替える。1枚引く。</span></dd>
-<dt>烈日・白龍一閃 <small>攻撃</small></dt><dd><b>通常 0</b><span>敵1体に30ダメージを2回。保留・消滅。</span></dd>
-<dt>天地開闢 <small>攻撃</small></dt><dd><b>通常 0</b><span>敵全体に40ダメージを2回。30ブロック。保留・消滅。</span></dd>
+<details class="compare"><summary>既存カードの変更前・変更後（20枚）</summary><dl>
+<dt>掌底 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>ブロック無視5ダメージ。脱力1、弱体1。</p><p><b>変更後</b>5ダメージ。脱力1、弱体1。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>ブロック無視7ダメージ。脱力2、弱体2。</p><p><b>変更後</b>7ダメージ。脱力2、弱体2。</p></div></dd>
+<dt>急所突き <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>ブロック無視。9ダメージ。死線切断時に弱体1、脱力1。</p><p><b>変更後</b>6ダメージ。死線切断時に弱体1、脱力1。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>ブロック無視。9ダメージ。死線切断時に弱体1、脱力1。</p><p><b>変更後</b>9ダメージ。死線切断時に弱体2、脱力2。</p></div></dd>
+<dt>瞬閃 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>4ダメージ。属性を問わず死線を切断。</p><p><b>変更後</b>6ダメージ。属性を問わず死線を切断。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>7ダメージ。属性を問わず死線を切断。</p><p><b>変更後</b>9ダメージ。属性を問わず死線を切断。</p></div></dd>
+<dt>看破 <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>予告の死線を復元。1枚引く。廃棄。</p><p><b>変更後</b>予告の死線を復元。1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>予告の死線を復元。2枚引く。廃棄。</p><p><b>変更後</b>予告の死線を復元。2枚引く。</p></div></dd>
+<dt>神速抜刀 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>抜刀。10ダメージ。陽3以上で25。廃棄。</p><p><b>変更後</b>陽＋1後、抜刀。10ダメージ。陽3以上で25。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>陽＋3後、抜刀。10ダメージ。陽3以上で25。廃棄。</p><p><b>変更後</b>陽＋2後、抜刀。13ダメージ。陽3以上で30。</p></div></dd>
+<dt>燕返し <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>6ブロック。陰＋3。次の被攻撃時に抜刀反撃。廃棄。</p><p><b>変更後</b>6ブロック。陰＋2。次の被攻撃時に抜刀反撃。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>6ブロック。陰＋3。次の被攻撃時に抜刀反撃。廃棄。</p><p><b>変更後</b>9ブロック。陰＋3。次の被攻撃時に抜刀反撃。</p></div></dd>
+<dt>秘孔 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><p class="identical"><b>変更なし</b>弱体1。脱力1。切断数＋1。</p></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>弱体1。脱力1。切断数＋2。</p><p><b>変更後</b>弱体2。脱力2。切断数＋2。</p></div></dd>
+<dt>双月 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>このターン刀と居合の各ヒットで3ブロック。</p><p><b>変更後</b>このターン刀と居合の各ヒットで4ブロック。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>このターン刀と居合の各ヒットで3ブロック。</p><p><b>変更後</b>このターン刀と居合の各ヒットで6ブロック。</p></div></dd>
+<dt>霧隠れ <small>スキル</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>6ブロック。敵全体に自由死線＋1。</p><p><b>変更後</b>3ブロック。敵全体に自由死線＋1。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>6ブロック。敵全体に自由死線＋1。</p><p><b>変更後</b>5ブロック。敵全体に自由死線＋1。</p></div></dd>
+<dt>白虎連牙 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>ブロック無視で6ダメージを4回。</p><p><b>変更後</b>5ダメージを4回。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>ブロック無視で6ダメージを4回。</p><p><b>変更後</b>5ダメージを5回。</p></div></dd>
+<dt>剣聖の境地 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>死線を切断するたび、4ブロック。陰と陽の少ない方＋1（同値は陰）。</p><p><b>変更後</b>死線を切断するたび、陰と陽＋1。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>死線を切断するたび、4ブロック。陰と陽の少ない方＋1（同値は陰）。</p><p><b>変更後</b>死線を切断するたび、陰と陽＋1。</p></div></dd>
+<dt>天眼開放 <small>スキル → 攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>このターン、属性を問わず死線を切断。2枚引く。廃棄。</p><p><b>変更後</b>10ダメージ。属性を問わず死線2本を切断。1枚引く。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>このターン、属性を問わず死線を切断。2枚引く。廃棄。</p><p><b>変更後</b>13ダメージ。属性を問わず死線3本を切断。1枚引く。</p></div></dd>
+<dt>朧月夜 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span class="changed">コスト 2 → 1</span></div><div class="pair"><p><b>変更前</b>敵全体に16ダメージ。12ブロック。全員の予告の死線を復元。</p><p><b>変更後</b>10ダメージ。全員の予告の死線を復元。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 0</span></div><div class="pair"><p><b>変更前</b>敵全体に16ダメージ。12ブロック。全員の予告の死線を復元。</p><p><b>変更後</b>10ダメージ。全員の予告の死線を復元。</p></div></dd>
+<dt>百花繚乱 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>4ダメージを5回。各ヒットで2ブロック。廃棄。</p><p><b>変更後</b>属性を問わず死線を切断。敵全体に4ダメージを3回。12ブロック。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>4ダメージを5回。各ヒットで2ブロック。廃棄。</p><p><b>変更後</b>属性を問わず死線を切断。敵全体に4ダメージを4回。16ブロック。</p></div></dd>
+<dt>落葉帰根 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>陰＋4。10ブロック。次の被攻撃時に大居合。廃棄。</p><p><b>変更後</b>陰＋3。10ブロック。次の被攻撃時に大居合。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>陰＋4。10ブロック。次の被攻撃時に大居合。廃棄。</p><p><b>変更後</b>陰＋4。13ブロック。次の被攻撃時に大居合。</p></div></dd>
+<dt>玄武陣 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>陰5以上。25ブロック。半分を持ち越す。</p><p><b>変更後</b>陰5以上。25ブロック。次のターン12ブロック。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>陰5以上。33ブロック。半分を持ち越す。</p><p><b>変更後</b>陰5以上。30ブロック。次のターン15ブロック。</p></div></dd>
+<dt>宵闇の刃 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>陰3以上。ブロック無視18ダメージ。</p><p><b>変更後</b>陰3以上。18ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>陰3以上。ブロック無視23ダメージ。</p><p><b>変更後</b>陰3以上。23ダメージ。</p></div></dd>
+<dt>陰陽転換 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>陰と陽を入れ替える。廃棄。</p><p><b>変更後</b>陰と陽を入れ替える。1枚引く。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>陰と陽を入れ替える。1枚引く。廃棄。</p><p><b>変更後</b>陰と陽を入れ替える。1枚引く。</p></div></dd>
+<dt>烈日・白龍一閃 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>ブロック無視40×2。陽を0にする。保留・消滅。</p><p><b>変更後</b>敵1体に30ダメージを2回。陽を0にする。保留・消滅。</p></div></dd>
+<dt>天地開闢 <small>攻撃</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>敵全体にブロック無視50×3。40ブロック。保留・消滅。</p><p><b>変更後</b>敵全体に40ダメージを2回。30ブロック。保留・消滅。</p></div></dd>
 </dl></details>
-<h2>アルコル</h2><p>新規4枚は両形態で使用できます。炎天は対象の炎技を通常で合計2回、強化後は合計3回発動します。重ねると対象枚数が増えます。</p>
+<h2 id="compare-alcor">アルコル</h2><p>新規4枚は両形態で使用できます。炎天の通常版は合計2回のままです。強化後はコストが1から2に上がり、対象の炎技の発動回数は合計2回から3回になります。重ねると対象枚数が増えます。</p>
 <details open><summary>新規カード（4枚）</summary><dl>
 <dt>熱殻 <small>コモン ／ スキル</small></dt><dd><b>通常 1</b><span>6ブロック。侵蝕率10％ごとに追加1ブロック。</span></dd><dd><b>強化 1</b><span>9ブロック。侵蝕率10％ごとに追加1ブロック。</span></dd>
 <dt>熱量変換 <small>コモン ／ スキル</small></dt><dd><b>通常 0</b><span>5ブロック。侵蝕率−10％。</span></dd><dd><b>強化 0</b><span>8ブロック。侵蝕率−10％。</span></dd>
 <dt>臨界維持機構 <small>アンコモン ／ パワー</small></dt><dd><b>通常 1</b><span>自ターン終了時、臨界なら9ブロック。</span></dd><dd><b>強化 1</b><span>自ターン終了時、臨界なら13ブロック。</span></dd>
 <dt>相転移障壁 <small>アンコモン ／ パワー</small></dt><dd><b>通常 1</b><span>剣技と炎技が切り替わるたびに14ブロック。</span></dd><dd><b>強化 1</b><span>剣技と炎技が切り替わるたびに20ブロック。</span></dd>
 </dl></details>
-<details><summary>既存カードの効果（7枚）</summary><dl>
-<dt>出力固定 <small>スキル</small></dt><dd><b>通常 0</b><span>侵蝕率＋30%。このターン侵蝕率の上限99%。2枚引く。廃棄。</span></dd><dd><b>強化 0</b><span>侵蝕率＋30%。このターン侵蝕率の上限99%。3枚引く。廃棄。</span></dd>
-<dt>灰拾い <small>スキル</small></dt><dd><b>通常 0</b><span>ブロック7。手札にない灰燼の数だけ2ブロック追加。</span></dd><dd><b>強化 0</b><span>ブロック9。手札にない灰燼の数だけ3ブロック追加。</span></dd>
-<dt>点火準備 <small>スキル</small></dt><dd><b>通常 1</b><span>山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−1。</span></dd><dd><b>強化 1</b><span>山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−2。</span></dd>
-<dt>燻り <small>パワー</small></dt><dd><b>通常 1</b><span>6ブロック。カードを1枚廃棄するたびに3ブロック。</span></dd><dd><b>強化 1</b><span>8ブロック。カードを1枚廃棄するたびに4ブロック。</span></dd>
-<dt>余炎 <small>パワー</small></dt><dd><b>通常 1</b><span>カードを1枚廃棄するたびに敵全体7ダメージ。</span></dd><dd><b>強化 1</b><span>カードを1枚廃棄するたびに敵全体9ダメージ。</span></dd>
-<dt>灰葬 <small>スキル</small></dt><dd><b>通常 0</b><span>手札を好きな枚数廃棄。1枚につき敵全体7ダメージ。自身を廃棄。</span></dd><dd><b>強化 0</b><span>手札を好きな枚数廃棄。1枚につき敵全体9ダメージ。自身を廃棄。</span></dd>
-<dt>炎天 <small>パワー</small></dt><dd><b>通常 2</b><span>毎ターン最初の炎技を追加で1回発動。重ねると対象枚数＋1。即時有効。</span></dd><dd><b>強化 2</b><span>毎ターン最初の炎技を追加で2回発動。重ねると対象枚数＋1。即時有効。</span></dd>
+<details class="compare"><summary>既存カードの変更前・変更後（7枚）</summary><dl>
+<dt>出力固定 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>このターン侵蝕率の上限99%。1枚引く。廃棄。</p><p><b>変更後</b>侵蝕率＋30%。このターン侵蝕率の上限99%。2枚引く。廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>このターン侵蝕率の上限99%。2枚引く。廃棄。</p><p><b>変更後</b>侵蝕率＋30%。このターン侵蝕率の上限99%。3枚引く。廃棄。</p></div></dd>
+<dt>灰拾い <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>捨て札の灰燼を最大2枚回収。1枚につき5ブロック。</p><p><b>変更後</b>ブロック7。手札にない灰燼の数だけ2ブロック追加。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>捨て札の灰燼を最大3枚回収。1枚につき5ブロック。</p><p><b>変更後</b>ブロック9。手札にない灰燼の数だけ3ブロック追加。</p></div></dd>
+<dt>点火準備 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>山札の剣技・炎技か、山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−1。廃棄。</p><p><b>変更後</b>山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−1。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 1</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>山札の剣技・炎技か、山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−1。廃棄。</p><p><b>変更後</b>山札・捨て札・廃棄札の極光剣を手札へ。このターンそのコスト−2。</p></div></dd>
+<dt>燻り <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ブロック。カードを1枚廃棄するたびに2ブロック。</p><p><b>変更後</b>6ブロック。カードを1枚廃棄するたびに3ブロック。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>5ブロック。カードを1枚廃棄するたびに3ブロック。</p><p><b>変更後</b>8ブロック。カードを1枚廃棄するたびに4ブロック。</p></div></dd>
+<dt>余炎 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>カードを1枚廃棄するたびに敵全体6ダメージ。</p><p><b>変更後</b>カードを1枚廃棄するたびに敵全体7ダメージ。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 1</span></div><p class="identical"><b>変更なし</b>カードを1枚廃棄するたびに敵全体9ダメージ。</p></dd>
+<dt>灰葬 <small>スキル</small></dt>
+<dd><div class="version">通常版<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>手札を好きな枚数廃棄。1枚につき敵全体10ダメージ。自身を廃棄。</p><p><b>変更後</b>手札を好きな枚数廃棄。1枚につき敵全体7ダメージ。自身を廃棄。</p></div></dd>
+<dd><div class="version">強化後<span>コスト 0</span></div><div class="pair"><p><b>変更前</b>手札を好きな枚数廃棄。1枚につき敵全体14ダメージ。自身を廃棄。</p><p><b>変更後</b>手札を好きな枚数廃棄。1枚につき敵全体9ダメージ。自身を廃棄。</p></div></dd>
+<dt>炎天 <small>パワー</small></dt>
+<dd><div class="version">通常版<span>コスト 2</span></div><p class="identical"><b>変更なし</b>毎ターン最初の炎技を合計2回発動。重ねると対象枚数＋1。使用直後から有効。</p></dd>
+<dd><div class="version">強化後<span class="changed">コスト 1 → 2</span></div><div class="pair"><p><b>変更前</b>毎ターン最初の炎技を合計2回発動。重ねると対象枚数＋1。使用直後から有効。</p><p><b>変更後</b>毎ターン最初の炎技を合計3回発動。重ねると対象枚数＋1。使用直後から有効。</p></div></dd>
 </dl></details>
 <header class="archive" style="background:none;padding:2rem 0 0"><small>同日の更新</small><h1>最大4体の集団戦とボスの新行動</h1><time datetime="2026-12-21">2026年12月21日</time></header>
 <p>新しく始めた冒険では、通常戦闘に<strong>最大4体</strong>の敵が出現します。序盤は1〜2体で、戦闘を重ねると3〜4体の編成も登場します。同じ敵が並ぶことも、異なる種類の敵が一緒に現れることもあります。</p>
