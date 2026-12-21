@@ -289,11 +289,18 @@ window.addEventListener('DOMContentLoaded',()=>{
      emit('heartbeat',{},'phoenix');request('sync');
    },joined&&state.room&&state.connected.every(Boolean)?15000:3500);
  }
- async function api(op,extra={}){
+ // Allow the static client and Edge Function to roll out independently.
+ let protocol=2;
+ async function api(op,extra={},retry=true){
    const res=await fetch('https://'+host+'/functions/v1/psycho-chain',{method:'POST',headers:{'Content-Type':'application/json'},
-    signal:AbortSignal.timeout(12000),body:JSON.stringify({op,version:1,token,code:state?.code,rev:state?.rev,...extra})});
+    signal:AbortSignal.timeout(12000),body:JSON.stringify({op,version:protocol,token,code:state?.code,rev:state?.rev,...extra})});
    if(!res.ok)throw Error('通信できません。再試行してください');
-   return res.json();
+   const result=await res.json();
+   if(retry&&result.error==='ページを更新してください'){
+     protocol=protocol===2?1:2;
+     return api(op,extra,false);
+   }
+   return result;
  }
  async function request(op,extra={}){
    if(pending){

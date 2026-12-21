@@ -387,7 +387,7 @@ class Run extends routeRules.CityRoute {
     return true;
   }
   redraw(){
-    if(this.phase!=='battle'||this.supply!=='redraw'||this.redrawn||!this.hand.length||!this.hp)return false;
+    if(this.wheelPending||this.phase!=='battle'||this.supply!=='redraw'||this.redrawn||!this.hand.length||!this.hp)return false;
     this.events=[];this.breakdown=[];this.redrawn=true;
     const n=this.hand.length;
     this.discard.push(...this.hand.splice(0));
@@ -532,7 +532,7 @@ class Run extends routeRules.CityRoute {
     const bonus=this.floor>=10?1:this.floor>1&&this.floor<5?-1:0;
     this.attackBonus=(kind==='boss'||this.foe.sector?0:bonus)+this.difficulty;
     Object.assign(this,{stage,phase:'battle',turn:0,hand:[],draw:this.randomOrder(this.deck),
-      acceleratedKeys:[],fixedSlots:[],fixedKeys:[],acceleratedCount:0,infiniteStarts:0,retained:[],delayedHits:[],nextShield:0,fullCarry:false,prepared:[],discard:[],gone:[],activePowers:[],power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,events:[],
+      acceleratedKeys:[],fixedSlots:[],fixedKeys:[],acceleratedCount:0,infiniteStarts:0,retained:[],delayedHits:[],nextShield:0,fullCarry:false,prepared:[],discard:[],gone:[],activePowers:[],wheelPending:0,power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,events:[],
       beast:this.key==='blood'&&this.hp*2<=this.max,
       blood:0,bloodSpent:0,heartCounters:[],strength:0,rageCounters:[],roar:0,carry:false,block:0,frail:0,
       reserve:[],sight:[],debt:0,drawDebt:0,blizzard:0,
@@ -643,6 +643,7 @@ class Run extends routeRules.CityRoute {
     for(const id of effects)ailments.drawEffect(this,id);
   }
   begin(){
+    this.wheelPending=0;
     this.turn++;this.cutsNow=this.frostNow=0;
     if(this.key==='eye')this.gainedYang=false;
     if(this.turn===1||this.personalWound==null)this.personalWound=0;
@@ -760,7 +761,10 @@ class Run extends routeRules.CityRoute {
         this.energy++;this.take(tune.beastDraw);
         this.gainBlock(tune.beastBlock);
       }
-      if(tune.autoSelect){this.generate('selection',tune.autoSelect);this.pulse(base||id)}
+      if(tune.autoSelect){
+        if(this.legacyWheelReplay){this.generate('selection',tune.autoSelect);this.pulse(base||id)}
+        else this.wheelPending+=tune.autoSelect;
+      }
       if(tune.autoEnergy){this.energy+=tune.autoEnergy;this.pulse(base||id)}
       if(tune.autoShield){this.gainBlock(tune.autoShield);this.pulse(base||id)}
       const count=tune.autoLance;
@@ -785,6 +789,27 @@ class Run extends routeRules.CityRoute {
       }
       this.check();
     }
+    if(this.wheelPending&&this.phase==='battle'&&this.hp){
+      this.pulse('shared_運命の輪');
+      this.take(this.wheelPending,'card');
+      this.wheelPending=Math.min(this.wheelPending,this.hand.length);
+    }
+  }
+  wheelDiscard(indices){
+    if(this.phase!=='battle'||!this.hp||!this.wheelPending||!Array.isArray(indices)||
+       indices.length!==this.wheelPending||new Set(indices).size!==indices.length||
+       !indices.every(i=>Number.isInteger(i)&&i>=0&&i<this.hand.length))return false;
+    this.events=[];this.breakdown=[];
+    const start=this.gone.length;
+    this.applyChoice({kind:'scrap',source:'hand'},indices,Infinity);
+    this.wheelPending=0;
+    if(this.alcor){
+      alcorKit.exhausted(this,start);
+      alcorKit.deliver(this);
+    }
+    ailments.sync(this);
+    this.check();
+    return true;
   }
   blockGain(n,card=true){
     if(card&&n>0)n+=this.dexterity||0;
@@ -1701,6 +1726,7 @@ class Run extends routeRules.CityRoute {
     return this.free?0:Math.max(0,cards[id].cost-off-Number(!!lance)-(held?0:this.discounts[i]||0));
   }
   canPlay(i,held=false){
+    if(this.wheelPending)return false;
     const c=cards[(held?this.reserve:this.hand)[i]];
     if(!c||c.unusable||(!held&&ailments.sealed(this,i)))return false;
     const short=this.cost(i,held)-this.energy;
@@ -2070,6 +2096,7 @@ class Run extends routeRules.CityRoute {
         }
   }
   end(team=[this]){
+    if(team.some(p=>p.hp&&p.wheelPending))return false;
     if(this.phase!=='battle')return;
     for(const p of team){
       p.events=[];p.breakdown=[];
@@ -2230,6 +2257,7 @@ class Run extends routeRules.CityRoute {
     if(this.phase!=='battle')this.clearPowers();
   }
   clearPowers(){
+    this.wheelPending=0;
     this.bossPower=null;
     if(this.alcor)this.alcor=alcorKit.fresh();
     if(this.duet){delete this.duet;this.reserve=[]}

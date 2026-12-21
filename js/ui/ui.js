@@ -209,7 +209,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=sharedCards1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=wheelDirect1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -308,7 +308,8 @@ function tile(id,cmd='',css='',c=cards[id]){
  if(c.bossPower)css+=' bossPower';
  if(c.ailment)css+=' ailCard';
  if(c.owner||c.shared||c.ailment)css+=' '+cardFace.kind(c);
- const stopped=inHand&&game.isAccelerated(index);
+ const wheelPick=cmd.startsWith('pickSlot:')&&game?.wheelPending;
+ const stopped=(inHand||wheelPick)&&game.isAccelerated(index);
  const fixed=inHand&&game.fixedKeys?.includes(game.handKeys[index]);
  if(c.timeStop||stopped)css+=stopped?' stopActive':' stopCard';
  const retained=inHand&&(fixed||c.keep||game.retained?.includes(game.handKeys[index]));
@@ -325,7 +326,7 @@ function tile(id,cmd='',css='',c=cards[id]){
  if(charged)css+=' charged';
  const held=cmd.startsWith('held:'),point=id==='deathPoint'&&held;
  const combatFace=inHand||held||css.includes('performCard');
- const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held?game.cost(index,held):c.cost;
+ const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held||wheelPick?game.cost(index,held):c.cost;
  let effect=id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで15ダメージ。使用で解除・廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
    volley?c.desc.replace(/威力\d+の鎖槍(を連射数?の\d+倍発射)?/, '鎖槍 '+game.displayedAttack(volley.power)+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
  if(inHand&&base==='blood_鮮血葬送'){
@@ -518,7 +519,7 @@ function battle(skipDeal=false){
  const stacked=compact?g.hand.length:count;
  const available=compact?77-6.7*g.reserve.length:77;
  const oldSpears=main.querySelectorAll('#unit-1 .iceSpear');
- let prompt='';
+ let prompt=g.wheelPending?'<b>運命の輪</b> 廃棄する手札を'+g.wheelPending+'枚選んでください。':'';
  if(c){
    prompt='<b>'+c.name+'</b> '+(c.returnFrom==='reserve'?'破壊する氷弾を上へドラッグ':c.returnFrom==='discard'?'捨て札から山札へドラッグ':c.returnFrom?'戻す手札を上にドラッグ':(c.tune.forge?'錬成に使う':'盾にする')+'物体を上にドラッグ')+btn('cancel','取消 Esc','plain');
  }
@@ -530,7 +531,7 @@ function battle(skipDeal=false){
  <div class="field">${fighter()}${info(g)}<div class="enemies" data-group="${g.enemies[0].stage!=null}" data-count="${g.enemies.filter(x=>x.hp).length}">${g.enemies.map(fighter).join('')}</div></div>
  <div class="controls"><div class="energy" data-term="エネルギー">${icon('bolt')}${g.energy}<small> / 3</small></div>
  <div class="prompt">${prompt||btn('foe:'+focus,'◆ '+spec.trait,'trait','data-foe="'+focus+'"')+'<span>'+(g.first?'単体は敵へ・全体は敵エリアへ・自分用は上へ　／　'+tip:tip)+'</span>'}</div>
- ${btn('end','ターン終了 '+icon('arrow'),'primary','data-turn="'+g.turn+'"')}</div>
+ ${btn('end',g.wheelPending?'廃棄するカードを選択':'ターン終了 '+icon('arrow'),'primary','data-turn="'+g.turn+'"')}</div>
  <div class="rack">${btn('draw',icon('deck')+'<br>'+terms('山札')+' '+g.draw.length,'pile')}
  <div class="hand${selected>=0?' picking':''}${compact?' compactIce':''}" style="--gap:${Math.min(.75,(available-stacked*11.7)/Math.max(1,stacked-1))}cqw">
  ${handFX.ordered(g).map(({id,i})=>tile(id,'play:'+i,'',g.handCard(i))).join('')}${g.key==='eye'||g.duet?g.reserve.map((id,i)=>tile(id,'held:'+i,'ultimate '+id,g.heldCard(i))).reverse().join(''):g.reserve.map(iceFX.card).join('')}</div>
@@ -568,7 +569,7 @@ function battle(skipDeal=false){
    });
  }
  if(c?.returnFrom)main.querySelector('[data-do=end]').disabled=true;
- if(!c&&!hand.querySelector('.card:enabled:not(.needsEnergy)'))main.querySelector('[data-do=end]').classList.add('readyEnd');
+ if(!g.wheelPending&&!c&&!hand.querySelector('.card:enabled:not(.needsEnergy)'))main.querySelector('[data-do=end]').classList.add('readyEnd');
  if(breath!=null)for(const a of main.querySelector('#unit-1 .sprite').getAnimations())if(a.animationName==='breathe')a.currentTime=breath;
  if(g.key==='ice')iceFX.sync(oldSpears);
  if(g.coop)window.online?.formation?.();
@@ -623,7 +624,11 @@ function render(skipDeal=false){
  gameAudio.scene(game);
  selected=-1;
  const g=game;
- if(g.phase==='battle')return battle(skipDeal===true);
+ if(g.phase==='battle'){
+   battle(skipDeal===true);
+   if(g.wheelPending&&!dialog.open)pickWheel();
+   return;
+ }
  document.querySelector('.eyeGuide')?.remove();
  if(g.phase==='alice'){
    // A teammate's update must not rewind the local dialogue or gift selection.
@@ -851,6 +856,21 @@ function alcorGauge(g){
    <div class="alStatus">${[fire?'威力×2':null,'火種'+(g.alcor.kindled?'済':'可'),g.alcor.doubles?'炎天 '+g.alcor.doubles:null,g.alcor.bladeOff?'剣技−'+g.alcor.bladeOff:null,!g.alcor.sword&&g.alcor.bank?'蓄積 '+g.alcor.bank:null].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')}</div>
  </div>`;
 }
+function pickWheel(){
+ const g=game;
+ if(!g.wheelPending||g.phase!=='battle'||!g.hp)return;
+ const keys=g.handKeys.slice(),ids=g.hand.slice(),turn=g.turn,floor=g.floor;
+ const slots=ids.map((_,i)=>i);
+ const count=g.wheelPending;
+ const card={name:'運命の輪',desc:'追加ドローは時間加速の対象です。廃棄するカードをまとめて選んでください。'};
+ pickCards(card,{kind:'scrap',slots,min:count,max:count,ids,variants:slots.map(i=>g.handCard(i))},indices=>{
+   dialog.close();
+   if(game.phase!=='battle'||game.wheelPending!==count||game.turn!==turn||game.floor!==floor||
+      indices.some(i=>game.handKeys[i]!==keys[i]||game.hand[i]!==ids[i]))return;
+   if(window.online?.duo)online.send('wheelDiscard',indices,{keys:indices.map(i=>keys[i])});
+   else if(game.wheelDiscard(indices))resolveAction();
+ });
+}
 function selectShared(index,card){
  const choice=game.cardChoice(index);
  const {slots,source,min,faces}=choice;
@@ -927,7 +947,7 @@ function commitCard(arg,id,held,material){
  }else if(game.play(arg,material,held))resolveAction();
 }
 function requestEnd(button){
- if(main.querySelector('.dealing')||button.disabled||combat.playing||document.body.classList.contains('aiming')||pendingEnd||game?.phase!=='battle'||Number(button.dataset.turn)!==game.turn)return;
+ if(game?.wheelPending||main.querySelector('.dealing')||button.disabled||combat.playing||document.body.classList.contains('aiming')||pendingEnd||game?.phase!=='battle'||Number(button.dataset.turn)!==game.turn)return;
  gameAudio.play('confirm');
  pendingEnd={run:game,turn:game.turn};
  if(busy){
@@ -1009,7 +1029,7 @@ document.addEventListener('click',ev=>{
  if(cmd==='play'&&game?.phase==='battle'&&game.duet&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&
     !main.querySelector('.dealing')&&cards[game.hand[+arg]]?.actor===2&&game.canPlay(+arg))return duetUI.choose(+arg,cards[game.hand[+arg]],false);
  if(['play','held','return','enemy','pickSlot','confirmPick'].includes(cmd))return;
- if(cmd==='end')return requestEnd(b);
+ if(cmd==='end')return game?.wheelPending?pickWheel():requestEnd(b);
  if(busy||b.disabled||b.getAttribute('aria-disabled')==='true')return;
  if(cmd==='seedStart'&&!document.querySelector('#seedInput').reportValidity())return;
  if(cmd==='visit'&&(main.querySelector('.inking')||!game.options.includes(+arg)))return;

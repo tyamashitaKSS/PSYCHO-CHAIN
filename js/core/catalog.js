@@ -119,6 +119,7 @@ function defineUpgrades(cards){
 // The active deck contains only basic cards. Generated objects and ice are separate.
 // Shop and incident cards have their own pool, independent of hero and opening gifts.
 function sharedCatalog(cards){
+ // Only old battle saves and replays may contain this former generated skill.
  cards.selection={id:'selection',name:'選別',type:'スキル',cost:0,art:29,actions:[],pick:'drawExhaust',
    exile:true,ethereal:true,desc:'1枚引き、手札1枚を選んで廃棄。自身も廃棄。エセリアル。'};
  for(const plus of [false,true]){
@@ -158,7 +159,7 @@ function sharedCatalog(cards){
   add('白紙撤回',skill,0,28,'手札を最大3枚廃棄し、同じ枚数引く'+n('','。4ブロック')+'。自身も廃棄。',n('','block:4'),true,'purgeHand');
   add('熔炉の盾',skill,1,24,'手札を好きな枚数廃棄。1枚につき'+n(7,10)+'ブロックとエネルギー＋1。自身も廃棄。','',true,'bury');
   add('星の導き',skill,1,26,'手札が'+n(5,7)+'枚になるまで引く','drawTo:'+n(5,7),true);
-  add('運命の輪',power,1-discount,29,'毎ターン開始時、0コストの「選別」を1枚生成。1枚引いてから手札1枚を廃棄','autoSelect:1');
+  add('運命の輪',power,1-discount,29,'毎ターン開始時、1枚引いてから手札1枚を選んで廃棄。このドローは時間加速の対象','autoSelect:1');
   add('覚醒',power,2-discount,29,'毎ターン開始時、エネルギー＋1','autoEnergy:1');
   add('臨界点',power,2,30,'各ターン、カードを3枚使うたび全体に'+n(6,8)+'ダメージ','criticalWave:'+n(6,8));
   add('保険契約',power,1-discount,31,'致死ダメージ時に1度だけHP1で耐え、20ブロック','insurance:20');

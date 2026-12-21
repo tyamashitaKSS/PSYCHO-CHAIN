@@ -20,7 +20,7 @@ const journal=(()=>{
  const history=()=>read(archive,[]);
  function init(g){
    g.record={rules:10,groupEncounters:g.groupEncounters,uniqueRoutes:g.uniqueRoutes,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
-   g.record.bossPowersFrom=0;
+   g.record.bossPowersFrom=0;g.record.wheelFrom=0;
  }
  function save(g){
    if(!g.record||g.lab||stopped)return;
@@ -45,6 +45,7 @@ const journal=(()=>{
    if(!entry?.save)return;
    try{
      const g=Solo.restore(entry.save);
+     if(g.record)g.record.wheelFrom??=g.record.actions.length;
      if(g.record)g.record.bossPowersFrom??=g.record.actions.length;
      last=Date.now();revision=entry.revision;stopped=false;return g;
    }
@@ -59,7 +60,7 @@ const journal=(()=>{
      return result;
    }
  }
- const operations=['itomeChoice','amaneChoice','supplyChoice','awaken','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
+ const operations=['itomeChoice','amaneChoice','supplyChoice','awaken','wheelDiscard','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
  for(const op of operations){
    Solo.prototype[op]=function(...args){
      const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:null;
@@ -134,7 +135,7 @@ const journal=(()=>{
    return rows;
  }
  function line(a){
-   const verbs={itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   const verbs={itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
    return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(cards[a.card]?.name||verbs[a.op]||a.op)+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
      (a.details||[]).map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
  }
@@ -169,6 +170,7 @@ const journal=(()=>{
    if(r.rules!==10&&r.rules!==9&&r.rules!==8&&r.rules!==7&&r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
    const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules>=6)g.campaign(r.rules>=7,r.rules>=8,r.rules>=9,!!r.uniqueRoutes);g.groupEncounters=!!r.groupEncounters;g.difficulty=r.difficulty||0;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
    for(const a of r.actions){
+     g.legacyWheelReplay=frames.length<(r.wheelFrom??Infinity);
      g.legacyBossReplay=frames.length<(r.bossPowersFrom??Infinity);
      if(!operations.includes(a.op))return;
      if(r.rules===4&&g.legacyReplay&&r.sharedFrom===frames.length)delete g.legacyReplay;

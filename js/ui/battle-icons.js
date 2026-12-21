@@ -151,6 +151,7 @@ function powerIcons(g){
    }
    else if(id==='chain_無限鎖界'){badge=sum('autoLance');text='毎ターン開始時に速射鎖槍を'+badge+'枚生成'}
    else if(id==='chain_万象反転'){badge=g.volleyBase;text='次ターンから連射が'+badge+'本で開始'}
+   else if(values[0].autoSelect){const count=sum('autoSelect');text='毎ターン開始時、'+count+'枚引いてから手札'+count+'枚を選んで廃棄。このドローは時間加速の対象'}
    else if(values[0].exhaustShield){badge=sum('exhaustShield');text='カードを1枚廃棄するたび、'+badge+'ブロック'}
    else if(values[0].criticalWave){badge=g.played%3+'/3';text='各ターン3枚使うたび全体に'+sum('criticalWave')+'ダメージ'}
    else if(cards[id].bossPower){
