@@ -119,6 +119,8 @@ function defineUpgrades(cards){
 // The active deck contains only basic cards. Generated objects and ice are separate.
 // Shop and incident cards have their own pool, independent of hero and opening gifts.
 function sharedCatalog(cards){
+ cards.selection={id:'selection',name:'選別',type:'スキル',cost:0,art:29,actions:[],pick:'drawExhaust',
+   exile:true,ethereal:true,desc:'1枚引き、手札1枚を選んで廃棄。自身も廃棄。エセリアル。'};
  for(const plus of [false,true]){
   const add=(name,type,cost,art,desc,ops='',exile=false,pick=null)=>{
     const base='shared_'+name,id=base+(plus?'+':'');
@@ -140,8 +142,10 @@ function sharedCatalog(cards){
   add('予備弾倉',skill,0,4,'捨て札の攻撃1枚を手札に戻す'+n('','。4ブロック'),n('','block:4'),true,'recoverAttack');
   add('記憶の栞',skill,1,16,n(9,13)+'ブロック。手札1枚を次のターンまで保留','block:'+n(9,13),false,'retain');
   add('損切り',skill,1,5,'手札を最大2枚捨て、捨てた枚数＋'+n(2,3)+'枚引く','draw:'+n(2,3),false,'cycle');
+  add('運命の引き直し',skill,0,16,'手札1枚を廃棄し、'+n(2,3)+'枚引く','draw:'+n(2,3),false,'scrap');
   add('時限装甲',skill,1,12,n(6,10)+'ブロック。次ターン開始時に10ブロック','block:'+n(6,10)+' nextShield:10');
   add('危機察知',power,1,18,'毎ターン開始時、'+n(4,6)+'ブロック','autoShield:'+n(4,6));
+  add('再生装甲',power,1,17,'カードを1枚廃棄するたび、'+n(3,5)+'ブロック','exhaustShield:'+n(3,5));
   add('戦闘学習',power,1-discount,19,'毎ターン最初の攻撃カード使用時に1枚引く','study:1');
   add('二の矢',power,1,21,'毎ターン2枚目の攻撃カード使用時、全体に'+n(5,7)+'ダメージ','secondShot:'+n(5,7));
   rarity='rare';
@@ -151,7 +155,10 @@ function sharedCatalog(cards){
   add('限界超越',skill,0,23,'エネルギー＋2。'+n(1,2)+'枚引く','energy:2 draw:'+n(1,2),true);
   add('絶対防衛',skill,2-discount,24,'30ブロック。残りをすべて次ターンに持ち越す','block:30',true);
   add('最適解',skill,1,27,'山札の1枚を手札に加え、このターンだけコスト0'+n('','。6ブロック'),n('','block:6'),true,'search');
-  add('白紙撤回',skill,0,28,'手札を最大3枚廃棄し、同じ枚数引く'+n('','。4ブロック'),n('','block:4'),true,'purgeHand');
+  add('白紙撤回',skill,0,28,'手札を最大3枚廃棄し、同じ枚数引く'+n('','。4ブロック')+'。自身も廃棄。',n('','block:4'),true,'purgeHand');
+  add('熔炉の盾',skill,1,24,'手札を好きな枚数廃棄。1枚につき'+n(7,10)+'ブロックとエネルギー＋1。自身も廃棄。','',true,'bury');
+  add('星の導き',skill,1,26,'手札が'+n(5,7)+'枚になるまで引く','drawTo:'+n(5,7),true);
+  add('運命の輪',power,1-discount,29,'毎ターン開始時、0コストの「選別」を1枚生成。1枚引いてから手札1枚を廃棄','autoSelect:1');
   add('覚醒',power,2-discount,29,'毎ターン開始時、エネルギー＋1','autoEnergy:1');
   add('臨界点',power,2,30,'各ターン、カードを3枚使うたび全体に'+n(6,8)+'ダメージ','criticalWave:'+n(6,8));
   add('保険契約',power,1-discount,31,'致死ダメージ時に1度だけHP1で耐え、20ブロック','insurance:20');
@@ -803,8 +810,8 @@ expandPools.applyBalance=function(heroes,cards){
   "ice_永久凍土+":{"desc":"敵全体に凍結10。22ブロック。","cost":2,"tune":{"freezeAll":10,"block":22,"cost":2},"actions":[["freezeAll",10],["block",22]],"exile":false},
   "ice_氷竜咆哮":{"desc":"敵全体に30ダメージ。凍結10。","cost":2,"tune":{"all":30,"freezeAll":10,"cost":2},"actions":[["all",30],["freezeAll",10]]},
   "ice_氷竜咆哮+":{"desc":"敵全体に40ダメージ。凍結10。","cost":2,"tune":{"all":40,"freezeAll":10,"cost":2},"actions":[["all",40],["freezeAll",10]]},
-  "ice_永劫回帰":{"desc":"山札をシャッフルして5枚ドローする。時間加速3→0。","cost":3,"tune":{"shuffleDraw":5,"cost":3,"stopCost":0},"actions":[["shuffleDraw",5]],"exile":false,"timeStop":true},
-  "ice_永劫回帰+":{"desc":"山札をシャッフルして7枚ドローする。時間加速3→0。","cost":3,"tune":{"shuffleDraw":7,"cost":3,"stopCost":0},"actions":[["shuffleDraw",7]],"exile":false,"timeStop":true},
+  "ice_永劫回帰":{"desc":"手札と捨て札をすべて山札に戻し、シャッフルして5枚引く。時間加速3→0。","cost":3,"tune":{"shuffleDraw":5,"cost":3,"stopCost":0},"actions":[["shuffleDraw",5]],"exile":false,"timeStop":true},
+  "ice_永劫回帰+":{"desc":"手札と捨て札をすべて山札に戻し、シャッフルして7枚引く。時間加速3→0。","cost":3,"tune":{"shuffleDraw":7,"cost":3,"stopCost":0},"actions":[["shuffleDraw",7]],"exile":false,"timeStop":true},
   "ice_時間跳躍":{"desc":"2枚引く。引いたカードは時間加速X→0を持つ。廃棄。","cost":1,"tune":{"jump":2,"cost":1},"actions":[["jump",2]]},
   "ice_時間跳躍+":{"desc":"3枚引く。引いたカードは時間加速X→0を持つ。廃棄。","cost":1,"tune":{"jump":3,"cost":1},"actions":[["jump",3]]},
   "ice_氷蝶乱舞":{"desc":"保留中の氷弾が最大成長。敵全体に凍結5。廃棄。","cost":2,"tune":{"grow":4,"freezeAll":5,"cost":2},"actions":[["grow",4],["freezeAll",5]]},

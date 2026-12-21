@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>氷室 刹那の「極低温」と「氷塊合成」を強化 ｜ PSYCHO CHAIN パッチノート</title>
+<title>廃棄とドローを組み合わせる共通カード5枚を追加 ｜ PSYCHO CHAIN パッチノート</title>
 <style>
 body{margin:auto;max-width:44rem;padding:2rem 6vw 4rem;background:#110f21;color:#edeafa;font:1rem/1.9 system-ui,sans-serif}
 a,strong{color:#81f2df}header{background:linear-gradient(90deg,#110f21 25%,transparent 95%),url(assets/images/kanade.png) right 35%/55% auto no-repeat;padding:4rem 0 2rem}
@@ -47,7 +47,22 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 @media(max-width:36rem){.pair{grid-template-columns:1fr;gap:0}.compare{padding:.75rem}.compare p{padding:.55rem .65rem}}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
-<header class="balance"><small>封鎖都市 ／ パッチノート</small><h1>氷室 刹那の「極低温」と<br>「氷塊合成」を強化</h1><time datetime="2026-12-21">2026年12月21日</time></header>
+<header class="balance"><small>封鎖都市 ／ パッチノート</small><h1>廃棄とドローを組み合わせる<br>共通カード5枚を追加</h1><time datetime="2026-12-21">2026年12月21日</time></header>
+<p>全キャラクターがショップやイベント「残留思念」で入手できます。手札に「星の導き」を残して「熔炉の盾」を使うと、廃棄で得たエネルギーを使って手札を補充できます。</p>
+<h2>アンコモン</h2>
+<details><summary>運命の引き直し ／ スキル ／ 0コスト</summary><p>手札を1枚選んで廃棄し、2枚引きます。強化後は3枚引きます。</p></details>
+<details><summary>再生装甲 ／ パワー ／ 1コスト</summary><p>カードを1枚廃棄するたびに3ブロック、強化後は5ブロックを得ます。使用後に自身を廃棄するカードも数えます。捨て札に送った場合は発動しません。</p></details>
+<h2>レア</h2>
+<details><summary>熔炉の盾 ／ スキル ／ 1コスト</summary><p>手札を好きな枚数廃棄し、1枚につき7ブロックとエネルギー1を得ます。強化後は1枚につき10ブロックに増えます。効果の後、このカードも廃棄します。</p></details>
+<details><summary>運命の輪 ／ パワー ／ 1コスト</summary><p>毎ターン開始時に0コストのスキル「選別」を1枚生成します。強化すると「運命の輪」のコストが0になります。</p><p>「選別」は1枚引いてから、引いたカードも含めて手札を1枚選んで廃棄します。「選別」自身も使用後、またはターン終了時に手札に残っていると廃棄されます。</p></details>
+<details><summary>星の導き ／ スキル ／ 1コスト</summary><p>手札が5枚になるまで引きます。強化後は7枚になるまで引きます。使用後、このカードを廃棄します。</p></details>
+<h2>既存カードの変更</h2>
+<details open><summary>氷室 刹那「永劫回帰」 ／ レア ／ 3コスト</summary>
+<p>これまでは山札だけをシャッフルしていました。今回から、手札と捨て札もすべて山札に戻してからシャッフルし、通常版は5枚、強化版は7枚引きます。時間加速時のコストは従来どおり0です。</p>
+<p>使用中の「永劫回帰」は引き直す対象に含まれず、効果の後に捨て札へ移ります。廃棄したカードも山札には戻りません。</p></details>
+<details><summary>共通「白紙撤回」 ／ レア ／ 0コスト</summary>
+<p>使用後に自身も廃棄することを説明に追記しました。効果は従来どおりです。「再生装甲」がある状態で手札を3枚廃棄すると、「白紙撤回」自身も含めて4回発動します。</p></details>
+<header class="balance archive"><small>封鎖都市 ／ パッチノート</small><h1>氷室 刹那の「極低温」と<br>「氷塊合成」を強化</h1><time datetime="2026-12-21">2026年12月21日</time></header>
 <p>保留が空でも「極低温」だけで氷弾を作って育てられるようになりました。「氷塊合成」は合成に必要な氷弾がそろわなくても、<strong>5ブロック</strong>を得られます。</p>
 <p>どちらも通常版・強化版ともにコストは1のままです。</p>
 <dl class="compare">
@@ -425,8 +440,8 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <dd><div class="version">通常版<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に26ダメージ。凍結5。</p><p><b>変更後</b>敵全体に30ダメージ。凍結10。</p></div></dd>
 <dd><div class="version">強化後<span>コスト 2</span></div><div class="pair"><p><b>変更前</b>敵全体に30ダメージ。凍結7。</p><p><b>変更後</b>敵全体に40ダメージ。凍結10。</p></div></dd>
 <dt>永劫回帰 <small>スキル</small></dt>
-<dd><div class="version">通常版<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>山札をシャッフルして5枚ドローする。時間加速3→0。</p></div></dd>
-<dd><div class="version">強化後<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>3枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>山札をシャッフルして7枚ドローする。時間加速3→0。</p></div></dd>
+<dd><div class="version">通常版<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>2枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>手札と捨て札をすべて山札に戻し、シャッフルして5枚引く。時間加速3→0。</p></div></dd>
+<dd><div class="version">強化後<span class="changed">コスト 0 → 3</span><span class="changed">廃棄を削除</span></div><div class="pair"><p><b>変更前</b>3枚引く。次ターンエネルギー＋3。廃棄。</p><p><b>変更後</b>手札と捨て札をすべて山札に戻し、シャッフルして7枚引く。時間加速3→0。</p></div></dd>
 <dt>時間跳躍 <small>スキル</small></dt>
 <dd><div class="version">通常版<span>コスト 1</span></div><div class="pair"><p><b>変更前</b>2枚引く。次の攻撃を再演。次の1枚無料。廃棄。</p><p><b>変更後</b>2枚引く。引いたカードは時間加速X→0を持つ。廃棄。</p></div></dd>
 <dd><div class="version">強化後<span class="changed">コスト 0 → 1</span></div><div class="pair"><p><b>変更前</b>2枚引く。次の攻撃を再演。次の1枚無料。廃棄。</p><p><b>変更後</b>3枚引く。引いたカードは時間加速X→0を持つ。廃棄。</p></div></dd>

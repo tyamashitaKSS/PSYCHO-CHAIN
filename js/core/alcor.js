@@ -228,7 +228,7 @@ function createAlcor(heroes,cards){
        origins.push(pile===g.hand?g.handKeys[j]:pile===g.draw?'draw':j>=discardStart?'new':'discard');
        if(pile===g.hand)remove(g,j);
        else pile.splice(j,1);
-       g.gone.push(ash);
+       g.exhaust(ash);
      }
    }
    g.prepared=g.prepared.filter(id=>id!==ash);

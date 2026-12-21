@@ -209,7 +209,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=iceGrowth3" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=sharedCards1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -268,6 +268,7 @@ function lanceArt(c){
 function blockText(c,text){
  const v=c.tune,base=c.base||c.id;
  const amount=n=>'<em class="reducedBlock">'+game.blockGain(n)+'</em>';
+ if(v.exhaustShield)return text;
  if(base==='skin'||v.beastGuard!=null)return amount(v.block)+'ブロック。獣化時は'+amount(v.beastBlock??v.block+v.beastGuard);
  if(base==='winter')return amount(v.block+game.reserve.length*v.scale)+'ブロック（保留込み）';
  if(v.heldWall!=null)return amount(v.heldWall+6*game.reserve.length)+'ブロック（保留込み）';
@@ -686,7 +687,7 @@ function help(){
  modal('遊び方',terms(`<article>
  <p>点線の付いた用語にマウスを合わせると、効果や発動条件を確認できます。</p>
  <h4>異常物品</h4>強敵の撃破時はカード報酬とは別に未所持の1個を自動入手。ショップには未所持の物品が最大2個並びます。効果と所持品は「異常物品」で確認できます。所持品は次のランには引き継がれません。
- <h4>全3面・各${game?.floorCount||13}地点を突破</h4>${game&&!game.compact?'':'各面は12地点とボス戦。7マス目の宝箱では異常物品を必ず1つ獲得します。イベントは初回安全。訪問ごとに次の戦闘確率が10ポイントずつ上がります（上限50％、面をまたいで継続）。<br>'}第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gとレアを含む報酬を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち25種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
+ <h4>全3面・各${game?.floorCount||13}地点を突破</h4>${game&&!game.compact?'':'各面は12地点とボス戦。7マス目の宝箱では異常物品を必ず1つ獲得します。イベントは初回安全。訪問ごとに次の戦闘確率が10ポイントずつ上がります（上限50％、面をまたいで継続）。<br>'}第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gとレアを含む報酬を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち30種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
  <h4>休憩所とカード強化</h4>休息・最大HP強化・カード強化のうち、1つを選択。強化はデッキ内の1枚につき1回まで。緑の「＋」が付いたカードはこのラン中ずっと強化されます。カード図鑑でも強化前後を確認できます。
  <h4>戦闘の進め方</h4>毎ターン、エネルギー 3 と手札 5 枚で行動。単体は敵へ、全体は敵エリアへ、自分用は手札より上へドラッグして離すと発動します。範囲外で離すかEscで取消。
  ${game&&game.key!=='chain'?'<h4>'+game.hero.name+'　◆ '+game.hero.passive+'</h4>'+guides[game.key]:`
@@ -865,7 +866,7 @@ function selectShared(index,card){
 }
 function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
  const discard=['discard','dash','reverse','exchange','cycle'].includes(kind);
- const label=discard?'捨てる':{forecast:'先に引く順に',transfer:'時間固定する',rewind:'山札の上に戻す',bury:'廃棄する',fuel:'廃棄する',topdeck:'山札の上に置く',ignite:'手札に加える',scrap:'廃棄する',purgeHand:'廃棄する',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
+ const label=discard?'捨てる':{forecast:'先に引く順に',transfer:'時間固定する',rewind:'山札の上に戻す',bury:'廃棄する',fuel:'廃棄する',topdeck:'山札の上に置く',ignite:'手札に加える',scrap:'廃棄する',drawExhaust:'廃棄する',purgeHand:'廃棄する',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
  const selectedSlots=new Set();
  modal(card.name+'　／　'+label+'カードを'+(min?min+'枚':'最大'+max+'枚')+'選択',
    '<p>'+card.desc+'</p><nav class="pickConfirm">'+btn('confirmPick','決定','primary')+btn('close','取消')+'</nav>'+
@@ -876,7 +877,7 @@ function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
    confirm.disabled=selectedSlots.size<min;
    const count=selectedSlots.size;
    if(discard)confirm.textContent=count?count+'枚捨てる':min?'カードを選択':'捨てずに使う';
-   else confirm.textContent=count+(kind==='bury'||kind==='fuel'||kind==='scrap'?'枚廃棄する':kind==='topdeck'&&!count?'戻さずに進む':'枚で決定');
+   else confirm.textContent=count+(kind==='bury'||kind==='fuel'||kind==='scrap'||kind==='drawExhaust'?'枚廃棄する':kind==='topdeck'&&!count?'戻さずに進む':'枚で決定');
    for(const el of buttons){
      const picked=selectedSlots.has(Number(el.dataset.do.split(':')[1]));
      if(kind==='forecast'||kind==='rewind'){

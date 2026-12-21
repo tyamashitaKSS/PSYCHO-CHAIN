@@ -85,6 +85,10 @@ const seals=(()=>{
    shared_白紙撤回 shared_覚醒 shared_臨界点`);
  sharedSheet('relic',2,[0,530,1060],'shared_保険契約 bookmark paperCastle goldenKey');
  // Single-shot replacement; leave the other eight rare panels untouched.
+ sharedSheet('uncommonExile',1,[0,749,1499],'shared_運命の引き直し shared_再生装甲');
+ sharedSheet('starlight',1,[0,1024],'shared_星の導き');
+ sharedSheet('wheel',1,[0,746,1499],'shared_運命の輪 selection');
+ sharedSheet('rareShield',1,[0,1024],'shared_熔炉の盾');
  sharedSheet('pointblank',1,[0,1060],'shared_零距離射撃');
  function panelArt(panel,thumbnail,file){
    const {cols,x,top,bottom,height}=panel;

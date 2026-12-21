@@ -72,9 +72,11 @@ const battleIcons=(()=>{
  eye_紅鏡:['ff9944','a30832',dot(32,32,28,gold)+dot(32,32,23,'url(#paint)')+at(6,-3,.72,star)],
  eye_残照:['fff5b5','ff6728',ray+dot(32,32,18,'url(#paint)')+line('M4 38H60M10 45H54M18 52H46',ink,4)],
  // Shared powers.
+ shared_再生装甲:['fff2ac','b57427',shield+path('M36 10L21 33H32L27 52L45 27H34Z',white,2)],
  shared_危機察知:['fffaaa','f57616',eye+at(33,-3,.5,star)],
  shared_戦闘学習:['b6f8ff','347bff',path('M4 10Q18 7 32 16Q45 7 60 10V51Q43 48 32 56Q18 48 4 51Z')+line('M32 18V51',ink)+line('M11 20L24 24M11 30L24 34M40 24L53 20M40 34L53 30')],
  shared_二の矢:['faffc8','36ec9a',turn(45,at(-5,7,.8,arrow)+at(19,6,.8,arrow))],
+ shared_運命の輪:['fff1a0','9141c6',dot(32,32,26,'url(#paint)')+at(9,9,.72,star)+dot(32,32,6,white)],
  shared_覚醒:['ffffff','ff78cf',ray+eye],
  shared_臨界点:['ffea71','ff3543',path('M32 2L40 18 58 9 51 28 62 39 44 43 40 61 27 48 6 55 14 35 2 18 23 21Z')+dot(32,32,11,white)],
  shared_保険契約:['fbfffe','37cea4',shield+path('M26 18H38V26H47V37H38V46H26V37H17V26H26Z',white,2)],
@@ -149,6 +151,7 @@ function powerIcons(g){
    }
    else if(id==='chain_無限鎖界'){badge=sum('autoLance');text='毎ターン開始時に速射鎖槍を'+badge+'枚生成'}
    else if(id==='chain_万象反転'){badge=g.volleyBase;text='次ターンから連射が'+badge+'本で開始'}
+   else if(values[0].exhaustShield){badge=sum('exhaustShield');text='カードを1枚廃棄するたび、'+badge+'ブロック'}
    else if(values[0].criticalWave){badge=g.played%3+'/3';text='各ターン3枚使うたび全体に'+sum('criticalWave')+'ダメージ'}
    else if(cards[id].bossPower){
      text=(g.bossPower===id?'':'次のターンから発動。')+cards[id].lines.join('');

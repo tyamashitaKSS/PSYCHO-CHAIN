@@ -760,6 +760,7 @@ class Run extends routeRules.CityRoute {
         this.energy++;this.take(tune.beastDraw);
         this.gainBlock(tune.beastBlock);
       }
+      if(tune.autoSelect){this.generate('selection',tune.autoSelect);this.pulse(base||id)}
       if(tune.autoEnergy){this.energy+=tune.autoEnergy;this.pulse(base||id)}
       if(tune.autoShield){this.gainBlock(tune.autoShield);this.pulse(base||id)}
       const count=tune.autoLance;
@@ -789,8 +790,8 @@ class Run extends routeRules.CityRoute {
     if(card&&n>0)n+=this.dexterity||0;
     return n;
   }
-  gainBlock(n){
-    const gain=this.blockGain(n,!!this.resolvingCard);
+  gainBlock(n,card=!!this.resolvingCard){
+    const gain=this.blockGain(n,card);
     this.block+=gain;
     if(gain>0)this.events.push([-1,'block','sfx']);
   }
@@ -1113,7 +1114,7 @@ class Run extends routeRules.CityRoute {
         case 'delayedHit':if(e.hp)(this.delayedHits??=[]).push({target:e.i,amount:this.resolvingAttack?this.attackPower(n):this.attackBase(n)});break;
         case 'nextShield':this.nextShield+=this.blockGain(n);break;
         case 'cutBlock':case 'cutBalance':
-        case 'autoShield':case 'study':case 'secondShot':case 'autoEnergy':
+        case 'autoSelect':case 'exhaustShield':case 'autoShield':case 'study':case 'secondShot':case 'autoEnergy':
         case 'criticalWave':case 'insurance':case 'finishBonus':break;
         case 'multi':hit(n,e,2);break;
         case 'triple':hit(n,e,3);break;
@@ -1124,6 +1125,7 @@ class Run extends routeRules.CityRoute {
         case 'beastGuard':break; // Apply before block reduction.
         case 'beastDraw':if(this.beast)this.take(n,'card');break;
         case 'draw':this.take(n,'card');break;
+        case 'drawTo':this.take(Math.max(0,n-this.hand.length),'card');break;
         case 'energy':this.energy+=n;break;
         case 'bind':this.chain(e,n);break;
         case 'randomBind':for(let i=0;i<3;i++){const x=this.randomOrder(this.enemies.filter(t=>t.hp))[0];if(x)this.chain(x,n)}break;
@@ -1136,7 +1138,14 @@ class Run extends routeRules.CityRoute {
         case 'fuse':if(this.reserve.length>=2)this.give(mergedIce(Math.floor(1.5*this.reserve.splice(-2).reduce((s,k)=>s+cards[k].ice,0))));break;
         case 'accelerateDraw':case 'timeDraw':break;
         case 'freeHand':this.discounts=this.hand.map(k=>cards[k].cost);break;
-        case 'shuffleDraw':this.prepared=[];this.draw=this.randomOrder(this.draw);this.take(n,'card');break;
+        case 'shuffleDraw':
+          // The card being played enters discard only after its effects resolve.
+          this.draw=this.randomOrder([...this.draw,...this.hand,...this.discard]);
+          this.hand=[];this.discard=[];this.prepared=[];
+          this.handKeys=[];this.discounts=[];this.sealedKey=null;
+          this.retained=[];this.fixedKeys=[];this.acceleratedKeys=[];this.jumped=[];
+          this.take(n,'card');
+          break;
         case 'jump':{const start=this.hand.length;this.take(n,'card');this.jumped=[...(this.jumped||[]),...this.handKeys.slice(start)];for(let j=start;j<this.hand.length;j++)this.discounts[j]=cards[this.hand[j]].cost;break}
         case 'quick':{const d=this.yang>=3?(c.base?30:25):n;this.strike(e,'居合',this.awake==='eye2'?Math.floor(d*1.5):d);break}
         case 'eyes':this.anyCut=true;for(let j=1;j<n;j++){this.cutLine(e,'刀');this.cutTargets.delete(e.i)}this.strike(e,'刀',c.base?13:10);break;
@@ -1163,7 +1172,7 @@ class Run extends routeRules.CityRoute {
           for(const id of objects){
             const target=e.hp?e:this.enemies.find(x=>x.hp);
             if(target)this.throwObject(id,target);
-            this.gone.push(id);
+            this.exhaust(id);
           }
           break;
         }
@@ -1599,16 +1608,18 @@ class Run extends routeRules.CityRoute {
       const slots=this.discard.map((_,j)=>j);
       return {kind,source:'discard',slots,min:card.base?0:Math.min(1,slots.length),max:card.base?2:1};
     }
-    if(kind==='dash'||kind==='transfer'){
+    if(kind==='dash'||kind==='drawExhaust'||kind==='transfer'){
       const sim=Object.assign(Object.create(Run.prototype),this,{randomOrder:seededOrder({...this.rng})});
       for(const k of ['hand','handKeys','draw','discard','prepared','discounts','acceleratedKeys','events','reserve'])sim[k]=this[k].slice();
-      sim.hand.splice(i,1);sim.handKeys.splice(i,1);sim.discounts.splice(i,1);sim.take(kind==='transfer'?card.tune.draw:2,'card');
+      const drawCount=kind==='transfer'?card.tune.draw:kind==='dash'?2:1;
+      sim.hand.splice(i,1);sim.handKeys.splice(i,1);sim.discounts.splice(i,1);
+      sim.take(drawCount,'card');
       if(kind==='transfer'){
         const slots=sim.hand.map((_,j)=>j).filter(j=>!this.fixedKeys.includes(sim.handKeys[j]));
         return {kind,source:'hand',slots,min:card.base?0:Math.min(slots.length,1),max:card.base?2:1,faces:sim.hand};
       }
       const slots=sim.hand.map((_,j)=>j);
-      return {source:'hand',kind,slots,min:slots.length?1:0,max:1,faces:sim.hand};
+      return {source:'hand',kind,slots,min:slots.length?1:0,max:1,faces:sim.hand,drawCount};
     }
     if(kind==='ignite'){
       const refs=[],faces=[];
@@ -1638,8 +1649,8 @@ class Run extends routeRules.CityRoute {
   applyChoice(choice,indices,played){
     const {kind}=choice;
     let {source}=choice;
-    if(kind==='dash'){
-      this.take(2,'card');
+    if(kind==='dash'||kind==='drawExhaust'){
+      this.take(choice.drawCount,'card');
       played=Infinity;
     }
     if(source!=='hand'){
@@ -1675,10 +1686,11 @@ class Run extends routeRules.CityRoute {
       }else{
         const [id]=this.hand.splice(slot,1);
         this.handKeys.splice(slot,1);this.discounts.splice(slot,1);
-        (['dash','cycle','reverse','exchange'].includes(kind)?this.discard:this.gone).push(id);
+        if(['dash','cycle','reverse','exchange'].includes(kind))this.discard.push(id);
+        else this.exhaust(id);
       }
     }
-    if(!['retain','bury','dash','fuel','scrap'].includes(kind))this.take(indices.length,'card');
+    if(!['retain','bury','dash','drawExhaust','fuel','scrap'].includes(kind))this.take(indices.length,'card');
   }
   cost(i,held=false){
     const id=(held?this.reserve:this.hand)[i];
@@ -1857,7 +1869,7 @@ class Run extends routeRules.CityRoute {
       const slot=material>i?material-1:material;
       this.hand.splice(slot,1);this.handKeys.splice(slot,1);
       this.discounts.splice(slot,1);
-      this.gone.push(item);
+      this.exhaust(item);
       this.stats.objects++;
     }
     const wounds=c.type==='攻撃'?this.hand.filter(k=>k==='slashWound').length:0;
@@ -1867,6 +1879,10 @@ class Run extends routeRules.CityRoute {
     if(accelerated&&id==='ice_氷刻の盾')this.fullCarry=true;
     if(accelerated&&id==='ice_無限の刹那')this.infiniteStarts++;
     if(choice?.kind==='ignite')goneStart=this.gone.length;
+    if(id==='shared_熔炉の盾'&&material.length){
+      for(const slot of material)this.gainBlock(c.base?10:7);
+      this.energy+=material.length;
+    }
     if(id==='shared_絶対防衛')this.fullCarry=true;
     const all=n=>this.enemies.forEach(x=>this.hurt(x,n));
     const rocks=n=>{while(n--)this.give('rock')};
@@ -1993,7 +2009,11 @@ class Run extends routeRules.CityRoute {
       }
       this.activePowers.push(cardId);
       this.events.push([-1,id,'activate',i]);
-    }else if(!c.ultimate)(c.exile?this.gone:this.discard).push(this.alcor?alcorKit.form(this,cardId):cardId);
+    }else if(!c.ultimate){
+      const used=this.alcor?alcorKit.form(this,cardId):cardId;
+      if(c.exile)this.exhaust(used);
+      else this.discard.push(used);
+    }
     if(this.alcor){
       alcorKit.exhausted(this,goneStart);
       alcorKit.deliver(this);
@@ -2002,6 +2022,14 @@ class Run extends routeRules.CityRoute {
     this.check();
     if(this.enemies.some(x=>x.hp))this.sealEclipse();
     return true;
+  }
+  exhaust(id){
+    this.gone.push(id);
+    const shield=this.activePowers.reduce((sum,key)=>sum+(cards[key].tune.exhaustShield||0),0);
+    if(shield){
+      this.gainBlock(shield,false);
+      this.pulse('shared_再生装甲');
+    }
   }
   pulse(...ids){
     for(const id of ids)if(this.activePowers.some(k=>(cards[k].base||k)===id)&&!this.events.some(ev=>ev[2]==='pulse'&&ev[1]===id))
@@ -2076,7 +2104,9 @@ class Run extends routeRules.CityRoute {
       p.fixedSlots=[];
       p.hand.forEach((id,j)=>{
         if(fixed(j))p.fixedSlots.push(keep.length);
-        (keepCard(id,j)?keep:cards[id].ethereal?p.gone:p.discard).push(id);
+        if(keepCard(id,j))keep.push(id);
+        else if(cards[id].ethereal)p.exhaust(id);
+        else p.discard.push(id);
       });
       p.hand=keep;
     }
