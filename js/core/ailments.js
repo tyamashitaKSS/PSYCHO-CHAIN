@@ -105,8 +105,7 @@ function createAilments(cards){
    if(!g.hp||!r)return;
    const {id,pile,count}=r;
    if(!cards[id]){
-     if(g[id])return;
-     g[id]=1;
+     g[id]=(g[id]??0)+1;
      g.events.push([-1,r.label,id]);
      return;
    }

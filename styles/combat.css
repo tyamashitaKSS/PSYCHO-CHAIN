@@ -79,7 +79,15 @@ body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:1
 .rewind .card{touch-action:none;user-select:none;cursor:grab;flex-shrink:0}
 .returnZone{outline:.2cqw dashed #82e3ff;box-shadow:0 0 1cqw #42bafa}
 .returnZone.castTarget{background:#346a84;outline-style:solid}
-.card.stopActive .cost{color:#051c35;background:#88efff;box-shadow:0 0 1cqw #42e4ff}
+.card.stopActive,.card.stopActive:is(:hover,:focus-visible,.chosen):not(:disabled){
+ --color:#459aff;
+ border-color:#d4f5ff;
+ box-shadow:0 0 0 .12cqw #47baff,0 0 .55cqw .15cqw #078aff,0 0 1.35cqw .24cqw #1855ffbd,inset 0 0 1.2cqw #126effd9;
+}
+.card.stopActive .clockMark,.card.stopActive .cost{
+ color:#fff;border-color:#b8eaff;background:linear-gradient(#1979eb,#1038a2);
+ box-shadow:0 0 .55cqw #148cff;text-shadow:0 1px 2px #051c63;
+}
 
 .hand .iceCard .iceBlade,.hand.compactIce .iceCard .iceBlade,.castGhost.iceCard .iceBlade{top:0;width:100%;left:0;height:100%;transform:none}
 .hand .iceCard .lv2,.castGhost.iceCard .lv2{transform:rotate(-32deg)}

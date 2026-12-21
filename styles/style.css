@@ -252,8 +252,6 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 /* Time-stop attacks keep the actual payable energy on the left. */
 .clockMark{position:absolute;top:.36cqw;left:2.25cqw;display:flex;align-items:center;font-size:.87cqw;color:#bdeaff;padding:.16em .48em;background:#09152eee;border:1px solid #86dcff88;border-radius:1em}
 .clockMark svg{margin-right:.25em;width:1.12em;height:1.12em}
-.card.stopActive{--color:#71ffdf;border-color:var(--color);background:linear-gradient(160deg,#176076,#101533);box-shadow:0 0 1cqw #63ffdc66,inset 0 0 1.2cqw #49ffe636}
-.stopActive .clockMark,.stopActive .cost{background:#82ffe2;border-color:#d4fffb;color:#0a2238}
 .stopActive .clockMark svg{animation:stopDial .56s ease-out}
 @keyframes stopDial{from{rotate:-270deg}}
 

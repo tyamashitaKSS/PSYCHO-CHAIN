@@ -97,6 +97,7 @@ dialog .stop small{font-size:1.3cqw}
 .shelves>div:nth-child(6){border-left:1px solid #ffe3a455;padding-left:.44cqw}
 .pickConfirm{position:sticky;top:0;background:#111027;padding:.5em 0;z-index:10}
 .hand .card.retainedCard small{color:#79ffd1;border-color:#79ffd1}
+.pickList button[data-order][aria-pressed=true]::after{content:attr(data-order)}
 .pickList button[aria-pressed=true]{outline:.25cqw solid #79ffd1;outline-offset:.22cqw}
 .pickList button[aria-pressed=true]::after{content:'✓';position:absolute;right:0;top:0;background:#79ffd1;color:#131529;font-size:1.7cqw;line-height:1.2;padding:0 .3em;border-radius:50%;z-index:6}
 .shelves>div>button:last-child{display:block;width:100%;margin-top:.6em;font-size:1.12cqw;color:#ffdc91}

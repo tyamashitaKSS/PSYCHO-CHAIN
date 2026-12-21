@@ -26,6 +26,7 @@ const battleIcons=(()=>{
  const waves=line('M6 33H16L24 13 34 52 44 22 49 33H59',ink,10)+line('M6 33H16L24 13 34 52 44 22 49 33H59',mint,5);
  const status={
  blood_血界開放:['ff89b2','cc1329',ray+at(9,9,.72,heart)],
+ ice_無限の刹那:['cdffff','58a7ff',dot(32,32,27,'url(#paint)')+line('M32 32C6 0 6 64 32 32S58 64 32 32',ink,6)+at(21,-1,.34,star)],
  ice_時間断裂:['c2ffff','3391ff',dot(32,32,27,'url(#paint)')+line('M32 10V32L46 42',ink,5)+at(0,26,.58,ice)],
  def_血肉再生:['ff98ba','ba1533',shield+at(14,11,.55,heart)],
  def_氷河装甲:['ddffff','184dbb',shield+at(12,10,.62,ice)],
@@ -106,7 +107,11 @@ function powerIcons(g){
  return [...groups].map(([id,values])=>{
    const n=values.length,sum=k=>values.reduce((v,t)=>v+t[k],0);
    let badge=null,text;
-   if(id==='rage'){
+   if(id==='ice_無限の刹那'){
+     badge=g.acceleratedCount||0;
+     text='加速中のカードを使うたび'+sum('accelerateDraw')+'枚引く。戦闘中の加速使用数 '+badge+'回';
+     if(g.infiniteStarts)text+='。毎ターン配布前に'+g.infiniteStarts+'枚引き、時間加速X→0を付与';
+   }else if(id==='rage'){
      const counters=g.rageCounters;
      const next=counters.reduce((a,b)=>a.every-a.count<=b.every-b.count?a:b);
      badge=next.count+'/'+next.every;

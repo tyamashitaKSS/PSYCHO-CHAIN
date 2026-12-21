@@ -24,7 +24,6 @@
 .framed .sigil{position:absolute;top:15%;left:1%;width:17%;background:#130e20ef;color:var(--metal);border:1px solid currentColor;border-radius:22%;padding:1%;box-shadow:0 1px 3px #040617}
 .framed .sigil svg{width:100%;height:auto}
 .card.framed .cost{background:radial-gradient(at 38% 22%,var(--dark),#09051e);border-color:var(--metal);color:white}
-.card.framed.stopActive .cost{background:#82ffe2;color:#0a2238}
 .card.framed .clockMark{left:2.12cqw;font-size:.75cqw}
 .card.framed small{background:#0a0819ee;color:var(--metal);border-bottom:1px solid var(--metal);font-size:.76cqw;letter-spacing:0;padding:.15em .4em;top:6.72cqw;right:4%}
 .card.framed.rare small{color:#ffe595;border-color:#ffda7d}

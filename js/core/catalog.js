@@ -507,6 +507,18 @@ function expandPools(heroes,cards){
     h.pool=[...tiers.common,...tiers.uncommon,...tiers.rare];
     h.rares=tiers.rare;
   }
+  const timeCards=[
+    ['氷刻の盾','common','スキル','13ブロック。加速時、残りブロックを持ち越す','block:13',['18ブロック。加速時、残りブロックを持ち越す','block:18']],
+    ['刻み直し','common','攻撃','14ダメージ。加速時、捨て札1枚を山札の上に戻す','hit:14',['19ダメージ。加速時、捨て札を最大2枚山札の上に戻す','hit:19'],'rewind'],
+    ['未来観測','uncommon','スキル','2枚引く。加速時、引く前に山札上5枚を並べ替える','draw:2',['3枚引く。加速時、引く前に山札上5枚を並べ替える','draw:3'],'forecast'],
+    ['時間転移','uncommon','スキル','10ブロック。1枚引く。加速時、手札1枚を時間固定','block:10 draw:1',['15ブロック。1枚引く。加速時、手札を最大2枚時間固定','block:15 draw:1'],'transfer'],
+    ['終末時計','rare','攻撃','24ダメージ。加速時、戦闘中の加速使用数×5を加算','hit:24',['30ダメージ。加速時、戦闘中の加速使用数×6を加算','hit:30']],
+    ['無限の刹那','rare','パワー','加速中のカード使用時に1枚引く。加速時、毎ターン配布前に1枚引き時間加速X→0を付与','accelerateDraw:1']
+  ];
+  timeCards.forEach(([name,rarity,type,desc,ops,evolved,acceleratedPick],timeArt)=>{
+    addCard('ice','ice_'+name,name,rarity==='rare'?3:2,rarity,type,desc,ops,null,
+      {timeArt,timeStop:true,evolved,acceleratedPick});
+  });
   defineUpgrades(cards);
   cards['eye_残心+'].exile=false;
   for(const plus of [false,true]){
