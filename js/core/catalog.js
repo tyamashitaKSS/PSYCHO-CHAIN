@@ -476,8 +476,8 @@ function expandPools(heroes,cards){
       h.tiers[rarity].push(id);h.pool.push(id);
     }
   }
-  addCard('ice','ice_極低温','極低温',1,'common','スキル','保留中の氷弾が2段階成長。6ブロック','grow:2 block:6',null,
-    {evolved:['保留中の氷弾が3段階成長。8ブロック','grow:3 block:8']});
+  addCard('ice','ice_極低温','極低温',1,'common','スキル','保留が空なら氷弾を1枚作成。保留中の氷弾が2段階成長。6ブロック。','emptyShard:1 grow:2 block:6',null,
+    {evolved:['保留が空なら氷弾を1枚作成。保留中の氷弾が3段階成長。8ブロック。','emptyShard:1 grow:3 block:8']});
   // Keep legacy IDs and art indices intact for saved games and generated cards.
   const rewards={
     chain:{
@@ -675,8 +675,8 @@ expandPools.applyBalance=function(heroes,cards){
   "ram+":{"desc":"ブロック15、ブロックの2倍のダメージ。","cost":2,"tune":{"block":15,"ramHit":2,"cost":2},"exile":false,"actions":[["block",15],["ramHit",2]]},
   "venom":{"desc":"傷10。付与後の傷×2ダメージ。","cost":2,"tune":{"wound":10,"scar":2,"cost":2},"target":true,"exile":false,"type":"攻撃","actions":[["wound",10],["scar",2]]},
   "venom+":{"desc":"傷15。付与後の傷×2ダメージ。","cost":2,"tune":{"wound":15,"scar":2,"cost":2},"target":true,"exile":false,"type":"攻撃","actions":[["wound",15],["scar",2]]},
-  "merge":{"desc":"氷弾を1枚作成。保留した右端の氷弾2枚を合成。","cost":1,"tune":{"iceMake":1,"fuse":2,"cost":1},"actions":[["iceMake",1],["fuse",2]]},
-  "merge+":{"desc":"氷槍を作成。保留した右端の氷弾2枚を合成。","cost":1,"tune":{"iceMake":2,"fuse":2,"cost":1},"actions":[["iceMake",2],["fuse",2]]},
+  "merge":{"desc":"氷弾を1枚作成。保留した右端の氷弾2枚を合成。5ブロック。","cost":1,"tune":{"iceMake":1,"fuse":2,"block":5,"cost":1},"actions":[["iceMake",1],["fuse",2],["block",5]]},
+  "merge+":{"desc":"氷槍を作成。保留した右端の氷弾2枚を合成。5ブロック。","cost":1,"tune":{"iceMake":2,"fuse":2,"block":5,"cost":1},"actions":[["iceMake",2],["fuse",2],["block",5]]},
   "future":{"desc":"3枚ドロー。次ターンのドロー－1。廃棄。","cost":0,"tune":{"cost":0,"draw":3,"drawDebt":1,"addFreezeAll":0}},
   "future+":{"desc":"4枚ドロー。次ターンのドロー－1。廃棄。","cost":0,"tune":{"cost":0,"draw":4,"addFreezeAll":0,"drawDebt":1},"actions":null},
   "compress":{"desc":"8ブロック。保留中の氷弾が1段階成長。3枚引く。","cost":1,"tune":{"cost":1,"block":8,"grow":1,"draw":3},"actions":[["block",8],["grow",1],["draw",3]],"timeStop":false},

@@ -1132,6 +1132,7 @@ class Run extends routeRules.CityRoute {
         case 'ramHit':hit(this.block*n);break;
         case 'bone':this.gainBlock(this.beast?(c.base?25:20):n);this.nextShield+=this.blockGain(this.beast?(c.base?15:10):(c.base?10:7));break;
         case 'iceMake':this.give(['','shard','spear','berg'][n]);break;
+        case 'emptyShard':if(!this.reserve.length)this.generate('shard',n);break;
         case 'fuse':if(this.reserve.length>=2)this.give(mergedIce(Math.floor(1.5*this.reserve.splice(-2).reduce((s,k)=>s+cards[k].ice,0))));break;
         case 'accelerateDraw':case 'timeDraw':break;
         case 'freeHand':this.discounts=this.hand.map(k=>cards[k].cost);break;
