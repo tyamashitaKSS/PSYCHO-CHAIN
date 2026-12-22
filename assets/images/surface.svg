@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+ <defs>
+  <radialGradient id="ocean" cy=".12" r=".94">
+   <stop stop-color="#ffffdf"/><stop offset=".17" stop-color="#81fff3"/><stop offset=".4" stop-color="#088bb4"/><stop offset=".8" stop-color="#103066"/><stop offset="1" stop-color="#070e2c"/>
+  </radialGradient>
+  <radialGradient id="air" cx=".4" cy=".39" r=".63">
+   <stop stop-color="#0969a4" stop-opacity=".2"/><stop offset=".73" stop-color="#063772" stop-opacity=".65"/><stop offset="1" stop-color="#71faff"/>
+  </radialGradient>
+  <g id="b"><circle r="32" fill="url(#air)" stroke="#caffff" stroke-width="2"/><path d="M-23 -9Q-19 -23 -4 -24M16 19L20 14" stroke="white" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+ </defs>
+ <path fill="url(#ocean)" d="M0 0H600V400H0Z"/>
+ <path fill="#c9fff6" opacity=".23" d="M240 50L0 257V390ZM266 62L120 400H203ZM344 62L435 400H525ZM368 55L600 295V213Z"/>
+ <g fill="none" stroke="#dcffff" stroke-width="6" opacity=".75">
+  <path d="M0 45Q55 78 125 40T270 42T410 44T600 49M15 80Q62 96 112 69T210 71M350 75Q418 50 481 80T610 73M190 105Q243 121 300 95T426 95"/>
+  <ellipse cx="300" cy="57" rx="127" ry="22"/>
+ </g>
+ <use href="#b" transform="translate(157 256) scale(1.45)"/><use href="#b" transform="translate(206 185) scale(.62)"/><use href="#b" transform="translate(190 137) scale(.29)"/>
+ <use href="#b" transform="translate(425 207)"/><use href="#b" transform="translate(455 143) scale(.43)"/><use href="#b" transform="translate(385 306) scale(.52)"/>
+ <path fill="#081936" stroke="#79fff5" stroke-width="4" d="M178 412L262 263Q271 245 264 204L247 164Q245 149 257 155L280 190L278 121Q282 106 291 120L301 177L309 103Q318 89 324 107L321 181L343 124Q353 115 355 131L341 196L375 168Q388 164 386 179L342 234Q320 254 313 279L291 412"/>
+</svg>

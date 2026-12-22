@@ -100,6 +100,38 @@ const seals=(()=>{
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
  function art(c,thumbnail=false,damage=0){
+   if(c.owner==='jeff'){
+     const names='01-zeus 02-hera 03-athena 04-apollo 05-aphrodite 06-ares 07-artemis 08-dionysus 09-hephaestus 10-hermes 11-poseidon 12-hestia 13-hades'.split(' ');
+     const panel=(sheet,i,cols=4,weapon='')=>{
+       const row=Math.floor(i/cols);
+       // The last row of the shrine sheet is taller than the other three.
+       const edges=sheet==='relics'?[0,244,487,729,1067]:[0,1,2,3,4];
+       const top=edges[row],bottom=edges[row+1],height=edges[4];
+       const art=panelArt({cols,x:i%cols,top,bottom,height},thumbnail,'jeff/'+sheet+'.png');
+       if(!weapon)return art;
+       const icon='url(assets/images/jeff/'+weapon+'.png)';
+       if(thumbnail)return art.replace('background-image:','background-repeat:no-repeat;background-image:'+icon+',')
+         .replace('background-size:','background-size:auto 94%,').replace('background-position:','background-position:center,');
+       const angle=[1,2,3,6].includes(i)?0:42;
+       return art+';--jf-icon:'+icon.replace('url(assets/','url(../assets/')+';--jf-angle:'+angle+'deg;--jf-scale:'+(angle?1.32:1);
+     };
+     if(c.bossPower)return panel('rare',15);
+     if(c.id==='jCollect')return panel('relics',13);
+     if(c.hades||c.weapon!=null||c.id==='jZeus'){
+       const i=c.hades?12:c.id==='jZeus'?0:c.weapon+1;
+       return panel('relics',i,4,names[i]);
+     }
+     if(c.origin==='jf0')return panel('relics',15);
+     const n=c.n;
+     if(c.megaArt||c.reproduced){
+       if(n===50)return panel('relics',14);
+       const slot=[0,-1,-2,-3,36,37,38,39,41,42,43,45,46,47,48,49].indexOf(n);
+       if(slot>=0)return panel('divine',slot);
+     }
+     if(n>=36)return panel('rare',n-36);
+     if(n>=16)return panel('uncommon',n-16,5);
+     return panel('basic',n<=0?-n:n+3,5);
+   }
    if(c.yatoArt!=null){
      const i=c.yatoArt,row=Math.floor(i/2),edges=[0,341,682,1024];
      return panelArt({cols:2,x:i%2,top:edges[row]+3,bottom:edges[row+1]-3,height:1024},
@@ -126,6 +158,7 @@ const seals=(()=>{
      const i=['barricade','claw','lance','palm','alS-1','alF-1','kn4'].indexOf(c.origin);
      return 'background-image:url(assets/images/deck-amane.png);background-size:400% 200%;background-position:'+i%4*100/3+'% '+(i<4?0:100)+'%';
    }
+   if(c.id==='sunset')return 'background:#2f0a19 url(assets/images/eden-eclipse.png) right center / 200% 100% no-repeat;';
    if(c.ailment)return 'background-image:url(assets/images/deck-ailments.png);background-size:408% 158%;background-position:'+
      (0.4+c.art%4*33.06)+'% '+(c.art<4?1:137)+'%';
    if(c.owner==='alcor'){
@@ -480,5 +513,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

@@ -39,9 +39,10 @@ const cityPlans=[
  ['rest','shop'],['fight','elite','fight'],['event','fight'],['shop','elite','rest'],
  ['fight','fight'],['elite','fight','elite'],['rest'],['boss']
 ];
+const isStop=type=>type==='shop'||type==='rest';
 // A lane's weight is the number of distinct prefixes reaching it.
 // Splitting adds that weight to the final path count. Merging preserves it.
-function campaignPlan(shuffle,compact,count,target,uniqueRoutes){
+function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests){
  const boss=compact?13:16;
  const random=n=>Math.floor(shuffle.random()*n);
  let weights=Array(count).fill(1),paths=count;
@@ -83,15 +84,58 @@ function campaignPlan(shuffle,compact,count,target,uniqueRoutes){
        lanes.splice(lanes.indexOf(i),1);types[i]='elite';
      }
      if((compact?[3,6,9]:[4,6,9,12]).includes(floor))types[lanes.pop()]='shop';
-     if((compact?[5,8,11]:[6,9,12,14]).includes(floor))types[lanes.pop()]='rest';
+     if(!eventShops&&(compact?[5,8,11]:[6,9,12,14]).includes(floor))types[lanes.pop()]='rest';
      if(compact){
        types[lanes.pop()]='event';
-       if(lanes.length>=3&&random(3)===0)types[lanes.pop()]='event';
+       if(!balancedRoutes&&lanes.length>=3&&random(3)===0)types[lanes.pop()]='event';
      }else if(events<incidents.length&&lanes.length>1&&random(3)!==0){types[lanes.pop()]='event';events++}
    }
    rows.push(types);
  }
+ if(balancedRoutes&&!balanceRooms(rows,links,shuffle,eventShops,lateRests))return null;
  return {rows,links};
+}
+// Count fixed encounters too. Allocate fractional seats by largest remainder,
+// breaking ties with the map RNG so neither fights nor events are favored.
+function balanceRooms(rows,links,shuffle,eventShops,lateRests){
+ const weights=lateRests?{fight:28,event:30,elite:20,rest:22}:{fight:30,event:30,elite:20,rest:20};
+ const rooms=rows.flat().filter(type=>type in weights);
+ const quota={},types=shuffle(Object.keys(weights));
+ let left=rooms.length;
+ for(const type of types){
+   quota[type]=Math.floor(rooms.length*weights[type]/100);
+   left-=quota[type];
+ }
+ const remainder=type=>rooms.length*weights[type]%100;
+ for(const type of types.sort((a,b)=>remainder(b)-remainder(a)).slice(0,left))quota[type]++;
+ for(const type of rooms)quota[type]--;
+
+ // Fill the remaining fight slots, spreading each type across floors first.
+ const slots=rows.flatMap((row,index)=>row.flatMap((type,lane)=>{
+   if(!index||type!=='fight')return [];
+   const parents=links[index-1];
+   const fork=parents[lane].some(p=>parents.some((from,i)=>i!==lane&&from.includes(p)));
+   return [{row,lane,floor:index+1,fork}];
+ }));
+ // Place rests around the fixed shops and final rest, checking every fork and merge.
+ function canRest({floor,lane}){
+   const i=floor-1;
+   return !links[i-1][lane].some(p=>isStop(rows[i-1][p]))&&
+     !links[i].some((from,j)=>from.includes(lane)&&isStop(rows[i+1][j]));
+ }
+ for(const type of eventShops?['rest','elite','event']:['elite','rest','event']){
+   const minFloor=type==='elite'?4:type==='rest'?(lateRests?5:3):2;
+   while(quota[type]>0){
+     const choices=shuffle(slots.filter(s=>s.floor>=minFloor&&s.row[s.lane]==='fight'&&
+       (!eventShops||type!=='rest'||canRest(s))));
+     if(!choices.length)return false;
+     const score=s=>2*s.row.filter(t=>t===type).length+Number(type==='elite'&&s.fork);
+     const {row,lane}=choices.sort((a,b)=>score(a)-score(b))[0];
+     row[lane]=type;
+     quota[type]--;
+   }
+ }
+ return true;
 }
 // Compare the visible stops along all 6–8 paths, including the initial choice.
 // Keep each prefix through merges so a later fork cannot hide a duplicate.
@@ -104,12 +148,12 @@ function distinctPaths({rows,links}){
  const routes=paths.flat();
  return new Set(routes).size===routes.length;
 }
-function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false){
+function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false,balancedRoutes=false,eventShops=false,lateRests=false){
  let plan=null;
  if(sparse){
    // Keep the chosen map size when retrying a layout with duplicate paths.
    const count=4+Math.floor(shuffle.random()*2),target=6+Math.floor(shuffle.random()*3);
-   do{plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes)}while(uniqueRoutes&&!distinctPaths(plan));
+   do{plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests)}while(!plan||uniqueRoutes&&!distinctPaths(plan));
  }
  const map=[];
  const bags={};
@@ -169,7 +213,7 @@ class CityRoute{
  }
  enterSector(sector,shuffle){
    this.sector=sector;delete this.ink;
-   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes);
+   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes,this.balancedRoutes,this.eventShops,this.lateRests);
    this.path=[];
  }
  get floorCount(){return this.map.at(-1).floor}
@@ -184,27 +228,32 @@ class CityRoute{
  get first(){return this.floor===1&&!(this.sector>1)}
  owns(id){return this.relics.includes(id)}
  get dropName(){return relicCatalog[this.drop]?.name}
+ marketPrice(price){return this.owns('rx_coupon')?Math.round(price*.8):price}
  get giftRelicName(){return relicCatalog[this.giftRelic]?.name}
  bossRelic(){
    return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].boss&&!this.owns(id)))[0];
  }
  availableRelics(){
-   const eligible=Object.values(relicCatalog).filter(r=>!r.boss&&!r.kuze&&(this.seriesRelics||r.seriesArt==null)&&(this.compact||r.atlas==null)&&(!r.owner||r.owner===this.key)&&!this.owns(r.id));
+   const eligible=Object.values(relicCatalog).filter(r=>!r.starter&&(!r.pharmacy||this.vials)&&!r.boss&&!r.source&&(this.seriesRelics||r.seriesArt==null)&&(this.compact||r.atlas==null)&&(!r.owner||r.owner===this.key)&&!this.owns(r.id));
    const ids=this.randomOrder(eligible.map(r=>r.id));
    if(!this.compact)return ids;
    // Weighted draws without replacement. Only the first two are offered.
    for(let i=0;i<Math.min(2,ids.length);i++){
      const roll=this.randomOrder.random();
      const rarity=roll<.55?'common':roll<.85?'uncommon':'rare';
-     const j=ids.findIndex((id,k)=>k>=i&&relicCatalog[id].rarity===rarity);
+     const pharma=this.vials&&this.randomOrder.random()<.2;
+     const match=(id,k)=>k>=i&&!!relicCatalog[id].pharmacy===!!pharma;
+     let j=ids.findIndex((id,k)=>match(id,k)&&relicCatalog[id].rarity===rarity);
+     if(j<0&&this.vials)j=ids.findIndex(match);
      if(j>=0)[ids[i],ids[j]]=[ids[j],ids[i]];
    }
    return ids;
  }
  acquire(id){
    const r=relicCatalog[id];
-   if(!r||r.kuze||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
+   if(!r||r.starter||r.pharmacy&&!this.vials||r.source||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
    this.relics.push(id);
+   if(r.pharmacy)this.vialAcquire(id);
    if(r.hpGain){this.max+=r.hpGain;this.hp+=r.hpGain}
    if(r.category&&this.phase==='shop'){
      for(const item of this.stock)if(!item.sold)item.id=this.offerCard(item.id);
@@ -218,24 +267,37 @@ class CityRoute{
  buyRelic(id){
    if(this.phase!=='shop'||!this.relicStock.includes(id))return false;
    const r=relicCatalog[id];
-   if(this.gold<r.price||!this.acquire(id))return false;
-   this.gold-=r.price;
+   const cost=this.marketPrice(r.price);
+   if(this.gold<cost||!this.acquire(id))return false;
+   this.gold-=cost;
    this.shopAction='purchase';
    this.note='「'+r.name+'」を入手';
    return true;
  }
+ eventShopChance(node){
+   if(!this.eventShops||node.type!=='event'||isStop(this.node?.type))return 0;
+   return node.next.some(id=>isStop(this.map[id].type))?0:20;
+ }
  visit(id){
-   if(this.phase!=='map'||!this.options.includes(id))return false;
+   if(this.phase!=='map'||this.vials?.pending.length||!this.options.includes(id))return false;
+   const shopChance=this.eventShopChance(this.map[id]);
    this.path.push(id);this.note='';
-   const {stage,type,incident}=this.node;
-   if(type==='event'&&this.compact){
+   if(this.node.type==='event'&&this.compact){
      const fight=this.node.riskRoll<this.eventRisk;
      this.eventVisits=(this.eventVisits||0)+1;
      if(fight){
        Object.assign(this.node,{stage:this.node.ambushStage,type:'fight',ambush:true});
        this.start(this.node.stage,true);return true;
      }
+     // The top 20 rolls never overlap the 0–50% ambush chance.
+     if(this.node.riskRoll>=100-shopChance)this.node.type='shop';
    }
+   if(this.vials&&this.node.type==='event'){
+     const option=(this.seed+Math.imul(31,id)+this.sector*17)>>>0;
+     const places=typeof module!=='undefined'?require('./pharmacy.js').places:pharmacy.places;
+     if(option%13<3)this.node.incident=places[option%13];
+   }
+   const {stage,type,incident}=this.node;
    if(type==='treasure'){
      const id=this.availableRelics()[0]||'kit';
      // If the entire pool has been collected, the kit still grants its instant bonus.
@@ -255,7 +317,8 @@ class CityRoute{
      this.relicStock=this.availableRelics().slice(0,2);
      const tiers=['common','common','uncommon','uncommon','rare'];
      if(!this.legacyReplay)tiers.push('sharedUncommon','sharedRare');
-     this.stock=this.pickCards(tiers).map((id,i)=>({id,price:[35,35,65,65,115,80,140][i],sold:false}));
+     this.stock=this.pickCards(tiers).map((id,i)=>({id,price:this.marketPrice([35,35,65,65,115,80,140][i]),sold:false}));
+     if(this.vials)this.vialShop();
    }else if(type==='event'){
      this.phase='event';
      this.choices=incident.slice(3).map(([label,desc,change])=>{
@@ -266,6 +329,7 @@ class CityRoute{
        }
        return {label,desc,...change,card:change.tier?this.pickCards([change.tier])[0]:null};
      });
+     if(this.vials&&incident[0]==='無人の救護所')this.choices.push({label:'薬品棚を漁る',desc:'薬瓶を2本獲得',vials:2});
    }else this.start(stage,type==='fight');
    return true;
  }
@@ -283,6 +347,7 @@ class CityRoute{
    if(action==='sleep'){
      const n=Math.min(this.max-this.hp,Math.ceil(this.max*.35)+(this.owns('rx')?5:0));
      if(!n)return;
+     if(this.owns('rx_diary'))this.vialLoot(2);
      this.hp+=n;this.completeRest('sleep','休息で HP ＋'+n);
    }else if(action==='train'){
      this.hp+=5;this.max+=5;this.completeRest('train','最大HP・現在HP ＋5');
@@ -294,7 +359,10 @@ class CityRoute{
  respond(i){
    if(this.phase!=='event')return;
    const choice=this.choices[i];
-   if(!this.allowed(choice))return;
+   if(!this.allowed(choice)||choice.trade)return false;
+   if(choice.vials)this.vialLoot(choice.vials);
+   if(choice.rare)this.vialLoot(1,2);
+   if(choice.bribes)this.vials.pending.push('bribe','bribe','bribe');
    const before=this.hp;
    this.max+=choice.max||0;
    this.hp=Math.min(this.max,this.hp+(choice.max||0)+(choice.hp||0));

@@ -6,6 +6,7 @@ function alcorSprite(g){
  return '<div class="sprite alFighter" data-stance="'+(g.alcor.fire?'fire':'sword')+'"><span></span></div>';
 }
 function portrait(key){
+ if(key==='jeff')return 'background:url(assets/images/jeff/normal.png) center/contain no-repeat';
  if(key==='alcor')return 'background:url(assets/images/alcor.png) center top / contain no-repeat';
  if(key==='kanade')return 'background:url(assets/images/kanade.png) center 35% / cover no-repeat';
  if(key==='eye')return 'background-image:url(assets/images/yato-fixed.png);background-size:contain;background-position:center bottom;background-repeat:no-repeat';
@@ -24,12 +25,12 @@ function roster(){
  main.innerHTML=`<section class="roster">
  <header>${btn('home','‹ タイトル')}${levelPicker()}<span class="line"></span>${toolbar()}</header>
  <div class="heroDetails"></div><div class="heroIcons" aria-label="異能力者を選択">${Object.entries(heroes).map(([key,h])=>btn('focusHero:'+key,
- '<span style="'+selectionPortrait(key)+'"><small>'+heroBetaLabel(key)+'</small></span>'+h.name,'','style="--tone:'+h.color+'"')).join('')}</div></section>`;
+ '<span style="'+selectionPortrait(key)+'"><small>'+heroBetaLabel(key)+'</small></span>'+(h.selectionName??h.name),'','style="--tone:'+h.color+'"')).join('')}</div></section>`;
  selectHero('chain');
 }
 function info(g){return terms(statusPanel(g))}
 function statusPanel(g){
- if(g.duet||g.alcor)return '';
+ if(g.duet||g.alcor||g.key==='jeff')return '';
  if(g.key==='chain')return '';
  if(g.key==='ice'){
    const effects=[g.free?'次 0コスト':'',g.repeat?'残響':'',g.debt?'次 エネルギー'+delta(-g.debt):'',g.drawDebt?'次 ドロー'+delta(-g.drawDebt):''].filter(Boolean).join(' / ');
@@ -39,6 +40,7 @@ function statusPanel(g){
 }
 function delta(n){return (n>0?'＋':'−')+Math.abs(n)}
 const guides={
+ jeff:'神器を作成し、手札に加えることを「錬成」と呼ぶ。1種類につき錬成枠を1つ使い、手札にあるだけで威光を発揮する。手札を離れると枠が空く。3種類揃えると「メガーロス！」が自動発動。発動中は雷を使うたびにライトニング5が発動。錬成カードはターンをまたいで残り、使うと廃棄される。錬成数が1以下になると解除。初期レリック《アテナ・サポートシステム》は戦闘開始時に《アテナ》を錬成する。レリックを押すと十二柱の生成履歴を確認できる。',
  alcor:'剣技は使用前の侵蝕率に応じて威力が上昇。'+alcorKit.criticalStart+'～99%で臨界。100%で炎技へ、0%で剣技に復帰。炎技の威力は常に2倍。火種で毎ターン最初の炎技使用時に1枚引く。上昇中は15%ごとに灰燼を1枚保留（1往復に最大6枚）。100%で灰燼を廃棄し極光剣に統合。灰燼1枚につき威力＋3。炎技と臨界中の剣技で累計灰燼数×2成長。初回生成前の臨界剣技も蓄積。',
  kanade:'交代で共鳴＋1、毎ターン初回は1枚引く。交代時は待機中の掛け合いを優先し、なければ交代先の掛け合いを即発動。即発動した効果は持ち越しません。毎ターン最初の掛け合いで2ブロック。独奏で追奏を1得る。相方の直接攻撃で全消費し、1につき2ダメージを追加。共演と合体技は直前の演者と掛け合いを維持。音紋は自分の印だけを1個3ダメージで起爆。共通カードはタップか上ドラッグで演者を選択。手札で変化したカードをドラッグして使用。タップで選び直せます。',
  blood:'闘争本能は発動後の自傷回数に応じて筋力を得ます。HP下の炎は次の成長が最も近い1枚の進捗です。HPを失った分だけ血液を獲得（最大20）。自傷はブロックを無視します。HP半分以下またはカード効果で戦闘終了まで獣化。次の戦闘では開始時のHPで再判定します。筋力は攻撃の各ヒットに加算。傷を参照しても傷は減りません。傷は蓄積し、敵のHPが傷の値以下になると即座に撃破します。HPゲージ左の金色が傷の範囲です。裂傷などで弱体を複数ターン付与し、敵が受けるダメージを25％増やせます。勝利時にHPを11回復。',
@@ -64,14 +66,21 @@ function btn(cmd,label,cls='',more=''){
 function relicButton(){
  return btn('relics',icon('relic')+(game?'異常物品 '+game.relics.length:'異常物品図鑑'),'relicButton','data-term="異常物品"');
 }
-function rarityName(id){return {common:'コモン',uncommon:'アンコモン',rare:'レア'}[relics[id]?.rarity]||''}
+function rarityName(id){return {starter:'初期レリック',common:'コモン',uncommon:'アンコモン',rare:'レア'}[relics[id]?.rarity]||''}
 function relicIcon(id){
- const {art,name,desc,atlas,rarity,seriesArt}=relics[id];
+ if(relics[id].starter){
+   const {owner,name,desc,glyph}=relics[id];
+   if(id==='starter_jeff')return `<span class="relicIcon starter" data-relic="${id}" data-hint="" role="img" aria-label="初期レリック　${name}　${desc}"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#ath-shield"/></svg></span>`;
+   return `<span class="relicIcon starter" style="color:${heroes[owner].color}" data-relic="${id}" data-hint="" role="img" aria-label="初期レリック　${name}　${desc}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 38 20 20 38 2 20Z" fill="none" stroke="currentColor"/><text x="20" y="26" text-anchor="middle" font-size="17" fill="currentColor">${glyph}</text></svg></span>`;
+ }
+ if(relics[id].pharmacy)return vialUI.emblem(relics[id]);
+ const {art,name,desc,atlas,rarity,seriesArt,encounterArt}=relics[id];
  if(seriesArt!=null)return `<span class="relicIcon emblem relicSeries ${rarity}" style="background-position:${seriesArt%3*50}% ${Math.floor(seriesArt/3)*100}%" data-relic="${id}" data-hint="" role="img" aria-label="${rarityName(id)}　${name}　${desc}"></span>`;
- if(atlas!=null){
+ if(encounterArt!=null||atlas!=null){
+   const tile=encounterArt??atlas;
    const left=id==='decade'?10-(game?.attackClock||0):0;
    const hint=left?'　あと'+left+'回で威力2倍':'';
-   return `<span class="relicIcon emblem ${rarity}" style="background-position:${atlas%6*20}% ${Math.floor(atlas/6)*20}%" data-relic="${id}" data-hint="${hint}" role="img" aria-label="${rarityName(id)}　${name}　${desc}${hint}">${left?'<i>'+left+'</i>':''}</span>`;
+   return `<span class="relicIcon emblem ${rarity}${encounterArt!=null?" encounterIcon":""}" style="background-position:${tile%6*20}% ${Math.floor(tile/6)*20}%" data-relic="${id}" data-hint="${hint}" role="img" aria-label="${rarityName(id)}　${name}　${desc}${hint}">${left?'<i>'+left+'</i>':''}</span>`;
  }
  if(relics[id].boss)return `<span class="relicIcon emblem coreIcon ${rarity}" style="background-position:${art%6*20}% ${Math.floor(art/6)*50}%" data-relic="${id}" data-hint="" role="img" aria-label="${name}　${desc}"></span>`;
  const steps={signal:3-(game?.turn%3),phones:3-game?.played,punch:4-game?.played};
@@ -83,15 +92,15 @@ function relicIcon(id){
 function relicInfo(id,tag=''){
  const r=relics[id];
  return relicIcon(id)+'<span class="relicCopy"><strong>'+r.name+'</strong><small class="grade '+r.rarity+'">'+rarityName(id)+'　'+
-   (r.kuze?'久世限定':tag||(r.boss?'ボス限定':r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(r.desc)+'</span></span>';
+   (r.source?r.source+'限定'+(r.owner?'・'+heroes[r.owner].name+' 専用':'')+(tag?'・'+tag:''):tag||(r.boss?'ボス限定':r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(r.desc)+'</span></span>';
 }
 function showRelics(all=false){
- const rank=id=>relics[id].kuze?4:relics[id].boss?3:['common','uncommon','rare'].indexOf(relics[id].rarity);
+ const rank=id=>relics[id].source?4:relics[id].boss?3:['common','uncommon','rare'].indexOf(relics[id].rarity);
  const ids=all||!game?Object.keys(relics).sort((a,b)=>rank(a)-rank(b)):game.relics;
  const tabs=game?'<nav>'+btn('relics','所持品　'+game.relics.length,all?'':'primary')+
    btn('relics:all','全物品　'+Object.keys(relics).length,all?'primary':'')+'</nav>':'';
  modal('異常物品'+(all||!game?'図鑑':''),tabs+
-  '<p>通常品は宝箱・イベント・強敵・ショップなどから入手。久世限定品は第2面の開始時に1個だけ選べます。ボス限定品は第1・2面クリア時に1個ずつ入手。効果はこのラン中、自動で発動します。</p>'+
+  '<p>通常品は宝箱・イベント・強敵・ショップなどから入手。第2面では久世か天音、第3面では鋳留か八神から限定品を1個ずつ選べます。ボス限定品は第1・2面クリア時に1個ずつ入手。効果はこのラン中、自動で発動します。</p>'+
   (ids.length?'<div class="relicList">'+ids.map(id=>'<div class="relicRow">'+relicInfo(id,all&&game?.owns(id)?'所持中':'')+'</div>').join('')+'</div>':'<p>まだ異常物品を持っていません。</p>'));
 }
 function toolbar(){
@@ -209,7 +218,7 @@ function title(){
  ${btn('start','ゲーム開始 '+icon('arrow'),'primary start')}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=wheelDirect1" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 06組　／　全 3 面・39 地点</footer></section>`;
+ </div><footer>PROTOTYPE　/　22 <span></span><a href="patch-notes.html?v=20261223" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・39 地点</footer></section>`;
 }
 function art(i){return (i>=16?'background-image:url(assets/images/skills.png);':'')+'background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%'}
 const tierLabels={basic:'ベーシック',common:'コモン',uncommon:'アンコモン',rare:'レア'};
@@ -218,6 +227,11 @@ function swordBadge(level,damage){
  return '<span class="swordMeter">'+Array.from({length:3},(_,i)=>'<svg viewBox="0 0 12 15" fill="'+(damage>=30*(i+1)?'currentColor':'#554552')+'">'+flame+'</svg>').join('')+' ×'+level+'</span>';
 }
 function illustration(c,thumbnail=false){
+ if(c.id==='surface')return 'background:url(assets/images/surface.svg) center / cover no-repeat';
+ if(c.id==='sonar')return 'background:url(assets/images/sonar.png) center / cover no-repeat';
+ if(c.id==='sluice')return 'background:url(assets/images/sluice.png) center / cover no-repeat';
+ if(c.id==='fatalStrike')return 'background:url(assets/images/fatal-strike.png) center / cover no-repeat';
+ if(c.id==='moonRead')return 'background:url(assets/images/moon-read.svg) center / cover no-repeat';
  const custom=seals.art(c,thumbnail,game?.alcor?.sword?.damage||0);
  if(custom)return custom;
  if(c.rarity!=='rare')return art(c.art);
@@ -226,14 +240,28 @@ function illustration(c,thumbnail=false){
 }
 const sharedLibrary={...sharedTiers,rare:[...sharedTiers.rare,...storyCards]};
 const libraries={...heroes,shared:{name:"共通カード",tiers:sharedLibrary,pool:Object.values(sharedLibrary).flat()}};
-function library(key='chain',tier='rare'){
+function catalogCard(id,mode){
+ const c=cards[id];
+ return mode==='mega'&&c.owner==='jeff'?jeffKit.view({jeff:{mega:true}},c):c;
+}
+function jeffCatalogTabs(cmd,mode){
+ const mega=mode==='mega';
+ return '<div class="filters">'+btn(cmd,'通常時',mega?'':'primary','aria-pressed="'+!mega+'"')+
+  btn(cmd+',mega','メガーロス！',mega?'primary':'','aria-pressed="'+mega+'"')+'</div>';
+}
+function library(key='chain',tier='rare',mode){
  const h=libraries[key];
- if(!h.tiers[tier])tier='uncommon';
- const tabs=Object.keys(libraries).map(k=>btn('catalog:'+k+','+tier,libraries[k].name,k===key?'primary':'')).join('');
- const filters=Object.keys(tierLabels).filter(t=>h.tiers[t]).map(t=>btn('catalog:'+key+','+t,tierLabels[t]+'　'+h.tiers[t].length,t===tier?'primary':'')).join('');
+ const tiers=key==='jeff'?{...h.tiers,weapon:jeffKit.ids.map(jeffKit.wid)}:h.tiers;
+ if(!tiers[tier])tier='uncommon';
+ const suffix=key==='jeff'&&mode==='mega'?',mega':'';
+ const tabs=Object.keys(libraries).map(k=>btn('catalog:'+k+','+tier+(k===key?suffix:''),libraries[k].name,k===key?'primary':'')).join('');
+ const labels={...tierLabels,weapon:'神器'};
+ const filters=Object.keys(labels).filter(t=>tiers[t]).map(t=>btn('catalog:'+key+','+t+suffix,labels[t]+'　'+tiers[t].length,t===tier?'primary':'')).join('');
+ const forms=key==='jeff'?jeffCatalogTabs('catalog:jeff,'+tier,mode):'';
+ const list=ids=>'<div class="list catalog">'+ids.map(id=>tile(id,'inspect:'+id+suffix,'',catalogCard(id,mode))).join('')+'</div>';
+ const related=tier==='weapon'?'<h4>関連カード（錬成枠を使わない）</h4>'+list(['jZeus','jHades','jHades+']):'';
  modal('カード図鑑　／　'+h.name+(key==='shared'?'　全 '+h.pool.length+' 種':'　報酬 '+h.pool.length+' 種・初期 '+h.tiers.basic.length+' 種'),
-  '<div class="filters">'+tabs+'</div><div class="filters">'+filters+'</div><div class="list catalog">'+
-  h.tiers[tier].map(id=>tile(id,'inspect:'+id)).join('')+'</div>');
+  '<div class="filters">'+tabs+'</div><div class="filters">'+filters+'</div>'+forms+list(tiers[tier])+related);
 }
 function alcorCompare(id){
  const c=cards[id],s=c.fire?cards[c.pair]:c,f=cards[s.pair];
@@ -246,17 +274,35 @@ dialog.addEventListener('click',ev=>{
  const id=ev.target.dataset.variant;
  if(id)ev.target.closest('.alCompare').outerHTML=alcorCompare(id);
 });
-function inspectCard(id){
- const c=cards[id],key=c.shared?'shared':c.owner,h=libraries[key];
+function inspectCard(id,mode){
+ if(id==='fatalStrike')return modal('致命の一撃',tile(id)+'<p>ガイウスの体勢を崩すと獲得。防御を無視し、体勢崩壊の補正で基本15→22ダメージ。追撃ターン終了時に廃棄。</p>');
+ const c=catalogCard(id,mode),key=c.shared?'shared':c.owner,h=libraries[key];
+ if(id==='sluice')return modal('水門操作',tile(id)+'<p>水門の守護者戦限定。干潮では使用不可。通常排水は自然に干潮に戻ると再使用可能。緊急排水は戦闘中1回で、以後は水門を操作できない。協力戦では全員で使用回数を共有。</p>');
+ if(id==='surface')return modal('水面への浮上',tile(id)+'<p>満潮の初日に手札に加わり、干潮で消滅。使用直後に呼吸が5なら全員が次のターンに浮上する。今の攻撃と呼吸消費、終末の洗礼は残る。</p>');
+ if(id==='sonar')return modal('アクティブソナー',tile(id)+'<p>増水時に手札に加わり、浮上時に消滅。潜航ごとに全員で1回。捕捉してから与えたHPダメージを合算し、魚雷を全破壊すると誘爆する。</p>');
+ if(id==='moonRead')return modal('月詠み',tile(id)+'<p>月蝕女王ルナ戦限定。次の月相を飛ばし、その次の月相へ進む。飛ばした行動と戦場効果は発生しない。協力戦では全員で1回。</p>');
  if(c.type==='状態異常')return modal('状態異常',tile(id)+'<p>'+terms(c.desc)+'</p><p>戦闘終了時に消滅します。</p>');
  if(c.fused)return modal('極光剣',tile(id)+'<p>'+c.desc+' 灰燼1枚につき威力＋3。炎技・臨界中の剣技ごとに累計灰燼数×2成長。</p>');
  if(c.pair)return modal(h.name+'　／　'+tierLabels[c.rarity],alcorCompare(id)+btn('catalog:'+key+','+c.rarity,'‹ 一覧に戻る'));
+ const suffix=key==='jeff'&&mode==='mega'?',mega':'';
+ const forms=key==='jeff'?jeffCatalogTabs('inspect:'+id,mode):'';
+ if(c.weapon!=null||c.hades||id==='jZeus'){
+  const [use,aura]=c.desc.split('\n威光：');
+  const note=c.weapon!=null?'保留・廃棄'+(suffix&&c.desc===cards[id].desc?'。使用時効果と威光は通常時と同じです。':''):
+   id==='jZeus'?'メガーロス！移行時に手札に加わる。'+(suffix?'雷の使用によりライトニング5も発動。':''):
+   '《十三番目の神'+(c.up?'＋':'')+'》で生成。';
+  return modal('ジェフ　／　'+(c.weapon!=null?'神器':'神器の関連カード'),
+   '<div class="detail">'+tile(id,'','',c)+'<article>'+forms+'<h3>'+c.name+'</h3>'+
+   '<h4>コスト '+c.cost+'　'+terms(cardFace.label(c))+'</h4>'+
+   '<strong>使用時効果</strong><p>'+terms(use)+'</p><strong>威光（手札にある間）</strong><p>'+terms(aura||'なし')+'</p>'+
+   '<p>'+terms(note)+'</p>'+btn('catalog:jeff,weapon'+suffix,'‹ 神器一覧に戻る')+'</article></div>');
+ }
  modal(h.name+'　／　'+tierLabels[c.rarity],
-  '<div class="detail">'+tile(id)+'<article><h3>'+c.name+'</h3>'+
+  '<div class="detail">'+tile(id,'','',c)+'<article>'+forms+'<h3>'+c.name+'</h3>'+
   '<h4>コスト '+c.cost+'　'+terms(cardFace.label(c))+'</h4>'+
   '<p>'+terms(c.desc+(c.exile&&!c.desc.includes('廃棄')?'　廃棄':''))+'</p><p>'+(c.bossPower?'ボス撃破時のレア報酬限定':storyCards.includes(c.base||id)?'冒険開始時のアリスの贈り物限定':c.cityCard?'ショップ・残留思念限定':c.origin?'天音礼生・光刃の錬成限定':c.rarity==='basic'?'初期デッキ専用':h.pool.includes(c.base||id)?'戦闘報酬・ショップ・イベント':'現在は通常入手不可')+'</p>'+
-   btn('inspect:'+(c.upgrade||c.base),c.base?'通常版を見る':'強化後を見る','primary')+' '+
-   btn('catalog:'+key+','+c.rarity,'‹ 一覧に戻る')+'</article></div>');
+   btn('inspect:'+(c.upgrade||c.base)+suffix,c.base?(forms?'強化前を見る':'通常版を見る'):'強化後を見る','primary')+' '+
+   btn('catalog:'+key+','+c.rarity+suffix,'‹ 一覧に戻る')+'</article></div>');
 }
 function lanceArt(c){
  if(c.atlas!=null||seals.hasPanel(c))return '';
@@ -294,31 +340,43 @@ function tile(id,cmd='',css='',c=cards[id]){
  if(sword)css+=' aurora tier'+Math.min(3,Math.floor(sword.damage/30));
  const obj=c.atk, inHand=cmd.startsWith('play');
  const base=c.origin||c.base||id;
+ const deployed=inHand&&c.weapon!=null&&game.jeff?.order.includes(c.weapon);
+ if(deployed)css+=' jfDeployed'+(game.jeff.mega?' jfFull':'');
+ if(c.owner==='jeff')css+=' jfCard'+(c.hades?' jfHades':'');
  if(c.base)css+=' enhanced';
- const picking=inHand&&selected>=0;
+ const picking=inHand&&selected>=0&&!isInlineChoice(game.handCard(selected)?.pick);
+ const apollo=inHand&&!picking&&game.jeff&&jeffKit.copyFirst(game,c);
+ if(apollo)css+=' jfApollo';
  const index=Number(cmd.split(':')[1]);
  const chosen=picking&&index===selected&&base!=='barricade';
+ const pulled=inHand&&game.foe.vortex&&game.vortexTargets().some(slot=>slot.i===index);
+ const returned=inHand&&game.vortexFree?.includes(game.handKeys[index]);
+ if(pulled)css+=' vortexPull';
+ if(returned)css+=' vortexReturn';
  if(chosen)css+=' chosen';
  const source=picking&&cards[game.hand[selected]].returnFrom;
  if(id==='knFinal'&&cmd.startsWith('held:')&&!game.canPlay(index,true))css+=' needsEnergy';
  const disabled=inHand&&(picking?(source?source!=='hand'||index===selected:!obj&&!chosen):!game.canPlay(index));
  const type=cardFace.label(c);
  const sealed=inHand&&ailments.sealed(game,index);
+ const chained=inHand&&game.genesisBound(index);
+ if(chained)css+=game.chainSpent?' lightBound chainLocked':' lightBound';
  if(sealed)css+=' isSealed';
  if(c.bossPower)css+=' bossPower';
+ if(inHand&&game.foe.kuonJudgment&&c.type==='パワー')css+=' kuonJudged';
  if(c.ailment)css+=' ailCard';
  if(c.owner||c.shared||c.ailment)css+=' '+cardFace.kind(c);
- const wheelPick=cmd.startsWith('pickSlot:')&&game?.wheelPending;
- const stopped=(inHand||wheelPick)&&game.isAccelerated(index);
+ const stopped=inHand&&game.isAccelerated(index);
  const fixed=inHand&&game.fixedKeys?.includes(game.handKeys[index]);
  if(c.timeStop||stopped)css+=stopped?' stopActive':' stopCard';
- const retained=inHand&&(fixed||c.keep||game.retained?.includes(game.handKeys[index]));
+ const retained=inHand&&!pulled&&(fixed||c.keep||game.retained?.includes(game.handKeys[index]));
  if(retained)css+=' retainedCard';
  const glow=(inHand||cmd.startsWith('held:'))&&game.duet&&!c.bossPower&&c.owner==='kanade'&&duetUI.glow(c,index,disabled,!inHand);
  if(glow)css+=' '+glow.cls;
  if(c.owner==='alcor')css+=' alCard'+(c.fire&&!disabled?' burning':'')+(inHand&&!disabled&&c.critical&&alcorKit.critical(game)?' alCritical':'');
  const shift=inHand&&c.fire&&game.alcor?.doubles?'炎天 ×'+(1+(game.alcor.reps?.[0]||1)):inHand&&!disabled&&c.owner==='alcor'?alcorKit.shiftLabel(game,c):'';
- const label=c.bossPower?'レア・パワー':c.pair?(c.fire?'♨ 炎技':'◢ 剣技')+'・'+type:c.form!=null?(c.form?'攻撃型':'防御型')+'・合体技':c.owner==='kanade'?(retained?'保留・':'')+duetKit.roles[c.actor]+'・'+type:fixed?'時間固定・'+type:retained?'保留・'+type:c.shared?'共通・'+type:!c.owner?type:tierLabels[c.rarity]+'・'+type;
+ const category=inHand?tierLabels[c.rarity]:c.weapon!=null?'神器':c.hades||id==='jZeus'?'関連カード':tierLabels[c.rarity];
+ const label=c.bossPower?'レア・パワー':c.pair?(c.fire?'♨ 炎技':'◢ 剣技')+'・'+type:c.form!=null?(c.form?'攻撃型':'防御型')+'・合体技':c.owner==='kanade'?(retained?'保留・':'')+duetKit.roles[c.actor]+'・'+type:fixed?'時間固定・'+type:retained?'保留・'+type:c.shared?'共通・'+type:!c.owner?type:category+'・'+type;
  const volley=inHand&&(c.tune.lancePower||c.tune.lanceAll)?game.lancePreview(c):null;
  const forge=picking&&cards[game.hand[selected]].tune.forge;
  const iai=inHand&&(base==='drawblade'||c.actions?.some(([op])=>op==='iai'));
@@ -326,8 +384,8 @@ function tile(id,cmd='',css='',c=cards[id]){
  if(charged)css+=' charged';
  const held=cmd.startsWith('held:'),point=id==='deathPoint'&&held;
  const combatFace=inHand||held||css.includes('performCard');
- const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held||wheelPick?game.cost(index,held):c.cost;
- let effect=id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで15ダメージ。使用で解除・廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
+ const cost=c.unusable||id==='alAsh'?'―':picking&&obj?0:inHand||held?game.cost(index,held):c.cost;
+ let effect=id==='sunset'&&game?.foe?.eden?'使用不可。終了時に'+game.sunsetPower()+'ダメージ。日没で倍増。':id==='timeBomb'&&inHand?'保留。あと'+game.fuse+'ターンで'+(game.foe.guilty?'20ダメージ。解除時に処刑装置へ50固定ダメージ。':'15ダメージ。')+'使用後に廃棄。':sword?sword.damage+'ダメージ<br>灰燼'+sword.ashes+'枚　成長＋'+2*sword.ashes:inHand&&c.pair?alcorText(c):glow?.text?glow.text:point?'切断3本以上。ブロック無視。対象の切断数を0にする。保留・消滅':c.timeStop?c.desc.replace("。時間加速","<br>時間加速 "):inHand&&base==='recycle'?game.displayedAttack(game.recycleDamage(c))+' ダメージ（廃棄物体から算出）':
    volley?c.desc.replace(/威力\d+の鎖槍(を連射数?の\d+倍発射)?/, '鎖槍 '+game.displayedAttack(volley.power)+' × '+volley.count).replace(/拘束中は威力＋\d+/,note=>game.enemies[game.target]?.bind?'拘束補正込み':note):c.desc;
  if(inHand&&base==='blood_鮮血葬送'){
    effect='血液'+c.tune.pay+'消費。敵全体に'+game.funeralDamage(c,c.tune.pay)+'ダメージ。'+
@@ -342,14 +400,95 @@ function tile(id,cmd='',css='',c=cards[id]){
    const power=c.tune.moonGuard||c.tune.sunStrike||c.tune.eclipse||(id===duetKit.finale&&c.form!==0?20:0);
    if(power)effect=effect.replace(String(power),String(game.displayedAttack(power)));
  }
+ if(inHand&&id==='moonRead')effect=game.enemies[0].moonUsed?'使用済み':'保留。次の「'+game.foe.moves[game.nextMoon(false)][2].name+'」を飛ばす。戦闘中1回。';
+ if(inHand&&id==='infection'&&game.foe.evolution){
+   const str=game.enemies[0].str,after=Math.max(0,str-3);
+   effect='敵の筋力−3（'+str+'→'+after+'）。'+
+     (mutationForm(str)!==mutationForm(after)?mutationForm(after)+'に退化。':'')+
+     '放置で感染＋1枚。使用で廃棄。';
+ }
+ if(inHand&&id==='surface'){
+   const air=Math.min(5,game.breath+3);
+   effect='保留。呼吸 '+game.breath+'→'+air+'、8ブロック。'+(game.enemies[0].highRound===3?'洗礼は阻止不可。':air===5?'次は干潮。':'延長阻止には呼吸があと1必要。');
+ }
+ if(inHand&&id==='sonar'&&game.enemies[0].located)effect='味方が捕捉済み。浮上時に消滅。';
+ if(inHand&&id==='sluice'){
+   const gate=game.enemies[0];
+   effect=gate.gateSpent?'緊急排水済み':gate.drainTurn===game.turn?'このターンは操作済み':
+     !game.tide?'保留。増水・満潮時に水位を下げる。':gate.drained?'緊急排水のみ。干潮にして敵ブロックを全解除。廃棄。':'保留。水位−1、または緊急排水で干潮にする。';
+ }
  const desc=c.bossPower?(c.ethereal?'<i>エセリアル</i><br>':'')+c.lines.join('<br>'):obj?(forge?'廃棄して速射鎖槍を'+forge+'枚生成':picking?'防壁 ＋'+game.blockGain(game.barricadeBlock(id,cards[game.hand[selected]]))+' ブロック<br>'+(id==='auto'?c.desc:'物体を廃棄'):
-   '投擲 '+(inHand?game.displayedAttack(game.objectAttack(id)):game.objectAttack(id))+(c.desc?'<br>'+c.desc:'')):(combatFace&&game.dexterity&&!glow?.text?blockText(c,effect):effect)+(c.exile&&!effect.includes('廃棄')?' <i>廃棄</i>':'');
+   '投擲 '+(inHand?game.displayedAttack(game.objectAttack(id)):game.objectAttack(id))+(c.desc?'<br>'+c.desc:'')):(combatFace&&(game.dexterity||game.moonPhase===3)&&!glow?.text?blockText(c,effect):effect)+(c.exile&&!effect.includes('廃棄')?' <i>廃棄</i>':'');
  return btn(cmd,`<div class="art${seals.hasPanel(c)?" individual":""}" data-owner="${c.owner||''}" style="${illustration(c)}">${lanceArt(c)}</div>${cardFace.frame(c)}${sealed?'<span class="ailLock">封印中</span>':''}${sword?swordBadge(sword.level,sword.damage):""}${shift?'<span class="alShift">'+shift+'</span>':''}${seals.badge(c,inHand?game:null)}${glow?.badge||''}<b class="cost" data-term="コスト">${cost}</b>${inHand&&game.bossPower==='BERSERK'&&!disabled&&cost>game.energy?'<span class="bloodPrice">自傷'+(cost-game.energy)*3+'</span>':''}
  ${c.timeStop||stopped?'<span class="clockMark" data-term="時間加速"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v7l5 3"/></svg>'+(stopped?'加速中':'時間加速')+'</span>':''}
- <small>${terms(label)}</small><strong>${obj?terms(c.name):c.name}</strong><div class="desc${c.bossPower||desc.replace(/<[^>]*>/g,'').length>36?' dense':''}">${point?seals.pointPower(game):""}${terms(desc)}</div>`,
+ ${chained?'<span class="goldChains" aria-label="'+(game.chainSpent?'束縛中、使用不可':'束縛、3枚のうち1枚のみ使用可能')+'"><i></i><i></i><b>'+(game.chainSpent?'使用不可':'束縛')+'</b></span>':''}
+ ${pulled||returned?'<span class="vortexBadge">'+(pulled?'🌀 吸引':'返却')+'</span>':''}
+ ${apollo?'<span class="jfLabel" aria-label="アポロンで2回発動">☀ アポロン ×2</span>':''}
+ ${deployed?'<span class="jfLabel">錬成</span>':''}<small>${terms(label)}</small><strong>${obj?terms(c.name):c.name}</strong><div class="desc${c.bossPower||desc.replace(/<[^>]*>/g,'').length>36?' dense':''}">${point?seals.pointPower(game):""}${terms(desc)}</div>`,
  'card '+(obj?'object ':'')+css,disabled?'disabled':'');
 }
-function foeArt(id,device){
+function mechanicalWings(e){
+ const damaged=e.hp*2<=e.max?' damaged':'';
+ return '<span class="mechanicalWings'+damaged+'" aria-hidden="true" style="background-position:center '+(e.i-1)*50+'%"></span>';
+}
+function foeArt(id,device,fallen=false,enemy){
+ if(id==='kuon')return jeffUI.kuonArt(enemy);
+ if(id===53&&enemy?.nucleus)return 'background:'+sectorArt.device({創世核:'防壁',生命核:'修復',終末核:'動力'}[device])+' center / contain no-repeat';
+ if(id===52&&enemy?.heartOpen)return 'background:url(assets/images/infinity-heart.svg) center / contain no-repeat';
+ if(id===52&&enemy?.replica)return 'background:url(assets/images/sector-3-boss-forms.png) left center / 200% 100% no-repeat';
+ if(id===50&&device)return 'background:url(assets/images/eden-eclipse.png) right center / 200% 100% no-repeat';
+ if(!device&&id>=50&&id<=53){
+   // Each row holds a matching pair of idle and attacking poses.
+   const [sheet,rows,form]=[
+     ['eden',2,enemy?.night?2:1],
+     ['justice',2,enemy?.absolute?2:1],
+     ['infinity',4,enemy?.infinityForm||1],
+     ['genesis',3,enemy?.epoch||1]
+   ][id-50];
+   return 'background:url(assets/images/final-'+sheet+'.webp) var(--boss-pose,0%) '+(form-1)*100/(rows-1)+'% / 200% '+rows*100+'% no-repeat';
+ }
+ if(id===44&&device)return 'background:none';
+ if(enemy&&!device){
+   const cell=id===44&&enemy.fallen?0:id===47&&enemy.errorTurn!=null?1:
+     id===48&&enemy.fallenOn!=null?2:id===49&&enemy.berserkOn!=null?3:-1;
+   if(cell>=0){
+     // The transparent gutter in this 1254px atlas lies above the midpoint.
+     const height=cell<2?610:644;
+     return 'background:url(assets/images/sector-3-forms.png) '+(cell%2?'right':'left')+' '+
+       (cell<2?'top':'bottom')+' / 200% '+125400/height+'% no-repeat';
+   }
+ }
+ if(!device&&id>=44&&id<=49){
+   const portrait=['arbiter','guardian','guilty','order','maria','rage'][id-44];
+   return 'background:url(assets/images/elite-'+portrait+'.png) center / contain no-repeat';
+ }
+ // Keep the full encounter portrait in the bestiary and map.
+ if(enemy?.species!=null){
+   const y=['0% / 300% 300%','44% / 300% 395%','92% / 300% 268%'][enemy.age];
+   return 'background:url(assets/images/levia-brood.png) '+enemy.species*50+'% '+y+' no-repeat';
+ }
+ if(enemy&&id===10){
+   return 'background:url(assets/images/hounds.png) '+(enemy.i%2?'right':'left')+' '+(enemy.i<2?'top':'bottom')+' / 200% 200% no-repeat';
+ }
+ if(enemy&&id===27){
+   return 'background:url(assets/images/serpent-heads.png) '+(enemy.i?'right':'left')+' center / 200% 100% no-repeat';
+ }
+ if(enemy&&id===28){
+   // The two rows of this 1536 × 1024 sheet meet at y=448.
+   const cell={
+     '未完成体':'14% top / 310% 228%',
+     '増殖体':'85% top / 310% 228%',
+     '変異体':'5% bottom / 220% 178%',
+     '完全体':'95% bottom / 220% 178%'
+   }[mutationForm(enemy.str)];
+   return 'background:url(assets/images/no09.png) '+cell+' no-repeat';
+ }
+ if(id===15&&(device||fallen)){
+   const cell=fallen?'center / 278% auto':device==='裁きの翼'?'left center / 320% auto':'right center / 320% auto';
+   return 'background:url(assets/images/solar-wings.png) '+cell+' no-repeat';
+ }
+ if(device==='紅鏡'||device==='蒼鏡')return 'background:url(assets/images/witch-mirrors.png) '+(device==='紅鏡'?'left':'right')+' center / 200% auto no-repeat';
+ if(device==='瓦礫')return 'background:url(assets/images/gravity-rock.svg) center / 80% auto no-repeat';
  if(device)return 'background:'+sectorArt.device(device)+' center / contain no-repeat';
  if(encounters[id]?.sector){
    const n=id-18;
@@ -380,21 +519,132 @@ function bestiary(kind='fight'){
  modal('敵図鑑　／　全 '+encounters.length+' 種','<div class="filters">'+tabs+'</div><div class="specimens">'+list+'</div>');
 }
 function enemyInfo(id){
+ if(game?.foe?.rematch&&game.phase==='battle'){
+  const e=game.enemies[0];
+  return modal(e.name,'<p>'+game.foe.rule+'</p><p>吸血 '+e.drank+'　筋力 '+e.str+'　相棒 '+(e.partner?'使用済み':'未使用')+'</p>'+game.foe.moves.map(([v,n,m],i)=>'<p>'+(i===game.intent(e).index?'▶ ':'')+Math.ceil((i+1)/4)+'　'+m.name+'　'+(v<0?'防御 '+(-v):v+' × '+n)+(m.last?' → '+m.last:'')+'</p>').join(''));
+ }
  const spec=encounters[id],active=game?.phase==='battle'&&game.enemies.some(e=>e.hp&&(e.stage??game.stage)===id);
- const r=ailments.rule(id,active?game:null);
- const moves=spec.moves.map(([v,h=1,m],i)=>{
-   const action=v<0?'ブロック '+(-v):v===0?'筋力 ＋'+(m?.strength??1):'攻撃 '+v+(h>1?' × '+h:'');
+ const forced=spec.discharge||spec.awakening;
+ const fallen=active&&spec.wings&&game.enemies[0].fellOn!=null;
+ const r=fallen?null:ailments.rule(id,active?game:null);
+ const polarity=active&&spec.poles?game.polarity():null;
+ const error=active&&spec.command&&game.enemies[0].errorTurn!=null;
+ const berserk=active&&spec.drive&&game.enemies[0].berserkOn!=null;
+ const fallenMaria=active&&spec.maria&&game.enemies[0].fallenOn!=null;
+ const actions=active&&spec.genesis?game.genesisState().actions:active&&spec.infinity&&game.enemies[0].infinityForm===4?game.infinityActions(game.enemies[0]):
+   active&&spec.infinity&&game.enemies[0].infinityForm===3?
+   (game.enemies[0].spectral?spec.infinity.spectral:spec.infinity.solid):
+   active&&spec.infinity&&game.enemies[0].infinityForm===2?spec.infinity.replication:
+   active&&spec.justice&&game.enemies[0].absolute?spec.justice.absolute:active&&spec.eden&&game.enemies[0].night?spec.eden.night:fallenMaria?spec.maria.fallen:berserk?spec.drive.berserk:error?spec.command.error:
+   polarity&&!polarity.mode?spec.poles.broken:
+   polarity?.solo?[spec.moves[polarity.mode==='増幅'?0:1]]:
+   active&&spec.judge&&game.enemies[0].fallen?spec.judge.fallen:
+   active&&spec.brood&&game.enemies[0].awakeCradle?spec.brood.awakeMoves:
+   active&&game.enemies[0].asura?spec.asura:fallen?spec.fallen:forced?[...spec.moves,forced]:spec.moves;
+ const moves=actions.map(([v,h=1,m],i)=>{
+   if(spec.genesis){
+     const plan=active&&game.intent(game.enemies[0]);
+     const current=plan&&plan.move.name===m.name;
+     const action=v<0?'防御'+(-v):v+(h>1?'×'+h:'');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+action+(m.strength?' 筋力＋'+m.strength:'')+(m.condition==='down'?' 脱力1':m.condition?' 弱体1':'')+'</b>';
+   }
+   if(spec.infinity&&m){
+     const plan=active&&game.intent(game.enemies[0]);
+     const current=plan&&!plan.move.interrupted&&plan.index===i;
+     const label=m.interrupted?'行動なし':v<0?'防御'+(-v)+'・筋力＋'+m.strength:v+(h>1?'×'+h:'')+(m.guard?'・防御'+m.guard+'・筋力＋'+m.strength:'')+
+       (m.shift?'・筋力＋2、霊体化':m.phaseFrail?'・弱体1':m.name==='存在消滅'?'（以降繰り返し）':'');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+label+'</b>';
+   }
+   if(spec.justice){
+     const current=active&&game.intent(game.enemies[0]).index===i;
+     const detail=m.verdict?'両基 40＋防御40／防壁のみ 30＋防御60／副砲のみ 14×3':m.converge?'45・正義の収束':v<0?'防御45・筋力＋2':v+(h>1?'×'+h:'');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+detail+'</b>';
+   }
+   if(spec.eden){
+     const current=active&&game.intent(game.enemies[0]).index===i;
+     const detail=m.sunset?'筋力＋3・斜陽＋1・威力倍増':m.judgment?'20＋斜陽×5':v<0?'防御'+(-v):v+(h>1?'×'+h:'');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+detail+'</b>';
+   }
+   if(spec.maria||spec.drive||spec.command){
+     const current=active&&game.intent(game.enemies[0]).index===i;
+     const attack=m.crashDamage?'自身に30ダメージ':v<0?'防御'+(-v)+(m.strength?'・筋力＋'+m.strength:''):v+(h>1?'×'+h:'');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+attack+'</b>';
+   }
+   if(spec.guilty){
+     const current=active&&game.intent(game.enemies[0]).index===i;
+     const detail=['罪状認定　22 ／ 時限爆弾','拘束執行　10×2 ／ 防御30','死刑宣告　18 ／ 処刑執行'][i];
+     return '<b class="'+(current?'current':'')+'">'+detail+'</b>';
+   }
+   if(spec.poles){
+     const plan=active&&game.intent(game.enemies[0]);
+     const current=active&&(polarity.solo||plan.index===i);
+     const line=polarity&&!polarity.mode?v+(h>1?'×'+h:'')+(m.strength?' → 筋力＋2':''):
+       h===2?'60ブロック・12×2'+(polarity?.solo?' → 残量の半分回復':''):
+       (v+spec.poles.boost)+(polarity?.solo?' → 筋力＋2':i===0?'':'＋変換分');
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+line+'</b>';
+   }
+   if(spec.judge){
+     const core=active&&game.enemies[0],plan=core&&game.intent(core);
+     const current=plan&&plan.value>0&&!plan.move.punish&&plan.index===i;
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+v+(h>1?'×'+h:'')+'</b>';
+   }
+   if(spec.dagon){
+     const line=['干潮・海王の鉾　20＋筋力2（逆転後 24＋筋力3）','増水・王の防壁　10×2＋防御30（逆転後 12×2＋防御40）','満潮・大津波　25＋威厳×5（逆転後 30＋威厳×5）<br>威厳5で天地海嘯　18×3（逆転後 20×3）'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.nautilus){
+     const line=['干潮・幽霊砲撃　22（冥界砲撃 26）','増水・水葬準備　14＋装填6発（冥海装填 18＋7発）','満潮・水葬魚雷　8×残存数（冥海航行では霊体化）'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.nereis){
+     const line=['干潮・海の抱擁　攻撃18','増水・祈りの障壁　攻撃12＋防御25','満潮・溺没の祈り　8×3＋脱力1 → 深海への誘い　8×4<br>第二形態はさらに8×5 → 終末の洗礼　8×6＋溺水'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.vortex){
+     const line=['干潮・引き潮　攻撃20 ／ 左端1枚','増水・渦流圧縮　攻撃24 ／ 両端各1枚','満潮・大渦開放　攻撃25～55 ／ 全枚返却'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.submarine){
+     const line=['干潮・徹甲弾　攻撃24 ／ 被弾で弱体1T','増水・緊急潜航　防御40 ／ 魚雷4～6発装填','満潮・魚雷一斉発射　攻撃10×残弾数'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.song){
+     const line=['干潮・前奏　攻撃18 ／ 被弾で脱力1T','増水・間奏　攻撃15 ／ 被弾でドロー−2','満潮・深淵の鎮魂歌　3連撃<br>残り音符1～5個で各9・12・15・19・22'][i];
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+line+'</b>';
+   }
+   if(spec.heads){
+     const lines=spec.heads.map(head=>{
+       const [value,hits]=head.moves[i];
+       return head.name+' '+(value<0?'防御'+(-value):'攻撃'+value+(hits?'×'+hits:''));
+     });
+     return '<b class="'+(active&&game.tide===i?'current':'')+'">'+tideNames[i]+'　'+lines.join(' ／ ')+'</b>';
+   }
+   if(m?.effect&&Number(id)===16){
+     const current=active&&game.moonPhase===i;
+     return '<b class="'+(current?'current':'')+'">'+m.name+'　'+['攻撃9','攻撃6×3','攻撃30','防御24','覚醒時のみ・休止'][i]+'<br>'+m.effect+'</b>';
+   }
+   if(spec.members){
+     const [a,b,c,d]=spec.members;
+     const line=i===2?'連携攻撃　生存個体ごとに'+v:
+       (i?b:a)+' 攻撃12 ／ '+(i?a:b)+' 防御9<br>'+(i?d:c)+' 全体防御4 ／ '+(i?c:d)+' 裂傷攻撃4';
+     const current=active&&(game.turn-1)%3===i;
+     return '<b class="'+(current?'current':'')+'">'+(i+1)+'　'+line+'</b>';
+   }
+   const action=m?.parry?'防御25・反撃3':m?.restore?'筋力＋3・体勢＋10':m?.perMirror?'鏡1枚につきHP＋'+m.perMirror:v<0?'ブロック '+(-v):v===0?'筋力 ＋'+(m?.strength??1):'攻撃 '+v+(h>1?' × '+h:'');
    const label=m?m.name+'　'+(m.startStrength?'筋力 ＋'+m.startStrength+' → ':'')+action+(m.guard?' ＋ ブロック '+m.guard:'')+(m.frail?' ＋ 弱体1T':''):action;
-   const solo=active&&id===10&&game.enemies.some(e=>!e.hp);
-   const current=active&&!solo&&game.intent(game.enemies[game.target]).index===i;
-   return '<b class="'+(current?'current':'')+'">'+(spec.sector===2?tideNames[i]:i+1)+'　'+label+'</b>';
+   const special=i===spec.moves.length;
+   const current=active&&game.enemies[0].fellOn!==game.turn&&game.intent(game.enemies[game.target]).index===(special?-1:i);
+   const step=special?(spec.awakening?'血液20':'通電Lv3'):spec.sluice&&i===3?'延長満潮・大洪水':spec.sector===2?tideNames[i]:i+1;
+   const wings=spec.wings&&!fallen?'<br>'+['裁き 6 ／ 慈愛 防御10','裁き 5×2 ／ 慈愛 回復10','裁き 火傷2枚 ／ 慈愛 防御10','裁き 6 ／ 慈愛 回復10','裁き 6 ／ 慈愛 防御10'][i]:'';
+   const boost=v>0&&m?.strength?' → 筋力＋'+m.strength:'';
+   return '<b class="'+(current?'current':'')+'">'+step+'　'+label+boost+(m?.maxGain?'、最大HP＋10・10回復':'')+wings+'</b>';
  }).join('');
  modal(routeTypes[spec.kind][0]+'　／　'+spec.place,`<div class="foeDetail">
- <div class="foeArt" style="${foeArt(id)}"></div><article><h3>${spec.name}</h3>
- <h4>◆ ${spec.trait}</h4>${terms(spec.rule)}
- <h4>基本行動　／　繰り返し</h4><div class="sequence">${moves}</div>
+ <div class="foeArt" style="${foeArt(id,null,fallen,active&&id>=44?game.enemies[0]:null)}"></div><article><h3>${fallenMaria||berserk||error||active&&(spec.judge||spec.eden||spec.justice||spec.infinity||spec.genesis)?game.enemies[0].name:spec.name}</h3>
+ <h4>◆ ${active&&spec.infinity&&game.enemies[0].infinityForm===4?'永久機関の心臓':active&&spec.infinity&&game.enemies[0].infinityForm===3?'位相転換':active&&spec.infinity&&game.enemies[0].infinityForm===2?'連鎖増殖':spec.trait}</h4>${terms(spec.rule)}
+ <h4>${active&&spec.infinity&&game.enemies[0].heartOpen?'再起動までの行動':active&&spec.infinity&&game.enemies[0].infinityForm===3?(game.enemies[0].spectral?'霊体 ・ 崩壊まで侵食が進行':'実体 ・ 2回行動後に霊体化'):(fallen?'堕ちた日輪':'基本行動')+'　／　繰り返し'}</h4><div class="sequence">${moves}</div>
  <small>基本値は進行度や状態で変化します。戦闘中は頭上の予告を確認してください。</small>
- <p>${r?'<b>◆ '+r.text+'</b><br>'+(cards[r.id]?cards[r.id].desc+'<br>':''):''}${terms(spec.tip)}</p>${btn('foes:'+spec.kind,'敵図鑑')}${btn('close','戻る','plain')}</article></div>`);
+ <p>${r?'<b>◆ '+r.text+'</b><br>'+(!spec.guilty&&cards[r.id]?cards[r.id].desc+'<br>':''):''}${spec.brood?'紅は6→6×3の攻撃、蒼は本体に15→30ブロックを付与。<br>':''}${terms(spec.tip)}</p>${spec.genesis&&active?genesisDetails(game):''}${btn('foes:'+spec.kind,'敵図鑑')}${btn('close','戻る','plain')}</article></div>`);
 }
 // Capture the played card before the hand is repainted. Animations never own turn state.
 function capturePower(events){
@@ -440,49 +690,235 @@ function blockShield(block){
 function healthBar(hp,max,block,marks=''){
  return '<div class="healthRow">'+blockShield(block)+'<div class="health"><div style="width:'+hp/max*100+'%"></div>'+marks+'</div></div>';
 }
+function gaiusArt(e,plan){
+ const pose=e.brokenOn!=null?4:e.asura?5:plan.index;
+ return 'background:url(assets/images/gaius-stances.png) '+(pose%3)*50+'% '+(pose<3?'0%':'100%')+' / 300% 200% no-repeat';
+}
+function dagonMeter(g,e){
+ const left=e.taken<40?40-e.taken:80-e.taken;
+ const crowns=Array.from({length:5},(_,i)=>'<span class="'+(i<e.majesty?'lit':'')+'">♛</span>').join('');
+ const text=!e.majesty?'王権崩壊 ・ 行動中止後に威厳3':left>0?'あと'+left+'ダメージで威厳−1':'威厳を2段階削減済み';
+ return '<div class="dagonMeter" data-foe="35">王の威厳 <b>'+crowns+'</b> '+e.majesty+'/5</div><small class="breathHint">'+text+'</small>';
+}
+function tidalMeter(g){
+ const e=g.enemies[0],team=g.coop?[g,...(window.online?.allies||[])]:undefined;
+ const plan=g.intent(e,team);
+ const pending=plan.move.pendingDamage||0;
+ const carry=g.tidalBlock(g.block-plan.attack*plan.hits,pending);
+ const text=g.tide===0?(pending?'拘束込み ':'与ダメージ ')+(g.currentDamage+pending)+' ／ 次に＋'+carry:g.tide===1?'攻撃後の持ち越し予測 '+carry:'満潮 ・ 継承なし';
+ return '<div class="tidalMeter" data-foe="35">海流の継承　'+text+'</div>';
+}
+function nautilusMeter(g,e){
+ if(e.spectral){
+   const {damage,weak,block,str}=g.soulPayout(e);
+   const effect=weak?'弱体＋1':block?'装甲＋'+block+(str?'・筋力＋2':''):'';
+   return '<div class="soulMeter" data-foe="34" style="--souls:'+100*e.souls/60+'%">霊魂 '+e.souls+' / 60　暴走まで '+(60-e.souls)+'</div>'+
+     '<small class="breathHint">精算 '+damage+'ダメージ'+(effect?' ／ '+effect:'')+'</small>';
+ }
+ if(g.tide===1){
+   const {salvo,rounds}=g.intent(e,g.coop?[g,...(window.online?.allies||[])]:undefined).move;
+   return '<div class="soulMeter salvoMeter" data-foe="34">魚雷 '+ '◆'.repeat(e.torpedoes)+'◇'.repeat(e.loadSize-e.torpedoes)+' '+e.torpedoes+'/'+e.loadSize+'</div>'+
+    '<small class="breathHint">満潮予告 '+salvo+'×'+rounds+'＝'+salvo*rounds+(e.detonated?' ／ 誘爆済み':rounds<e.torpedoes?' ／ 拘束込み':'')+'</small>';
+ }
+ return '';
+}
+function breathMeter(g){
+ const {full,drowning:danger}=g.breathForecast();
+ const bubbles=Array.from({length:5},(_,i)=>'<i class="'+(i<g.breath?'filled':'')+'"></i>').join('');
+ const left=Math.max(0,30-g.breathDamage);
+ return '<div class="breathMeter" data-foe="33"><strong>呼吸 '+g.breath+'/5</strong>'+bubbles+
+   '<span>'+(danger?'溺水 −10':g.tide?'終了時 −'+g.tide:'干潮')+'</span></div>'+
+   '<small class="breathHint">'+(left?'あと'+left+'ダメージで呼吸＋1':'30ダメージ達成')+' ／ '+(full?'完全防御＋1':'完全防御で＋1')+'</small>';
+}
+function songMeter(e,song){
+ const notes=Array.from({length:e.songSize},(_,i)=>{
+   const hp=Math.min(song.durability,Math.max(0,e.songHP-(e.songSize-i-1)*song.durability));
+   return '<b class="'+(hp?'':'broken')+'" style="--left:'+100*hp/song.durability+'%">'+(hp?'♪ '+hp:'×')+'</b>';
+ });
+ return '<div class="songMeter" data-foe="29" aria-label="詠唱の残り耐久 '+e.songHP+'">'+notes.join('')+'</div>';
+}
+function driveMeter(g,e){
+ if(e.berserkOn!=null)return '<div class="driveMeter critical" data-foe="49">生命燃焼 ・ HP−25／筋力＋3</div>';
+ const {tier,cooling}=g.driveState();
+ const state=cooling?'強制冷却':g.foe.drive.levels[tier];
+ return '<div class="driveMeter'+(tier>=3?' critical':'')+'" data-foe="49" style="--power:'+e.output+'%">'+
+   '出力 '+e.output+' / 100 ・ '+state+'</div>';
+}
 function fighter(e){
  const hero=!e,stage=e?.stage??game.stage;
  const {hp,block,max}=e||game;
+ if(e&&!hp&&e.regrowAt!=null&&game.enemies.some(x=>x.hp)){
+   const amount=Math.ceil(max/2),urgent=e.regrowAt<=game.turn;
+   return '<button disabled id="unit'+e.i+'" class="unit foe serpent regrowing'+(urgent?' urgent':'')+'">'+
+     '<span class="intent">'+(urgent?'⚠ ターン終了時にHP'+amount+'で復活':'再生準備')+'</span>'+
+     '<div class="sprite" style="'+foeArt(stage,null,false,e)+'"></div><div class="plate"><div>'+e.name+
+     '<strong>0 / '+max+'</strong></div>'+healthBar(0,max,0,'<i class="regrowRange" style="width:'+amount/max*100+'%"></i>')+
+     '<div class="tags"><b class="notice">'+(urgent?'今ターン中にもう一方を撃破':'次ターン終了時にHP'+amount+'で復活')+'</b></div></div></button>';
+ }
  if(!hp&&(!hero||!game.coop))return '';
  let intent='', tags='', marks='';
  if(e){
-   const {value,attack,hits,base,notice,guard,move,strength,ailment}=game.intent(e);
+   const team=game.foe.genesis||game.foe.infinity||game.foe.justice||game.foe.eden||game.foe.maria||game.foe.drive||game.foe.command||game.foe.guilty||game.foe.poles||game.foe.judge||game.foe.dagon||game.foe.nautilus||game.foe.song||game.foe.submarine||game.foe.vortex?[game,...(window.online?.allies||[])]:undefined;
+   const {value,attack,hits,base,firstBonus,notice,guard,move,strength,ailment,heal,index}=game.intent(e,team);
    intent=value<0?icon('shield')+'ブロック '+(-value):!value?(e.device?'支援':'強化 ＋'+strength):icon('sword')+(attack!==base?'<s>'+base+'</s> ':'')+attack+(hits>1?' × '+hits:'');
+   if(firstBonus)intent+=' ＋'+firstBonus;
+   if(e.age===0&&game.foe.brood)intent='孵化待ち';
+   if(e.species===2&&e.age)intent=ailment?'寄生':'感染上限';
+   if(e.device==='瓦礫')intent='落下 ＋5';
+   if(move.packGuard)intent=icon('shield')+'全体 ＋'+move.packGuard;
    if(move.name){
      intent=move.name+'　'+intent+(move.guard?'　'+icon('shield')+guard:'');
    }
-   if(e.str)tags+=statusIcon('筋力','+'+e.str);
-   if(e.spectral)tags+='<b class="notice" data-hint="'+glossary.霊体化+'">霊体化 1T・各1まで</b>';
+   if(value>0&&strength)intent+=' → 筋力＋'+strength;
+   if(move.sunset)intent=move.name+'　筋力＋3・斜陽＋1';
+   if(move.cooling)intent='強制冷却 ・ 行動不能';
+   if(move.mirror)intent=index===3?'反射なし':'反射 '+(value?intent:'0');
+   if(move.perMirror)intent=move.name+'　HP＋'+Math.min(max-hp,heal);
+   if(move.support)intent=move.support;
+   if(game.foe.genesis){
+     if(value<0)intent=move.name+'　'+icon('shield')+guard+'・筋力＋'+strength;
+     if(move.lightChain)intent='光鎖・束縛　左3枚から1枚';
+     if(move.creation)intent='天地創造　'+icon('sword')+attack+'・全換装';
+     if(move.doom)intent='世界消滅　'+icon('sword')+attack;
+   }
+   if(move.finalBody&&value>0&&strength)intent=move.name+'　'+icon('sword')+attack+'　'+icon('shield')+guard+' ・ 筋力＋'+strength;
+   if(move.finalBody&&value<0)intent=move.name+'　'+icon('shield')+guard+'・筋力＋'+strength;
+   if(move.replication&&value<0)intent=move.name+'　'+icon('shield')+guard+'・筋力＋'+strength;
+   if(game.foe.justice&&!e.device){
+     if(value<0)intent+='・筋力＋'+strength;
+     if(move.follow)intent+=' ＋ '+move.followPower+'×2';
+     if(e.inheritWall)tags+='<b class="notice">不壊 ＋25</b>';
+     if(e.inheritGun)tags+='<b class="notice">殲滅</b>';
+   }
+   if(game.foe.maria){
+     if(move.reviveDevice)intent=move.name;
+     if(value<0&&strength)intent+=' ・ 筋力＋'+strength;
+     if(move.follow)intent+=' ＋ '+move.followPower+'×'+move.follow;
+     if(move.threshold){
+       const label=move.threshold===hp?'破壊':'性能低下';
+       tags+='<b class="notice" data-foe="48">'+label+'まで '+move.threshold+'</b>';
+     }
+     if(move.rounds!=null)tags+='<b class="mariaAmmo" data-foe="48">装填 '+'◆'.repeat(move.rounds)+'◇'.repeat(4-move.rounds)+'</b>';
+   }
+   if(game.foe.drive&&e.device&&game.driveState().count===1){
+     tags+='<b class="notice" data-foe="49">攻撃＋6 ・ 出力＋'+game.driveState().feed+'</b>';
+   }
+   if(game.foe.command){
+     if(e.device){
+       const time=game.nextCommandTurn()-game.turn;
+       tags+='<b class="nextCommand" data-foe="47">'+time+'T後 → '+move.next+'</b>';
+     }else if(e.errorTurn==null&&!move.interrupted){
+       tags+='<b class="commandMeter" data-foe="47" data-ready="'+move.enforce+'">統制 '+'◆'.repeat(e.control)+'◇'.repeat(3-e.control)+'</b>';
+     }
+     if(move.crashDamage)intent='処理落ち ・ 行動不能';
+     if(value<0&&strength)intent+=' ・ 筋力＋'+strength;
+   }
+   if(move.reconstruct)intent=move.name+'　'+icon('shield')+guard;
+   if(game.foe.guilty&&!e.device){
+     const rig=game.enemies[1],left=3-index;
+     if(rig.hp&&!move.interrupted){
+       tags+='<b class="trialClock" data-foe="46" data-urgent="'+(left===1)+'">処刑まで '+left+'T'+(game.fuse?' ・ 爆弾 '+game.fuse+'T':'')+'</b>';
+     }
+     if(rig.breaks<4)tags+='<b class="notice" data-foe="46">'+(e.verdicts===3?'最終判決 ＋20':'有罪判決 '+'◆'.repeat(e.verdicts)+'◇'.repeat(3-e.verdicts))+'</b>';
+   }
+   if(move.mode){
+     const label=move.solo?'単極暴走 ・ '+move.mode:move.mode+'モード';
+     tags+='<b class="poleMode" data-foe="45" data-mode="'+move.mode+'">'+label+'</b>';
+     if(move.nextPower!=null&&game.frail<=1){
+       tags+='<b class="notice" data-foe="45">今回被弾で次弾 '+Math.floor(move.nextPower*1.25)+'</b>';
+     }
+   }
+   if(move.rebuild)intent='翼の再建　'+icon('shield')+guard;
+   if(move.interrupted)intent=move.name+' ・ 攻撃中断';
+   if(game.foe.dagon){
+     if(move.interrupted)intent=e.majesty?'拘束で王権崩壊 ・ 行動中止':'王権崩壊 ・ 行動中止';
+     if(move.reverseHeal!=null)tags+='<b class="notice" data-foe="35">逆流防御 ・ 回復予定 '+move.reverseHeal+' ／ 破壊で威厳−1</b>';
+   }
+   if(game.foe.nautilus){
+     if(move.interrupted)intent=e.spectral?'拘束で暴走 ・ 行動中止':'霊魂の暴走 ・ 行動中止';
+     if(index===2&&e.detonated)tags+='<b class="notice">誘爆済み・弱体なし</b>';
+   }
+   if(game.foe.submarine){
+     if(move.loading)intent=move.rounds?'潜航中 ・ 浮上後 '+move.salvo+' × '+move.rounds:'誘爆 ・ 発射中止';
+     const rounds='◆'.repeat(e.torpedoes)+'◇'.repeat(6-e.torpedoes);
+     tags+='<b class="torpedoes" data-foe="30">魚雷 '+rounds+' '+e.torpedoes+'/6</b>'+
+       '<b class="notice" data-foe="30">浸水 '+e.flood+(e.flood>=9?'・毎ターンHP−10':'')+'</b>';
+   }
+   if(move.silenced)intent='声枯れ ・ 鎮魂歌中断';
+   if(game.foe.vortex){
+     const held=game.vortex.map(id=>cards[id].name);
+     const next=game.vortexTargets().map(({id})=>cards[id].name);
+     const zone=game.tide===2?'返却 '+game.vortexFree.length+'枚・このターン0コスト':
+       '渦の中 '+held.length+'/3　'+(held.join('・')||'なし')+'<br>吸引予告　'+(next.join('・')||'なし');
+     tags+='<b class="vortexZone" data-foe="31">'+zone+'</b>';
+   }
+   if(game.foe.song&&!e.songHP&&index!==2)tags+='<b class="notice">詠唱中断済み</b>';
+   if(move.crash)intent='墜落 ・ 行動不能';
+   if(move.stunned)intent='体勢崩壊 ・ 行動中止';
+   if(move.parry)intent='守の構え ・ '+(e.parrying?'反撃3':'反撃なし');
+   if(stage===16&&index===4)intent='皆既月蝕 ・ 休止';
+   if(move.coreGuard)intent=icon('shield')+'本体 ＋'+move.coreGuard;
+   if(move.coreHeal)intent='本体回復 ＋'+move.coreHeal;
+   if(move.burn)intent='灼熱 ';
+   if(move.form){
+     const next=move.form===move.nextForm?'': ' → '+move.nextForm;
+     const recovery=e.str+2>=4?'・HP＋20':'';
+     tags+='<b class="mutation" data-foe="'+stage+'" style="--fill:'+Math.min(100,e.str/12*100)+'%">'+move.form+next+'</b>'+
+       '<b class="notice" data-foe="'+stage+'">水位変化で筋力＋2'+recovery+'</b>';
+   }
+   if(stage===13){
+     const blood=e.storedBlood??0;
+     tags+='<b class="countBlood" data-foe="13" style="--fill:'+blood*5+'%">血液 '+blood+' / 20</b>';
+     if(move.maxGain){
+       intent=move.name+'　筋力＋'+strength;
+       tags+='<b class="notice" data-foe="13">最大HP＋'+move.maxGain+'・HP＋'+move.maxGain+'</b>';
+     }
+   }
+   if(e.str)tags+=statusIcon('筋力',(e.str>0?'+':'')+e.str);
+   if(e.extraHits)tags+='<b class="notice">連撃＋'+e.extraHits+'回</b>';
+   if(e.spectral&&e.infinityForm!==3)tags+='<b class="notice" data-hint="'+glossary.霊体化+'">霊体化 1T・各1まで</b>';
    if(ailment){
      const card=cards[ailment.id];
-     intent+='<b class="ailIntent" data-foe="'+stage+'" data-hint="'+ailment.text+'。'+(card?.desc||glossary[ailment.id==='down'?'脱力':'弱体'])+(ailment.hit?' 完全ブロックで防止。':'')+'">'+
+     const term=ailment.id==='dexPenalty'?'敏捷':ailment.id==='down'?'脱力':'弱体';
+     intent+='<b class="ailIntent" data-foe="'+stage+'" data-hint="'+ailment.text+'。'+(card?.desc||glossary[term])+(ailment.hit?' 完全ブロックで防止。':'')+'">'+
        (card?'<i style="'+illustration(card,true)+'"></i>':icon(ailment.id==='down'?'sword':'shield')+'↓')+ailment.label+'</b>';
    }
    tags+=debuffIcons(e.weak,e.down);
+   const reduction=game.jeffReduction(e,[game,...(game.coop?window.online?.allies||[]:[])]);
+   if(reduction)tags+='<b>筋力 −'+reduction+'</b>';
+   if(game.foe.rematch){
+     tags+=statusIcon('冥王の裁き',game.foe.kuonJudgment,'','パワーを使用するたび、使用者に'+game.foe.kuonJudgment+'ダメージ。ブロック可能。');
+     tags+='<b>吸血 '+e.drank+'　'+(e.partner?'相棒済':'相棒')+'</b>';
+   }
    if(e.frost)tags+=statusIcon('凍結',e.frost+'/'+combatRules.frostLimit,'現在の倍率 ×'+game.frostFactor(e.frost));
    if(e.wound){
      tags+=statusIcon('傷',e.wound);
      marks+='<i class="woundRange" style="width:'+Math.min(100,e.wound/max*100)+'%"></i>';
    }
-   if(e.bind){
+   if(e.bind&&e.device&&game.foe.summons&&index===3){
+     tags+=statusIcon('拘束',e.bind,'拘束ダメージより先に消滅する');
+   }else if(e.bind){
      const damage=game.bindDamage(e,[game,...(game.coop?window.online?.allies||[]:[])]);
      tags+=statusIcon('拘束',e.bind,'次のダメージ '+damage);
      marks+='<i class="bindRange" style="left:'+(hp-damage)/max*100+'%;width:'+damage/max*100+'%"></i>';
-     if(hp-damage<=(e.spectral?0:e.wound))intent='行動前に撃破';
+     if(hp-damage<=(e.spectral?0:e.wound)&&!e.epoch)intent=e.infinityForm===4&&!e.heartOpen?'拘束で心臓露出':e.infinityForm<4?'形態移行後　'+intent:'行動前に撃破';
    }
    if(game.key==='eye')tags=seals.eyeStatus(game,e)+tags;
    if(notice)tags+='<b class="notice" data-foe="'+stage+'">'+notice+'</b>';
  }else{
+   if(game.jeff?.mega)tags+=statusIcon('メガーロス！','','','一部の雷やパワーを強化。雷を使うたびにライトニング5が発動。'+
+     (game.foe.rematch?'久遠戦では戦闘終了まで持続。':game.jeff.permanent?'戦闘終了まで持続。ターン終了時、全ての錬成カードを消費せず自動使用。':'錬成数が1以下になると解除。'));
    tags+=debuffIcons(game.frail,game.down);
+   if(game.lightChain&&game.foe.genesis)tags+='<b class="notice" data-foe="53">束縛</b>';
    const mult=game.nextAttackMultiplier();
    if(game.strength)tags+=statusIcon('筋力','+'+game.strength);
    if(mult>1){
      const sources=[game.nerveReady&&'神経伝達加速',game.firstAttack&&game.owns('meteor')&&'落星の欠片',game.attackClock===9&&game.owns('decade')&&'十刻の懐中時計'];
      tags+=statusIcon('次の攻撃','×'+mult,sources.filter(Boolean).join('・'),'次の攻撃の威力が'+mult+'倍になります。');
    }
-   if(game.dexterity)tags+=statusIcon('敏捷','+'+game.dexterity);
+   if(game.dexterity||game.dexPenalty)tags+=statusIcon('敏捷',(game.dexterity>0?'+':'')+game.dexterity,game.dexPenalty?'このターン敏捷−'+game.dexPenalty:'');
    const danger=game.endDamage();
-   if(danger)tags+=statusIcon('終了時ダメージ',danger,'','現在の手札のままターンを終了した場合に受けるダメージです。');
+   if(danger)tags+=statusIcon('終了時ダメージ',danger,'','今の状態でターンを終了した場合に、敵の攻撃以外で受けるダメージです。');
    if(game.key==='chain')tags+=statusIcon('連射',game.volley+'/'+game.volleyLimit,'初期値 '+game.volleyBase);
    if(game.power)tags+=statusIcon('投擲威力','+'+game.power,'','物体を投げたときの威力が上がります。');
    if(game.personalWound)tags+=statusIcon('傷',game.personalWound,'','傷が残りHP以上になると戦闘不能になります。');
@@ -495,47 +931,164 @@ function fighter(e){
    tags=statusIcon('音紋',count,'起爆ダメージ '+burst)+tags;
  }
  const status='<div class="tags">'+tags+'</div>'+(hero&&game.activePowers.length?'<div class="powerRow">'+powerIcons(game)+'</div>':'');
- const boss=e&&game.stage===17?'gaius aura'+Math.min(3,Math.floor(e.str/3))+(game.intent(e).move.heavy?' heavy':''):'';
+ const duel=e&&stage===17?game.intent(e):null;
+ const boss=e?.nucleus?'genesisCore core'+e.i:e?.epoch?'genesisBody epoch'+e.epoch:e?.heartOpen?'infinityHeart':e?.infinityForm===4?'infinityFinal reboot'+Math.min(3,e.reboots):e?.replica?'infinityReplica':e?.absolute&&game.foe.justice?'absoluteJustice':e&&game.foe.judge?(e.fallen?'fallenJudge':'judge'):e&&game.foe.nautilus&&e.spectral?'ghostShip':e&&game.foe.heads?'serpent'+(e.revivedOn===game.turn?' revived':''):e&&stage===10?'hound':duel?'gaius aura'+Math.min(3,Math.floor(e.str/3))+(duel.move.heavy?' heavy':''):'';
+ const posture=duel?`<div class="posture" data-foe="17" style="--remaining:${100*(e.posture??35)/(e.postureMax??35)}%">${e.asura?'修羅の境地 ・ ':''}体勢 ${e.posture??35} / ${e.postureMax??35}</div>`:'';
  return `<button id="unit${hero?-1:e.i}" class="unit ${hero?'hero':'foe'} ${boss}${e?.device?' device':''}" ${hero?'data-do="passive"':'tabindex="-1"'}>
  <span class="intent">${intent}</span>${hero&&game.key==='chain'?throwFX.gates(game.volley):''}
- ${hero&&game.alcor?alcorSprite(game):hero&&game.duet?duetUI.sprite(game.duet):`<div class="sprite${hero&&game.beast?' beast':''}" style="${hero?portrait(game.key):foeArt(stage,e.device)}">${e&&game.key==="eye"?seals.lines(game,e):""}</div>`}
+ ${hero&&game.jeff?jeffUI.sprite(game):hero&&game.alcor?alcorSprite(game):hero&&game.duet?duetUI.sprite(game.duet):`<div class="sprite${hero&&game.beast?' beast':''}" style="${hero?portrait(game.key):duel?gaiusArt(e,duel):foeArt(stage,e.device,e.fellOn!=null,e)}">${e?.device&&game.foe.judge?mechanicalWings(e):''}${e&&game.key==="eye"?seals.lines(game,e):""}</div>`}
  ${hero&&game.key==='ice'?game.reserve.map(iceFX.spear).join(''):''}<div class="plate"><div>${hero?game.hero.name:e.name}<strong>${hp} / ${max}</strong></div>
- ${healthBar(hp,max,block,marks)}
+ ${healthBar(hp,max,block,marks)}${posture}${e?.epoch&&e.epoch<3?'<div class="creationMeter" style="--level:'+e.creation+'%">創造 '+e.creation+' / 100</div>':''}${e?.infinityForm===4?heartMeter(e):''}${e?.infinityForm===3&&e.spectral?stabilityMeter(e):''}${e&&game.foe.song?songMeter(e,game.foe.song):''}
+ ${game.foe.dagon?(hero?tidalMeter(game):dagonMeter(game,e)):''}
+ ${e&&game.foe.nautilus?nautilusMeter(game,e):''}
+ ${e&&game.foe.drive&&!e.device?driveMeter(game,e):''}
+ ${e&&game.foe.judge&&!e.device&&!e.fallen?`<div class="verdict" data-foe="44" style="--charge:${100*e.verdict/6}%">裁定 ${e.verdict} / 6${e.verdict===6?' ・ 天罰執行':''}</div>`:''}
+ ${hero&&game.foe.nereis?breathMeter(game):''}
  ${hero&&game.alcor?alcorGauge(game):''}
  ${duet?'':status}</div>${duet?duetUI.gauge(game)+status:''}</button>
  ${duet?btn('passive',duetUI.meter(game),'duetStatus'):''}`;
 }
-function battle(skipDeal=false){
+function stabilityMeter(e){
+ const bars=Array.from({length:e.stabilityMax},(_,i)=>i<e.stability?'<i></i>':'<i class="spent"></i>').join('');
+ return '<div class="stability" data-foe="52">位相安定度　'+e.stability+' / '+e.stabilityMax+'<span>'+bars+'</span></div>';
+}
+function genesisDetails(g){
+ return '<h4>装置の稼働効果と破壊効果</h4>'+g.enemies.slice(1).map(d=>{
+   const recovery=Math.ceil(4*d.hp/d.max);
+   return '<p>'+d.name+'　'+(d.hp?g.genesisLabel(d)+' ／ 撃破で'+g.genesisFeedback(d):'停止中')+
+     (d.nucleus?'':'<br>'+d.clock+'ターン後に'+d.next+'へ換装'+(d.hp?' ・ 回収予定 HP＋'+10*recovery+'、筋力＋'+Math.max(0,recovery-2):''))+'</p>';
+ }).join('');
+}
+function genesisForecast(g){
+ const projected=g.previewDeviceBinds([g,...(window.online?.allies||[])]);
+ const h=projected.enemies[0],state=projected.genesisState();
+ const chained=g.hand.filter((id,i)=>g.genesisBound(i)).length;
+ const chain=projected.intent(h).move.lightChain?'次ターンから束縛':chained?(g.chainSpent?'束縛 ・ 使用済み':'束縛 '+chained+'枚から1枚'):'束縛なし';
+ const top='第'+h.epoch+'形態　'+chain+'　破壊 '+h.recorded+'基';
+ if(h.failure)return top+'<br>'+h.failure+' ・ 行動中止'+(h.epoch<3?'、換装延期':'、終末停止');
+ if(h.epoch===3)return top+'<br>'+(h.doomClock==null?'創世崩壊 ・ 終末停止':
+   (state.doom?'<strong class="syncWarning">世界消滅予告</strong>　':'')+'終末 '+h.doomClock+' → '+Math.max(0,h.doomClock-state.decay)+'　核破壊で延長');
+ const schedule=projected.enemies.slice(1).map(d=>(d.hp?'':'停止 ')+d.clock+'T→'+d.next).join(' ／ ');
+ return top+'<br>'+(h.creation>=100?'<strong class="syncWarning">装置撃破で阻止</strong>　':'')+schedule;
+}
+function heartMeter(e){
+ const hp=e.heartOpen?e.hp:e.heartHP;
+ const label=e.heartOpen?'再起動まで '+e.heartTurns+'ターン':'心臓　'+hp+' / '+e.heartMax;
+ return '<div class="heartMeter" data-foe="52" style="--pulse:'+100*hp/e.heartMax+'%">'+label+'</div>';
+}
+function finalForecast(g,core){
+ const {hp,block,shock}=g.rebootStats(core);
+ if(core.heartOpen){
+   const time=core.exposedOn===g.turn?'心臓露出 ・ このターンの残り＋2ターン':core.heartTurns===1?'今ターン終了時に再起動':'再起動まであと2ターン';
+   return '<strong class="heartAlert">'+time+'</strong>　衝撃 '+shock+'<br>復活時　HP '+hp+' ・ 防御 '+block+' ・ 筋力 '+(core.bodyStrength+5);
+ }
+ return '第4形態　再起動 '+core.reboots+'回　行動ごとに筋力＋'+g.infinityGrowth(core)+' ・ 障壁 '+g.infinityBarrier(core)+
+   '<br>撃破で心臓露出 ・ 超過分の50%を転送 ・ 損傷は永続';
+}
+function infinityForecast(g){
+ const core=g.enemies[0],title='第'+core.infinityForm+'形態 / 4　';
+ if(core.infinityForm===3){
+   const memory='超越の記憶 '+core.phaseMemory+'/5';
+   if(core.phaseBreakTurn===g.turn)return title+'位相崩壊 ・ 行動中止　'+memory;
+   if(!core.spectral)return title+'実体　'+(2-core.solidStep)+'回行動後に霊体化（安定度'+core.stabilityMax+'）<br>'+memory+' ・ 次の形態で筋力＋'+core.phaseMemory;
+   return title+'霊体 ・ 各1ダメージまで　侵食 Lv.'+core.erosionLevel+'　'+memory+
+     '<br>あと'+core.stability+'ヒットで崩壊（貫通は2回分）・ 反動'+g.phaseRecoil(core);
+ }
+ if(core.infinityForm===2){
+   const projected=g.previewDeviceBinds([g,...(window.online?.allies||[])]);
+   if(projected.enemies[0].infinityForm!==2)return title+'拘束で第3形態へ移行';
+   const {count,sync,growing,bonus}=projected.replicationState();
+   if(sync)return '<strong class="syncWarning">完全同期予告　分身1体撃破で阻止</strong><br>HP＋90 ・ 筋力＋6 ・ 防御＋60';
+   if(!count)return title+'複製失敗 ・ 次の行動は再複製';
+   return title+'分身 '+count+'/3　共鳴 ＋'+bonus+'　'+(growing?'増殖':'攻撃')+'<br>撃破で本体−15 ・ 全滅で追加−30、弱体2 ・ 次形態の防御＋'+count*30;
+ }
+ if(core.infinityForm===4)return finalForecast(g,core);
+ const {remaining,damage}=g.infinityHeavy();
+ return title+'スキル使用で筋力＋2（累計＋'+core.skillStrength+'）<br>'+
+   (remaining?remaining+'ターン後':'今ターン')+'の大攻撃　'+damage+'ダメージ予想';
+}
+function justiceForecast(g){
+ const [core,wall,gun]=g.enemies;
+ const left=core.justiceLimit-core.justiceCards;
+ const turns=(core.absolute?g.foe.justice.absolute:g.foe.moves).length-core.justiceStep;
+ const target=g.justiceTarget();
+ const effect=core.absolute?(target?target.device+'吸収・60回復':'筋力＋3'):
+   wall.hp?(gun.hp?'40＋防御40':'30＋防御60'):'14×3';
+ return '<strong class="justiceCount'+(left<=3?' urgent':'')+'">'+(g.coop?'全員合算 ':'')+core.justiceCards+'/'+core.justiceLimit+
+   (left?'　あと'+left+'枚で強制終了':'　強制終了')+'</strong>'+(target?'　増幅 Lv.'+(core.amplification+1):'　完全継承')+
+   '<br>'+(core.absolute?'正義の収束':'判決予告（基礎値）')+' '+(turns===1?'今回':'あと'+turns+'T')+' ・ '+effect+(core.retaliation?'　報復＋'+core.retaliation:'');
+}
+function sunsetForecast(g){
+ const core=g.enemies[0], turns=(core.night?g.foe.eden.night:g.foe.moves).length-core.edenStep;
+ const held=g.sunsetCount(g.hand), power=g.sunsetPower();
+ return '日没予告 '+(turns===1?'今ターン終了時':'あと'+turns+'T')+'　斜陽 '+power+' → '+power*2+'　侵食 '+g.erosion+'/6<br>'+
+   '斜陽 '+g.sunsetCount()+'枚（手'+held+'・山'+g.sunsetCount(g.draw)+'・捨'+g.sunsetCount(g.discard)+'）　終了時 '+g.incomingDamage(held*power)+'ダメージ';
+}
+function battle(skipDeal=false,vialChoice=null){
  sectorSkin(game);
  const g=game, c=cards[g.hand[selected]],old=handFX.capture();
+ const formation=(g.foe.genesis||g.foe.infinity||g.foe.justice||g.foe.maria||g.foe.drive||g.foe.command||g.foe.poles||g.foe.wings||g.foe.brood)&&g.enemies.length===3?[g.enemies[1],g.enemies[0],g.enemies[2]]:g.enemies;
  const focus=g.enemies[g.target]?.stage??g.stage, spec=encounters[focus];
  const unlinked=g.enemies[0].stage!=null&&spec.sector===3&&!g.enemies.some(e=>e.hp&&e.owner===(g.enemies[g.target]?.owner??g.target));
- const tip=unlinked?'対応する装置なし。本体をすべて倒すと勝利。':spec.tip;
+ const moon=g.stage===16?spec.moves[g.moonPhase][2]:null;
+ const tip=spec.genesis?genesisForecast(g):spec.infinity?infinityForecast(g):
+   spec.justice?justiceForecast(g):spec.eden?sunsetForecast(g):moon?moon.effect+'　'+(g.enemies[0].skipMoon?'月詠み適用 ・ ':'')+'次は'+spec.moves[g.nextMoon()][2].name:
+   spec.maria?(g.enemies[0].fallenOn!=null?(g.enemies[0].inherited==='修復'?'慈愛の継承 ・ 本体が毎ターン15回復。':'殲滅の継承 ・ 攻撃後に6×2の追撃。'):
+     '本体を削ると余剰修復が減り、副砲の弾数が減少。両装置を壊すと最後の装置を継承。'):
+   spec.drive?(g.enemies[0].berserkOn!=null?'生命燃焼で攻撃後にHP−25・筋力＋3。HPが尽きると自滅。':
+     g.enemies[0].coolOn===g.turn?'強制冷却中 ・ 本体の被ダメージ1.5倍。出力供給停止。':
+     '装置に累計25ダメージで出力−10。出力100で殲滅駆動。100のまま装置を壊すと臨界爆発で70ダメージ・行動中止。'):
+   spec.command?(g.enemies[0].errorTurn!=null?'統制不能・ERROR　4手目に処理落ちで自身に30ダメージ。':
+     '装置に1ターンで50ダメージを与えると命令遮断。破壊すると現在の命令が逆流。交換時に両機が稼働していると統制＋1。'):
+   spec.guilty?(g.enemies[1].breaks===4?'処刑装置永久停止 ・ 本体を撃破すると勝利。':
+     '爆弾を使うと処刑装置に50固定ダメージ。残り1で装置を壊すと緊急停止で本体に50ダメージ・行動中止。'):
+   spec.poles?(!g.polarity().mode?'双極崩壊 ・ 装置停止。機械拳 → 連続打撃 → 強制駆動で筋力＋2。':
+     g.polarity().solo?(g.polarity().mode==='増幅'?'増幅暴走 ・ 毎回攻撃後に筋力＋2。本体の被ダメージ1.5倍。':'防壁暴走 ・ 毎ターン60ブロック。残量の半分を回復。'):
+     '休止中の装置は被ダメージ1.5倍。防壁残量10ごとに次の砲撃＋2。破砕で本体に20ダメージ・脱力1。'):
+   spec.judge?(g.enemies[0].fallen?'六翼崩壊 ・ 再建停止。堕天後は攻撃ごとに筋力＋2。':'本体撃破で勝利。翼はHP半分と全壊で1枚ずつ破壊。裁定6で天罰執行。4ターンごとに1対を再建。'):
+   spec.dagon?(g.tide===2?'威厳5で天地海嘯。王権崩壊で行動中止。':'被弾で威厳＋1、完全防御で−1。干潮は与ダメージの半分、増水は残ったブロックを継承（最大30）。'):
+   spec.nautilus?(g.enemies[0].spectral?'霊魂60で即座に実体化。60ダメージ＋弱体2、敵の攻撃を中止。':
+     g.tide===1?'HPを15削るごとに魚雷を1発破壊。4発破壊で誘爆し20ダメージ、被弾時の弱体を阻止。':
+     g.tide===2?'魚雷発射後、次の干潮に霊体化。':'霊魂の暴走で実体化。残りの攻撃は通常通り有効。'):
+   spec.nereis?(g.tide===2?'浮上使用時に呼吸5で次は干潮。呼吸0でHP−10・次のドロー−1。':'呼吸は増水で−1、満潮で毎ターン−2。干潮に戻ると呼吸全回復、聖女も回復・筋力上昇。'):
+   spec.brood?(g.enemies[0].cradle?'眷属を全滅させると母体崩壊。ブロックと母性本能を解除し、弱体2。':
+     g.tide===2?'満潮の行動後に生き残った眷属を捕食。撃破で本体に30ダメージ、次の攻撃＋8。':
+     '眷属は水位とともに成長。撃破で本体にダメージを与え、次の攻撃が強くなる。'):
+   unlinked?'対応する装置なし。本体をすべて倒すと勝利。':spec.tip;
  const relicOffset=main.querySelector('.relicRail')?.scrollLeft||0;
  const breath=main.querySelector('#unit-1 .sprite')?.getAnimations().find(a=>a.animationName==='breathe')?.currentTime;
  const previousLines=g.key==="eye"&&seals.captureLines();
- const count=g.hand.length+g.reserve.length;
+ const choice=vialChoice||handChoice(g,c);
+ const preview=choice?.faces;
+ const handSize=preview?.length??g.hand.length;
+ const count=handSize+g.reserve.length;
  const compact=g.key==='ice'&&count>10&&g.reserve.length>0;
- const stacked=compact?g.hand.length:count;
+ const stacked=compact?handSize:count;
  const available=compact?77-6.7*g.reserve.length:77;
  const oldSpears=main.querySelectorAll('#unit-1 .iceSpear');
- let prompt=g.wheelPending?'<b>運命の輪</b> 廃棄する手札を'+g.wheelPending+'枚選んでください。':'';
- if(c){
-   prompt='<b>'+c.name+'</b> '+(c.returnFrom==='reserve'?'破壊する氷弾を上へドラッグ':c.returnFrom==='discard'?'捨て札から山札へドラッグ':c.returnFrom?'戻す手札を上にドラッグ':(c.tune.forge?'錬成に使う':'盾にする')+'物体を上にドラッグ')+btn('cancel','取消 Esc','plain');
+
+ let prompt='';
+ if(choice){
+   const subject=c?.needsObject?'物体':'手札';
+   prompt='<b>'+(choice.name||c?.name||'運命の輪')+'</b> '+(isDiscard(choice.kind)?'捨てる':'廃棄する')+subject+'を選択 <span class="choiceCount" aria-live="polite"></span>'+
+     (c||vialChoice?btn('cancel','取消 Esc','plain'):'');
+ }else if(c){
+   prompt='<b>'+c.name+'</b> '+(c.returnFrom==='reserve'?'破壊する氷弾を上へドラッグ':c.returnFrom==='discard'?'捨て札から山札へドラッグ':c.returnFrom?'戻す手札を上にドラッグ':'')+btn('cancel','取消 Esc','plain');
  }
- main.innerHTML=`<section class="battle" data-hero="${g.key}" data-ready="${g.reserve.includes('eclipse')}" data-special="${g.key==='eye'?g.reserve[0]||'':''}" style="--accent:${g.hero.color}">
+ main.innerHTML=`<section class="battle" data-pillars="${g.pillars?.length||0}" data-hero="${g.key}" data-ready="${g.reserve.includes('eclipse')}" data-special="${g.key==='eye'?g.reserve[0]||'':''}" style="--accent:${g.hero.color}">
+ ${spec.eden?'<div aria-hidden="true" class="edenSky" data-cycle="'+Math.min(5,g.enemies[0].sunCycle)+'"></div>':''}
  <header>${btn('foe:'+focus,icon('elite')+'敵情報')}<span class="location">${g.sector?sectorName(g)+"　":""}地点 ${g.floor} / ${g.floorCount}　 ${g.node?.ambush?'イベント遭遇戦':routeTypes[g.foe.kind][0]}　${g.foe.place}</span>
  <span class="line"></span>${journey.badges(g)}<strong class="turnNumber">TURN　${g.turn}</strong>
  ${btn('peek',icon('map')+'マップ')}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>
  ${g.relics.length?btn('relics',g.relics.map(relicIcon).join(''),'relicRail','aria-label="所持している異常物品"'):''}
- <div class="field">${fighter()}${info(g)}<div class="enemies" data-group="${g.enemies[0].stage!=null}" data-count="${g.enemies.filter(x=>x.hp).length}">${g.enemies.map(fighter).join('')}</div></div>
+ <div class="field">${fighter()}${info(g)}<div class="enemies" data-group="${g.enemies[0].stage!=null||!!g.foe.genesis||!!g.foe.infinity||!!g.foe.justice||!!g.foe.eden||!!g.foe.maria||!!g.foe.drive||!!g.foe.command||!!g.foe.poles||!!g.foe.judge||!!g.foe.summons||!!g.foe.wings||!!g.foe.brood||g.stage===10}" data-count="${g.enemies.filter(x=>x.hp).length}">${formation.map(fighter).join('')}</div></div>
  <div class="controls"><div class="energy" data-term="エネルギー">${icon('bolt')}${g.energy}<small> / 3</small></div>
- <div class="prompt">${prompt||btn('foe:'+focus,'◆ '+spec.trait,'trait','data-foe="'+focus+'"')+'<span>'+(g.first?'単体は敵へ・全体は敵エリアへ・自分用は上へ　／　'+tip:tip)+'</span>'}</div>
- ${btn('end',g.wheelPending?'廃棄するカードを選択':'ターン終了 '+icon('arrow'),'primary','data-turn="'+g.turn+'"')}</div>
+ <div class="prompt">${prompt||jeffUI.bar(g)||btn('foe:'+focus,moon?['🌑','🌓','🌕','🌗','🔴'][g.moonPhase]+' '+moon.name:'◆ '+(spec.genesis&&g.enemies[0].epoch===3?'終末創造':spec.infinity&&g.enemies[0].infinityForm===4?'無限再起動':spec.infinity&&g.enemies[0].infinityForm===3?'位相転換':spec.infinity&&g.enemies[0].infinityForm===2?'連鎖増殖':spec.trait),'trait','data-foe="'+focus+'"')+'<span>'+(g.first?'単体は敵へ・全体は敵エリアへ・自分用は上へ　／　'+tip:tip)+'</span>'}</div>
+ ${btn('end',choice?(isDiscard(choice.kind)?'捨て札決定':'廃棄決定'):'ターン終了 '+icon('arrow'),'primary','data-turn="'+g.turn+'"')}</div>
  <div class="rack">${btn('draw',icon('deck')+'<br>'+terms('山札')+' '+g.draw.length,'pile')}
  <div class="hand${selected>=0?' picking':''}${compact?' compactIce':''}" style="--gap:${Math.min(.75,(available-stacked*11.7)/Math.max(1,stacked-1))}cqw">
- ${handFX.ordered(g).map(({id,i})=>tile(id,'play:'+i,'',g.handCard(i))).join('')}${g.key==='eye'||g.duet?g.reserve.map((id,i)=>tile(id,'held:'+i,'ultimate '+id,g.heldCard(i))).reverse().join(''):g.reserve.map(iceFX.card).join('')}</div>
- <div>${btn('discard',icon('deck')+terms('捨て札')+' '+g.discard.length,'pile')}${btn('gone',terms('廃棄')+' '+g.gone.length,'pile')}</div></div></section>`;
+ ${renderChoiceHand(g,choice)}${g.key==='eye'||g.duet?g.reserve.map((id,i)=>tile(id,'held:'+i,'ultimate '+id,g.heldCard(i))).reverse().join(''):g.reserve.map(iceFX.card).join('')}</div>
+ <div>${btn('discard',icon('deck')+terms('捨て札')+' '+g.discard.length,'pile')}${btn('gone',terms('廃棄')+' '+g.gone.length,'pile')}</div></div>${jeffUI.choices(g)}</section>`;
  const rail=main.querySelector('.relicRail');
  if(rail){
    rail.scrollLeft=relicOffset;
@@ -546,7 +1099,7 @@ function battle(skipDeal=false){
    };
  }
  const hand=main.querySelector('.hand');
- if(g.duet)duetUI.bind(hand);
+ if(g.duet&&!choice)duetUI.bind(hand);
  const deck=main.querySelector('[data-do=draw]'),top=g.prepared.at(-1);
  if(top)deck.insertAdjacentHTML('afterbegin','<span class="forecast"><i style="'+illustration(cards[top],true)+'"></i>'+cards[top].name+'</span>');
  if(c?.returnFrom==='discard'){
@@ -559,12 +1112,12 @@ function battle(skipDeal=false){
    hand.style.visibility='hidden';
    deck.classList.add('returnZone');
  }
- for(const [selector,limit] of [['.card:not(.iceCard,.ultimate)',10],['.iceCard',5]]){
+ for(const [selector,limit] of [['.card:not(.iceCard,.ultimate,.jfWeaponCard)',10],['.iceCard',5],['.jfWeaponCard',0]]){
    const group=hand.querySelectorAll(selector);
    group.forEach((el,i)=>{
      const x=group.length>1?2*i/(group.length-1)-1:0;
      el.style.setProperty('--tilt',x*Math.min(limit,(group.length-1)*2.4)+'deg');
-     el.style.setProperty('--lift',(.95*x*x-.85)+'cqw');
+     el.style.setProperty('--lift',(limit ? .95*x*x-.85 : 0)+'cqw');
      if(c&&c.returnFrom!=='reserve'&&el.matches('.iceCard'))el.disabled=true;
    });
  }
@@ -578,7 +1131,10 @@ function battle(skipDeal=false){
    seals.revealLines(previousLines);
    seals.highlightCuts(g,hand);
  }
- handFX.deal(old,g,skipDeal);
+ if(g.vials)vialUI.attach(g);
+ handFX.deal(old,g,skipDeal||!!preview);
+ if(choice)bindHandChoice(hand,g,choice);
+ else handSelection=null;
  if(motion&&g.alcor&&!skipDeal){
    const from=old.stage?.querySelector('.alNeedle')?.style.transform;
    const needle=main.querySelector('.alNeedle');
@@ -613,6 +1169,7 @@ function aliceGifts(g){
 function sectorSkin(g){
  const s=g.sector||1;
  main.dataset.sector=s;
+ main.classList.toggle('invertedTide',!!(g.phase==='battle'&&g.foe?.dagon&&g.enemies[0].inverted));
  if(s===1)delete main.dataset.arrived;
  if(s>1){
    main.dataset.tide=g.tide??0;
@@ -620,13 +1177,28 @@ function sectorSkin(g){
 }
 let victoryUnlockAt=0;
 function render(skipDeal=false){
+ const opening=!!main.querySelector('.jfDuel');
+ const count=main.querySelector('.battle')?.dataset.pillars;
+ const wasMega=!!main.querySelector('.jfBar.mega');
+ renderRoom(skipDeal);
+ if(game?.phase==='battle'){
+   if(opening&&game.foe.rematch){
+     const seat=game.key==='jeff'?'#unit-1':'[data-seat="'+window.online?.seats?.findIndex(p=>p.key==='jeff')+'"]';
+     jeffUI.clash(main.querySelector(seat));
+   }
+   if(game.jeff&&count!=null&&+count<12&&game.pillars.length===12)jeffUI.announce();
+   else if(game.jeff?.mega&&!wasMega&&count!=null)jeffUI.transform();
+ }
+ if(game?.vials)vialUI.attach(game);
+}
+function renderRoom(skipDeal=false){
  sectorSkin(game);
  gameAudio.scene(game);
  selected=-1;
  const g=game;
+ if(['rematch','duelWon'].includes(g.phase))return jeffUI.duel(g);
  if(g.phase==='battle'){
    battle(skipDeal===true);
-   if(g.wheelPending&&!dialog.open)pickWheel();
    return;
  }
  document.querySelector('.eyeGuide')?.remove();
@@ -650,7 +1222,8 @@ function render(skipDeal=false){
    const key=aliceKey(g);
    journal.write(key,{...journal.read(key,{}),finished:g.phase});
  }
- const metrics={alcor:['switches','infernos'],kanade:['switches','finales'],chain:['objects','chains'],blood:['blood','healing'],ice:['shots','shatters'],eye:['lineCuts','counters']};
+ if(reward&&g.vials)return vialUI.rewards(g,victoryUnlockAt);
+ const metrics={jeff:['forged','bolts'],alcor:['switches','infernos'],kanade:['switches','finales'],chain:['objects','chains'],blood:['blood','healing'],ice:['shots','shatters'],eye:['lineCuts','counters']};
  const results=[((g.sector||1)-1)*g.floorCount+g.floor,g.stats.turns,g.stats.damage,...metrics[g.key].map(k=>g.stats[k])];
  main.innerHTML=`<section class="summary ${reward&&g.drop?'withDrop':''}"><small>${sectorName(g)}　地点 ${g.floor} / ${g.floorCount}　／　${g.foe.name}</small>
  <h2>${reward?(g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利'):win?'封鎖都市 突破':'戦闘敗北'}</h2>
@@ -691,22 +1264,24 @@ dialog.addEventListener('change',({target})=>{
 function help(){
  modal('遊び方',terms(`<article>
  <p>点線の付いた用語にマウスを合わせると、効果や発動条件を確認できます。</p>
- <h4>異常物品</h4>強敵の撃破時はカード報酬とは別に未所持の1個を自動入手。ショップには未所持の物品が最大2個並びます。効果と所持品は「異常物品」で確認できます。所持品は次のランには引き継がれません。
- <h4>全3面・各${game?.floorCount||13}地点を突破</h4>${game&&!game.compact?'':'各面は12地点とボス戦。7マス目の宝箱では異常物品を必ず1つ獲得します。イベントは初回安全。訪問ごとに次の戦闘確率が10ポイントずつ上がります（上限50％、面をまたいで継続）。<br>'}第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gとレアを含む報酬を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち30種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
+ <h4>異常物品</h4>各キャラクターは専用の初期レリックを1個持って冒険を開始します。強敵の撃破時はカード報酬とは別に未所持の1個を自動入手。ショップには未所持の物品が最大2個並びます。効果と所持品は「異常物品」で確認できます。所持品は次のランには引き継がれません。
+ <h4>全3面・各${game?.floorCount||13}地点を突破</h4>${game&&!game.compact?'':'各面は12地点とボス戦。7マス目の宝箱では異常物品を必ず1つ獲得します。イベントは初回安全。訪問ごとに次の戦闘確率が10ポイントずつ上がります（上限50％、面をまたいで継続）。<br>'}第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gと異常物品を獲得。通常戦闘は35 G。ショップではカード購入・削除ができます。共通カードのうち30種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
  <h4>休憩所とカード強化</h4>休息・最大HP強化・カード強化のうち、1つを選択。強化はデッキ内の1枚につき1回まで。緑の「＋」が付いたカードはこのラン中ずっと強化されます。カード図鑑でも強化前後を確認できます。
  <h4>戦闘の進め方</h4>毎ターン、エネルギー 3 と手札 5 枚で行動。単体は敵へ、全体は敵エリアへ、自分用は手札より上へドラッグして離すと発動します。範囲外で離すかEscで取消。
- ${game&&game.key!=='chain'?'<h4>'+game.hero.name+'　◆ '+game.hero.passive+'</h4>'+guides[game.key]:`
- <h4>固有能力 ❖ 周辺探索</h4>毎ターン、瓦礫を 1 枚追加。物体を敵へドラッグすると左上のコストで投擲します。自動車は投擲でも防壁でも使用後に瓦礫が 2 枚残ります。
+ ${game&&game.key!=='chain'?'<h4>'+game.hero.name+'　◆ 初期レリック　'+relics[game.starterRelic].name+'</h4>'+guides[game.key]:`
+ <h4>初期レリック ❖ 周辺探索</h4>毎ターン、瓦礫を 1 枚追加。物体を敵へドラッグすると左上のコストで投擲します。自動車は投擲でも防壁でも使用後に瓦礫が 2 枚残ります。
  <h4>物体で身を守る</h4>「即席防壁」や「廃鉄錬成」を上にドラッグし、光った物体をもう一度上にドラッグ。即席防壁では物体を廃棄し、カードに記載された基本ブロックに、投擲の強化を含む攻撃力を加えた分のブロックを得ます。念動装甲があればさらに加算します。物体のコストは不要です。物体を選ぶ前なら右クリックか Esc で取り消せます。
  <h4>レアカードの使い方</h4>「瓦礫再利用」は廃棄した物体を最大 3 枚参照し、念動加速の補正を含めて単体にダメージを与えます。物体は廃棄札に残ります。「天鎖崩落（てんさほうらく）」は現在の連射数の2倍、最大10本を発射します。
  <h4>鎖で敵を拘束</h4>念動障壁などで脱力を2ターン付与できます。HPゲージ右の紫の斜線は次の拘束ダメージです。敵の行動直前に拘束分のダメージをブロック無視で与え、拘束が 1 減ります。<h4>鎖槍連射</h4>鎖槍を発射するたびに次の発射数が1本増えます（最大5本）。別のカードを挟んでも維持され、次ターンに初期値に戻ります。廃鉄錬成では手札の物体を選んで速射鎖槍を生成します。`}
  <h4>弱体と脱力</h4>弱体は受けるダメージを25％増やし、脱力は攻撃の威力を25％減らします。各ヒットで端数を切り捨ててからブロックを引きます。数字は残りターン数で、毎ターン1減ります。敵もプレイヤーも、同じ効果を重ねると残りターン数に付与したターン数が加算されます。
  <h4>予告を読んでターン終了</h4>敵の頭上に次の行動が表示されます。ブロックは次の自ターンまで有効。「敵情報」で固有能力と行動順を確認できます。マップ上の「最終ボス」をクリックすると、今回のボスの能力も確認できます。
- <h4>カードの種類</h4>赤銅は攻撃、青はスキル、紫はパワー。パワーは戦闘終了まで持続し、同じカードを重ねると効果が加算されます。双鎖陣による初期連射は最大5本です。HP下のアイコンにマウスを合わせると詳細が表示されます。<h4>カード図鑑とレアリティ</h4>ベーシックは初期デッキ専用。初戦から通常戦闘は20%の確率でレアが1枚入り、強敵戦はレアが1枚確定します。生成物は図鑑の対象外です。
+ <h4>カードの種類</h4>赤銅は攻撃、青はスキル、紫はパワー。パワーは戦闘終了まで持続し、同じカードを重ねると効果が加算されます。双鎖陣による初期連射は最大5本です。HP下のアイコンにマウスを合わせると詳細が表示されます。<h4>カード図鑑とレアリティ</h4>ベーシックは初期デッキ専用。戦闘報酬の3枚にレアが1枚入る確率は、通常戦で5%、強敵戦で10%です。生成物は図鑑の対象外です。
  <h4>デッキと報酬</h4>残った手札はターン終了時に捨て札へ。山札が尽きると捨て札を混ぜて補充。手札は最大 10 枚で、あふれた生成物は捨て札へ移動します。廃棄カードは通常の補充対象外です。生成物は戦闘後に消滅。紅牙だけは勝利でHPが11回復します。通常プレイはこのブラウザに自動保存されます。</article>`));
 }
-function animate(flight,cast,actor=game,root=main,events=actor.events){
- if(!motion)return gameAudio.action(actor.key,events);
+function animate(flight,cast,actor=game,root=main,events=actor.events,cardId){
+ // Sound selection also needs the played card when animations are disabled.
+ const audioFlight=actor.jeff&&cardId?{...flight,jeffCard:cards[cardId],pillars:actor.pillars.length}:flight;
+ if(!motion)return gameAudio.action(actor.key,events,audioFlight);
  // Stop the monochrome background at the first cutting hit, even during a combo.
  const cut=events.find(ev=>ev[2]==='cut');
  const field=main.querySelector('.field');
@@ -796,7 +1371,7 @@ function animate(flight,cast,actor=game,root=main,events=actor.events){
    el.style.top=r.top+r.height*.52+'px';
    el.textContent=label;
    const lance=flight?.lances.has(event);
-   const delay=Math.max(lance?0:count[i]||0,flight?.delays.get(event)||0,game.stage===17&&i<0&&actor.played===0?220:0);
+   const delay=Math.max(lance||((flight?.card||event[4]==='lightning')&&kind==='hit')?0:count[i]||0,flight?.delays.get(event)||0,game.stage===17&&i<0&&actor.played===0?220:0);
    if(flight&&kind==='hit')flight.delays.set(event,delay);
    if(lance){
      el.style.color='#e3bcff';
@@ -808,12 +1383,13 @@ function animate(flight,cast,actor=game,root=main,events=actor.events){
    document.querySelector('#effects').append(el);
    if(kind==='hit'&&i>=0&&event[3]>0){
      const index=hits[i]||0;
-     hitFX.add(unit,actor.key,event[3],delay,index,flight);
+     if(game.foe.rematch&&!unit.classList.contains('acting'))jeffUI.kuonHit(unit.querySelector('.sprite'),delay,events.some(e=>e[2]==='shield'&&String(e[1]).startsWith('相棒')));
+     hitFX.add(unit,actor.key,event[3],delay,index,flight,event[4]==='lightning');
      hits[i]=index+1;
    }
    setTimeout(()=>el.remove(),delay+760);
  }
- gameAudio.action(actor.key,events,flight);
+ gameAudio.action(actor.key,events,audioFlight);
 }
 function alcorGauge(g){
  const {invasion:v,fire,pending,lock}=g.alcor;
@@ -856,25 +1432,106 @@ function alcorGauge(g){
    <div class="alStatus">${[fire?'威力×2':null,'火種'+(g.alcor.kindled?'済':'可'),g.alcor.doubles?'炎天 '+g.alcor.doubles:null,g.alcor.bladeOff?'剣技−'+g.alcor.bladeOff:null,!g.alcor.sword&&g.alcor.bank?'蓄積 '+g.alcor.bank:null].filter(Boolean).map(t=>'<span>'+t+'</span>').join('')}</div>
  </div>`;
 }
-function pickWheel(){
- const g=game;
- if(!g.wheelPending||g.phase!=='battle'||!g.hp)return;
- const keys=g.handKeys.slice(),ids=g.hand.slice(),turn=g.turn,floor=g.floor;
- const slots=ids.map((_,i)=>i);
- const count=g.wheelPending;
- const card={name:'運命の輪',desc:'追加ドローは時間加速の対象です。廃棄するカードをまとめて選んでください。'};
- pickCards(card,{kind:'scrap',slots,min:count,max:count,ids,variants:slots.map(i=>g.handCard(i))},indices=>{
-   dialog.close();
-   if(game.phase!=='battle'||game.wheelPending!==count||game.turn!==turn||game.floor!==floor||
-      indices.some(i=>game.handKeys[i]!==keys[i]||game.hand[i]!==ids[i]))return;
-   if(window.online?.duo)online.send('wheelDiscard',indices,{keys:indices.map(i=>keys[i])});
-   else if(game.wheelDiscard(indices))resolveAction();
- });
+function isDiscard(kind){
+ return ['redraw','discard','dash','reverse','exchange','cycle'].includes(kind);
+}
+function isInlineChoice(kind){
+ return isDiscard(kind)||['scrap','fuel','purgeHand','bury','drawExhaust'].includes(kind);
+}
+function renderHandGroups(g,slots,draw){
+ const start=g.jeff?slots.findIndex(({id})=>cards[id]?.weapon!=null):-1;
+ if(start<0)return slots.map(draw).join('');
+ const ordinaryGaps=Math.max(0,start-1),weaponGaps=slots.length-start-1;
+ const gaps=Math.max(1,ordinaryGaps+weaponGaps);
+ const gap=Math.min(.65,(72-slots.length*11.7)/gaps);
+ // Leave slightly more room for the weapon status labels in a crowded hand.
+ const extra=gap<0?1.5:0;
+ const group=(cls,list,spacing)=>'<div class="'+cls+(spacing<-3?' jfTight':'')+'" style="--gap:'+spacing+'cqw">'+list.map(draw).join('')+'</div>';
+ return (start?group('jfOrdinary',slots.slice(0,start),gap-extra*weaponGaps/gaps):'')+
+   group('jfArsenal'+(g.jeff.mega?' jfFull':''),slots.slice(start),gap+extra*ordinaryGaps/gaps);
+}
+function renderChoiceHand(g,choice){
+ if(!choice?.faces)return renderHandGroups(g,handFX.ordered(g),({id,i})=>tile(id,'play:'+i,'',g.handCard(i)));
+ // Draw-first effects use indices from the hand after the played card leaves it.
+ const handKeys=g.handKeys.filter((_,i)=>i!==selected);
+ while(handKeys.length<choice.faces.length)handKeys.push(g.cardSerial+handKeys.length+1);
+ return renderHandGroups(g,handFX.ordered({hand:choice.faces,handKeys,jeff:g.jeff}),({id,i})=>
+   tile(id,'pickSlot:'+i,'',choice.variants?.[i]));
+}
+function handChoice(g,card){
+ if(card?.owner==='kanade'&&card.n===19){
+   const q=duetKit.choices(g,selected);
+   if(q)return {kind:'discard',slots:q.slots,faces:q.ids,variants:q.faces,min:1,max:1};
+ }
+ if(g.wheelPending)return {kind:'wheel',slots:g.hand.map((_,i)=>i),min:g.wheelPending,max:g.wheelPending};
+ if(card?.needsObject)return {kind:'object',slots:g.hand.map((_,i)=>i).filter(i=>cards[g.hand[i]].atk),min:1,max:1};
+ if(card&&isInlineChoice(g.handCard(selected).pick))return g.cardChoice(selected);
+}
+let handSelection=null;
+function bindHandChoice(hand,g,{kind,slots,min,max,faces,onPick}){
+ const turn=g.turn,floor=g.floor,source=selected;
+ const keys=g.handKeys.slice(),ids=g.hand.slice();
+ const signature=JSON.stringify([g.seed,floor,turn,source,kind,max,keys,ids,faces]);
+ if(handSelection?.signature!==signature)handSelection={signature,picked:new Set()};
+ const {picked}=handSelection;
+ const confirm=main.querySelector('[data-do=end]');
+ const counter=main.querySelector('.choiceCount');
+ const ready=()=>!busy&&!pendingEnd&&!dialog.open&&!main.querySelector('.dealing')&&
+   game.phase==='battle'&&game.hp&&game.turn===turn&&game.floor===floor&&selected===source&&
+   game.hand.length===ids.length&&keys.every((key,i)=>game.handKeys[i]===key&&game.hand[i]===ids[i]);
+ const discard=isDiscard(kind);
+ hand.classList.toggle('discarding',discard);
+ const options=new Map();
+ for(const b of hand.querySelectorAll('button')){
+   b.disabled=true;
+   if(!b.dataset.do?.startsWith(faces?'pickSlot:':'play:'))continue;
+   const i=Number(b.dataset.do.split(':')[1]);
+   if(!slots.includes(i))continue;
+   b.disabled=false;
+   options.set(b,i);
+   b.onclick=()=>{
+     if(!ready())return;
+     if(picked.has(i))picked.delete(i);
+     else{
+       if(max===1)picked.clear();
+       if(picked.size>=max)return;
+       picked.add(i);
+     }
+     update();
+   };
+ }
+ function update(){
+   for(const [b,i] of options)b.setAttribute('aria-pressed',String(picked.has(i)));
+   counter.textContent=picked.size+' / '+max+' 枚';
+   confirm.disabled=picked.size<min;
+   const skip=!min&&!picked.size;
+   confirm.textContent=discard?(skip?'捨てずに使用':'捨て札決定'):(skip?'廃棄せず使用':'廃棄決定');
+ }
+ confirm.onclick=ev=>{
+   ev.stopPropagation();
+   if(!ready()||picked.size<min)return;
+   const indices=[...picked];
+   if(onPick)return onPick(indices);
+   if(kind==='wheel'){
+     if(game.wheelPending!==max)return;
+     if(window.online?.duo)online.send('wheelDiscard',indices,{keys:indices.map(i=>keys[i])});
+     else if(game.wheelDiscard(indices))resolveAction();
+   }else if(game.canPlay(source)){
+     if(faces){
+       const current=handChoice(game,cards[ids[source]])?.faces;
+       if(current?.length!==faces.length||current.some((id,i)=>faces[i]!==id))return battle(true);
+     }
+     if(kind==='discard')return commitCard(source,ids[source],false,{slot:indices[0]});
+     commitCard(source,ids[source],false,kind==='object'?indices[0]:indices);
+   }
+ };
+ update();
 }
 function selectShared(index,card){
  const choice=game.cardChoice(index);
  const {slots,source,min,faces}=choice;
  if(!slots.length&&!min)return commitCard(index,card.id,false,[]);
+ if(isInlineChoice(choice.kind)){selected=index;return battle(true)}
  const ids=faces||game[source].slice(),turn=game.turn,floor=game.floor,key=game.handKeys[index];
  pickCards(card,{...choice,ids},indices=>{
    dialog.close();
@@ -885,8 +1542,7 @@ function selectShared(index,card){
  });
 }
 function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
- const discard=['discard','dash','reverse','exchange','cycle'].includes(kind);
- const label=discard?'捨てる':{forecast:'先に引く順に',transfer:'時間固定する',rewind:'山札の上に戻す',bury:'廃棄する',fuel:'廃棄する',topdeck:'山札の上に置く',ignite:'手札に加える',scrap:'廃棄する',drawExhaust:'廃棄する',purgeHand:'廃棄する',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
+ const label={forecast:'先に引く順に',transfer:'時間固定する',rewind:'山札の上に戻す',topdeck:'山札の上に置く',ignite:'手札に加える',search:'山札から加える',retain:'保留する',recoverAttack:'捨て札から戻す'}[kind];
  const selectedSlots=new Set();
  modal(card.name+'　／　'+label+'カードを'+(min?min+'枚':'最大'+max+'枚')+'選択',
    '<p>'+card.desc+'</p><nav class="pickConfirm">'+btn('confirmPick','決定','primary')+btn('close','取消')+'</nav>'+
@@ -896,8 +1552,7 @@ function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
  function sync(){
    confirm.disabled=selectedSlots.size<min;
    const count=selectedSlots.size;
-   if(discard)confirm.textContent=count?count+'枚捨てる':min?'カードを選択':'捨てずに使う';
-   else confirm.textContent=count+(kind==='bury'||kind==='fuel'||kind==='scrap'||kind==='drawExhaust'?'枚廃棄する':kind==='topdeck'&&!count?'戻さずに進む':'枚で決定');
+   confirm.textContent=count+(kind==='topdeck'&&!count?'戻さずに進む':'枚で決定');
    for(const el of buttons){
      const picked=selectedSlots.has(Number(el.dataset.do.split(':')[1]));
      if(kind==='forecast'||kind==='rewind'){
@@ -920,10 +1575,33 @@ function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
    if(!confirm.disabled&&!busy&&dialog.open)onPick([...selectedSlots]);
  };
 }
+function chooseDrain(index){
+ const turn=game.turn,key=game.handKeys[index],gate=game.enemies[0];
+ const option=(mode,label,detail)=>{
+   const sim=game.previewPlay(index,0,false,mode);
+   let result=mode==='normal'&&gate.drained?'自然に干潮へ戻るまで使用不可':'エネルギー不足';
+   if(sim){
+     const m=sim.intent(sim.enemies[0]);
+     result=tideNames[sim.tide]+' ・ '+(m.guard?'防御 '+m.guard:'攻撃 '+m.attack);
+   }
+   return '<p><button data-drain="'+mode+'" '+(sim?'':'disabled')+'>'+label+'　'+game.cost(index,false,mode)+'コスト</button>　'+result+'<br>'+detail+'</p>';
+ };
+ modal('水門操作 ・ '+(game.extended?'大洪水':tideNames[game.tide]),
+   option('normal','通常排水','水位を1段階下げる。自然に干潮へ戻ると再使用可能。')+
+   option('emergency','緊急排水','干潮にして敵のブロックを全解除。この戦闘中、水門操作を廃棄。')+
+   '<small>1ターンに1回。協力戦では全員で共有。</small>');
+ for(const b of dialog.querySelectorAll('[data-drain]'))b.onclick=()=>{
+   dialog.close();
+   const mode=b.dataset.drain;
+   if(game.phase==='battle'&&game.turn===turn&&game.handKeys[index]===key&&game.hand[index]==='sluice'&&game.canPlay(index,false,mode))
+     commitCard(index,'sluice',false,mode);
+ };
+}
 function useCard(index,held=false){
  const choosing=selected>=0,arg=choosing?selected:index;
  const id=(held?game.reserve:game.hand)[arg],card=cards[id];
  if(!card)return;
+ if(!choosing&&!held&&id==='sluice')return chooseDrain(index);
  if(!choosing&&held&&id===duetKit.finale&&game.duet.form!=null)
    return commitCard(arg,id,true,{actor:game.duet.form});
  if(!choosing&&!held&&game.handCard(index).pick)return selectShared(index,card);
@@ -940,14 +1618,19 @@ function useCard(index,held=false){
  commitCard(arg,id,held,choosing?index:undefined);
 }
 function commitCard(arg,id,held,material){
+ const target=game.target;
  const source=cards[id].returnFrom;
  if(window.online?.duo){
    online.send('play',arg,{held,target:game.target,id,material:material??null,
      ...(source?{source,returnId:game[source][material]}:{})});
- }else if(game.play(arg,material,held))resolveAction();
+ }else if(game.play(arg,material,held,true)){
+   if(game.phase==='battle'&&game.justiceForced())pendingEnd={run:game,turn:game.turn};
+   resolveAction(id,target,material?.actor);
+   flushEnd();
+ }
 }
 function requestEnd(button){
- if(game?.wheelPending||main.querySelector('.dealing')||button.disabled||combat.playing||document.body.classList.contains('aiming')||pendingEnd||game?.phase!=='battle'||Number(button.dataset.turn)!==game.turn)return;
+ if(game?.wheelPending||handSelection||main.querySelector('.dealing')||button.disabled||combat.playing||document.body.classList.contains('aiming')||pendingEnd||game?.phase!=='battle'||Number(button.dataset.turn)!==game.turn)return;
  gameAudio.play('confirm');
  pendingEnd={run:game,turn:game.turn};
  if(busy){
@@ -991,25 +1674,34 @@ function fadeDefeated(flight){
  return finish;
 }
 function effectSpeed(){return (game?.lab?window.lab?.speed==="2":fastMotion)?2:1}
-function resolveAction(){
+function resolveAction(cardId,target,performer){
  busy=game.phase!=='battle';
  const cast=capturePower(game.events);
- const flight=motion&&throwFX.play(game.events);
+ const parts=motion&&game.jeff&&jeffUI.apolloParts(game.events);
+ if(parts){
+   const actor=game;
+   busy=true;
+   jeffUI.playApollo(parts,actor,'#unit-1',cardId,target,cast,()=>game===actor,fadeDefeated)
+     .finally(()=>{if(game===actor){busy=false;render();flushEnd()}});
+   return;
+ }
+ const flight=motion&&throwFX.play(game.events,'.hero',cardId,target);
  const removed=flight&&main.querySelectorAll('.foe').length>game.enemies.filter(e=>e.hp).length;
  if(!busy&&!removed)render();
- const attack=combat.attack(main.querySelector("#unit-1"),game,game.events);
- animate(flight,cast);
+ const attack=combat.attack(main.querySelector("#unit-1"),game,game.events,flight,cardId,performer);
+ animate(flight,cast,game,main,game.events,cardId);
  const fadeEnd=removed?fadeDefeated(flight):0;
  if(effectSpeed()>1)for(const a of document.getAnimations())a.playbackRate=2;
  if(busy||removed||attack){
-   const delay=Math.max(attack,fadeEnd,motion?(flight?.impact||0)+(busy?610:215):0);
+   const tail=busy?610:flight?.card?0:215;
+   const delay=Math.max(attack,fadeEnd,motion?(flight?.impact||0)+tail:0);
    busy=true;
    setTimeout(()=>{busy=false;if(removed||game.phase!=='battle')render();flushEnd()},delay/effectSpeed());
  }
 }
 function cancel(){
  if(dialog.open)dialog.close();
- else if(selected>=0){render()}
+ else if(selected>=0||handSelection&&!game.wheelPending){render()}
 }
 document.addEventListener('contextmenu',ev=>{ev.preventDefault();cancel()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();cancel()}});
@@ -1023,14 +1715,16 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');
  if(!b||!b.dataset.do)return;
  const [cmd,arg]=b.dataset.do.split(':');
+ if((game?.wheelPending||handSelection)&&['play','held','end'].includes(cmd))return;
  if(cmd==='held'&&game?.phase==='battle'&&game.duet&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&
     !main.querySelector('.dealing')&&game.reserve[+arg]===duetKit.finale)
    return duetUI.choose(+arg,cards[duetKit.finale],true);
  if(cmd==='play'&&game?.phase==='battle'&&game.duet&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&
     !main.querySelector('.dealing')&&cards[game.hand[+arg]]?.actor===2&&game.canPlay(+arg))return duetUI.choose(+arg,cards[game.hand[+arg]],false);
  if(['play','held','return','enemy','pickSlot','confirmPick'].includes(cmd))return;
- if(cmd==='end')return game?.wheelPending?pickWheel():requestEnd(b);
+ if(cmd==='end')return requestEnd(b);
  if(busy||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+ if(['jfInfo','jHistory','jeffChoice','rematch','duelContinue'].includes(cmd))return jeffUI.action(cmd,arg);
  if(cmd==='seedStart'&&!document.querySelector('#seedInput').reportValidity())return;
  if(cmd==='visit'&&(main.querySelector('.inking')||!game.options.includes(+arg)))return;
  if(cmd==='home')gameAudio.stopEffects();
@@ -1054,7 +1748,7 @@ document.addEventListener('click',ev=>{
  case 'foe':enemyInfo(+arg);break;
  case 'relics':showRelics(arg==='all');break;
  case 'catalog':library(...(arg?arg.split(','):[game?.key||'chain']));break;
- case 'inspect':inspectCard(arg);break;
+ case 'inspect':inspectCard(...arg.split(','));break;
  case 'help':case 'passive':help();break;
  case 'sound':
    sound=!sound;

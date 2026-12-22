@@ -84,7 +84,7 @@ relics.umbrella.desc='1ターン目に10ブロックを得る。';
  ['repair','携帯型修復装置','休憩所に入るとHPを20回復し、異なる行動を2つ選べる。']
 ].forEach(([kind,name,desc],i)=>{
  const id='kuze_'+kind;
- relics[id]={id,name,desc,kuze:true,rarity:'rare',atlas:30+i};
+ relics[id]={id,name,desc,source:'久世',kuze:true,rarity:'rare',atlas:30+i};
 });
 // Boss-only items never enter shop, gift or elite pools.
 [
@@ -107,4 +107,214 @@ relics.umbrella.desc='1ターン目に10ブロックを得る。';
  ['relay','臨界出力装置','毎ターン6枚目のカード使用時に2枚引く。'],
  ['pulseCore','共振回路','毎ターン2回目の攻撃で6ブロックを得る。']
 ].forEach(([id,name,desc],i)=>{relics[id]={id,name,desc,rarity:'rare',boss:true,art:i}});
+// Separate pool so replaying older seeds never samples these items.
+[
+ ["rx_pouch","携帯薬品ポーチ","所持枠＋2","common"],
+ ["rx_cache","廃棄された薬箱","入手時にランダムな薬瓶2本を獲得","common"],
+ ["rx_recycle","空き瓶回収袋","薬瓶使用時に10G獲得","common"],
+ ["rx_syringe","簡易注射器","戦闘中の薬瓶使用時に3ブロック獲得","common"],
+ ["rx_coupon","冷泉の割引券","冷泉の個室の全商品を20％割引","common"],
+ ["rx_stimulus","残留刺激物","戦闘中の薬瓶使用時に1枚引く","common"],
+ ["rx_sealed","密封容器","戦闘開始時に薬瓶がなければ5ブロック獲得","common"],
+ ["rx_ticket","試供品引換券","強敵撃破時、通常報酬とは別にコモン薬瓶1本を獲得","common"],
+ ["rx_ampoule","非常用アンプル","各戦闘で最初の薬瓶使用時にエネルギー＋1","common"],
+ ["rx_diary","薬剤師の手帳","休憩所でHP回復を選ぶとランダムな薬瓶2本を獲得。カード強化だけでは発動しない","common"],
+ ["rx_muscle","戦闘用興奮剤","各戦闘で最初の薬瓶使用時、戦闘終了まで筋力＋2","uncommon"],
+ ["rx_nerve","神経伝達補助器","各戦闘で最初の薬瓶使用時、戦闘終了まで敏捷＋2","uncommon"],
+ ["rx_needle","使用済み注射針","戦闘中の薬瓶使用時、敵全体に5ダメージ","uncommon"],
+ ["rx_collector","薬品収集家の証","戦闘開始時、補充後の所持薬瓶1本につき2ブロック獲得","uncommon"],
+ ["rx_vault","次元薬品保管庫","所持枠＋4の後、ランダムな薬瓶2本を獲得","rare"],
+ ["rx_supply","緊急供給装置","毎戦闘開始時に所持品は残し、空き枠すべてに薬瓶をランダム補充","rare"],
+ ["rx_metabolism","薬物代謝促進器","薬瓶使用時にHPを3回復","rare"],
+ ["rx_catalyst","濃縮触媒","薬瓶の効果量のみ2倍","rare"]
+].forEach(([id,name,desc,rarity],glyph)=>{
+ relics[id]={id,name,desc,rarity,glyph,pharmacy:true,price:{common:85,uncommon:130,rare:180}[rarity]};
+});
+// Starter relics are granted directly, outside the reward and shop pools.
+for(const [owner,name,desc,glyph] of [
+ ['chain','周辺探索','毎ターン開始時、瓦礫を1枚生成する。','鎖'],
+ ['blood','超再生','戦闘に勝利するとHPを11回復する。','血'],
+ ['ice','時間固定','戦闘開始時に氷弾を1枚生成する。','氷'],
+ ['eye','魔眼','戦闘開始時に陰と陽を1ずつ得て、敵全体の死線を1本ずつ切断済みにする。','眼'],
+ ['kanade','呼応','毎ターン最初の交代で1枚引く。','響'],
+ ['alcor','火種','毎ターン最初の炎技で1枚引く。','炎']
+]){
+ const id='starter_'+owner;
+ relics[id]={id,owner,name,desc,glyph,starter:true,rarity:'starter'};
+}
+Object.assign(relics,{
+ starter_jeff:{id:'starter_jeff',owner:'jeff',name:'アテナ・サポートシステム',desc:'戦闘開始時にアテナを錬成。押して十二柱の生成履歴を確認。',starter:true,glyph:'盾',rarity:'starter'}
+});
+for(const [id,name,desc,art] of [
+ ['jPiece','雷霆に残る一片','各戦闘で最初に手動で使った神器を再錬成する。',4],
+ ['jBrand','神王の烙印','毎ターン最初の単体攻撃の対象にライトニングを集中。',8],
+ ['jMyth','神話の再現','毎ターン最初のパワー使用時、山札のパワーを1枚手札に加える。',12],
+ ['jDesire','果たされた欲望','自分のターン終了時、錬成カード全てを完全再現のまま無料で自動使用する。カードは消費しない。単体攻撃の対象はランダム。',9],
+ ['jReturn','冥府からの帰還','ほかの蘇生を使い切った後、ラン中1回だけHPを全回復して復活。',10]
+]){
+ const prize=['jDesire','jReturn'].includes(id);
+ relics[id]={id,name,desc,art,price:100,rarity:prize?'rare':'uncommon',...(prize?{source:'八神'}:{}),...(id==='jReturn'?{}:{owner:'jeff'})};
+}
+const kuonSkills={
+ jeff:[
+ ['雷神の心臓','帯電を合計2得るたび、消費せずにライトニング10を2回。《残響雷》による帯電は対象外。毎ターン初回は2回とも敵全体に命中。'],
+ ['神々の共演','錬成枠＋2。初手に1種選んで追加。毎ターン1回、錬成した神器の使用時効果を無料で発動。'],
+ ['アテナの先読み','初手のパワーを最大2枚指定。毎ターン最初の2枚は無料。パワー使用時に1枚引く。']
+ ],
+ "chain": [
+  [
+   "万物支配",
+   "投擲威力＋5",
+   "投擲時に物体を生成（毎ターン2回）",
+   "生成した物体はそのターン無料"
+  ],
+  [
+   "絶対拘束",
+   "拘束の付与量＋2",
+   "ターン終了時に拘束の半分を追加ダメージ",
+   "拘束付与時に3ブロック"
+  ],
+  [
+   "無限鎖槍",
+   "連射数を次ターンに維持",
+   "連射上限 5 → 8",
+   "毎ターン最初の鎖槍はコスト−1"
+  ]
+ ],
+ "blood": [
+  [
+   "不滅の血脈",
+   "戦闘開始時に筋力＋2。自傷で得る血液が2倍",
+   "ターン終了時に自傷分の50％回復",
+   "回復は毎ターン最大10"
+  ],
+  [
+   "極限獣化",
+   "戦闘開始時から獣化",
+   "獣化中は筋力＋3",
+   "HP半分以下で攻撃威力1.5倍"
+  ],
+  [
+   "鮮血の処刑人",
+   "傷の付与量が2倍",
+   "毎ターン最初の傷付与時、傷の合計分を追撃",
+   "傷が残りHPの75％以上で撃破"
+  ]
+ ],
+ "ice": [
+  [
+   "氷晶の女王",
+   "氷弾が1段階成長して出現",
+   "毎ターン最初の氷弾を追加生成",
+   "最大成長の氷弾はコスト0"
+  ],
+  [
+   "絶対零度領域",
+   "凍結倍率の上限が4倍に",
+   "砕氷後も凍結が上限の半分残る",
+   "砕氷でエネルギー＋1（毎ターン2回）"
+  ],
+  [
+   "時間超越",
+   "毎ターン最初の時間加速攻撃を再演",
+   "毎ターン初回の再演で2枚引く",
+   "エネルギーを最大2持ち越す"
+  ]
+ ],
+ "eye": [
+  [
+   "万象直視",
+   "毎ターン初撃は属性不問で死線切断",
+   "切断で1枚引く（毎ターン2回）",
+   "死点穿ちの威力1.5倍"
+  ],
+  [
+   "陰陽極致",
+   "陰と陽の獲得量＋1",
+   "戦闘開始時に陰と陽を各3獲得",
+   "天地開闢の発動後に各5獲得"
+  ],
+  [
+   "無想剣域",
+   "毎ターン最初の被攻撃時に居合反撃",
+   "居合・大居合の威力＋50％",
+   "反撃時に5ブロック"
+  ]
+ ],
+ "kanade": [
+  [
+   "無限追奏",
+   "独奏で得る追奏が2倍",
+   "解放した追奏の半分を残す",
+   "追奏5以上解放で1枚引く（毎ターン2回）"
+  ],
+  [
+   "共振崩壊",
+   "音紋の付与量＋2",
+   "起爆ダメージ1.5倍",
+   "他の敵にも起爆の50％分のダメージ"
+  ],
+  [
+   "永遠の二重奏",
+   "戦闘開始時に共鳴＋3",
+   "合体技の必要共鳴が4に",
+   "初回の合体技は攻防同時発動"
+  ]
+ ],
+ "alcor": [
+  [
+   "極光の支配者",
+   "侵蝕率60％で戦闘開始",
+   "臨界中の剣技の威力＋50％",
+   "毎ターン最初の剣技は侵蝕上昇なし"
+  ],
+  [
+   "紅蓮解放",
+   "炎技移行でエネルギー＋2、2枚引く（毎ターン1回）",
+   "炎技の威力が3倍に",
+   "毎ターン最初の炎技は侵蝕減少半減"
+  ],
+  [
+   "灰燼転生",
+   "戦闘開始時に灰燼を2枚生成",
+   "統合した灰燼1枚につき威力＋8",
+   "極光剣はコスト0、使用後に灰燼2枚"
+  ]
+ ]
+};
+const itomeRepairs={
+   muscle:['筋繊維再構築','攻撃ダメージ＋4'],
+   nerve:['神経伝達加速','毎ターン最初にダメージを与える攻撃カードの威力が2倍。必殺技・投擲・氷弾・攻撃型の合体技も対象。'],
+   vision:['動体視力拡張','与ダメージ＋25%'],
+   bone:['骨格構造補強','毎ターン開始時にブロックを10獲得する。'],
+   circulation:['循環器系修繕','最大HP＋30。戦闘終了時にHPを10回復する。'],
+   repair:['生体自動修復','毎ターン終了時にHPを3回復する。'],
+   parallel:['脳機能並列化','毎ターンのドロー＋2枚'],
+   gravity:['重力負荷軽減','毎ターン、最初に使うカードのコストが0になる。'],
+   optimize:['神経系最適化','毎ターンのエネルギー＋1']
+ };
+const amaneLessons={
+   forge:['光刃の錬成','固有カードを上位版に変える。',0],
+   light:['光の導き','共通アンコモンと共通レアを、それぞれ3枚から1枚ずつ選ぶ。',1],
+   training:['戦技の伝授','毎戦闘開始時に筋力＋2、敏捷＋2。',2],
+   polish:['剣技の研鑽','デッキから好きなカードを最大3枚まで強化する。',3],
+   ward:['光の護り','最大HPと現在HPが15増加。毎戦闘開始時に10ブロックを得る。',4],
+   flash:['閃光の追撃','毎ターン最初の攻撃カード使用後、敵全体に8ダメージ。',5]
+ };
+
+for(const [key,[name,desc,tile]] of Object.entries(amaneLessons)){
+ const id='amane_'+key;
+ relics[id]={id,name,desc,tile,encounterArt:tile,source:'天音',sheet:'lessons',rarity:'rare'};
+}
+Object.entries(itomeRepairs).forEach(([key,[name,desc]],tile)=>{
+ const id='itome_'+key;
+ relics[id]={id,name,desc,tile,encounterArt:6+tile,source:'鋳留',sheet:'itome-repairs',rarity:'rare'};
+});
+const awakeningArt={jeff:33,chain:15,blood:18,ice:21,eye:24,kanade:27,alcor:30};
+for(const [owner,options] of Object.entries(kuonSkills)){
+ options.forEach(([name,...effects],i)=>{
+   const sheet=owner+i,id='kuon_'+sheet;
+   relics[id]={id,name,desc:effects.join('。')+'。',owner,encounterArt:awakeningArt[owner]+i,source:'八神',sheet,...(owner==='jeff'?{illustration:'jeff/'+['01-zeus','02-hera','03-athena'][i]+'.png'}:{}),rarity:'rare'};
+ });
+}
 if(typeof module!=='undefined')module.exports=relics;

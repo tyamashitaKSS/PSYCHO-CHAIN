@@ -98,6 +98,15 @@ const battleIcons=(()=>{
  kn43:['ccffdf','0de3bb',path('M43 10L41 2 62 15 44 33V23C9 8 9 62 43 45L53 54C-4 84 -17 -3 43 10Z')+at(26,18,.55,note)],
  kn52:['fff0a2','e98752',turn(30,at(15,5,.78,hand))+turn(-22,at(0,12,.82,hand))+at(19,-4,.46,star)],
  };
+ const thunder=path('M38 3L9 37H28L21 61L55 24H37Z',white);
+ status['冥王の裁き']=['ff8a96','c20039',
+   path('M5 10L23 24 32 4 41 24 59 10 51 43H13Z',gold)+
+   path('M32 7L46 32 32 61 18 32Z')+line('M32 16L26 31 32 44',white,4)];
+ status['メガーロス！']=['82f5ff','1745cc',dot(32,32,29,gold)+dot(32,32,24,'url(#paint)')+thunder];
+ [12,13,14,15,28,29,30,31,32,33,34,35,44,45,46,47,48,49,50,'OLYMPUS'].forEach((n,i)=>{
+   const base=[ray,moon,star,waves,slash,heart,chain,hand,flame,dot(32,32,26,blue)][i%10];
+   status[n==='OLYMPUS'?n:'jf'+n]=[i<10?'87faff':'ffea97','2765df',base+at(i<10?21:1,17,.68,thunder)];
+ });
  function image([light,dark,art]){
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="paint" x2=".35" y2="1"><stop stop-color="#${light}"/><stop offset=".55" stop-color="#${dark}"/><stop offset="1" stop-color="#${light}"/></linearGradient></defs>${art}</svg>`;
    return 'data:image/svg+xml,'+encodeURIComponent(svg);
@@ -110,9 +119,10 @@ function powerIcons(g){
  for(const key of g.activePowers||[]){
    const c=cards[key],id=c.base||key;
    if(!groups.has(id))groups.set(id,[]);
-   groups.get(id).push(c.tune);
+   groups.get(id).push(g.jeff&&c.owner==='jeff'?jeffKit.view(g,c):c);
  }
- return [...groups].map(([id,values])=>{
+ return [...groups].map(([id,copies])=>{
+   const values=copies.map(c=>c.tune);
    const n=values.length,sum=k=>values.reduce((v,t)=>v+t[k],0);
    let badge=null,text;
    if(id==='eye_紅鏡'){
@@ -158,10 +168,11 @@ function powerIcons(g){
      text=(g.bossPower===id?'':'次のターンから発動。')+cards[id].lines.join('');
      if(id==='BERSERK'&&g.bossPower===id)badge=g.berserkUsed?'済':'可';
    }
-   else text=cards[g.activePowers.find(k=>(cards[k].base||k)===id)].desc.replace(/。$/,'');
+   else text=copies[0].desc.replace(/。$/,'');
    const title=cards[id].name+'　×'+n;
-   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1?'\n'+g.activePowers.filter(k=>(cards[k].base||k)===id).map(k=>cards[k].name+'　'+cards[k].desc).join('\n'):'');
-   return '<span class="powerToken" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
+   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
+   const glow=copies[0].owner==='jeff'&&copies[0].reproduced?' jfMegaPower':'';
+   return '<span class="powerToken'+glow+'" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
  }).join('');
 }
 

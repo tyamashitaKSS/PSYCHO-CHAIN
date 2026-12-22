@@ -1,127 +1,6 @@
 'use strict';
 const journey=(()=>{
- const skills={
- "chain": [
-  [
-   "万物支配",
-   "投擲威力＋5",
-   "投擲時に物体を生成（毎ターン2回）",
-   "生成した物体はそのターン無料"
-  ],
-  [
-   "絶対拘束",
-   "拘束の付与量＋2",
-   "ターン終了時に拘束の半分を追加ダメージ",
-   "拘束付与時に3ブロック"
-  ],
-  [
-   "無限鎖槍",
-   "連射数を次ターンに維持",
-   "連射上限 5 → 8",
-   "毎ターン最初の鎖槍はコスト−1"
-  ]
- ],
- "blood": [
-  [
-   "不滅の血脈",
-   "戦闘開始時に筋力＋2。自傷で得る血液が2倍",
-   "ターン終了時に自傷分の50％回復",
-   "回復は毎ターン最大10"
-  ],
-  [
-   "極限獣化",
-   "戦闘開始時から獣化",
-   "獣化中は筋力＋3",
-   "HP半分以下で攻撃威力1.5倍"
-  ],
-  [
-   "鮮血の処刑人",
-   "傷の付与量が2倍",
-   "毎ターン最初の傷付与時、傷の合計分を追撃",
-   "傷が残りHPの75％以上で撃破"
-  ]
- ],
- "ice": [
-  [
-   "氷晶の女王",
-   "氷弾が1段階成長して出現",
-   "毎ターン最初の氷弾を追加生成",
-   "最大成長の氷弾はコスト0"
-  ],
-  [
-   "絶対零度領域",
-   "凍結倍率の上限が4倍に",
-   "砕氷後も凍結が上限の半分残る",
-   "砕氷でエネルギー＋1（毎ターン2回）"
-  ],
-  [
-   "時間超越",
-   "毎ターン最初の時間加速攻撃を再演",
-   "毎ターン初回の再演で2枚引く",
-   "エネルギーを最大2持ち越す"
-  ]
- ],
- "eye": [
-  [
-   "万象直視",
-   "毎ターン初撃は属性不問で死線切断",
-   "切断で1枚引く（毎ターン2回）",
-   "死点穿ちの威力1.5倍"
-  ],
-  [
-   "陰陽極致",
-   "陰と陽の獲得量＋1",
-   "戦闘開始時に陰と陽を各3獲得",
-   "天地開闢の発動後に各5獲得"
-  ],
-  [
-   "無想剣域",
-   "毎ターン最初の被攻撃時に居合反撃",
-   "居合・大居合の威力＋50％",
-   "反撃時に5ブロック"
-  ]
- ],
- "kanade": [
-  [
-   "無限追奏",
-   "独奏で得る追奏が2倍",
-   "解放した追奏の半分を残す",
-   "追奏5以上解放で1枚引く（毎ターン2回）"
-  ],
-  [
-   "共振崩壊",
-   "音紋の付与量＋2",
-   "起爆ダメージ1.5倍",
-   "他の敵にも起爆の50％分のダメージ"
-  ],
-  [
-   "永遠の二重奏",
-   "戦闘開始時に共鳴＋3",
-   "合体技の必要共鳴が4に",
-   "初回の合体技は攻防同時発動"
-  ]
- ],
- "alcor": [
-  [
-   "極光の支配者",
-   "侵蝕率60％で戦闘開始",
-   "臨界中の剣技の威力＋50％",
-   "毎ターン最初の剣技は侵蝕上昇なし"
-  ],
-  [
-   "紅蓮解放",
-   "炎技移行でエネルギー＋2、2枚引く（毎ターン1回）",
-   "炎技の威力が3倍に",
-   "毎ターン最初の炎技は侵蝕減少半減"
-  ],
-  [
-   "灰燼転生",
-   "戦闘開始時に灰燼を2枚生成",
-   "統合した灰燼1枚につき威力＋8",
-   "極光剣はコスト0、使用後に灰燼2枚"
-  ]
- ]
-};
+
  const supplies={
    erase:['記憶消去装置','選んだカード2枚をデッキから削除する。',0],
    copy:['複製端末','カード1枚を強化状態ごと複製する。',1],
@@ -143,9 +22,9 @@ const journey=(()=>{
    kanade:'息ぴったりだな！　二人なら、どんな音だって響かせられそうだ。',
    alcor:'その剣、炎をまとったらどうなるんだ？　灰まで力にできたりしてな！'
  };
- const art=id=>id==='amane'?'assets/images/awakening/amane.png':'assets/images/awakening/'+id+'.webp';
- const accent=g=>({chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
- const ability=g=>skills[g.key][Number(g.awake.at(-1))];
+ const art=id=>id.startsWith('jeff')?'assets/images/jeff/'+['01-zeus','02-hera','03-athena'][+id.at(-1)]+'.png':id==='amane'?'assets/images/awakening/amane.png':'assets/images/awakening/'+id+'.webp';
+ const accent=g=>({jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
+ const ability=g=>kuonSkills[g.key][Number(g.awake.at(-1))];
  const names=['久世 蒼真','八神 久遠'];
  const brotherLines=[
    'あの人、怪我してる時ほどよく喋るのよ。……会ったら、ちゃんと顔色も見てやって。',
@@ -163,24 +42,13 @@ const journey=(()=>{
    'さっきから、右と左で足音が違いますね。どこか、かばっていませんか？　少し私に見せてください',
    'この先も戦うおつもりなんですね。でしたら、私にも少し手を貸させてください。今の貴方に、無理はさせたくありません',
  ];
- const repairs={
-   muscle:['筋繊維再構築','攻撃ダメージ＋4'],
-   nerve:['神経伝達加速','毎ターン最初にダメージを与える攻撃カードの威力が2倍。必殺技・投擲・氷弾・攻撃型の合体技も対象。'],
-   vision:['動体視力拡張','与ダメージ＋25%'],
-   bone:['骨格構造補強','毎ターン開始時にブロックを10獲得する。'],
-   circulation:['循環器系修繕','最大HP＋30。戦闘終了時にHPを10回復する。'],
-   repair:['生体自動修復','毎ターン終了時にHPを3回復する。'],
-   parallel:['脳機能並列化','毎ターンのドロー＋2枚'],
-   gravity:['重力負荷軽減','毎ターン、最初に使うカードのコストが0になる。'],
-   optimize:['神経系最適化','毎ターンのエネルギー＋1']
- };
+
  function itomeMenu(g,host){
-   const tiles=['muscle','nerve','vision','bone','circulation','repair','parallel','gravity','optimize'];
    host.innerHTML=`<div class="giftPanel"><header><strong>鋳留 有吾</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
      <h2>身体機能の修繕・拡張</h2><p>ひとつ選択　／　今回の探索終了まで有効</p>
      <div class="giftRow">${g.itomeOffers.map((key,i)=>{
-       const [name,detail]=repairs[key];
-       const tile=tiles.indexOf(key);
+       const [name,detail]=itomeRepairs[key];
+       const tile=relics['itome_'+key].tile;
        return `<button class="giftItem" data-repair="${key}">
          <div class="repairArt" style="background-position:${1+tile%3*49}% ${1+Math.floor(tile/3)*49}%">
            <small>${['攻撃','防御','補助'][i]}</small>
@@ -204,6 +72,7 @@ const journey=(()=>{
  });
  function encounter(g){
    const id=g.phase,kuon=id==='kuon',amane=id==='amane',itome=id==='itome';
+   const facingJeff=kuon&&g.key==='jeff';
    if(main.querySelector('.encounter.'+id))return;
    const lines=itome?[
      itomeLines[g.itomeLine],
@@ -213,6 +82,10 @@ const journey=(()=>{
      '私は天音礼生。人を探してるの。……兄貴を見なかった？',
      brotherLines[g.seed & 3],
      'この光は、アンタたちの技にも宿せるわ。教えられるのはひとつだけ。何がいい？'
+   ]:facingJeff?[
+     '……ジェフ。お前は、あの時、確かに……。',
+     'ああ、ハーディス。俺も覚えてる。あの雷の音だ。',
+     'なんどだって殺してやる。全力で迎え撃つまでだ'
    ]:kuon?[
      'おっ、アンタたち、ここまで進んできたのか！',
      '俺は八神久遠。こいつは相棒のハーディスだ。',
@@ -230,7 +103,7 @@ const journey=(()=>{
      <button class="conversation"><small>${speaker}</small><b></b><span></span></button></section>`;
    const host=main.querySelector('.encounter'),talk=host.querySelector('.conversation');
    if(!itome){
-     host.style.backgroundImage='url('+art(id)+')';
+     host.style.backgroundImage='url('+(facingJeff?'assets/images/jeff/kuon-encounter.png':art(id))+')';
      host.style.setProperty('--glow',amane?'#ecabff':kuon?accent(g):'#5cfff6');
    }
    let i=0;
@@ -243,19 +116,12 @@ const journey=(()=>{
      talk.querySelector('span').textContent=(i===lines.length?action:'次へ')+'  ›';
    }
    next();talk.onclick=()=>{gameAudio.play('confirm');next()};
-   if(kuon)skills[g.key].forEach((_,i)=>{new Image().src=art(g.key+i)});
+   if(kuon)kuonSkills[g.key].forEach((_,i)=>{new Image().src=art(g.key+i)});
  }
  function choiceArt(sheet,i){
    return '<div class="choiceArt" style="background-image:url(assets/images/awakening/'+sheet+'.webp);background-position:'+(1+i%3*49)+'% '+(i<3?1:99)+'%"></div>';
  }
- const lessons={
-   forge:['光刃の錬成','固有カードを上位版に変える。',0],
-   light:['光の導き','共通アンコモンと共通レアを、それぞれ3枚から1枚ずつ選ぶ。',1],
-   training:['戦技の伝授','毎戦闘開始時に筋力＋2、敏捷＋2。',2],
-   polish:['剣技の研鑽','デッキから好きなカードを最大3枚まで強化する。',3],
-   ward:['光の護り','最大HPと現在HPが15増加。毎戦闘開始時に10ブロックを得る。',4],
-   flash:['閃光の追撃','毎ターン最初の攻撃カード使用後、敵全体に8ダメージ。',5]
- };
+
  function amaneMenu(g){
    const host=main.querySelector('.encounter');
    const {slot,id}=g.forgeTarget();
@@ -263,14 +129,14 @@ const journey=(()=>{
    host.innerHTML='<div class="giftPanel"><header><strong>天音 礼生</strong><span class="line"></span>'+btn('deck','デッキ確認')+toolbar()+'</header>'+
      '<img class="amanePortrait" alt="" src="assets/images/amane.png"><h2>光の手ほどき</h2><p>ひとつ選択</p><div class="giftRow">'+
      g.lessons.map(k=>{
-       const [name,desc,i]=lessons[k];
+       const [name,desc,i]=amaneLessons[k];
        return '<button class="giftItem" data-lesson="'+k+'">'+choiceArt('lessons',i)+'<b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
      }).join('')+'</div></div>';
    for(const button of host.querySelectorAll('[data-lesson]'))button.onclick=()=>{
      const k=button.dataset.lesson;
      if(k==='light')return lightPick(g);
      if(k==='polish')return pickSupply(g,k);
-     const [name,desc]=lessons[k],c=cards[id];
+     const [name,desc]=amaneLessons[k],c=cards[id];
      modal(name,'<p>'+(k==='forge'?forge:desc)+'</p>'+
        (k==='forge'?'<div class="list">'+tile(id)+(c.pair?tile(c.pair):'')+'</div>':'')+
        '<nav>'+btn('close','選び直す')+'<button class="primary acceptLesson">受け取る</button></nav>');
@@ -291,7 +157,7 @@ const journey=(()=>{
  }
  function choices(g){
    const kuon=g.phase==='kuon',host=main.querySelector('.encounter');
-   const options=kuon?skills[g.key]:g.supplies.map(k=>supplyData(g,k));
+   const options=kuon?kuonSkills[g.key]:g.supplies.map(k=>supplyData(g,k));
    host.innerHTML=`<div class="giftPanel"><header><strong>${kuon?g.hero.name:names[0]}</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
     <h2>${kuon?'異能覚醒':'久世限定・異常物品'}</h2><p>${kuon?'覚醒する能力':'受け取る支給品'}をひとつ選択</p>
     <div class="giftRow">${options.map(([title,...detail],i)=>`<button class="giftItem" data-index="${i}">
@@ -312,7 +178,7 @@ const journey=(()=>{
    const polish=kind==='polish';
    const n=polish?Math.min(3,g.deck.filter(id=>cards[id].upgrade).length):kind==='erase'?2:['copy','priority'].includes(kind)?1:0;
    const selectedSlots=new Set();
-   const [name,desc]=polish?lessons.polish:supplyData(g,kind);
+   const [name,desc]=polish?amaneLessons.polish:supplyData(g,kind);
    modal(name,'<p>'+desc+'</p>'+(n?'<div class="list supplyList">'+g.deck.map(k=>tile(k)).join('')+'</div>':'')+
      '<nav>'+btn('close','選び直す')+'<button class="primary supplyConfirm">確定</button></nav>');
    const confirm=dialog.querySelector('.supplyConfirm');
@@ -340,14 +206,14 @@ const journey=(()=>{
  }
  function badges(g){
    const s=g.supply?supplyData(g,g.supply):null;
-   const a=g.itome?repairs[g.itome]:g.awake?ability(g):null;
-   const lesson=['training','ward','flash'].includes(g.amane)?lessons[g.amane]:null;
+   const a=g.itome?itomeRepairs[g.itome]:g.awake?ability(g):null;
+   const lesson=['training','ward','flash'].includes(g.amane)?amaneLessons[g.amane]:null;
    return (lesson?btn('supplyInfo','✦ '+lesson[0],'supplyBadge','title="'+lesson[1]+'"'):'')+(s?btn('supplyInfo',relicIcon('kuze_'+g.supply)+(g.revived?'蘇生済み':s[0]),'supplyBadge','title="'+s[1]+'"'):'')+
     (a?btn('awakeInfo','✦ '+a[0],'awakeBadge','style="--glow:'+accent(g)+'" title="'+a.slice(1).join('。')+'"'):'');
  }
  function info(g,awake){
-   if(awake&&g.itome)return modal(repairs[g.itome][0],'<p>'+repairs[g.itome][1]+'</p>');
-   if(!awake&&g.amane)return modal(lessons[g.amane][0],'<p>'+lessons[g.amane][1]+'</p>');
+   if(awake&&g.itome)return modal(itomeRepairs[g.itome][0],'<p>'+itomeRepairs[g.itome][1]+'</p>');
+   if(!awake&&g.amane)return modal(amaneLessons[g.amane][0],'<p>'+amaneLessons[g.amane][1]+'</p>');
    const [name,...details]=awake?ability(g):supplyData(g,g.supply);
    if(!awake)details.pop();
    if(!awake&&g.supply==='priority')details.push(g.priority==null?'指定解除済み':'指定中　'+cards[g.deck[g.priority]].name);

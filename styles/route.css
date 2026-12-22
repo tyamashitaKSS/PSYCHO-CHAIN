@@ -147,6 +147,7 @@ dialog .stop small{font-size:1.3cqw}
 .upgrade-note{color:#cbc9e0}
 dialog .upgrade-actions{justify-content:center;margin:1.5em 0 0}
 .bossIntel,.trait,.tags .notice{background:#31152ce8;border-color:#e37394aa;color:#ffb9c7}
+.tags .countBlood{width:78%;text-align:center;color:white;border-color:#fd7395;background:linear-gradient(90deg,#b4204b var(--fill),#2c1022 var(--fill));text-shadow:0 1px 3px #180818;font-variant-numeric:tabular-nums}
 .bossIntel{font-size:1.03cqw}
 .trait{font-size:1.02cqw;padding:.52em 1em}
 .battle .location{font-size:1cqw}
@@ -199,6 +200,11 @@ main[data-sector="2"] .battle:before{
  background:radial-gradient(circle,#89ffff80 1px,transparent 3px) 0 0/7cqw 9cqw,radial-gradient(circle,transparent 2px,#afffff65 3px,transparent 4px) 2cqw 3cqw/13cqw 7cqw,linear-gradient(#05c8db66,#081031 60%);
  animation:upwell 10s linear infinite
 }
+main.invertedTide[data-sector="2"] .battle:before{animation-direction:reverse;border-top-color:#ffd88a;box-shadow:inset 0 1.2cqw 3cqw #7640c36b}
+.dagonMeter,.tidalMeter{margin-top:.32em;padding:.2em .35em;border:1px solid #cfa86c;border-radius:.4em;text-align:center;color:#ffdda0;background:linear-gradient(110deg,#271933,#482534);font-size:1.05cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.dagonMeter b{font-size:1.34em;color:#806474;letter-spacing:.05em;line-height:1}
+.dagonMeter .lit{color:#ffdf7b;text-shadow:0 0 .42em #ffa43599}
+.tidalMeter{font-size:.99cqw;background:#073246;color:#affff9;border-color:#45c4ce}
 @keyframes upwell{to{background-position:0 -63cqw,2cqw -60cqw,0 0}}
 main[data-sector="3"] .edges .ahead{stroke:#e7f2ff;stroke-dasharray:none}
 main[data-sector="3"] .stop{border-radius:18%;box-shadow:0 0 0 .18cqw #a4b7ca80}
@@ -209,7 +215,70 @@ main[data-sector="3"] .enemies[data-count="3"] .sprite{width:15.5cqw;height:15.5
 main:is([data-sector="2"],[data-sector="3"]) .battle{background:linear-gradient(#09102436,#04082542 40%,#08081aef 69%),var(--world) center top / 100% 78% no-repeat,#070819}
 .still .sectorEntry{display:none}
 .still main[data-sector="2"] .battle:before{animation:none}
+.driveMeter{margin-top:.2em;padding:.12em .25em;border:1px solid #ffb34f;border-radius:.35em;background:linear-gradient(90deg,#95451b var(--power,100%),#261d31 var(--power,100%));text-align:center;color:#fff4d3;font-weight:700;text-shadow:0 1px 2px #200c04;font-variant-numeric:tabular-nums}
+.driveMeter.critical{border-color:#ff7387;background:linear-gradient(90deg,#a01639 var(--power,100%),#321123 var(--power,100%));color:white}
+.tags .mariaAmmo{padding:.08em .45em;border:1px solid #ffb875;border-radius:.35em;background:#462237;color:#ffda87;letter-spacing:.04em}
+.tags :is(.commandMeter,.nextCommand){padding:.08em .45em;border:1px solid #6ecbe8;border-radius:.35em;background:#142e48;color:#c8f8ff}
+.tags .commandMeter[data-ready=true]{border-color:#ffc67a;color:#ffd9a2;background:#652b16}
+.tags .trialClock{padding:.08em .45em;border:1px solid #ffbf61;border-radius:.35em;background:#35203b;color:#ffe0a1;font-variant-numeric:tabular-nums}
+.tags .trialClock[data-urgent=true]{background:#801a31;color:#fff;border-color:#ff7888}
+.tags .poleMode{display:block;background:#53152a;border:1px solid #ff6868;color:#ffdbce;border-radius:.35em;padding:.05em .45em}
+.tags .poleMode[data-mode="防壁"]{background:#133963;border-color:#6fceff;color:#d4faff}
+.judge .mechanicalWings{display:block;position:relative;top:25%;width:100%;height:50%;background:url(../assets/images/arbiter-wings.png) no-repeat;background-size:100% 300%;filter:drop-shadow(0 .15cqw .24cqw #111423)}
+.judge .mechanicalWings.damaged{mask-image:linear-gradient(to right,#000 54%,#0002 56%)}
+.judge .verdict{background:linear-gradient(90deg,#985018 var(--charge),#241a30 var(--charge));border:1px solid #ffd075;border-radius:.3cqw;color:#fff4d0;text-align:center;font-weight:bold;text-shadow:0 1px 2px #140b0a}
 main[data-sector="3"] .foe.device .sprite{background-size:64% auto!important}
+main .battle .enemies .infinityReplica.device .sprite{background-size:200% 100%!important;scale:.84;filter:hue-rotate(40deg) drop-shadow(0 0 .5cqw #53faff)}
+.foe:has(.stability) .sprite{width:15.5cqw;height:15.5cqw}
+.acting .sprite.bossCasting{--boss-pose:100%}
+.bossSigil,.bindingRay{position:fixed;pointer-events:none;z-index:10}
+/* Avoid dropping the cutout when the animated parent is composited. */
+.battle .acting .sprite[style*="--cutout"]::before{filter:none}
+.bossSigil{background:url(../assets/images/boss-sigils.svg) no-repeat 0 0 / 400% 300%}
+.bindingRay{background:url(../assets/images/genesis-chain.svg) center / auto 100% repeat-x;filter:drop-shadow(0 0 5px #ffbd14)}
+.hand .lightBound{box-shadow:0 0 .45cqw #ffcf50,0 0 .15cqw #fff;border-color:#ffe9aa}
+.hand .lightBound.chainLocked:disabled{filter:brightness(.72) saturate(.58)}
+.goldChains{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;border-radius:inherit}
+.goldChains i{position:absolute;top:30%;height:10%;left:-16%;width:132%;background:url(../assets/images/genesis-chain.svg) left center / auto 100% repeat-x;transform:rotate(18deg);filter:drop-shadow(0 0 .18cqw #ffac25)}
+.goldChains i+i{transform:rotate(-18deg)}
+.goldChains b{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);font-size:1.02cqw;line-height:1.4;white-space:nowrap;color:#fff5bf;background:#412111;border:1px solid #ffd463;border-radius:1em;padding:0 .45em}
+.chainLocked .goldChains b{background:#831835;color:white}
+@keyframes genesisGlow{0%,100%{filter:drop-shadow(0 0 .15cqw #ffac25)}50%{filter:drop-shadow(0 0 .32cqw #ffce4c) brightness(1.4)}}
+@media(prefers-reduced-motion:no-preference){.lightBound:not(.chainLocked) .goldChains i{animation:genesisGlow 2.2s ease-in-out infinite}}
+.genesisBody.epoch2 .sprite::after{content:"";position:absolute;inset:7%;border:1px solid #ffcf73;border-radius:50%;box-shadow:0 0 1cqw #f80,inset 0 0 1cqw #f80;pointer-events:none}
+.genesisBody.epoch2 .sprite{position:relative;filter:drop-shadow(0 0 .4cqw #68f6ff)}
+.genesisCore .sprite{filter:drop-shadow(0 0 .7cqw var(--glow,#ff305d))}
+.genesisCore.core1{--glow:#4cd5ff}
+.genesisCore.core2{--glow:#50ffbf}
+.creationMeter{font-size:.9em;text-align:center;margin-top:.3em;line-height:1.35;border-radius:.25em;border:1px solid #ffca79;background:linear-gradient(90deg,#984118 var(--level),#291c35 var(--level));text-shadow:0 1px 2px black}
+.plate .heartMeter{margin-top:.35em;background:linear-gradient(90deg,#881035 var(--pulse),#241124 var(--pulse));border:1px solid #ff648b;border-radius:.3em;text-align:center;color:#fff3dc;text-shadow:0 1px 2px #260418}
+.heartAlert{color:#ffafbd}
+.foe:is(.infinityHeart,.infinityFinal) .sprite{height:15.5cqw;width:15.5cqw}
+.infinityHeart .sprite{filter:drop-shadow(0 0 .65cqw #fa2850)}
+.infinityFinal .sprite{filter:drop-shadow(0 0 .58cqw #ff4a32) saturate(1.5)}
+.infinityFinal.reboot1 .sprite{filter:drop-shadow(0 0 .7cqw #f31) saturate(2)}
+.infinityFinal.reboot2 .sprite,.infinityFinal.reboot3 .sprite{filter:drop-shadow(0 0 1cqw #f13) saturate(2.6) contrast(1.3)}
+@keyframes coreBeat{0%,36%,100%{scale:1}10%{scale:1.08}19%{scale:1.02}26%{scale:1.06}}
+@media(prefers-reduced-motion:no-preference){.infinityHeart .sprite{animation:coreBeat 1.25s ease-in-out infinite}}
+.plate .stability{margin-top:.35em;color:#affaff;text-align:center}
+.stability span{display:flex;gap:.16em;margin:.24em 0}
+.stability i{flex:1;height:.5em;background:#64efff;box-shadow:0 0 .4em #21bcff;transform:skew(-14deg)}
+.stability i.spent{background:#38365c;box-shadow:none}
+.syncWarning{color:#fff3c9;background:#a52144;padding:.15em .5em;border-radius:.3em}
+.justiceCount{color:#ffdf8f;line-height:1.5}
+.justiceCount.urgent{color:#fff;background:#a9213b;border-radius:.3em;padding:.15em .4em}
+.absoluteJustice .sprite{filter:contrast(1.2) saturate(1.55) drop-shadow(0 0 .7cqw #ffad35)}
+.absoluteJustice .intent{border-color:#ffc56c;color:#ffe2ad}
+.battle:has(.edenSky){position:relative;isolation:isolate}
+.edenSky{position:absolute;inset:0 0 30%;z-index:-1;pointer-events:none}
+.edenSky[data-cycle="2"]{background:linear-gradient(#8d1d42aa,#ff512644 55%,transparent)}
+.edenSky:is([data-cycle="3"],[data-cycle="4"],[data-cycle="5"]){
+ background:radial-gradient(circle at 56% 31%,var(--orb,#ff4926) 0 5%,#ff5429 5.2%,#cc183a77 6%,transparent 23%),linear-gradient(#060419eb,var(--lights,#420927aa) 65%,transparent)}
+.edenSky:is([data-cycle="4"],[data-cycle="5"]){--lights:#070316fa}
+.edenSky[data-cycle="5"]{--orb:#080214}
+.edenSky[data-cycle="5"]:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#f324431a 0 1px,transparent 1px 5px)}
+main .battle:has(.edenSky) .foe.device .sprite{background-size:200% 100%!important}
+.battle:has(.edenSky) .prompt span{color:#ffd2ad;line-height:1.4}
 main[data-sector="3"] .enemies[data-group=false] .foe.device:before{content:"";position:absolute;top:45%;right:55%;height:.17cqw;width:100%;background:#ff4c69;box-shadow:0 0 .6cqw red;z-index:-1;pointer-events:none}
 main[data-sector="3"] .foe .plate{border-left:.26cqw solid #ff4868;background:#11162af5}
 main[data-sector="3"] .battle:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(transparent 0 4px,#91e1ff17 5px)}
@@ -243,3 +312,45 @@ main .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .pla
   max-width:100%;height:auto;min-height:2.3cqw;flex-wrap:wrap;padding:.18em .32em;font-size:calc(var(--label)*1.2)
 }
 .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .tags{width:100%;left:0;row-gap:.14em}
+.tags .mutation{width:88%;text-align:center;color:#f3fff4;border-color:#9aec9f;background:linear-gradient(90deg,#267a54 var(--fill),#122835 var(--fill));text-shadow:0 1px 3px #10261b}
+.breathMeter{display:flex;align-items:center;gap:.28em;margin-top:.32em;padding:.24em .42em;border:1px solid #69ddeb85;border-radius:.5em;background:linear-gradient(115deg,#071b36,#0d455d);color:#c7faff;font-size:1.1cqw}
+.breathMeter strong{margin-right:auto}
+.breathMeter i{width:.86em;aspect-ratio:1;border:1px solid #50839a;background:#071b36;border-radius:50%}
+.breathMeter i.filled{border-color:#a4ffff;background:radial-gradient(circle at 32% 26%,white 9%,#60e8ff 19%,#1376aa 60%,#93ffff);box-shadow:0 0 .4em #53faff80}
+.breathMeter span{margin-left:auto;color:#ffd7a4}
+.breathHint{display:block;text-align:center;font-size:.9cqw;color:#aeefff}
+.songMeter{display:flex;gap:.19cqw;margin-top:.35cqw;font-size:.92cqw;text-align:center;font-variant-numeric:tabular-nums}
+.songMeter b{flex:1;white-space:nowrap;color:#efffff;border:1px solid #78e4f9;border-radius:.28cqw;background:linear-gradient(90deg,#14687c var(--left),#132040 var(--left));text-shadow:0 1px 2px #071127}
+.songMeter .broken{border-color:#526880;color:#95a5ba;background:#10172b}
+.ghostShip .sprite{opacity:.64;filter:grayscale(.8) sepia(.75) hue-rotate(119deg) saturate(2.2) brightness(1.3) drop-shadow(0 0 1cqw #47ffdc)}
+.ghostShip .sprite::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#47fbdf55,transparent 70%);mix-blend-mode:screen}
+.soulMeter{margin-top:.35em;border:1px solid #8dfce1;border-radius:.35em;padding:.22em;text-align:center;font-size:1.08cqw;font-weight:700;font-variant-numeric:tabular-nums;color:#ddfff8;text-shadow:0 1px 3px #001e30;background:linear-gradient(90deg,#087a74 var(--souls),#062338 var(--souls))}
+.salvoMeter{background:#34203b;color:#ffdea8;border-color:#efad68}
+.tags .torpedoes{border-color:#f4ac62;color:#ffe1a9;background:#382013;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.tags .vortexZone{width:100%;text-align:center;white-space:normal;line-height:1.35;color:#d6faff;background:#071935eb;border:1px solid #55c8ff}
+.hand .card:is(.vortexPull,.vortexReturn){--tideGlow:#4acfff;outline:.16cqw solid var(--tideGlow);box-shadow:0 0 .85cqw var(--tideGlow)}
+.hand .card.vortexReturn{--tideGlow:#66ffbd}
+.hand .vortexBadge{position:absolute;left:.25cqw;top:2.8cqw;z-index:4;padding:.18em .35em;border-radius:.4em;background:#061935f2;color:var(--tideGlow);font-size:.9cqw;font-weight:bold;pointer-events:none}
+.serpent{--fang:#ffc579}
+.serpent#unit1{--fang:#77e5ff}
+.serpent .plate{border-top:.22cqw solid var(--fang)}
+.serpent .plate>div:first-child{color:var(--fang)}
+.unit.serpent.regrowing{opacity:1;pointer-events:none;filter:none}
+.serpent.regrowing .sprite{opacity:.35}
+.serpent.regrowing .intent{color:#84ffbd}
+.serpent.regrowing.urgent .intent{color:#ffbb72}
+.regrowRange{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(120deg,#26bb86 0 .4cqw,#86ffbe .4cqw .6cqw)}
+@media(prefers-reduced-motion:no-preference){
+ .serpent.revived .plate{animation:serpentHeal .9s ease-out}
+ @keyframes serpentHeal{from{box-shadow:0 0 2.5cqw #55ffae;background:#13805b}to{box-shadow:0 0 0 transparent}}
+}
+.hound#unit0{--fang:#ff7979}
+.hound#unit1{--fang:#70baff}
+.hound#unit2{--fang:#f2f6ff}
+.hound#unit3{--fang:#a38ac4}
+.hound .plate{border-top:.22cqw solid var(--fang)}
+.hound .plate>div:first-child{color:var(--fang)}
+.hound:not(:hover):not(.target):not(.castTarget) .sprite{filter:drop-shadow(0 0 .46cqw var(--fang))}
+
+.relicIcon.starter{background:radial-gradient(circle,#32314b,#090919);box-shadow:inset 0 0 0 1px currentColor}
+.relicIcon.starter svg{display:block;width:100%;font-weight:700}

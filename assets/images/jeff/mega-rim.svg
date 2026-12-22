@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 211" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="edge" x2="0" y2="1">
+   <stop stop-color="#f8ffff"/><stop offset=".26" stop-color="#4cf4ff"/>
+   <stop offset=".53" stop-color="#ffffff"/><stop offset=".8" stop-color="#489fff"/>
+   <stop offset="1" stop-color="#e0ffff"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".25" y2="1">
+   <stop stop-color="#fffdeb"/><stop offset=".48" stop-color="#ffe467"/><stop offset="1" stop-color="#ff9b25"/>
+  </linearGradient>
+  <path id="arc" d="M3 30 6 47 2 43 7 67 3 63 5 83 2 94 8 89 3 108 5 119 2 129 4 153 2 169 5 175 2 192 6 203 24 207 20 203 46 209 58 206 69 208
+   M81 208 98 205 93 209 128 204 125 207 144 203 148 191 145 184 148 167 146 158 148 141 145 128 148 117 144 105 148 90 143 95 148 73 146 61 148 52 144 55 147 28
+   M25 3 47 5 42 2 71 4 87 2 108 5 104 2 126 4"/>
+ </defs>
+ <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <use href="#arc" stroke="#274cff" stroke-width="7" opacity=".55"/>
+  <use href="#arc" stroke="#00baff" stroke-width="3.6"/>
+  <use href="#arc" stroke="url(#edge)" stroke-width="1.7"/>
+  <path stroke="#caffff" stroke-width="1" d="M5 81 13 70 12 76 20 65M4 106 12 97 10 104 17 99M146 39 137 46 139 40 129 47M145 78 135 70 138 77 130 73M47 5 55 11 62 9 71 14"/>
+ </g>
+ <path fill="#102059" stroke="#66eaff" d="M150 31 132 54 138 64 150 71Z"/>
+ <path fill="url(#gold)" stroke="#fffaca" stroke-width=".9" d="M148 34 130 56 139 54 130 74 150 48 141 50Z"/>
+ <path fill="url(#gold)" d="M0 102 16 78 8 80 16 65 0 85 7 84Z"/>
+</svg>

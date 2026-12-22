@@ -92,7 +92,7 @@ function createAlcor(heroes,cards){
    cards[id]={id,name:'極光剣',owner:'alcor',art:0,rarity:'rare',cost:2,type:'攻撃',target:true,targetMode:'single',
      keep:true,fused:n,desc:'保留。炎技と臨界中の剣技で成長。灰燼覚醒で強化。使用後も威力を維持。'};
  }
- heroes.alcor={name:'アルコル',kana:'ALCOR',skill:'極光剣＆侵蝕炎',max:70,color:'#ff8536',passive:'火種',
+ heroes.alcor={name:'アルコル',kana:'ALCOR',skill:'極光剣＆侵蝕炎',max:70,color:'#ff8536',
    hint:'毎ターン最初の炎技で1枚引く。剣技は侵蝕率で強化、炎技は威力2倍。100%で灰燼を極光剣に変えて炎技へ。0%で剣技に復帰。',
    initial:[-4,-4,-4,-4,-3,-3,-3,-2,-1,0].map(n=>key(n)),opening:[-1,0,-3].map(n=>key(n)),
    tiers,pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,labels:['転換回数','極光剣使用']};
@@ -294,7 +294,7 @@ function createAlcor(heroes,cards){
      if(c.fire){
        const shield=power(g,38,4,6);
        if(shield)g.gainBlock(shield);
-       if(!a.kindled){a.kindled=true;draw(1)}
+       if(!a.kindled&&g.owns('starter_alcor')){a.kindled=true;draw(1)}
      }
      // Resolve both against the same form. Only the card played shifts invasion.
      if(!paired){
@@ -329,7 +329,7 @@ function createAlcor(heroes,cards){
        break;
    }
  }
- return {fresh,begin,migrate,boosted,invasionDelta,criticalStart,critical,shiftLabel,form,play,value,deliver,ash,inferno,
+ return {change,fresh,begin,migrate,boosted,invasionDelta,criticalStart,critical,shiftLabel,form,play,value,deliver,ash,inferno,
    endCritical(g){
      const extra=power(g,45),strength=power(g,46,2,3);
      if(extra){g.debt-=extra;g.drawDebt-=extra;g.pulse(key(45))}

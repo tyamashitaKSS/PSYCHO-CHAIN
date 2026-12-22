@@ -1,0 +1,53 @@
+header:has(.rxRack){gap:.55cqw;padding-inline:1.1cqw;position:relative;z-index:18}
+header:has(.rxRack) .location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:3em}
+header:has(.rxRack) button:not(.rxSlot){padding:.42em .56em}
+header:has(.rxRack) .turnNumber{white-space:nowrap}
+.rxRack{display:flex;align-items:center;gap:.19cqw;flex:none;position:relative;z-index:5}
+.rxRack .rxSlot{position:relative;display:grid;place-items:center;width:2.75cqw;height:3.36cqw;touch-action:none;padding:0;border:1px solid color-mix(in srgb,currentColor 50%,transparent);background:linear-gradient(155deg,#2c2546,#090c1c);border-radius:.48cqw;cursor:grab}
+.rxRack .empty{cursor:default;color:#918cac85;background:#100e203d;border-style:dashed}
+.rxSlot.t0,.rxFlask.t0{color:#d6ddf4}
+.rxSlot.t1,.rxFlask.t1{color:#69d5ff}
+.rxSlot.t2,.rxFlask.t2{color:#ffdb77}
+.rxSlot.t3,.rxFlask.t3{color:#ed9bff}
+.rxSlot sup{position:absolute;right:.1em;top:0;font-size:.65em}
+img.rxFlask{display:block;margin:0;width:2.38em;height:2.7em;object-fit:contain;flex:none;pointer-events:none}
+.rxSlot img.rxFlask{width:2.54cqw;height:2.92cqw}
+.rxSlot sup{filter:drop-shadow(0 1px 2px #050318)}
+.rxSlot:is(:hover,:focus-visible){box-shadow:0 0 .75em currentColor}
+body:not(.rxDragging) .rxSlot:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;top:115%;width:17cqw;background:#0b0c21f7;padding:1em;white-space:normal;line-height:1.7;border-radius:.45em;border:1px solid currentColor;box-shadow:0 .6em 2em #000b;text-align:left;pointer-events:none}
+.rxSummary>header{position:absolute;inset:0 0 auto;width:100%}
+.summary.rxSummary{padding-top:5cqw;gap:.7cqw}
+.summary.rxSummary h2{margin:.35em;font-size:2.6cqw}
+.rxRows{display:grid;width:34cqw;gap:.48cqw;text-align:center}
+.rxRows button,.rxPending button,.rxShop button{display:flex;align-items:center;gap:1em;justify-content:flex-start;padding:.35em 1.05em;min-height:3.9cqw;background:linear-gradient(115deg,#222142f5,#0e0f26f5);border-left:3px solid #b397ff}
+.rxRows button:hover,.rxShop button:hover,.rxPending button:hover{background:#39296a}
+.rxRows button b,.rxShop b{color:#ffd883;font-size:1.28em}
+.rxRows button small,.rxPending button small{margin-left:auto;letter-spacing:.1em}
+.rxRows button:after{content:'›';font-size:1.5em;margin-left:auto}
+.rxSummary nav{margin:1em auto}
+.rxSummary nav small{letter-spacing:.05em}
+.rxSummary [data-rx=next]{background:#7444d4;min-width:10em}
+.rxPending{position:absolute;inset:5cqw 0 0;display:grid;place-items:center;background:#030517c9;z-index:16}
+.rxPending>div{padding:2cqw;border:1px solid #b99df5;border-radius:.8em;background:#0c0e25;text-align:center}
+.rxPending>div>div,.rxShop,.rxPick,.rxSeats{display:flex;gap:.55em;margin:.55em 0}
+.rxPending [data-rx=accept]{min-width:19em}
+.rxPick{flex-wrap:wrap;max-width:70vw}
+.rxBin,.rxMessage,.rxSeats{position:fixed;z-index:9999;background:#0c0d22f5;border:1px solid #c3a9ff;padding:.7em 1em;border-radius:.5em;box-shadow:0 4px 18px #0007}
+.rxMessage{pointer-events:none}
+.castLayer.rxCast{z-index:10000}
+.rxCast img.rxGhost{position:absolute;top:0;left:0;width:2.54cqw;height:2.92cqw;filter:drop-shadow(0 0 .25cqw var(--beam))}
+.rxCast .castPath{fill:none}
+.rxDragging .field.rxAim{outline:none!important;filter:none!important;box-shadow:inset 0 0 3cqw #78ffe945}
+.rxMessage,.rxSeats{left:50%;transform:translateX(-50%);top:16%}
+.rxSeats span{padding:.8em;background:#1c1e40;border-radius:.4em}
+.rxBin{bottom:12%;right:6%;color:#ffabac;border-color:currentColor;padding:1.6em 2em}
+.rxAim,[data-rx-seat].rxAim{outline:3px solid #7afbd6!important;outline-offset:2px;filter:drop-shadow(0 0 .7em #48ffcd)!important}
+.rxDragging{user-select:none;cursor:grabbing}
+.rxShop>*{flex:1;justify-content:center!important}
+.rxShop span{display:grid;place-items:center;color:#bab1c8}
+.market:has(.rxShop) .store{padding-top:.2cqw}
+.market:has(.rxShop) .shelves{margin:.7cqw auto}
+.market:has(.rxShop) .relicShelf{margin-top:.2cqw}
+.relicIcon.rxSeal{background-position:center;background-size:contain,cover;background-repeat:no-repeat;border:1px solid currentColor;border-radius:20%;color:#ebe6ff}
+.relicIcon.rxSeal.rare{color:#ffd473}
+.relicIcon.rxSeal.uncommon{color:#66d9ff}

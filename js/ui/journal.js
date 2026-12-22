@@ -19,7 +19,7 @@ const journal=(()=>{
  const current=()=>read(slot,null);
  const history=()=>read(archive,[]);
  function init(g){
-   g.record={rules:10,groupEncounters:g.groupEncounters,uniqueRoutes:g.uniqueRoutes,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
+   g.record={rules:g.vials?11:10,groupEncounters:g.groupEncounters,singleOpening:g.singleOpening,uniqueRoutes:g.uniqueRoutes,balancedRoutes:g.balancedRoutes,eventShops:g.eventShops,lateRests:g.lateRests,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
    g.record.bossPowersFrom=0;g.record.wheelFrom=0;
  }
  function save(g){
@@ -38,7 +38,7 @@ const journal=(()=>{
    }
  }
  function begin(key,seed,difficulty=0){
-   const g=new Solo(key,seed).campaign();g.difficulty=difficulty;init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
+   const g=new Solo(key,seed).campaign().enableVials();g.difficulty=difficulty;init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
  }
  function resume(){
    const entry=current();
@@ -60,11 +60,12 @@ const journal=(()=>{
      return result;
    }
  }
- const operations=['itomeChoice','amaneChoice','supplyChoice','awaken','wheelDiscard','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
+ const operations=['rematch','duelContinue','jeffChoice','vial','itomeChoice','amaneChoice','supplyChoice','awaken','wheelDiscard','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
  for(const op of operations){
    Solo.prototype[op]=function(...args){
      const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:null;
      const before=this.deck.slice(),target=this.target,sector=this.sector,priorFloor=this.floor;
+     if(op==='play'&&this.jeff?.auto)return Run.prototype.play.apply(this,args);
      const result=Run.prototype[op].apply(this,args);
      if(!r||result===false)return result;
      const battle=phase==='battle'&&op!=='aim'&&op!=='selectPerformer'&&op!=='selectFinale';
@@ -76,7 +77,12 @@ const journal=(()=>{
      if(op==='amaneChoice'&&i==='light')this.lightOffers.forEach((row,j)=>r.offers.push({ids:row.map(base),choice:base(args[1][j])}));
      if(op==='upgrade')r.upgrades.push(base(before[i]));
      if(op==='choose'&&sector===1&&this.sector===2&&r.rules===9)r.rules=10;
-     if(op==='choose'&&this.phase==='kuze')r.seenRelics.push(...this.supplies.map(k=>'kuze_'+k));
+     if(phase!==this.phase){
+       if(this.phase==='kuze')r.seenRelics.push(...this.supplies.map(k=>'kuze_'+k));
+       if(this.phase==='amane')r.seenRelics.push(...this.lessons.map(k=>'amane_'+k));
+       if(this.phase==='itome')r.seenRelics.push(...this.itomeOffers.map(k=>'itome_'+k));
+       if(this.phase==='kuon')r.seenRelics.push(...[0,1,2].map(i=>'kuon_'+this.key+i));
+     }
      if(op==='meetAlice'&&this.giftRelic)r.seenRelics.push(this.giftRelic);
      if(op==='takeGift'&&i==='upgrade')r.upgrades.push(...before.filter((id,j)=>id!==this.deck[j]));
      if(op==='choose')r.offers.push({ids:this.offers.map(base),choice:i?base(i):null});
@@ -94,7 +100,7 @@ const journal=(()=>{
        if(f)Object.assign(f,{turns:this.turn,received:this.received,self:this.selfLoss,result:this.phase});
      }
      if(battle&&this.phase==='reward'&&this.drop)r.seenRelics.push(this.drop);
-     if(this.lab&&op==='visit'&&this.phase==='battle')lab.checkpoint(this);
+     if(this.lab&&(op==='visit'||op==='rematch')&&this.phase==='battle')lab.checkpoint(this);
      save(this);
      return result;
    }
@@ -135,7 +141,7 @@ const journal=(()=>{
    return rows;
  }
  function line(a){
-   const verbs={itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   const verbs={vial:({use:'使用',cash:'換金',drop:'破棄',buy:'購入',trade:'調合',claim:'薬瓶獲得',accept:'薬瓶獲得',pass:'見送り',gold:'ゴールド獲得',relic:'異常物品獲得',next:'報酬終了'}[a.args?.[0]?.op]||'薬瓶')+(a.op==='vial'?(pharmacy.book[a.args[0].id]?.name||''):''),itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
    return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(cards[a.card]?.name||verbs[a.op]||a.op)+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
      (a.details||[]).map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
  }
@@ -167,8 +173,8 @@ const journal=(()=>{
  }
  function replay(index){
    const r=history()[index];if(!r)return;
-   if(r.rules!==10&&r.rules!==9&&r.rules!==8&&r.rules!==7&&r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
-   const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules>=6)g.campaign(r.rules>=7,r.rules>=8,r.rules>=9,!!r.uniqueRoutes);g.groupEncounters=!!r.groupEncounters;g.difficulty=r.difficulty||0;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
+   if(r.rules!==11&&r.rules!==10&&r.rules!==9&&r.rules!==8&&r.rules!==7&&r.rules!==6&&r.rules!==5&&r.rules!==4)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
+   const g=new Run(r.key,r.seed,r.rules===4),frames=[];if(r.rules>=6)g.campaign(r.rules>=7,r.rules>=8,r.rules>=9,!!r.uniqueRoutes,!!r.balancedRoutes,!!r.eventShops,!!r.lateRests);if(r.rules>=11)g.enableVials();g.groupEncounters=!!r.groupEncounters;g.singleOpening=!!r.singleOpening;g.difficulty=r.difficulty||0;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
    for(const a of r.actions){
      g.legacyWheelReplay=frames.length<(r.wheelFrom??Infinity);
      g.legacyBossReplay=frames.length<(r.bossPowersFrom??Infinity);
@@ -177,6 +183,7 @@ const journal=(()=>{
      g[a.op](...a.args.map(v=>v===null?undefined:v));
      const enemies=g.phase==='battle'?g.enemies.map(e=>e.name+'　HP '+e.hp+' / '+e.max+(g.key==='eye'&&e.hp?'　切断 '+g.lines(e).cuts+'　自由 '+g.lines(e).free:'')).join(' ／ '):'';
      frames.push('<h4>'+line(a)+'</h4><p>'+enemies+'</p><p>所持金 '+g.gold+' G　デッキ '+g.deck.length+' 枚</p>'+
+       (g.vials?'<p>薬瓶　'+g.vials.slots.map(id=>pharmacy.book[id]?.name||'◇').join(' ／ ')+'</p>':'')+
        (g.phase==='battle'?'<p>エネルギー '+g.energy+'　ブロック '+g.block+'</p><p>手札　'+[...g.hand,...g.reserve].map(k=>cards[k].name).join(' ／ ')+'</p>':''));
    }
    modal('操作リプレイ　／　'+heroes[r.key].name+'　SEED '+r.seed,'<article id="frame"></article><input style="width:100%" type="range" min="1" max="'+frames.length+'" value="1"><nav>'+btn('records','戦績へ')+'<button id="playback">自動再生</button></nav>');

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 300 300" fill="none">
+<defs>
+ <radialGradient id="aura"><stop stop-color="#ff214b"/><stop offset=".62" stop-color="#fe133b" stop-opacity=".55"/><stop offset="1" stop-color="#ed1833" stop-opacity="0"/></radialGradient>
+ <linearGradient id="armor" x2=".25" y2="1"><stop stop-color="#fffbd0"/><stop offset=".12" stop-color="#ffad74"/><stop offset=".22" stop-color="#5d2843"/><stop offset=".45" stop-color="#301a34"/><stop offset=".64" stop-color="#da4760"/><stop offset=".67" stop-color="#ffe5ac"/><stop offset=".76" stop-color="#713345"/><stop offset="1" stop-color="#120d22"/></linearGradient>
+ <radialGradient id="crystal" cx=".45" cy=".43"><stop stop-color="white"/><stop offset=".24" stop-color="#ffe098"/><stop offset=".49" stop-color="#ff3151"/><stop offset=".78" stop-color="#c30047"/><stop offset="1" stop-color="#490825"/></radialGradient>
+ <g id="shell" stroke-linejoin="round">
+  <path fill="#1b0e24" stroke="#fa6a56" stroke-width="3" d="M0 112Q-85 32-91-8Q-111-78-48-78L0-50"/>
+  <path fill="url(#armor)" stroke="#2a1027" stroke-width="3" d="M-12 87L-44 68-96 9-127-8-101-9-116-49-87-35-102-91-66-64-61-108-43-76-19-87-26-56-7-34-46-51-72-26-63 12-33 54Z"/>
+  <path stroke="#ffb778" stroke-width="3" d="M-88-29L-101-38-87 2-54 33M-91-70L-62-52-55-81M-18 68L-71 17"/>
+  <path stroke="#ff2547" stroke-width="5" d="M-99-16L-73 17-48 33M-76-51L-58-43"/>
+  <path stroke="#ffc086" stroke-width="2" fill="#260f22" d="M-89 16L-100-13-80-5-42 44-17 89-56 63Z"/>
+  <path stroke="#e2405e" stroke-width="4" d="M-86 2L-55 45-34 62"/>
+  <path fill="url(#armor)" stroke="#2b0d20" stroke-width="3" d="M-12-23L-17-74-40-114-13-100 0-57V-12Z"/>
+  <circle cx="-72" cy="-26" r="14" fill="url(#armor)" stroke="#ffca79"/><circle cx="-72" cy="-26" r="7" fill="url(#crystal)"/>
+ </g>
+</defs>
+<circle r="149" fill="url(#aura)"/>
+<g stroke="#ff9a6b"><circle r="115" stroke-dasharray="28 4 3 4"/><circle r="108" stroke-width="4" stroke-dasharray="2 7"/><circle r="127" stroke="#fe3656" stroke-dasharray="85 15" stroke-width="2"/></g>
+<use href="#shell"/><use href="#shell" transform="scale(-1 1)"/>
+<path d="M0-27C-28-67-77-41-63-3L0 83 63-3C77-41 28-67 0-27Z" fill="url(#crystal)" stroke="#ffb075" stroke-width="4"/>
+<path d="M0-27L-46-36-33 15 0 83 33 15 46-36ZM-60-4L-33 15 0-27 33 15 60-4M0 83V-27" stroke="#ffdec2" opacity=".72" stroke-width="2"/>
+<circle cy="8" r="30" fill="url(#crystal)" stroke="#7d0d29" stroke-width="5"/>
+<circle cy="8" r="32" stroke="#ffce8e" stroke-width="3" stroke-dasharray="15 4"/>
+<path d="M0-20 10 8 0 36-10 8Z" fill="#fff9cb"/><path d="M-106 8H106M0-78V99" stroke="#fff4b8" opacity=".65"/>
+</svg>

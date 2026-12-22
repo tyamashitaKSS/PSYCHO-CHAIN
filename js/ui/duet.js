@@ -1,20 +1,20 @@
 'use strict';
 function selectionPortrait(key){
- const focus={alcor:50,chain:70,blood:75,ice:65,eye:90}[key];
+ const focus={alcor:50,chain:70,blood:75,ice:65,eye:90,jeff:36}[key];
  if(focus===undefined)return portrait(key);
- return `background:url(assets/images/select-${key}.png) ${focus}% center / cover no-repeat`;
+ return `background:url(assets/images/select-${key==="jeff"?"jeff-lightning":key}.png) ${focus}% center / cover no-repeat`;
 }
 function heroBetaLabel(key){
- return ['kanade','alcor'].includes(key)?'（ベータ版）':'';
+ return key==='jeff'?'（ベータ版）':'';
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
  root.style.setProperty('--accent',h.color);
  root.querySelector('.heroDetails').innerHTML=`
    <div class="heroImage" style="${selectionPortrait(key)}"></div>
-   <article><small>${h.kana}</small><h1>${h.name}<small>${heroBetaLabel(key)}</small></h1>
+   <article><small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
    <b>HP ${h.max}</b>　${h.skill}
-   <h3>◆ ${terms(h.passive)}</h3><p>${terms(h.hint)}</p>
+   <h3>初期レリック　<span data-relic="starter_${key}" data-hint="">${relics["starter_"+key].name}</span></h3><p>${terms(h.hint)}</p>
    ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}</article>`;
  for(const b of root.querySelectorAll('.heroIcons button'))b.setAttribute('aria-pressed',b.dataset.do==='focusHero:'+key);
 }
@@ -97,7 +97,11 @@ const duetUI=(()=>{
    if(!sim)return '';
    const parts=[];
    for(const x of sim.enemies){
-     const old=game.enemies[x.i],damage=old.hp-x.hp,shield=old.block-x.block;
+     const old=game.enemies[x.i];
+     if(!old)continue;
+     const damage=old.infinityForm!==x.infinityForm||!!old.heartOpen!==!!x.heartOpen?
+       sim.events.reduce((sum,ev)=>sum+(ev[0]===x.i&&ev[2]==='hit'?ev[3]:0),0):old.hp-x.hp;
+     const shield=old.block-x.block;
      const name=sim.enemies.length>1?String.fromCharCode(65+x.i)+' ':'';
      if(damage)parts.push(name+damage+'ダメージ');
      if(shield)parts.push(name+'敵防御−'+shield);
@@ -259,9 +263,7 @@ const duetUI=(()=>{
    function next(actor){
      const q=held?null:duetKit.choices(game,i,actor);
      if(!q?.slots.length)return commit(actor);
-     if(c.n===19)return pickCards(c,{
-       kind:'discard',min:1,max:1,slots:q.slots,ids:q.ids,variants:q.faces
-     },([slot])=>commit(actor,slot));
+     if(c.n===19){selected=i;return battle(true)}
      const items=q.slots.map(j=>{
        const card=q.faces[j],role=card.duetArt!=null?duetKit.roles[card.actor]+'・':'';
        return [j,'<b>'+role+card.name+'</b>'+card.desc];

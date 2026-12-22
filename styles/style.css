@@ -111,6 +111,11 @@ s{opacity:.6}
 .hand .card:hover:not(:disabled),.hand .chosen{transform:translateY(-2.25cqw) scale(1.12)}
 .hand.picking .card:hover:not(:disabled),.hand .card.chosen{transform:translateY(-.65cqw) scale(1.04)}
 .hand .card:hover,.hand .card:focus-visible{z-index:7}
+.hand .card[aria-pressed="true"]{outline:.2cqw solid #ff987e;box-shadow:0 0 1.1cqw #ff725b;transform:translateY(-1.15cqw)}
+.hand .card[aria-pressed="true"]::after{content:"✓ 廃棄";position:absolute;top:0;left:50%;transform:translateX(-50%);background:#ff987e;color:#30101a;font-size:1cqw;font-weight:900;padding:.1cqw .55cqw;border-radius:0 0 .4cqw .4cqw;white-space:nowrap;z-index:9}
+.hand.discarding .card[aria-pressed="true"]{outline-color:#79dcff;box-shadow:0 0 1.1cqw #54bfff}
+.hand.discarding .card[aria-pressed="true"]::after{content:"✓ 捨て札";background:#79dcff;color:#092438}
+.prompt .choiceCount{color:#ffb59f;font-weight:800}
 .hand .card:disabled:hover{filter:brightness(.8);transform:translateY(-1cqw)}
 .hand:has(.card:nth-child(8)) .card strong{font-size:1cqw;text-align:left;padding-left:.53cqw}
 .hand:has(.card:nth-child(8)) .card:not(:hover):not(.chosen) strong{width:7.15cqw;overflow:hidden;text-overflow:ellipsis}
@@ -301,6 +306,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 
 .reducedBlock,.fx.frail{color:#ffab79!important;font-weight:900;font-style:normal}
 .gaius .plate{width:21cqw}
+.gaius .posture{margin-top:.28cqw;border:1px solid #eda759;border-radius:.35cqw;background:linear-gradient(90deg,#b65817 var(--remaining),#261321 var(--remaining));text-align:center;font-size:.96cqw;line-height:1.35;font-weight:bold;color:#fff7dd;text-shadow:0 1px 3px #1e0701;font-variant-numeric:tabular-nums}
 .gaius .intent{background:#26121af5;border-color:#ffab66;white-space:nowrap;font-size:1.08cqw}
 .gaius.heavy .intent{background:#a50f28;border-color:#ff8064;color:#fff;box-shadow:0 0 1.2em #ff302788}
 .gaius .sprite{width:20cqw;filter:drop-shadow(0 0 var(--aura,.3cqw) #ff471baa)}

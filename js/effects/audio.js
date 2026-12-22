@@ -7,6 +7,7 @@ function soundCues(key,events,flight){
  const unique=(id,time,tag=id,rate=1)=>{
    if(!once.has(tag)){once.add(tag);add(id,time,rate)}
  };
+ if(flight?.card?.mega&&flight.card.thunder)add('fingerSnap',flight.card.snapAt);
  const has=kind=>events.some(e=>e[2]===kind);
  const finale=events.find(e=>e[2]==='duetFinal');
  if(finale){
@@ -63,6 +64,20 @@ function soundCues(key,events,flight){
    }
    if(kind==='iceShot'){add('shot',t??shotIndex*80);shotIndex++;projectile=true}
    if(kind!=='hit'||hasBindTick||i<0||special||objects.length)continue;
+   if(key==='jeff'){
+     const card=flight?.jeffCard;
+     if(ev[4]==='lightning'){
+       // All targets of a bolt share one sound. Limit overlapping clips on long volleys.
+       const at=t??0;
+       if(at-(last.get('bolt')??-100)>=100){add('thunder',at);last.set('bolt',at)}
+     }else if(flight?.card?.thunder||card?.light&&card.type==='攻撃'){
+       const zeus=(card?.id??flight?.card?.id)==='jZeus';
+       unique(zeus?(flight?.pillars===12?'zeusMax':'zeus'):'thunder',t??0,'direct');
+     }else if(card?.type==='攻撃'||flight?.jeffCommand){
+       unique(card?.hades?'finisher':card?.weapon===2||card?.weapon===5?'pierce':'blade',t??0,'direct');
+     }
+     continue;
+   }
    if(projectile){projectile=false;continue}
    const n=counts.get(i)||0;
    counts.set(i,n+1);
@@ -85,6 +100,8 @@ const gameAudio=(()=>{
  const path=name=>'assets/sound/'+name+(name.endsWith('.wav')?'':'.mp3');
  // [sample, synthesized layer, sample gain]. Replacing a recipe needs no UI changes.
  const sounds={
+   fingerSnap:[null,'snap'],
+   thunder:['雷魔法1',null,.56],zeus:['雷魔法2',null,.72],zeusMax:['雷魔法4',null,.8],
    awakenRise:[null,'grow'],awakenStrike:[null,'deep'],
    kanadeHit:['決定ボタンを押す43',null,.89],shionHit:['ナイフで突き刺す2',null,.48],
    // Both clips run from 0 to 7.5 s with a 400 ms fade-out.
@@ -243,7 +260,11 @@ const gameAudio=(()=>{
        last=white;
      }
    }
-   if(id==='piercing'){
+   if(id==='snap'){
+     pulse(0,.022,4050,1600,.38,.83);
+     pulse(.004,.074,1060,510,.58,.16);
+     pulse(.006,.085,560,350,.26);
+   }else if(id==='piercing'){
      pulse(0,.54,132,26,.58);
      pulse(.03,.14,2250,310,.24,.72);
      for(let i=1;i<6;i++)pulse(.04*i,.42,1300+i*294,650+i*90,.095/i);

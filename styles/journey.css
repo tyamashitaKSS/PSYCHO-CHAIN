@@ -93,6 +93,7 @@ main:has(.awakeningCut){position:relative}
 .chestReward .relicIcon{width:6.4cqw}
 .chestReward button{margin-top:2.1cqw;padding:.75em 4em;font-size:1.42cqw}
 
+.relicIcon.emblem.encounterIcon{background-image:url(../assets/images/relics-encounter.svg)}
 .relicIcon.emblem.relicSeries{background-image:url(../assets/images/relics-series.webp);background-size:300% 200%}
 
 .amane .giftPanel{background:linear-gradient(105deg,#170c2a91,#090720ed 34%,#0e0a21f7)}

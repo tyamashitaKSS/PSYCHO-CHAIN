@@ -92,7 +92,7 @@ function cityMap(g){
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
    if(!g.floor&&g.options.length>1)return btn('visit:'+id,icon(symbol)+'ルート '+(n.lane+1),'destination startRoute','style="--tone:'+color+'"');
-   const bonus=n.type==='event'&&g.compact?'　戦闘確率 '+g.eventRisk+'％':g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
+   const bonus=n.type==='event'&&g.compact?'　戦闘 '+g.eventRisk+'％'+(g.eventShops?'　ショップ '+g.eventShopChance(n)+'％':''):g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
    return btn('visit:'+id,icon(symbol)+'<span><b>'+label+'　'+nodeName(n)+'</b><small>'+desc+bonus+'</small></span>'+icon('arrow'),'destination','style="--tone:'+color+'"');
  }).join('');
  main.innerHTML=`<section class="city">${cityHeader(g)}
@@ -202,10 +202,10 @@ function market(g){
  <span role="status">${g.note||'商品を選んで購入　／　削除は1回'}</span></div>
  <div class="relicShelf">${g.relicStock.map(id=>{
    const r=relics[id],sold=g.owns(id);
-   return btn('offerRelic:'+id,relicInfo(id)+'<b class="gold">'+(sold?'購入済み':r.price+' G')+'</b>',
+   return btn('offerRelic:'+id,relicInfo(id)+'<b class="gold">'+(sold?'購入済み':g.marketPrice(r.price)+' G')+'</b>',
      'relicRow',sold?'disabled':'');
  }).join('')||'異常物品は完売しました'}</div>
- <div class="shelves">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
+ ${g.vials?vialUI.shelf(g):''}<div class="shelves">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
  ${tile(s.id,s.sold||s.price>g.gold?'':'buy:'+i)}
  ${btn('buy:'+i,s.sold?'売り切れ':icon('coin')+s.price+' G','',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
  <nav>
@@ -285,7 +285,7 @@ function cityCommand(g,cmd,arg){
    const r=relics[arg];
    if(g.phase!=='shop'||!g.relicStock.includes(arg)||g.owns(arg))return;
    modal('異常物品の購入','<div class="relicRow detailRelic">'+relicInfo(arg)+'</div><nav>'+
-    btn('payRelic:'+arg,g.gold<r.price?'所持金不足（あと '+(r.price-g.gold)+' G）':r.price+' G で購入','primary',g.gold<r.price?'disabled':'')+
+    btn('payRelic:'+arg,g.gold<g.marketPrice(r.price)?'所持金不足（あと '+(g.marketPrice(r.price)-g.gold)+' G）':g.marketPrice(r.price)+' G で購入','primary',g.gold<g.marketPrice(r.price)?'disabled':'')+
     btn('close','キャンセル')+'</nav>');return;
  }
  case 'payRelic':dialog.close();g.buyRelic(arg);break;

@@ -13,7 +13,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
  function menu(){
    modal('協力プレイ　／　2〜4人','<article id="partyMenu"><p>ゲスト名とキャラクターを選び、ルームを作成するか招待コードで参加します。</p>'+
-    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16"><select id="partyHero">'+Object.entries(heroes).map(([k,h])=>'<option value="'+k+'">'+h.name+heroBetaLabel(k)+'</option>').join('')+'</select>'+button('create','ルーム作成','primary')+'</nav>'+
+    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16"><select id="partyHero">'+Object.entries(heroes).map(([k,h])=>'<option value="'+k+'">'+(h.selectionName??h.name)+heroBetaLabel(k)+'</option>').join('')+'</select>'+button('create','ルーム作成','primary')+'</nav>'+
     '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12">'+button('join','参加する')+'</nav>'+
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
@@ -58,7 +58,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       (p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+       (p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
        '<span class="seatLabel">'+(j+1)+'P</span>'+
        '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
@@ -90,7 +90,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
    if(state.room.votes[j]!=null)return '投票済み';
    const choice=state.room.choices?.[j];
-   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
+   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',rematch:'再戦の投票中',duelWon:'再戦勝利',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
  }
  function announce(entry){
    const actor=el(seat(entry.i));
@@ -111,9 +111,9 @@ window.addEventListener('DOMContentLoaded',()=>{
      const selector=seat(entry.i),actor=el(selector);
      if(!actor)return;
      const events=entry.events,player=room.players[entry.i].state;
-     finish=Math.max(finish,combat.attack(actor,player,events));
      const cast=entry.i===i&&capturePower(events);
-     const flight=motion&&throwFX.play(events,selector);
+     const flight=motion&&throwFX.play(events,selector,entry.card,entry.target,player);
+     finish=Math.max(finish,combat.attack(actor,player,events,flight,entry.card,entry.performer));
      const delay=Math.min(k*70,280);
      if(flight)finish=Math.max(finish,flight.impact+delay);
      const active=session;
@@ -122,7 +122,7 @@ window.addEventListener('DOMContentLoaded',()=>{
        const root=el(selector);
        if(root){
          if(entry.i===i)announce(entry);
-         animate(flight,cast,player,root,events);
+         animate(flight,cast,player,root,events,entry.card);
        }
      };
      if(delay||mine.phase==='battle')setTimeout(run,delay);else run();
@@ -198,6 +198,25 @@ window.addEventListener('DOMContentLoaded',()=>{
    const old=game,mine=Run.restore(room.players[i]);
    const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
    const entries=(room.effects||[]).filter(e=>e.id>seen);
+   // Keep later actions queued until both casts have finished.
+   if(motion&&old?.phase==='battle'&&old.floor===mine.floor){
+     const copy=entries.findIndex(e=>e.card&&e.events.some(ev=>ev[3]==='apollo'));
+     if(copy>=0){
+       const entry=entries[copy],active=session;
+       seen=entry.id;
+       busy=true;
+       const delay=replay(entries.slice(0,copy),mine);
+       setTimeout(async()=>{
+         if(active!==session)return;
+         try{
+           if(entry.i===i)announce(entry);
+           await jeffUI.playApollo(jeffUI.apolloParts(entry.events),room.players[entry.i].state,
+             seat(entry.i),entry.card,entry.target,entry.i===i&&capturePower(entry.events),()=>active===session);
+         }finally{if(active===session){busy=false;paint();flushEnd()}}
+       },delay/effectSpeed());
+       return;
+     }
+   }
    seen=Math.max(seen,room.effectId||0);
    if(old?.phase==='battle'&&old.floor===mine.floor&&entries.length){
      const round=entries.filter(e=>e.events.some(ev=>ev[2]==='enemyAction'));
@@ -394,6 +413,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!player.hp||player.phase!=='battle'||player.floor!==game.floor||player.turn!==game.turn)return null;
    return {player,allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
  }
- window.online={get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
+ window.online={get seats(){return state?.room?.players.map(p=>p.state)},get seatIndex(){return state?.i},get finished(){return state?.room?.done[state.i]},get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
  if(el('.title'))title();
 });

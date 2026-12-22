@@ -9,8 +9,7 @@ const handFX=(()=>{
      blood:main.querySelector('.bloodSeal')?.dataset.value, yin:stage?.dataset.yin,yang:stage?.dataset.yang};
  }
  function ordered(g){
-   // Drawn slots have increasing positive keys. Generated items keep insertion order on the right.
-   return g.hand.map((id,i)=>({id,i,key:g.handKeys[i]??-i-1})).sort((a,b)=>b.key-a.key);
+   return orderedHand(g);
  }
  function animate(el,frames,ms,delay=0){
    const anim=el.animate(frames,{duration:ms,delay,fill:'backwards',easing:'cubic-bezier(.22,.7,.25,1)'});
@@ -200,16 +199,18 @@ const handFX=(()=>{
    setTimeout(()=>stage.classList.remove('dealing'),time/effectSpeed());
  }
  async function discard(stage){
-   const pile=stage.querySelector('[data-do="discard"]'),r=pile.getBoundingClientRect();
+   const pile=stage.querySelector('[data-do="discard"]');
    const els=[...stage.querySelectorAll(normal)].filter(el=>!el.classList.contains('retainedCard')).reverse();
    if(!els.length)return;
    const jobs=els.map((el,i)=>{
+     const vortex=el.classList.contains('vortexPull')&&stage.querySelector('#unit0 .sprite');
+     const destination=vortex||pile,r=destination.getBoundingClientRect();
      const b=el.getBoundingClientRect();
      const x=r.left+r.width/2-b.left-b.width/2,y=r.top+r.height/2-b.top-b.height/2;
      const anim=animate(el,[{translate:'0 0',scale:1,opacity:1},{translate:x*.45+'px -3cqw',scale:.82,rotate:'9deg',opacity:1},
-       {translate:x+'px '+y+'px',scale:.14,rotate:'32deg',opacity:0}],220,i*50);
+       {translate:x+'px '+y+'px',scale:.14,rotate:vortex?'285deg':'32deg',opacity:0}],vortex?380:220,i*50);
      anim.effect.updateTiming({fill:'forwards'});
-     return anim.finished.then(()=>animate(pile,[{filter:'brightness(2)'},{filter:'brightness(1)'}],150)).catch(()=>{});
+     return anim.finished.then(()=>animate(destination,[{filter:'brightness(2)'},{filter:'brightness(1)'}],150)).catch(()=>{});
    });
    await Promise.all(jobs);
  }

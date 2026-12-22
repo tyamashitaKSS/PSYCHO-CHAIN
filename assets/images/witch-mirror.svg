@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">
+ <style>
+  svg{color:#ff315e}
+  #blue:target ~ g{color:#38bdff}
+ </style>
+ <defs>
+  <linearGradient id="metal" x2=".28" y2="1">
+   <stop stop-color="#fff4c6"/><stop offset=".26" stop-color="#bd8c60"/>
+   <stop offset=".48" stop-color="#48304e"/><stop offset=".73" stop-color="#fdd59c"/><stop offset="1" stop-color="#674962"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".75" y2="1">
+   <stop stop-color="#ffffff" stop-opacity=".85"/><stop offset=".32" stop-color="#14092e" stop-opacity=".3"/>
+   <stop offset=".35" stop-color="#130929" stop-opacity=".88"/><stop offset=".7" stop-color="#1b1036" stop-opacity=".55"/>
+   <stop offset="1" stop-color="#fff" stop-opacity=".38"/>
+  </linearGradient>
+  <path id="crest" d="M80 2 94 30 108 19 101 44 80 53 59 44 52 19 66 30Z"/>
+ </defs>
+ <desc id="red">紅鏡</desc><desc id="blue">蒼鏡</desc>
+ <g fill="currentColor">
+  <ellipse cx="80" cy="100" rx="61" ry="84" opacity=".13"/>
+  <path d="M80 7 151 100 80 193 9 100Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M9 89 15 100 9 111 3 100ZM151 89 157 100 151 111 145 100Z"/>
+  <g fill="url(#metal)" stroke="#291638" stroke-width="2">
+   <use href="#crest"/><use href="#crest" transform="rotate(180 80 100)"/>
+   <ellipse cx="80" cy="100" rx="53" ry="73"/>
+  </g>
+  <ellipse cx="80" cy="100" rx="44" ry="63" stroke="#180e29" stroke-width="5"/>
+  <ellipse cx="80" cy="100" rx="43" ry="62" fill="url(#glass)" stroke="currentColor" stroke-width="2"/>
+  <path d="M80 17 88 31 80 45 72 31ZM80 155 88 169 80 183 72 169Z" stroke="#ffedc7" stroke-width="2"/>
+  <path d="M80 58 86 91 109 100 86 109 80 142 74 109 51 100 74 91Z"/>
+  <path fill="#fff" d="M80 81 83 96 95 100 83 104 80 119 77 104 65 100 77 96Z"/>
+  <path d="M46 85Q54 49 77 47M99 140 107 129" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+ </g>
+</svg>

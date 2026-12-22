@@ -239,11 +239,19 @@ const throwFX=(()=>{
    c.restore();
  }
  // Snapshot the units before a lethal hit removes one or shifts the other.
- function play(events,selector='.hero'){
+ function play(events,selector='.hero',cardId,targetIndex,actor=game){
+   const bolts=events.filter(ev=>ev[2]==='hit'&&ev[4]==='lightning');
+   const directHit=events.some(ev=>ev[0]>=0&&ev[2]==='hit'&&ev[4]!=='lightning');
+   // The last weapon may end Megalos before the hand is redrawn.
+   const card=cards[cardId];
+   const jeffAttack=actor.jeff&&card?.type==='攻撃'&&directHit;
+   const mega=jeffAttack&&!!main.querySelector(selector+' .jfSprite.mega');
+   const thunder=actor.jeff&&card?.light&&card.type==='攻撃'&&directHit;
+   const spec=thunder?{id:cardId,thunder:true,mega}:cardFX.get(cardId);
    const waves=1+Math.max(0,...events.filter(ev=>ev[2]==='lanceFX').map(ev=>ev[1]));
    const intensity=Math.min(5,waves);
    const volleys=events.filter(ev=>ev[2]==='throw');
-   if(!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
+   if(!spec&&!bolts.length&&!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
    const rect=main.getBoundingClientRect(),scale=rect.width/1280;
    const piercing=events.some(ev=>ev[2]==='deathPoint');
    const point=el=>{
@@ -274,6 +282,7 @@ const throwFX=(()=>{
      }
      if(kind==='hit'&&lanceJobs.length)lances.add(ev);
      if(kind==='bloodFX'){
+       if(spec&&label==='rake')continue;
        const target=units.find(u=>u.i===index);
        if(!target&&index!==-1)continue;
        const job=bloodFX.create(bloodJobs,from,target,label,ev[3]);
@@ -283,6 +292,7 @@ const throwFX=(()=>{
        continue;
      }
      if(kind==='strike'){
+       if(spec)continue;
        const target=units.find(u=>u.i===index);
        if(!target)continue;
        const job=yatoFX.create(from,target,label,ev[3],contact.get(index)??-115);
@@ -332,7 +342,16 @@ const throwFX=(()=>{
        impact=Math.max(impact,start+duration);
      }
    }
-   const flight={impact,delays,throws,lances,piercing,hits:[]};
+   const flight={impact,delays,throws,lances,piercing,hits:[],lightningOnly:bolts.length>0&&!directHit};
+   if(jeffAttack&&!card.light){
+     flight.jeffCommand=mega?'mega':'normal';
+     flight.jeffTarget=targetIndex;
+     flight.impact=230;
+     for(const ev of events)if(ev[2]==='hit'&&ev[0]>=0)delays.set(ev,flight.impact);
+   }
+   const drawCard=thunder?jeffUI.thunder(spec,events,targetIndex,units,flight,selector,actor,rect):
+     spec&&cardFX.prepare(spec,events,targetIndex,from,units,flight,selector,actor);
+   const drawBolts=bolts.length&&jeffUI.lightning(bolts,units,flight,rect);
    const cast=jobs.find(job=>heavy.has(job.id));
    const owner=game.coop?game.floor:game;
    if(cast)activeCasts.set(selector,cast);
@@ -347,14 +366,16 @@ const throwFX=(()=>{
      }
    }
    const canvas=document.createElement('canvas');
+   if(spec)canvas.dataset.card=spec.id;
    canvas.width=1280;canvas.height=720;
    canvas.style.cssText='position:fixed;pointer-events:none;z-index:8;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px';
    canvas.setAttribute('aria-hidden','true');
    document.querySelector('#effects').prepend(canvas);
    const c=canvas.getContext('2d'),begin=performance.now();
    function frame(now){
-     const elapsed=(now-begin)*effectSpeed();
-     if(elapsed>flight.impact+305||!motion||!main.querySelector('.battle')){pose(2);canvas.remove();return}
+     // The first RAF timestamp can predate this cast if it started mid-frame.
+     const elapsed=Math.max(0,now-begin)*effectSpeed();
+     if(elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
      if(cast)pose((elapsed-cast.start)/cast.duration);
      c.clearRect(0,0,1280,720);
      for(const job of lanceJobs){
@@ -365,7 +386,9 @@ const throwFX=(()=>{
      for(const job of iceJobs)iceFX.draw(c,job,elapsed);
      for(const job of jobs)draw(c,job,elapsed);
      for(const b of bursts)burst(c,b,elapsed);
-     for(const hit of flight.hits)hitFX.draw(c,hit,units,elapsed);
+     if(drawCard)drawCard(c,elapsed);
+     else for(const hit of flight.hits)if(!hit.lightning)hitFX.draw(c,hit,units,elapsed);
+     if(drawBolts)drawBolts(c,elapsed);
      requestAnimationFrame(frame);
    }
    requestAnimationFrame(frame);

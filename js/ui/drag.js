@@ -7,7 +7,8 @@ function damageDescription(html,rows){
  const total=hits.some(r=>r.hits>1)?'合計':'';
  const amount=same?hits[0].damage+'ダメージ'+(hits[0].hp?'':'（撃破）'):
    'ダメージ '+hits.map(r=>String.fromCharCode(65+r.i)+':'+value(r)).join(' / ');
- const prediction='<em class="predictedDamage">'+total+amount+'</em>';
+ const exposed=hits.find(r=>r.heartDamage!=null);
+ const prediction='<em class="predictedDamage">'+total+amount+(exposed?'（心臓に'+exposed.heartDamage+'）':'')+'</em>';
  // Remove glossary markup before matching formulas, then restore it on the remaining effects.
  const text=html.replace(/<\/?u\b[^>]*>/g,'');
  if(/(?:独奏|掛け合い)　/.test(text)){
@@ -27,16 +28,14 @@ function damageDescription(html,rows){
  return prediction+'<br>'+html;
 }
 
-// Dragging previews a target. Only a valid release commits the selection.
-(()=>{
- let drag=null,ignoreClick=false;
+const castFX=(()=>{
  const distance=7;
  const position=(x,y,angle=0,scale=1)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;
  function center(el){
    const r=el.getBoundingClientRect();
    return {x:r.left+r.width/2,y:r.top+r.height/2};
  }
- function begin(d){
+ function create(){
    const layer=document.createElement('div');
    layer.className='castLayer';
    const size=document.createElement('div');
@@ -46,6 +45,46 @@ function damageDescription(html,rows){
      <path class="castShadow"/><path class="castLine"/><path class="castFlow"/>
      <g><path class="castPoint" d="M-20 -9 L0 0 L-20 9 L-14 0 Z"/></g>
    </svg><div class="castHint"></div>`;
+   return {layer,size};
+ }
+ function arrow(d,cx,cy,end){
+   const u=d.unit;
+   // Bend perpendicular to the chord. Keep the endpoint tangent forward even for short drags.
+   const ax=end.x-cx,ay=end.y-cy,len=Math.hypot(ax,ay);
+   d.path.style.visibility=len<7*u?'hidden':'visible';
+   if(!len)return;
+   const bend=Math.min(80*u,len*.23)*(ax<0?-1:1);
+   const mx=cx+ax/2+ay/len*bend,my=cy+ay/2-ax/len*bend;
+   const angle=Math.atan2(end.y-my,end.x-mx),size=Math.min(1.8*u,len/52);
+   const tx=end.x-Math.cos(angle)*14*size,ty=end.y-Math.sin(angle)*14*size;
+   for(const line of d.path.querySelectorAll(':scope > path')){
+     line.setAttribute('d',`M${cx} ${cy} Q${mx} ${my} ${tx} ${ty}`);
+   }
+   d.path.querySelector('g').setAttribute('transform',`translate(${end.x} ${end.y}) rotate(${angle*180/Math.PI}) scale(${size})`);
+ }
+ function impact(dest){
+   const ring=document.createElement('div');
+   ring.className='castImpact';
+   ring.style.left=dest.x+'px';ring.style.top=dest.y+'px';
+   document.body.append(ring);
+   setTimeout(()=>ring.remove(),360);
+ }
+ function fly(d,dest,valid,done){
+   const frames=[{transform:d.ghost.style.transform,opacity:1}];
+   if(valid)frames.push({transform:position(dest.x,dest.y,20,.48),filter:'brightness(2)',opacity:.95,offset:.78});
+   frames.push({transform:position(dest.x,dest.y,valid?35:0,valid ? .05 : 1),opacity:valid?0:1});
+   const anim=d.ghost.animate(frames,{duration:(valid?170:145)/effectSpeed(),easing:'ease-out',fill:'forwards'});
+   anim.onfinish=anim.oncancel=done;
+ }
+ return {distance,position,center,create,arrow,impact,fly};
+})();
+
+// Dragging previews a target. Only a valid release commits the selection.
+(()=>{
+ let drag=null,ignoreClick=false;
+ const {distance,position,center}=castFX;
+ function begin(d){
+   const {layer,size}=castFX.create();
    const ghost=d.source.cloneNode(true);
    ghost.removeAttribute('data-do');
    ghost.tabIndex=-1;
@@ -115,10 +154,12 @@ function damageDescription(html,rows){
      if(!unit)continue;
      const health=unit.querySelector('.health').getBoundingClientRect();
      if(result.damage){
+       const before=player.enemies[result.i];
+       const switched=result.heartDamage!=null||before.max!==result.max;
        const slice=document.createElement('div');
        slice.className='damageSlice';
-       Object.assign(slice.style,{left:(health.left+health.width*result.hp/result.max)+'px',top:health.top+'px',
-         width:health.width*result.damage/result.max+'px',height:health.height+'px'});
+       Object.assign(slice.style,{left:(health.left+health.width*(switched?0:result.hp/result.max))+'px',top:health.top+'px',
+         width:health.width*(switched?before.hp/before.max:result.damage/result.max)+'px',height:health.height+'px'});
        d.layer.append(slice);
      }
    }
@@ -129,7 +170,7 @@ function damageDescription(html,rows){
    const single=d.mode==='single',area=d.mode==='area';
    const r=d.zone.getBoundingClientRect();
    const inside=x>=r.left&&x<=r.right;
-   let target=single?document.elementFromPoint(x,y)?.closest('.battle .foe'):
+   let target=single?document.elementFromPoint(x,y)?.closest('.battle .foe:not(.regrowing)'):
      (area||d.mode==='discard')?(inside&&y>=r.top&&y<=r.bottom?d.zone:null):
      (inside&&y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null);
    if(d.id==='deathPoint'){
@@ -156,19 +197,7 @@ function damageDescription(html,rows){
    const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?'上へ':d.material>=0?'素材':'自分';
    d.hint.textContent=target?label+d.bonus+'　／　離して'+(d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動'):
      (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
-   if(!single)return;
-   // Bend perpendicular to the chord. Keep the endpoint tangent forward even for short drags.
-   const ax=end.x-cx,ay=end.y-cy,len=Math.hypot(ax,ay);
-   d.path.style.visibility=len<7*u?'hidden':'visible';
-   if(!len)return;
-   const bend=Math.min(80*u,len*.23)*(ax<0?-1:1);
-   const mx=cx+ax/2+ay/len*bend,my=cy+ay/2-ax/len*bend;
-   const angle=Math.atan2(end.y-my,end.x-mx),size=Math.min(1.8*u,len/52);
-   const tx=end.x-Math.cos(angle)*14*size,ty=end.y-Math.sin(angle)*14*size;
-   for(const line of d.path.querySelectorAll(':scope > path')){
-     line.setAttribute('d',`M${cx} ${cy} Q${mx} ${my} ${tx} ${ty}`);
-   }
-   d.path.querySelector('g').setAttribute('transform',`translate(${end.x} ${end.y}) rotate(${angle*180/Math.PI}) scale(${size})`);
+   if(single)castFX.arrow(d,cx,cy,end);
  }
  function finish(commit){
    const d=drag;
@@ -204,26 +233,18 @@ function damageDescription(html,rows){
      busy=false;
      if(!d.source.isConnected||selected!==d.material){flushEnd();return}
      if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&!d.returning){
-       const ring=document.createElement('div');
-       ring.className='castImpact';
-       ring.style.left=dest.x+'px';ring.style.top=dest.y+'px';
-       document.body.append(ring);
-       setTimeout(()=>ring.remove(),360);
+       castFX.impact(dest);
      }
      useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
    if(!motion||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
-   const frames=[{transform:d.ghost.style.transform,opacity:1}];
-   if(valid)frames.push({transform:position(dest.x,dest.y,20,.48),filter:'brightness(2)',opacity:.95,offset:.78});
-   frames.push({transform:position(dest.x,dest.y,valid?35:0,valid ? .05 : 1),opacity:valid?0:1});
-   const anim=d.ghost.animate(frames,{duration:(valid?170:145)/effectSpeed(),easing:'ease-out',fill:'forwards'});
-   anim.onfinish=anim.oncancel=done;
+   castFX.fly(d,dest,valid,done);
  }
  document.addEventListener('pointerdown',ev=>{
    if(drag||!ev.isPrimary||ev.button!==0)return;
    ignoreClick=false;
-   if(busy||pendingEnd||main.querySelector('.dealing')||dialog.open||game?.phase!=='battle')return;
+   if(game?.wheelPending||handSelection||busy||pendingEnd||main.querySelector('.dealing')||dialog.open||game?.phase!=='battle')return;
    const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
    if(!source)return;
    const [cmd,arg]=source.dataset.do.split(':');

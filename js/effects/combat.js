@@ -10,6 +10,57 @@ const combat=(()=>{
  howlImage.src='assets/images/blood-howl.png';
  const eyes=new Image();
  eyes.src='assets/images/hero-eyes.webp';
+ const powerSheets=['heroes','forms','jeff-shrug'].map(name=>{
+   const img=new Image();
+   img.src='assets/images/power-'+name+'.png';
+   return img;
+ });
+ const megaCharge=new Image();
+ megaCharge.src='assets/images/jeff/mega-charge.png';
+ // Four cells per sheet, in reading order. Use the form before a stance change.
+ const powerCells={chain:0,blood:1,ice:2,eye:3,beast:4,kanade:5,alcor:6,fire:7,jeff:8};
+ function charge(sprite,actor,events,ms){
+   let form=actor.key;
+   if(form==='blood'&&sprite.classList.contains('beast'))form='beast';
+   if(form==='alcor'){
+     const shift=events.find(([,id,type])=>type==='alcor'&&(id==='再起動'||id==='オーバーヒート'));
+     if(shift?shift[1]==='再起動':actor.alcor.fire)form='fire';
+   }
+   const divine=form==='jeff'&&sprite.classList.contains('mega');
+   const cell=powerCells[form],sheet=divine?megaCharge:powerSheets[cell>>2];
+   if(cell==null||!sheet.naturalWidth)return;
+   const art=document.createElement('i');
+   art.className='powerPose';
+   art.setAttribute('aria-hidden','true');
+   art.style.backgroundImage='url("'+sheet.src+'")';
+   art.style.backgroundPosition=(cell%2*100)+'% '+((cell&2)*50)+'%';
+   if(form==='jeff'){
+     art.style.backgroundSize='contain';
+     art.style.backgroundPosition='center bottom';
+     art.style.setProperty('--charge',divine?'#ffdb85':'#609aff');
+   }
+   art.dataset.form=form;
+   sprite.append(art);
+   const light=art.animate(form==='jeff'?[
+     {filter:'drop-shadow(0 0 .55cqw var(--charge))'},
+     {filter:'drop-shadow(0 0 1cqw var(--charge)) brightness(1.08)',offset:.55},
+     {filter:'drop-shadow(0 0 .55cqw var(--charge))'}
+   ]:[
+     {filter:'brightness(1.25)'},{filter:'brightness(.92)',offset:.27},
+     {filter:'brightness(1.55) drop-shadow(0 0 .55cqw var(--charge))',offset:.72},
+     {filter:'brightness(1)'}
+   ],ms);
+   light.playbackRate=effectSpeed();
+   if(form==='jeff'){
+     active.get(sprite)?.cancel();
+     active.set(sprite,light);
+   }
+   const stopCharge=divine?jeffUI.charge(sprite,art,light,ms):null;
+   const clear=()=>{stopCharge?.();art.remove()};
+   const anim=active.get(sprite);
+   anim.addEventListener('finish',clear,{once:true});
+   anim.addEventListener('cancel',clear,{once:true});
+ }
  function eyeFlash(key){
    // Keep the strip independent of hand redraws and input timing.
    const box=main.getBoundingClientRect();
@@ -122,9 +173,40 @@ const combat=(()=>{
    },howlStart/effectSpeed());
    return howlStart+duration;
  }
- function attack(unit,actor,events){
+ function selfSkill(id,actor,events,performer){
+   let card=cards[id];
+   if(!card)return false;
+   // The same duet card can be a guard, a targeted skill or an attack.
+   if(id===duetKit.finale){
+     const finale=events.find(e=>e[2]==='duetFinal');
+     return finale?.[1]===0;
+   }
+   if(card.actor===2)card=duetKit.perform(card,performer??actor.duet?.last);
+   // Material selection pays for a self skill (廃鉄錬成 and the barricades).
+   return card.type==='スキル'&&(card.targetMode==='self'||card.targetMode==='material');
+ }
+ function attack(unit,actor,events,flight,cardId,performer){
+   if(flight?.card?.thunder)return flight.card.ms;
+   if(actor.jeff){
+     const duration=jeffUI.cast(unit,cardId,actor,flight);
+     if(duration)return Math.max(duration,flight.impact+215);
+   }
+   if(flight?.lightningOnly&&cards[cardId]?.type!=='パワー')return flight.impact+215;
    const howl=transform(unit,events);
    if(!howl&&actor.beast)unit?.querySelector('.sprite')?.classList.add('beast');
+   const power=events.some(ev=>ev[2]==='activate');
+   if(motion&&unit&&(power||selfSkill(cardId,actor,events,performer))){
+     const sprite=unit.querySelector('.sprite');
+     const ms=howl?howlStart:flight?.card?.ms||(power?620:400);
+     if(flight?.card&&!howl)cardFX.perform(sprite,actor,flight.card,move,pose,a=>active.get(sprite)===a&&a.playState==='running');
+     else if(actor.key!=='jeff')move(sprite,[{translate:'0 0'},{translate:'0 4%',offset:.35},{translate:'0 3%',offset:.68},{translate:'0 0'}],ms);
+     charge(sprite,actor,events,ms);
+     return Math.max(howl,ms);
+   }
+   if(!howl&&motion&&unit&&flight?.card){
+     const sprite=unit.querySelector('.sprite');
+     return cardFX.perform(sprite,actor,flight.card,move,pose,a=>active.get(sprite)===a&&a.playState==='running');
+   }
    return Math.max(howl,attackPose(unit,actor,events));
  }
  // Leave the fire trail in world space as the attacker steps back.
@@ -224,7 +306,8 @@ const combat=(()=>{
      if(damage)sprite.dataset.duetPose='hurt';
      else delete sprite.dataset.duetPose;
    }else pose(sprite,actor.key,2,!damage);
-   move(sprite,[{translate:'0'},{translate:damage?'-13%':'-3%',filter:damage?'brightness(1.7) drop-shadow(0 0 12px crimson)':'brightness(1.6)',offset:.22},
+   if(actor.key!=='jeff'||!jeffUI.reaction(sprite,damage,move))
+    move(sprite,[{translate:'0'},{translate:damage?'-13%':'-3%',filter:damage?'brightness(1.7) drop-shadow(0 0 12px crimson)':'brightness(1.6)',offset:.22},
      {translate:damage?'-13%':'-3%',offset:.36},{translate:'0'}],275);
    vitals(root,hp,actor.max,block);
    if(root.id==='unit-1'&&event.length>8){
@@ -246,11 +329,15 @@ const combat=(()=>{
  }
  function parse(stream){
    const actions=[];
+   stream.endBolts=[];
+   stream.scale=null;
    let current,group;
    for(const ev of stream.events){
      const [i,value,type]=ev;
-     if(type==='enemyAction'){
-       current={i,value,guard:ev[4],hp:ev[5],start:[],hits:[],after:[]};
+     if(type==='shield'&&ev[5]==='scale'){
+       stream.scale=ev;
+     }else if(type==='enemyAction'){
+       current={i,value,guard:ev[4],hp:ev[5],cast:ev[6],start:[],hits:[],after:[]};
        actions.push(current);group=current.start;
      }else if(type==='bindDone'){
        current.bind=ev;
@@ -261,6 +348,7 @@ const combat=(()=>{
      }else if(type==='aftermath')group=current.after;
      else if(type==='enemyDone')current.final=ev;
      else if(type==='roundEnd')group=stream.begin=[];
+     else if(!group&&type==='hit'&&ev[4]==='lightning')stream.endBolts.push(ev);
      else group?.push(ev);
    }
    return actions;
@@ -277,7 +365,9 @@ const combat=(()=>{
  function quickRound(streams){
    // All players share each enemy hit. Keep counterattacks after the impact.
    const actions=streams.map(parse);
+   for(const s of streams)if(s.endBolts.length)gameAudio.action(s.actor.key,s.endBolts);
    let time=0;
+   for(const s of streams)if(s.scale)gameAudio.action(s.actor.key,[[-1,'block','sfx']]);
    for(const [index] of (actions[0]||[]).entries()){
      const group=actions.map(list=>list[index]);
      const hits=Math.max(...group.map(a=>a?.hits.length||0));
@@ -304,8 +394,20 @@ const combat=(()=>{
    if(!motion){quickRound(streams);return done()}
    if(!stage||!streams.length||!streams[0].root)return done();
    const actions=streams.map(parse);
-   if(!actions[0].length)return done();
+   const guarded=streams.filter(s=>s.scale);
+   const automatic=streams.map(s=>s.events.filter(e=>e[2]==='autoSkill'));
+   if(!actions[0].length&&!guarded.length&&!automatic.some(list=>list.length)&&!streams.some(s=>s.endBolts.length||s.begin?.length))return done();
    playing=busy=true;pendingEnd=null;selected=-1;
+   const discharge=Math.max(...streams.map(s=>play(s,s.endBolts)||0));
+   if(discharge)await wait(discharge+215);
+   for(let i=0;i<Math.max(...automatic.map(list=>list.length));i++){
+     let duration=0;
+     streams.forEach(({root,actor},j)=>{
+       const ev=automatic[j][i];
+       if(ev&&root)duration=Math.max(duration,attack(root,actor,[],null,ev[1]));
+     });
+     if(duration)await wait(duration);
+   }
    stage.classList.add('clearing');
    await handFX.discard(stage);
    stage.classList.remove('clearing');
@@ -314,7 +416,15 @@ const combat=(()=>{
    band.className='phaseBand';band.textContent='敵のターン';
    band.setAttribute('role','status');stage.append(band);
    try{
-     await wait(400);
+     for(const s of guarded){
+       const [,,,hp,block]=s.scale;
+       vitals(s.root,hp,s.actor.max,block);
+       if(s.status)s.status.textContent='♥ '+hp+'　◆'+block;
+       play(s,[[-1,'block','sfx'],s.scale]);
+       const shield=s.root.querySelector('.blockShield');
+       if(shield)move(shield,[{scale:.5},{scale:1.5,filter:'drop-shadow(0 0 10px #50ffbb)',offset:.4},{scale:1}],450);
+     }
+     await wait(guarded.length?750:400);
      for(const [k,action] of actions[0].entries()){
        if(!stage.isConnected)return;
        const foe=stage.querySelector('#unit'+action.i);
@@ -338,14 +448,45 @@ const combat=(()=>{
        }
        vitals(foe,action.bind?.[1]??action.hp,max,action.guard);
        const sprite=foe.querySelector('.sprite');
-       move(sprite,hits?[{translate:'0'},{translate:'7%',offset:.19},{translate:'-28%',offset:.32},{translate:'-22%',offset:.62},{translate:'0'}]:
+       const seal=!action.i&&bossSeals[result.stage];
+       const chains=result.stage===53&&action.start.some(ev=>ev[1]==='束縛');
+       const cast=action.cast&&finalBossFX.cast(result.stage,action.cast,sprite,streams,group,hits);
+       if(seal&&motion&&(hits||chains||cast?.windup))sprite.classList.add('bossCasting');
+       if(cast?.windup){
+         band.textContent=action.cast.name;
+         band.style.textShadow='0 0 .75em '+cast.ink;
+         await wait(cast.windup);
+         if(!stage.isConnected)return;
+       }
+       if(seal&&motion&&(hits||chains))bossCastFX(seal,sprite,streams,chains);
+       if(chains){
+         band.textContent='光鎖・束縛';
+         await wait(580);
+         band.textContent='敵のターン';
+       }
+       if(result.foe.rematch&&hits===10){
+         band.textContent='冥王十閃';jeffUI.ten(stage);await wait(740);
+       }
+       const attackFX=hits&&enemyAttackFX(result.stage,action.i,hits,sprite,streams,group,cast);
+       if(result.foe.rematch)jeffUI.kuonMove(sprite,hits);
+       else if(attackFX)move(sprite,attackFX.frames,700+150*(hits-1));
+       else move(sprite,hits?[{translate:'0'},{translate:'7%',offset:.19},{translate:'-28%',offset:.32},{translate:'-22%',offset:.62},{translate:'0'}]:
          [{filter:'brightness(1)'},{filter:'brightness(1.65) drop-shadow(0 0 14px #ffc677)'},{filter:'brightness(1)'}],700+150*Math.max(0,hits-1));
        streams.forEach((s,j)=>play(s,group[j]?.start));
-       if(!hits&&!group.some(a=>a?.start.length))play(streams[0],[[action.i,action.value<0?'防御':'強化','shield']]);
+       if(!hits&&!group.some(a=>a?.start.length)){
+         const stage=result.enemies[action.i].stage??result.stage;
+         const label=stage===32&&action.i?'眷属の行動':stage===30?(result.tide===2?'浮上':'発射中止'):stage===29?'声枯れ':stage===12?'攻撃中断':action.value<0?'防御':'強化';
+         play(streams[0],[[action.i,label,'shield']]);
+       }
+       if(attackFX&&!cast?.windup)attackFX.launch(0,210);
        await wait(210);
+       cast?.impact();
        let tail=0;
        for(let h=0;h<hits;h++){
-         if(h)await wait(150);
+         if(h){
+           if(attackFX)attackFX.launch(h,150);
+           await wait(150);
+         }
          gameAudio.play('enemy');
          let howl=0;
          streams.forEach((s,j)=>{
@@ -359,13 +500,23 @@ const combat=(()=>{
          if(howl)await wait(howl);
        }
        await wait(200);
+       sprite.classList.remove('bossCasting');
        streams.forEach((s,j)=>play(s,group[j]?.after));
        if(action.final){
          vitals(foe,action.final[1],max,action.final[3]);
          if(!action.final[1])foe.animate([{opacity:1},{opacity:0}],{duration:fadeDuration/effectSpeed(),fill:'forwards'});
        }
        await wait(Math.max(action.final?.[1]===0?fadeDuration:290,tail-100));
+       if(cast?.windup){
+         band.textContent='敵のターン';
+         band.style.textShadow='';
+       }
        foe.classList.remove('acting');
+     }
+     if(result.foe?.eden&&result.enemies[0].lastSunset===result.turn-1){
+       band.textContent='日没の衝撃　斜陽 × 2';
+       move(stage,[{filter:'brightness(1)'},{filter:'brightness(2) sepia(1) saturate(5) hue-rotate(-40deg)'},{filter:'brightness(.35)'},{filter:'brightness(1)'}],650);
+       await wait(650);
      }
      if(result.phase==='battle'){
        band.classList.add('friendly');band.textContent='味方のターン';
