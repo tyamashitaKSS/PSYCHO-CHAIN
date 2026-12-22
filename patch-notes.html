@@ -45,11 +45,22 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .pair p:last-child b{color:#81f2df}
 .jump a{padding:.22rem .55rem;border:1px solid #484060;border-radius:.4rem}
 @media(max-width:36rem){.pair{grid-template-columns:1fr;gap:0}.compare{padding:.75rem}.compare p{padding:.55rem .65rem}}
+.jeffPortrait{transform:scaleX(-1)}
+.bossGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.bossGrid details{margin:0;padding:0;overflow:hidden}
+.bossGrid summary{display:block;text-align:center;padding:0 0 .8rem}
+.bossGrid summary::-webkit-details-marker{display:none}
+.bossGrid summary::after{content:"＋ 攻略のヒント";display:block;color:#cabaff;font-size:.83rem}
+.bossGrid details[open] summary::after{content:"− ヒントを閉じる"}
+.bossGrid p{padding:0 1rem;margin:.25rem 0 1rem}
+.bossArt{display:block;aspect-ratio:1;overflow:hidden;background:radial-gradient(ellipse,#413765,transparent 72%);margin-bottom:.5rem}
+.bossArt img{display:block;width:200%;height:auto}
+@media(max-width:34rem){.bossGrid{grid-template-columns:1fr}}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
 <header class="balance"><small>封鎖都市 ／ パッチノート</small><h1>ジェフ参戦<br>十二柱の神器と蒼雷</h1><time datetime="2026-12-23">2026年12月23日</time></header>
 <figure>
-  <img src="assets/images/select-jeff-lightning.png" width="1672" height="941" alt="キャラクター選択画面のジェフ・グランファーネス">
+  <img class="jeffPortrait" src="assets/images/select-jeff-lightning.png" width="1672" height="941" alt="キャラクター選択画面のジェフ・グランファーネス">
 </figure>
 <p>7組目の異能力者「ジェフ・グランファーネス」が登場。神器は手札に残すだけで「威光」を発揮し、使うと廃棄されます。雷で攻め続けるか、ここぞという場面で神器を使うかが腕の見せどころです。</p>
 <h2>神器を3種類そろえて「メガーロス！」</h2>
@@ -63,10 +74,12 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <p>イベント「怪しい調合師」では、コモンかアンコモンの薬瓶を1本渡すと、レア度が1段階上の薬瓶に交換できます。</p>
 <h2>天頂管理区画の最終ボス4体を刷新</h2>
 <p>マップの「最終ボス」を押すと、今回の相手の能力を確認できます。各戦闘の攻略のヒントは下から開けます。</p>
-<details><summary>都市統括AI・EDEN</summary><p>HPが半分になると終焉管理AIに移行します。「斜陽」が増えるほど「黄昏の審判」が強力に。黒陽を倒すと本体に15固定ダメージを与え、斜陽を最大2枚廃棄できます。</p></details>
-<details><summary>最終執行者・JUSTICE</summary><p>装置を壊すと本体の筋力が4増え、次の攻撃の初撃が15強くなります。防壁を壊せば本体の防御も消えるので、反撃に備えつつ一気に攻めるチャンスです。</p></details>
-<details><summary>永久機関・INFINITY</summary><p>第4形態の勝利条件は心臓の破壊です。本体を倒したターンの残りと、続く2ターンが攻撃のチャンス。心臓に与えたダメージは復活後も残ります。</p></details>
-<details><summary>創造主・GENESIS</summary><p>創造エネルギーが100になると「天地創造」が発動します。装置を1基壊すとエネルギーが20減少。すべて壊すと「創造失敗」で本体に80固定ダメージを与え、行動を中止させます。</p></details>
+<div class="bossGrid">
+<details><summary><span class="bossArt"><img src="assets/images/final-eden.webp" width="768" height="768" alt=""></span>都市統括AI・EDEN</summary><p>HPが半分になると終焉管理AIに移行します。「斜陽」が増えるほど「黄昏の審判」が強力に。黒陽を倒すと本体に15固定ダメージを与え、斜陽を最大2枚廃棄できます。</p></details>
+<details><summary><span class="bossArt"><img src="assets/images/final-justice.webp" width="768" height="768" alt=""></span>最終執行者・JUSTICE</summary><p>装置を壊すと本体の筋力が4増え、次の攻撃の初撃が15強くなります。防壁を壊せば本体の防御も消えるので、反撃に備えつつ一気に攻めるチャンスです。</p></details>
+<details><summary><span class="bossArt"><img src="assets/images/final-infinity.webp" width="768" height="1536" alt=""></span>永久機関・INFINITY</summary><p>第4形態の勝利条件は心臓の破壊です。本体を倒したターンの残りと、続く2ターンが攻撃のチャンス。心臓に与えたダメージは復活後も残ります。</p></details>
+<details><summary><span class="bossArt"><img src="assets/images/final-genesis.webp" width="768" height="1152" alt=""></span>創造主・GENESIS</summary><p>創造エネルギーが100になると「天地創造」が発動します。装置を1基壊すとエネルギーが20減少。すべて壊すと「創造失敗」で本体に80固定ダメージを与え、行動を中止させます。</p></details>
+</div>
 <h2>レリックと戦闘演出</h2>
 <p>各キャラクターの固有効果を初期レリックとして表示するようにしました。カード使用時やパワー発動時の演出を追加し、強敵やボスの姿も行動や形態に合わせて変化するようになりました。</p>
 <header class="balance archive"><small>封鎖都市 ／ パッチノート</small><h1>廃棄とドローを組み合わせる<br>共通カード5枚を追加</h1><time datetime="2026-12-21">2026年12月21日</time></header>
