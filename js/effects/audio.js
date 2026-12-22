@@ -36,6 +36,13 @@ function soundCues(key,events,flight){
    if(kind==='activate')unique('power',0);
    if(kind==='duetRelay')unique('relay',85);
    if(kind==='sfx'){
+     if(label==='kuonCuts'){
+       const start=t??0;
+       add('blade',start,1.18);
+       add('claw',start+75,1.08);
+       add('iai',start+155,.94);
+       continue;
+     }
      if(label==='resonance'){
        const level=ev[3];
        if(level===5)unique('ready',225);

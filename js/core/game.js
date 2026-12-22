@@ -3722,7 +3722,8 @@ class Run extends routeRules.CityRoute {
       // One hit per play, independent of copies, later power pulses and the enemy turn.
       core.hitBlood=false;
       this.events.push([core.i,'冥王の裁き','strength']);
-      this.takeHit(core,this.foe.kuonJudgment,1);
+      const damage=this.takeHit(core,this.foe.kuonJudgment,1);
+      this.events.push([-1,damage>0?'kuonCuts':'block','sfx']);
     }
     if(this.jeff?.auto&&c.type==='スキル'&&c.targetMode==='self')this.events.push([-1,cardId,'autoSkill']);
     if(this.stage===17&&e.hp&&e.parrying&&e.block&&c.type==='攻撃'){
@@ -3795,6 +3796,7 @@ class Run extends routeRules.CityRoute {
             if(this.awake==='eye2')this.gainBlock(5);
           }
         }
+        return damage;
   }
   resolveBind(e,team){
     for(const p of team)if(p.hp&&p.echo)p.pulse('echo');

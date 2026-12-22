@@ -100,7 +100,7 @@ const seals=(()=>{
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
  function art(c,thumbnail=false,damage=0){
-   if(c.owner==='jeff'){
+   if(c.owner==='jeff'&&!c.bossPower){
      const names='01-zeus 02-hera 03-athena 04-apollo 05-aphrodite 06-ares 07-artemis 08-dionysus 09-hephaestus 10-hermes 11-poseidon 12-hestia 13-hades'.split(' ');
      const panel=(sheet,i,cols=4,weapon='')=>{
        const row=Math.floor(i/cols);
@@ -115,7 +115,6 @@ const seals=(()=>{
        const angle=[1,2,3,6].includes(i)?0:42;
        return art+';--jf-icon:'+icon.replace('url(assets/','url(../assets/')+';--jf-angle:'+angle+'deg;--jf-scale:'+(angle?1.32:1);
      };
-     if(c.bossPower)return panel('rare',15);
      if(c.id==='jCollect')return panel('relics',13);
      if(c.hades||c.weapon!=null||c.id==='jZeus'){
        const i=c.hades?12:c.id==='jZeus'?0:c.weapon+1;
