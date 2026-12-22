@@ -46,6 +46,11 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .jump a{padding:.22rem .55rem;border:1px solid #484060;border-radius:.4rem}
 @media(max-width:36rem){.pair{grid-template-columns:1fr;gap:0}.compare{padding:.75rem}.compare p{padding:.55rem .65rem}}
 .jeffPortrait{transform:scaleX(-1)}
+.vials{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem;margin:1.25rem 0}
+.vials figure{margin:0;text-align:center;background:#1c1931;border-radius:.6rem;padding:.6rem .15rem}
+.vials img{width:90%;max-width:96px;margin:auto}
+.vials figcaption{margin:.25rem 0 0;font-size:.92rem;color:#81f2df}
+@media(max-width:42rem){.vials{grid-template-columns:repeat(3,1fr)}}
 .bossGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
 .bossGrid details{margin:0;padding:0;overflow:hidden}
 .bossGrid summary{display:block;text-align:center;padding:0 0 .8rem}
@@ -70,8 +75,22 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <li>「武器投射」はこのランで錬成した神器1種類につきダメージが3増えます。使い終えた神器も数えるので、序盤からいろいろな神器を試してみてください。</li>
 </ul>
 <h2>薬瓶を持ち歩けるようになりました</h2>
-<p>新しく始めたソロのランでは、戦闘報酬やショップ、イベントで薬瓶を入手できます。最初の所持枠は3本分。「爆薬瓶」は敵1体に25ダメージ、「活力薬」はエネルギーを2回復します。</p>
+<p>新しく始めたソロのランでは、戦闘報酬やショップ、イベントで薬瓶を入手できます。最初の所持枠は3本分です。</p>
+<div class="vials">
+<figure><img src="assets/images/pharmacy/blast.svg" width="96" height="108" alt=""><figcaption>爆薬瓶</figcaption></figure>
+<figure><img src="assets/images/pharmacy/shield.svg" width="96" height="108" alt=""><figcaption>硬化薬</figcaption></figure>
+<figure><img src="assets/images/pharmacy/draw.svg" width="96" height="108" alt=""><figcaption>集中薬</figcaption></figure>
+<figure><img src="assets/images/pharmacy/energy.svg" width="96" height="108" alt=""><figcaption>活力薬</figcaption></figure>
+<figure><img src="assets/images/pharmacy/frost.svg" width="96" height="108" alt=""><figcaption>極冷液</figcaption></figure>
+<figure><img src="assets/images/pharmacy/cut.svg" width="96" height="108" alt=""><figcaption>開眼薬</figcaption></figure>
+</div>
+<p>「爆薬瓶」は敵1体に25ダメージ、「活力薬」はエネルギーを2得る薬瓶です。キャラクター専用の薬瓶もあり、刹那の「極冷液」は敵全体に凍結5を与え、夜刀の「開眼薬」は敵1体の死線を3本切断します。</p>
 <p>イベント「怪しい調合師」では、コモンかアンコモンの薬瓶を1本渡すと、レア度が1段階上の薬瓶に交換できます。</p>
+<h2>氷室 刹那と月城 夜刀の戦闘開始時の効果を強化</h2>
+<ul>
+<li><strong>氷室 刹那「時間固定」</strong><br>戦闘開始時に氷弾を1枚生成し、保留する効果を追加しました。最初のターンから氷弾を発射するか、保留したまま育てるかを選べます。</li>
+<li><strong>月城 夜刀「魔眼」</strong><br>戦闘開始時に陰と陽を1ずつ得て、敵全員の死線をそれぞれ1本切断した状態で戦えるようになりました。どの敵を狙っても、あと2本切断すれば「死点穿ち」を保留できます。</li>
+</ul>
 <h2>天頂管理区画の最終ボス4体を刷新</h2>
 <p>マップの「最終ボス」を押すと、今回の相手の能力を確認できます。各戦闘の攻略のヒントは下から開けます。</p>
 <div class="bossGrid">
