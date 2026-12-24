@@ -1,0 +1,132 @@
+.battle[data-hero=elias] .rack .elRevive{margin:0;text-align:center;color:#beffe7;font-size:clamp(11px,1cqw,20px);line-height:1.6;white-space:nowrap}
+@media(orientation:portrait) and (max-width:700px){
+ .battle[data-hero=elias] .rack>div:last-child{display:grid;grid-template-columns:auto auto;gap:3px 8px}
+ .battle[data-hero=elias] .rack .elRevive{grid-column:1}
+ .battle[data-hero=elias] .rack [data-do=discard]{grid-column:1;grid-row:2}
+ .battle[data-hero=elias] .rack [data-do=gone]{grid-column:2;grid-row:2}
+}
+.battle[data-hero=elias] .controls{display:flex!important;gap:.45cqw}
+.battle[data-hero=elias] .prompt{flex:1;min-width:0;justify-content:center;visibility:visible}
+.elBurialLayer{position:fixed;pointer-events:none;z-index:105;container-type:inline-size;overflow:hidden}
+.elMill,.elMill>div{position:absolute;top:0;left:0}
+.elMill .card{margin:0;box-shadow:0 .45cqw 1.3cqw #05031bec,0 0 .7cqw #91eed688}
+.elEchoFlash{position:absolute;top:19%;width:11.7cqw;margin-left:-5.85cqw;filter:drop-shadow(0 0 .45cqw #f3ceff) drop-shadow(0 0 1.3cqw #942aff)}
+.elEchoFace .card{margin:0;border-color:#eecbff;box-shadow:inset 0 0 1.4cqw #bc70ff}
+.elEchoFace::after{content:"";position:absolute;inset:0;border-radius:.6cqw;background:linear-gradient(155deg,#bd76ff33,transparent 48%,#a02dff77);box-shadow:inset 0 0 1.1cqw #da7cff;z-index:6}
+.elEchoFlash>strong{position:absolute;bottom:104%;left:-35%;width:170%;white-space:nowrap;text-align:center;letter-spacing:.06em;font-size:1.55cqw;color:#fff;text-shadow:0 0 .3em #570383,0 0 .7em #9328ff}
+.elEchoFlash>i{position:absolute;width:.32cqw;aspect-ratio:1;background:#fff4ff;box-shadow:0 0 .4cqw #fff,0 0 .8cqw #ce73ff}
+.elEchoFlash>i:nth-child(3n){width:.54cqw;background:#da98ff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.elEchoFlash>i:nth-child(4n){border-radius:50%;width:.2cqw}
+@media(max-width:760px){.elEchoFlash{zoom:1.4}}
+.elDollFlash{position:absolute;top:61%;translate:-50% -50%;width:max-content;max-width:55cqw;box-sizing:border-box;display:flex;align-items:center;gap:.8cqw;padding:.42cqw 1.2cqw;background:linear-gradient(115deg,#0c181f 0%,#18352ff7 62%,#101623fa);color:#fbefd9;border:1px solid #dfc28c;border-radius:.55cqw;box-shadow:inset 0 0 0 .28cqw #0e1e20,inset 0 0 0 .36cqw #b0956366,0 .45cqw 2cqw #050813c9;line-height:1.42;text-align:left}
+.elDollFlash svg{width:2.65cqw;height:3cqw;flex:none;stroke:#f6dfae;stroke-width:2;stroke-linecap:round;fill:#47786e;filter:drop-shadow(0 0 .5cqw #92fbd76b)}
+.elDollFlash>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:1cqw;line-height:1.25}
+.elDollFlash strong{grid-area:1/1/3/2;border-right:1px solid #bea5747a;padding-right:1cqw}
+.elDollFlash small,.elDollFlash .elResult{grid-column:2}
+.elDollFlash strong{font-size:1.8cqw;color:#ffdf9f}
+.elDollFlash small{font-size:1.12cqw;color:#ace5d6}
+.elDollFlash .elResult{font-size:1.36cqw;font-weight:bold}
+@media(max-width:760px),(max-height:500px){.elDollFlash{max-width:91cqw;padding:4px 10px}.elDollFlash svg{width:20px;height:24px}.elDollFlash small{font-size:10px}.elDollFlash strong{font-size:14px}.elDollFlash .elResult{font-size:12px}}
+.elBurial{position:absolute;top:12%;width:11.7cqw;margin-left:-5.85cqw;isolation:isolate;text-align:center;filter:drop-shadow(0 .4cqw .9cqw #080f20)}
+.elBurial .card{box-shadow:0 0 1.1cqw #64ffc599,inset 0 0 .7cqw #aaffdb55;border-color:#a2ffda;margin:0}
+.elRite,.elGift{position:relative;z-index:2;color:#bfffe3;font-size:1.28cqw;line-height:1.5;white-space:nowrap;font-weight:800;background:linear-gradient(90deg,transparent,#09242cf7 18%,#09242cf7 82%,transparent);text-shadow:0 0 .65cqw #68ffd5}
+.elRite{letter-spacing:.38em;text-indent:.38em}
+.elGift{width:26cqw;margin:-.3cqw -7.15cqw 0;font-size:1.48cqw;color:#fff2cd}
+.elVeil{position:absolute;pointer-events:none;inset:50% auto auto 50%;width:19cqw;aspect-ratio:1;margin:-9.5cqw;border:1px solid #8effd6;border-radius:50%;box-shadow:0 0 2cqw #4dffb8,inset 0 0 1.8cqw #38d7ba;background:radial-gradient(#a5ffe8,#67ffd966 55%,transparent 70%)}
+.elDesk{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:.2cqw;min-width:0}
+.elDesk .elBar{display:flex;gap:.3cqw;justify-content:safe center;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#4b8a79 #112127}
+.battle[data-hero=elias] .elDesk button{font-size:1.07cqw;line-height:1.3;min-height:0;padding:.23em .6em;white-space:nowrap;flex:none;max-width:none}
+.battle[data-hero=elias] .elBar button[data-el=target]{max-width:10cqw}
+.battle .rack:has(> .elDiscardHand){background:radial-gradient(ellipse at bottom,#176444,transparent 75%),#09291e}
+.battle .hand.elDiscardHand .card.elRevival{border-color:#85caff;box-shadow:0 0 0 .09cqw #85caff,inset 0 0 .65cqw #4799ff50}
+.battle .hand.elDiscardHand .card.elFlashback{border-color:#98ffbd;box-shadow:0 0 0 .1cqw #85ffaf,0 0 .55cqw #31ff81,0 0 1.25cqw #15ef717a,inset 0 0 1cqw #29ff8466}
+.battle .hand.elDiscardHand .card:enabled:is(:hover,:focus-visible){filter:brightness(1.15)}
+.battle .hand.elDiscardHand .card.elUnavailable{filter:grayscale(1) brightness(.68)}
+.battle .rack .pile.elBack{color:#bcf8ea;border-color:#78c6af;background:#142f36}
+.elEmpty{align-self:center;grid-column:1/-1;text-align:center;font-size:clamp(12px,1.25cqw,20px);color:#b5d9d4}
+.elGrid:has(.elPlan){grid-template-columns:repeat(3,minmax(0,1fr))}
+.elGrid .elPlan{padding:1em .8em;display:flex;flex-direction:column;gap:.45em;background:linear-gradient(150deg,#203e39,#101b26);border-color:#679c8e}
+.elPlan strong{font-size:1.14em;color:#ffdfab}
+.elPlan .elReplace{color:#ffb094}
+.elGrid .elPlan small:first-child{color:#9ee9d0}
+@media(max-width:760px),(max-height:500px){
+ .battle[data-hero=elias] .controls .prompt:has(.elDesk){max-height:none;flex:1 1 auto;min-width:0}
+ .battle[data-hero=elias] .elDesk button{font-size:11px;padding:3px 6px;min-height:23px}
+ .battle[data-hero=elias] .elBar button[data-el=target]{max-width:90px}
+ .elBar{scrollbar-width:none}
+}
+@media(max-width:540px){
+ .battle[data-hero=elias] .controls .prompt:has(.elDesk){flex-basis:100%;order:2}
+ .elGrid:has(.elPlan){grid-template-columns:1fr}
+ .elGrid .elPlan{gap:.18em;padding:.6em}
+}
+.elBar button,.elGrid button{border:1px solid #508677;background:linear-gradient(155deg,#203731,#101620);color:#dcfff1;border-radius:.4em;line-height:1.35;font:inherit}
+.elBar button{padding:.28em .48em;min-width:0;max-width:9cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elBar [draggable]{cursor:grab;border-color:#ab966a;color:#ffeac3}
+.elBar small,.elBox small{display:block;color:#a1cfbf;font-size:.9em;line-height:1.45}
+.elBar small{overflow:hidden;text-overflow:ellipsis}
+.elBox{max-height:68dvh;overflow:auto;width:min(780px,78vw);text-align:left}
+.elGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:7px;padding:4px}
+.elGrid button{padding:.6em;white-space:normal;text-align:left}
+.elGrid button:disabled{opacity:.72;cursor:default}
+.elGrid :is(.elOK,.on),.elGrid button:enabled:hover,.elBar button:hover{border-color:#8fffd7;box-shadow:inset 0 0 12px #55dbbb66;background:#1b5146}
+.elBadge{position:absolute;right:5%;top:6%;z-index:4;color:#97ffda;background:#091c1d;border-radius:50%;padding:0 .3em;cursor:help;pointer-events:auto}
+.roster .heroIcons [data-do="focusHero:elias"]{white-space:normal;line-height:1.2}
+.roster:has([data-do="focusHero:elias"][aria-pressed=true]) .heroDetails h1{font-size:2.6cqw}
+
+.battle[data-hero=elias]>header{position:relative;z-index:7;background-color:#0a0920ed}
+.battle[data-hero=elias] .relicRail{z-index:8}
+.elPair[data-el-stage="5"]>svg{overflow:visible}
+.partyBattle .elPair[data-el-stage="5"]>svg{overflow:hidden}
+.elPair[data-el-stage="5"] .el-hurt{transform-origin:50% 98%;transform:scale(.925)}
+.elPair[data-el-stage="4"] .el-normal{transform-origin:50% 98%;transform:scale(.85)}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ :is(.phonePreview,.summary .offers) .card.framed .art[data-owner=elias]{clip-path:inset(0 1% 23% round 6px)}
+}
+.card.framed.bossPower>.art[data-owner=elias]{height:auto!important;max-height:none!important;aspect-ratio:150/140!important}
+.elPair[data-el-stage="5"] .el-normal .elWires{opacity:.5}
+@media(orientation:portrait) and (max-width:700px){
+ body:not(.partyBattle) .elPair[data-el-stage="5"][data-el-pose=normal] .el-normal{visibility:hidden}
+ body:not(.partyBattle) .elPair[data-el-stage="5"][data-el-pose=normal] .el-tall{visibility:visible}
+ body:not(.partyBattle) .elPair .el-tall .elWires{opacity:.52}
+ body:not(.partyBattle) .elPair[data-el-stage="5"] .el-charge{transform-origin:50% 98%;transform:scale(1.13)}
+ body:not(.partyBattle) .elPair[data-el-stage="5"] .el-hurt{transform-origin:50% 98%;transform:scale(1.17)}
+ body:not(.partyBattle) .battle[data-hero=elias] .relicRail{position:relative;top:auto}
+}
+.hero .sprite.elPair{position:relative;overflow:visible;background:none;isolation:isolate;filter:drop-shadow(0 .2cqw .33cqw #0908119c)}
+.elPair>svg{position:absolute;left:50%;bottom:-1%;transform:translateX(-50%);width:180%;height:137%;overflow:hidden;pointer-events:none}
+.elPair[data-el-stage="1"]>svg,.elPair[data-el-stage="2"]>svg{transform:translateX(-50%) scale(1.07);transform-origin:50% 100%}
+.elPair .elScene{visibility:hidden}
+.elPair[data-el-pose=charge] .elEnergy{animation:elMagic .48s ease-in-out infinite alternate}
+@keyframes elMagic{to{stroke-width:10;opacity:.68;filter:drop-shadow(0 0 15px #67ffe3)}}
+.elPair[data-el-pose=normal] .el-normal,.elPair[data-el-pose=hurt] .el-hurt,.elPair[data-el-pose=charge] .el-charge{visibility:visible}
+.elWires{fill:none;stroke:#77ffd2;stroke-width:1.9;opacity:.78;filter:drop-shadow(0 0 2px #21c792)}
+.el-charge .elWires{stroke:#aeffde;stroke-width:3.3;opacity:1;filter:drop-shadow(0 0 4px #0cffa8)}
+.el-hurt .elWires{opacity:.52}
+.elEnergy{fill:#e5fff4;stroke:#4bffb6;stroke-width:4;filter:drop-shadow(0 0 9px #23ffaf)}
+.elSevered :is(.elWires,.elEnergy){display:none}
+.elSevered .elMira{opacity:.5;filter:grayscale(.85)}
+.elStrength{position:absolute;bottom:1%;left:80%;font-size:clamp(11px,1.09cqw,22px);white-space:nowrap;background:linear-gradient(110deg,#112823fa,#101622fa);padding:.2em .56em;border:1px solid #75dfc2;border-radius:1.2em;color:#ceffec;box-shadow:0 2px 6px #030e16;line-height:1.3}
+.elStrength em{font:700 1.05em Georgia,serif;color:#9effd9}
+.elStrength b{color:#ffe3a0;font-size:1.16em}
+.partyBattle .field .hero .elPair>svg{width:123%;height:100%}
+.partyBattle .field .hero .elStrength{font-size:1.02cqw;left:55%;bottom:1%}
+@media(max-width:760px),(max-height:500px){
+ .battle .field .hero .elPair>svg{width:139%;height:123%}
+ .battle .field .hero .elStrength{font-size:10px;bottom:0;left:52%}
+}
+@media(orientation:portrait) and (max-width:700px){
+ body:not(.partyBattle) main .battle .field .hero .elPair>svg{width:121%;height:122%}
+ body:not(.partyBattle) main .battle .field .hero .elPair:not([data-el-stage="5"])>svg{width:140%;height:125%}
+ body:not(.partyBattle) main .battle .field .hero .elStrength{left:50%;transform:translateX(-50%);bottom:0;font-size:clamp(9px,2.25cqw,11px)}
+}
+.elDesk .elBar{align-items:center;color:#b2e6dc;font-size:clamp(10px,1.08cqw,22px)}
+.elAbsorb{position:absolute;inset:0;pointer-events:none}
+.elAbsorb strong{position:absolute;left:50%;top:34%;translate:-50% 0;background:#0c182bcc;border:1px solid #9affa9;padding:.55em 1em;border-radius:2em;color:#adffd3;font-size:2cqw}
+.elOffer,.elAbsorb i{position:absolute;translate:-50% -50%}
+.elOffer .card{width:8cqw;height:11cqw;font-size:.75cqw}
+.elAbsorb i{width:.45cqw;height:.45cqw;background:#caffeb;border-radius:50%;box-shadow:0 0 1cqw .35cqw #45f8b2}
+.battle .hand .card.elChosen{border-color:#97ffca;box-shadow:0 0 1.2cqw #55ffaa, inset 0 0 1.2cqw #38ff99;translate:0 -1cqw}
+.battle .hand .card.elChosen:is(:hover,:not(:hover))::after{inset:4% 4% auto auto!important;width:auto;height:auto;content:'✓';position:absolute;right:4%;top:4%;border-radius:50%;background:#89ffbe;color:#07231b;font-weight:bold;font-size:1.45em;padding:.12em .34em;z-index:8}
+.battle[data-hero=elias] .controls:has([data-do=elConfirm]) .prompt>span{display:none}
+@media(max-width:760px){.elDesk .elBar{font-size:10px}}

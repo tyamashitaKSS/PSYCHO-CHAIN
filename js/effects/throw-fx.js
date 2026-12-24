@@ -6,7 +6,7 @@ const throwFX=(()=>{
  const length={rock:375,road:440,wire:525,auto:610,cargo:660,train:740,rain:520};
  const heavy=new Set(['auto','cargo','train']);
  const poses=new Image();
- poses.src='assets/images/reiji-slam.png';
+ battleArt.register(['chain'],poses,'reiji-slam.png');
  const activeCasts=new Map();
  function paint(c,id,cars=1){
    const path=(d,fill,line=ink,w=2)=>{

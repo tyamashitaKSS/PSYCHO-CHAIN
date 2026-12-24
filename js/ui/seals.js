@@ -99,7 +99,44 @@ const seals=(()=>{
    const y=((top+bottom)*scale/2-(thumbnail?50:38.5))*100/(h-100);
    return `background-image:url(assets/images/${file});background-size:${width}% ${h}%;background-position:${left}% ${y}%`;
  }
+ // Reading order of cards-atlas. The art layer is 150 x 140 but the rim only
+ // shows its top 150 x 108. Size a single axis to keep the original 25:18 ratio.
+ const eliasCells=new Map(`
+   el0 el1 el2 el3 el4 el35
+   el15 el16 el5 el7 el6 el13
+   el21 el24 el26 el31 el32 el33
+   el34 el39 el40 el41 el42 el51
+   el10 el11 el17 el30 el23 el25
+   el27 el28 el20 el8 el36 el37
+   el43 el22 el45 el46 el48 el14
+   el52 el18 el19 el44 el12 el29
+   el49 el38 el47 el50 el9 el53
+   el54 el55 el56 elSoul NECROMANCY amane_el0
+ `.trim().split(/\s+/).map((id,i)=>[id,i]));
+ function eliasPanel(id,thumbnail){
+   const cell=eliasCells.get(id),col=cell%6,row=Math.floor(cell/6);
+   const w=thumbnail?108:150,h=thumbnail?108:140;
+   const x=(col*150+(150-w)/2)/(900-w)*100,y=row*108/(1080-h)*100;
+   // The mobile hand, shop and popover normally override the layer's height.
+   // Their crops can differ, but the atlas origin must always use the rim's geometry.
+   const layer=thumbnail?'':';aspect-ratio:150/140;height:auto;max-height:none';
+   // The starter strip is the first row at the same relative scale and origin.
+   const sheet=row===0&&typeof battleArt!=='undefined'?'starter':'cards-atlas';
+   return 'background:url(assets/images/elias/'+sheet+'.webp) '+x+'% '+y+'% / '+900/w*100+'% auto no-repeat'+layer;
+ }
  function art(c,thumbnail=false,damage=0){
+   const face=c.base||c.id;
+   if(!c.bossPower&&eliasCells.has(face))return eliasPanel(face,thumbnail);
+   if(c.owner==='violette'&&!c.bossPower){
+     if(c.rarity==='legacy')return 'background:url(assets/images/violette-right.png) center 14% / cover no-repeat,#473575';
+     // Use printed identities, even when a trick changes the displayed suit or rank.
+     const id=c.base||c.id;
+     const file=c.rarity==='generated'?(id==='vt68'?'heart-ace':
+       {'♠':'spade','♣':'club','♥':'heart','♦':'diamond'}[c.vSuit]):id;
+     const square=c.rarity==='generated'||['vt2','vt3','vt54','vt55','amane_vt0'].includes(id);
+     const size=thumbnail?'center / cover':square?'center top / auto 77%':'center top / 100% 77%';
+     return 'background:url(assets/images/violette/cards/'+file+'.png) '+size+' no-repeat,#241a35';
+   }
    if(c.owner==='jeff'&&!c.bossPower){
      const names='01-zeus 02-hera 03-athena 04-apollo 05-aphrodite 06-ares 07-artemis 08-dionysus 09-hephaestus 10-hermes 11-poseidon 12-hestia 13-hades'.split(' ');
      const panel=(sheet,i,cols=4,weapon='')=>{
@@ -268,7 +305,7 @@ const seals=(()=>{
    const n=g.blood,beast=g.beast;
    return `<aside class="bloodSeal${beast?' beast':''}${n===20?' full':''}" data-value="${n}" data-spent="${g.bloodSpent||0}">
      <div data-term="血液" aria-label="血液 ${n} / 20">
-     <img src="assets/images/heart.png" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
+     <img src="${battleArt.source('heart.png')}" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
      <footer>${beast?'<b>◈ 獣化中</b>':''}</footer></aside>`;
  }
  function half(key,n){
@@ -350,7 +387,7 @@ const seals=(()=>{
      [first,first+1,first+2].map(k=>k+'本'+(k===n?'（現在）':'')+'　威力 '+g.pointDamage(e,k)).join('\n')].join('\n');
    const title='魔眼　切断数 '+n+'本';
    return '<b class="eyeStatus'+(n>=3?' exposed':'')+'" tabindex="0" data-eye-cuts="'+n+'" data-title="'+title+'" data-hint="'+hint+'" aria-label="'+title+'">'+
-     '<img src="assets/images/yato-eye-anime.png" alt="" draggable="false">'+
+     '<img src="'+battleArt.source('yato-eye-anime.png')+'" alt="" draggable="false">'+
      '<span>'+n+'</span><em></em></b>';
  }
  function previewCuts(sim){
@@ -380,7 +417,7 @@ const seals=(()=>{
    setTimeout(()=>notice.remove(),3000);
  }
  function pointPower(g){
-   const values=g.enemies.map(e=>g.pointDamage(e)).filter(Boolean);
+   const values=g.enemies.map(e=>g.displayedAttack(g.pointBase(e))).filter(Boolean);
    const min=values.length?Math.min(...values):'—';
    return '<div class="pointPower">威力 <b data-min="'+min+'">'+min+'</b></div>';
  }
@@ -406,7 +443,6 @@ const seals=(()=>{
    const slots=[...hand.querySelectorAll('.card[data-do^="play:"]:enabled')];
    function show(foe){
      const target=Number(foe.id.slice(4));
-     showPower(hand,g.pointDamage(g.enemies[target]));
      const matches=new Map();
      for(const slot of slots){
        const i=Number(slot.dataset.do.split(':')[1]),id=g.hand[i];
@@ -422,7 +458,6 @@ const seals=(()=>{
    for(const foe of foes){
      foe.addEventListener('pointerenter',()=>show(foe));
      foe.addEventListener('pointerleave',()=>{
-       showPower(hand);
        slots.forEach(slot=>slot.classList.remove('canCut'));
      });
      if(foe.matches(':hover'))show(foe);
@@ -512,5 +547,5 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

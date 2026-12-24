@@ -57,12 +57,12 @@ const glossary={
  残響:'次の攻撃を追加コストなしでもう一度実行します。ターン終了時に消えます。',
  再演:'攻撃の効果をコストを払わずに再実行します。再演した分は攻撃履歴に追加されません。',
  吹雪:cards.blizzard.desc,
- 構え:'陰と陽は各'+combatRules.stanceLimit+'まで。片方が上限で必殺技を生成し、使用時かターン終了時にその側が0になります。両方が上限で全消費し、天地開闢を専用枠に生成します。陰陽奥義はターン終了時に消滅します。',
+ 構え:'陰と陽は各'+combatRules.stanceLimit+'まで。上限の間は対応する奥義をターンをまたいで保留し、使用時にそのゲージを0にします。両方が上限なら天地開闢に合体し、使用時に両方を0にします。',
  陰の構え:'防御で獲得。抜刀反撃は陰'+combatRules.iaiNeed+'で'+combatRules.iaiBoost+'、大居合は陰'+combatRules.voidNeed+'で'+combatRules.iaiBoost*combatRules.voidScale+'。足りないときは'+combatRules.iaiBase+'、'+combatRules.iaiBase*combatRules.voidScale+'。',
  陽の構え:'攻撃で獲得。抜刀時に陽'+combatRules.iaiNeed+'以上で'+combatRules.iaiBoost+'ダメージ。不足時は'+combatRules.iaiBase+'ダメージ。',
- '玄月・黒龍護身':'陰'+combatRules.stanceLimit+'で生成。ターン終了時に消滅。'+cards.moonGuard.desc,
- '烈日・白龍一閃':'陽'+combatRules.stanceLimit+'で生成。ターン終了時に消滅。'+cards.sunStrike.desc,
- 天地開闢:cards.eclipse.desc+'。ターン終了時に消滅。二刀流・剣舞の対象外。',
+ '玄月・黒龍護身':'陰'+combatRules.stanceLimit+'で生成。上限の間は次のターンにも保留。'+cards.moonGuard.desc,
+ '烈日・白龍一閃':'陽'+combatRules.stanceLimit+'で生成。上限の間は次のターンにも保留。'+cards.sunStrike.desc,
+ 天地開闢:cards.eclipse.desc+'陰陽がともに上限の間は保留。二刀流・剣舞の対象外。',
  居合:'構えに応じて威力が増す抜刀攻撃。基本威力15以上の単発攻撃の死線を切断。',
  体術:'防御の死線を切断。ダメージは敵のブロックで軽減されます。',
  刀:'基本威力14以下の単発攻撃の死線を切断。二刀流や剣舞の効果が乗ります。',
@@ -92,8 +92,31 @@ iceIds.forEach((id,i)=>{
  glossary[c.name]='Lv.'+(i+1)+'　威力 '+c.ice+'。'+(next?'次のターンに'+next.name+'（威力 '+next.ice+'）へ成長します。':'最大まで成長しています。')+'敵へドラッグで無料発射。';
 });
 
+// Elias shares some words with other characters, but their effects differ.
+const eliasTerms={
+ 捨て札:'使い終えた通常の札や、手札・山札から捨てた札が集まる場所。エリアスは毎ターン開始時に山札から3枚捨てます。死者の手記で捨て札からカードを使用するたび、ミラの筋力＋3。',
+ 蘇生:'通常は毎ターン1回、捨て札のカードを押すと表示コストで使えます。使用後は廃棄されます。',
+ フラッシュバック:'捨て札で緑に光るカードを押すと、蘇生より優先して発動します。蘇生回数は消費しません。使用後は廃棄されます。',
+ 消滅:'この戦闘の間、廃棄の山に移ります。山札を作り直しても戻りません。戦闘が終わるとデッキに戻ります。',
+ 埋葬:'山札から捨て札に移ったときに発動します。死者の手記があれば、発動するたびにミラの筋力＋3。手札から捨てた場合は発動しません。',
+ 魂:'3コストの状態異常。手札から使うと5ブロックを得て、ミラの筋力＋1。使用後に廃棄します。「魂の供給」などで廃棄するとミラの筋力＋3。',
+ ミラ:'初期筋力5。ターン終了時にランダムな敵1体へ筋力分のダメージ。筋力が10、20、30、50に達すると姿が変わります。強化は戦闘中持続します。',
+ ミラの筋力:'ミラの攻撃の基本ダメージ。強化に使うカードは強化後の通常コストを参照し、一時的な割引を除きます。'
+};
+
 // Match longer terms first so 自傷 and 二刀流 stay intact. Skip markup in UI fragments.
 const keywords=new RegExp('<[^>]+>|(?:ライトニング|帯電)[0-9０-９]+|'+Object.keys(glossary).sort((a,b)=>b.length-a.length).join('|'),'g');
+const eliasKeywords=new RegExp('<[^>]+>|'+Object.keys(eliasTerms).sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
+function activeEliasTerm(term){
+ if(game?.phase==='battle'&&game.elias){
+  if(term==='魂'&&eliasKit.soulCard(game)!==cards.elSoul)return '3コストの状態異常。'+eliasKit.soulCard(game).desc;
+  if(game.elias.severed){
+   if(term==='ミラ'||term==='ミラの筋力')return '愛の終焉により自動攻撃は停止中。ミラが得る筋力はエリアスが受け取る。';
+   if(term==='捨て札')return eliasTerms[term].replace('ミラの筋力','エリアスの筋力');
+  }
+ }
+ return eliasTerms[term];
+}
 function activeTerm(term){
  const amount=term?.match(/^ライトニング([0-9０-９]+)$/);
  if(amount)return 'ランダムな敵1体に固定'+amount[1].normalize('NFKC')+'ダメージ。カードの使用回数には含まれない。';
@@ -108,8 +131,13 @@ function activeTerm(term){
  if(key==='ice1'&&['凍結','砕氷'].includes(term))return '凍結1段階ごとに威力＋'+combatRules.frostPercent*1.5+'％。上限で攻撃すると砕氷し、凍結が'+Math.floor(combatRules.frostLimit/2)+'残ります。毎ターン2回までエネルギー＋1。';
  return glossary[term];
 }
-function terms(text){
- return text.replace(keywords,word=>word.startsWith('<')?word:'<u data-term="'+word+'">'+word+'</u>');
+function terms(text,owner){
+ const elias=owner==='elias';
+ return text.replace(elias?eliasKeywords:keywords,word=>{
+  if(word.startsWith('<'))return word;
+  const scoped=elias&&Object.hasOwn(eliasTerms,word);
+  return '<u data-term="'+word+'"'+(scoped?' data-elias-term':'')+'>'+word+'</u>';
+ });
 }
 
 function setupTooltips(){
@@ -142,7 +170,7 @@ function setupTooltips(){
      heading.textContent=foe?foe.trait:node.dataset.term;
      const blood=node.closest('.bloodSeal');
      if(blood)heading.textContent+='　'+blood.dataset.value+' / 20　累計消費 '+blood.dataset.spent;
-     body.textContent=foe?foe.rule+' '+foe.tip:activeTerm(node.dataset.term);
+     body.textContent=foe?foe.rule+' '+foe.tip:node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
    }
    current=node;
    node.setAttribute('aria-describedby',tip.id);

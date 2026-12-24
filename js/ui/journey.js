@@ -15,6 +15,8 @@ const journey=(()=>{
    return [r.name,r.desc,supplies[k][2]];
  }
  const advice={
+   elias:'その子にも、もう一度会いたい人がいるのかい？',
+   violette:'次の予告状には何を書くんだ？　手の内を少しだけ見せてくれよ。',
    chain:'鎖だけじゃなく、街ごと武器にできそうだな。お前ならどう戦う？',
    blood:'血を操るのか！　その力、まだ先がありそうだな。',
    ice:'氷だけじゃなく、時間まで操れるのか。どこまでやれるか見てみたいな！',
@@ -22,8 +24,13 @@ const journey=(()=>{
    kanade:'息ぴったりだな！　二人なら、どんな音だって響かせられそうだ。',
    alcor:'その剣、炎をまとったらどうなるんだ？　灰まで力にできたりしてな！'
  };
- const art=id=>id.startsWith('jeff')?'assets/images/jeff/'+['01-zeus','02-hera','03-athena'][+id.at(-1)]+'.png':id==='amane'?'assets/images/awakening/amane.png':'assets/images/awakening/'+id+'.webp';
- const accent=g=>({jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
+ function art(id){
+   if(id.startsWith('elias'))return 'elias.png';
+   if(id.startsWith('violette'))return 'violette-right.png';
+   if(id.startsWith('jeff'))return 'jeff/'+['01-zeus','02-hera','03-athena'][+id.at(-1)]+'.png';
+   return 'awakening/'+id+(id==='amane'||id==='itome'?'.png':'.webp');
+ }
+ const accent=g=>({elias:'#75dfc2',violette:'#c8aaff',jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
  const ability=g=>kuonSkills[g.key][Number(g.awake.at(-1))];
  const names=['久世 蒼真','八神 久遠'];
  const brotherLines=[
@@ -44,6 +51,7 @@ const journey=(()=>{
  ];
 
  function itomeMenu(g,host){
+   battleArt.load('awakening/itome-repairs.webp','high');
    host.innerHTML=`<div class="giftPanel"><header><strong>鋳留 有吾</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
      <h2>身体機能の修繕・拡張</h2><p>ひとつ選択　／　今回の探索終了まで有効</p>
      <div class="giftRow">${g.itomeOffers.map((key,i)=>{
@@ -102,8 +110,11 @@ const journey=(()=>{
      <header><b>第${g.sector}面　${sectorName(g)}</b><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
      <button class="conversation"><small>${speaker}</small><b></b><span></span></button></section>`;
    const host=main.querySelector('.encounter'),talk=host.querySelector('.conversation');
+   const cover=facingJeff?'jeff/kuon-encounter.png':art(id);
+   const ready=battleArt.load(cover,'high');
+   if(itome)battleArt.load('sector-3-map.png','high');
    if(!itome){
-     host.style.backgroundImage='url('+(facingJeff?'assets/images/jeff/kuon-encounter.png':art(id))+')';
+     host.style.backgroundImage=battleArt.background(cover);
      host.style.setProperty('--glow',amane?'#ecabff':kuon?accent(g):'#5cfff6');
    }
    let i=0;
@@ -116,10 +127,19 @@ const journey=(()=>{
      talk.querySelector('span').textContent=(i===lines.length?action:'次へ')+'  ›';
    }
    next();talk.onclick=()=>{gameAudio.play('confirm');next()};
-   if(kuon)kuonSkills[g.key].forEach((_,i)=>{new Image().src=art(g.key+i)});
+   // Let the dialogue appear first. A quick skip loads the same URLs on demand.
+   battleArt.follow(g,ready,()=>{
+     if(kuon)kuonSkills[g.key].forEach((_,i)=>battleArt.load(art(g.key+i)));
+     else if(itome)battleArt.load('awakening/itome-repairs.webp');
+     else if(amane){
+       battleArt.load('amane.png');
+       battleArt.load('awakening/lessons.webp');
+     }else battleArt.load('awakening/supplies.webp');
+   });
  }
  function choiceArt(sheet,i){
-   return '<div class="choiceArt" style="background-image:url(assets/images/awakening/'+sheet+'.webp);background-position:'+(1+i%3*49)+'% '+(i<3?1:99)+'%"></div>';
+   const image=battleArt.scene('awakening/'+sheet+'.webp');
+   return '<div class="choiceArt" style="background-image:'+image+';background-position:'+(1+i%3*49)+'% '+(i<3?1:99)+'%"></div>';
  }
 
  function amaneMenu(g){
@@ -127,7 +147,7 @@ const journey=(()=>{
    const {slot,id}=g.forgeTarget();
    const forge=slot<0?'「'+cards[id].name+'」を1枚獲得。':'「'+cards[g.deck[slot]].name+'」を「'+cards[id].name+'」に交換。';
    host.innerHTML='<div class="giftPanel"><header><strong>天音 礼生</strong><span class="line"></span>'+btn('deck','デッキ確認')+toolbar()+'</header>'+
-     '<img class="amanePortrait" alt="" src="assets/images/amane.png"><h2>光の手ほどき</h2><p>ひとつ選択</p><div class="giftRow">'+
+     '<img class="amanePortrait" alt="" src="'+battleArt.source('amane.png')+'"><h2>光の手ほどき</h2><p>ひとつ選択</p><div class="giftRow">'+
      g.lessons.map(k=>{
        const [name,desc,i]=amaneLessons[k];
        return '<button class="giftItem" data-lesson="'+k+'">'+choiceArt('lessons',i)+'<b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
@@ -161,7 +181,7 @@ const journey=(()=>{
    host.innerHTML=`<div class="giftPanel"><header><strong>${kuon?g.hero.name:names[0]}</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
     <h2>${kuon?'異能覚醒':'久世限定・異常物品'}</h2><p>${kuon?'覚醒する能力':'受け取る支給品'}をひとつ選択</p>
     <div class="giftRow">${options.map(([title,...detail],i)=>`<button class="giftItem" data-index="${i}">
-     ${kuon?'<div class="giftArt" style="background-image:url('+art(g.key+i)+')"></div>':choiceArt('supplies',supplies[g.supplies[i]][2])}
+     ${kuon?'<div class="giftArt" style="background-image:'+battleArt.scene(art(g.key+i))+'"></div>':choiceArt('supplies',supplies[g.supplies[i]][2])}
      <b>${title}</b>${(kuon?detail:detail.slice(0,1)).map(d=>'<span>'+d+'</span>').join('')}
      <strong>${kuon?'覚醒する':'受け取る'}</strong></button>`).join('')}</div></div>`;
    for(const button of host.querySelectorAll('[data-index]'))button.onclick=()=>{
@@ -187,7 +207,7 @@ const journey=(()=>{
      confirm.textContent=n?'確定　'+selectedSlots.size+' / '+n:'受け取る';
    };
    dialog.querySelectorAll('.supplyList .card').forEach((el,i)=>{
-     if(polish&&!cards[g.deck[i]].upgrade){el.disabled=true;return}
+     if((kind==='erase'&&g.deck[i]==='ascentCurse')||(polish&&!cards[g.deck[i]].upgrade)){el.disabled=true;return}
      el.disabled=false;
      el.onclick=()=>{
        if(selectedSlots.has(i))selectedSlots.delete(i);
@@ -225,7 +245,8 @@ const journey=(()=>{
    if(!motion)return;
    const el=document.createElement('div');
    el.className='awakeningCut';
-   el.style.cssText='--glow:'+accent(g)+';--duration:'+3200/effectSpeed()+'ms;--image:url("'+new URL(art(g.awake),document.baseURI).href+'")';
+   el.style.cssText='--glow:'+accent(g)+';--duration:'+3200/effectSpeed()+'ms';
+   el.style.setProperty('--image',battleArt.scene(art(g.awake),new URL('.',document.baseURI).href));
    el.innerHTML='<i></i><i></i><i></i>';
    el.setAttribute('aria-label','異能覚醒　'+ability(g)[0]);
    if(previous){

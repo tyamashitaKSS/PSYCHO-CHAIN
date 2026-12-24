@@ -2,10 +2,11 @@
 function damageDescription(html,rows){
  const hits=rows.filter(r=>r.hits||r.damage||r.block);
  if(!hits.length)return html;
- const same=hits.every(r=>r.damage===hits[0].damage&&!!r.hp===!!hits[0].hp);
- const value=r=>r.damage+(r.hp?'':'（撃破）');
+ const power=r=>r.power??r.damage;
+ const same=hits.every(r=>power(r)===power(hits[0])&&!!r.hp===!!hits[0].hp);
+ const value=r=>power(r)+(r.hp?'':'（撃破）');
  const total=hits.some(r=>r.hits>1)?'合計':'';
- const amount=same?hits[0].damage+'ダメージ'+(hits[0].hp?'':'（撃破）'):
+ const amount=same?power(hits[0])+'ダメージ'+(hits[0].hp?'':'（撃破）'):
    'ダメージ '+hits.map(r=>String.fromCharCode(65+r.i)+':'+value(r)).join(' / ');
  const exposed=hits.find(r=>r.heartDamage!=null);
  const prediction='<em class="predictedDamage">'+total+amount+(exposed?'（心臓に'+exposed.heartDamage+'）':'')+'</em>';
@@ -105,6 +106,7 @@ const castFX=(()=>{
  function clearPreview(d){
    main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
    seals.preview(null);
+   if(game?.violette)violetteUI.preview(null);
    seals.previewCuts(null);
    d.layer.querySelectorAll('.damageSlice').forEach(node=>node.remove());
    if(d.originalDesc){
@@ -129,8 +131,9 @@ const castFX=(()=>{
    const target=d.mode==="single"?Number(d.target.id.slice(4)):player.target;
    if(player[d.pile][d.index]!==d.id)return;
    const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
-   const sim=player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
+   const sim=d.reuse?eliasUI.preview(player,d.index,target):player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
    seals.preview(sim);
+   if(player.violette)violetteUI.preview(sim);
    if(sim&&player.key==='eye'){
      seals.previewCuts(sim);
      d.cutPreview=!!main.querySelector('.eyeStatus em:not(:empty)');
@@ -217,12 +220,12 @@ const castFX=(()=>{
    clearPreview(d);
    d.path.remove();d.hint.remove();
    const valid=commit&&d.target&&(d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(d.target.id.slice(4))]))&&d.source.isConnected&&game.phase==='battle'&&selected===d.material&&
-     game[d.pile][d.index]===d.id&&game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held);
+     game[d.pile][d.index]===d.id&&(d.reuse?eliasUI.usable(game,d.index):game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held));
    if(!valid)main.classList.remove('lineAim');
    const destination=d.returning==='reserve'?d.target?.querySelector('.sprite'):d.returning?main.querySelector('[data-do=draw]'):d.mode==='area'?d.target:d.target?.querySelector('.sprite');
    const dest=valid?center(destination):d.origin;
    if(valid){
-     if(d.mode==='single')game.aim(Number(d.target.id.slice(4)));
+     if(!d.reuse&&d.mode==='single')game.aim(Number(d.target.id.slice(4)));
      busy=true;
    }
    function done(){
@@ -235,7 +238,8 @@ const castFX=(()=>{
      if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&!d.returning){
        castFX.impact(dest);
      }
-     useCard(d.index,d.material<0&&d.held);
+     if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(d.target.id.slice(4)):undefined);
+     else useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
    if(!motion||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
@@ -248,11 +252,12 @@ const castFX=(()=>{
    const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
    if(!source)return;
    const [cmd,arg]=source.dataset.do.split(':');
-   const held=cmd==='held',index=Number(arg);
-   const pile=cmd==='return'?'discard':held?'reserve':'hand';
+   if(cmd==='elPick')return;
+   const reuse=cmd==='elUse',held=cmd==='held',index=Number(arg);
+   const pile=reuse||cmd==='return'?'discard':held?'reserve':'hand';
    const card=pile==='hand'?game.handCard(index):held?game.heldCard(index):cards[game[pile][index]],returning=selected>=0&&cards[game.hand[selected]].returnFrom;
    if(selected>=0&&(returning?pile!==returning||pile==='hand'&&index===selected:held||!card.atk))return;
-   drag={source,held,index,pile,card,returning,id:card.id,material:selected,mode:pile==='discard'?'discard':selected>=0?'self':card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id),pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+   drag={source,reuse,held,index,pile,card,returning,id:game.elias?game[pile][index]:card.id,material:selected,mode:reuse?card.targetMode:pile==='discard'?'discard':selected>=0?'self':card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id),pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
  document.addEventListener('pointermove',ev=>{

@@ -107,6 +107,16 @@ const battleIcons=(()=>{
    const base=[ray,moon,star,waves,slash,heart,chain,hand,flame,dot(32,32,26,blue)][i%10];
    status[n==='OLYMPUS'?n:'jf'+n]=[i<10?'87faff':'ffea97','2765df',base+at(i<10?21:1,17,.68,thunder)];
  });
+ ['vt8','vt9','vt14','vt15','vt20','vt27','vt40','vt45','vt46','vt52','TRICKSTER'].forEach((id,i)=>{
+   status[id]=['f6edff','8c48c6',dot(32,32,28,'url(#paint)')+'<text x="32" y="44" font-size="34" fill="white" text-anchor="middle">'+['Ⅱ','7','♥','♣','↗','Ⅻ','♦','Ⅲ','K','A','♠'][i]+'</text>'];
+ });
+ ['el9','el10','el11','el12','el20','el44','el48','el49','el50','NECROMANCY','el37'].forEach((id,i)=>{
+   status[id]=['afffdf','135448',dot(32,32,28,'url(#paint)')+[ray,moon,star,waves,slash,heart,chain,hand,flame,eye,turn(90,chain)][i]];
+ });
+ status.el53=['afffdf','135448',dot(32,32,28,'url(#paint)')+path('M14 48h36v6H14zM19 48V28a13 13 0 0 1 26 0v20Z',ink)+line('M32 22v18m-7-12h14',mint)];
+ status.el54=['afffdf','135448',path('M32 3Q43 12 57 12Q56 48 32 61Q8 48 7 12Q21 12 32 3Z')+line('M18 20l14 10 14-10M18 31l14 10 14-10M32 13v38')];
+ status.el55=['fff6ab','aa670e',dot(32,32,28,'url(#paint)')+dot(32,32,22,ink)+path('M31 52C5 40 39 27 30 13Q45 20 42 34L49 29Q50 47 31 52Z',mint)];
+ status.el56=['afffdf','135448',dot(32,32,28,'url(#paint)')+path('M28 51Q1 30 15 19Q23 13 31 22L24 32L32 37Z M35 51L40 35L32 30L39 18Q54 11 53 29Q52 38 35 51Z',red)];
  function image([light,dark,art]){
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="paint" x2=".35" y2="1"><stop stop-color="#${light}"/><stop offset=".55" stop-color="#${dark}"/><stop offset="1" stop-color="#${light}"/></linearGradient></defs>${art}</svg>`;
    return 'data:image/svg+xml,'+encodeURIComponent(svg);
@@ -125,7 +135,11 @@ function powerIcons(g){
    const values=copies.map(c=>c.tune);
    const n=values.length,sum=k=>values.reduce((v,t)=>v+t[k],0);
    let badge=null,text;
-   if(id==='eye_紅鏡'){
+   if(id==='el53'){
+     text='ドローの代わりに山札から捨て、埋葬を発動。連鎖中は山札を作り直さない。毎ターン蘇生回数＋'+3*n;
+   }else if(id==='el54'){
+     text='敵の攻撃でHPを失う時、山札から1枚捨てるごとに'+3*n+'軽減。埋葬で得たブロックもその攻撃に適用';
+   }else if(id==='eye_紅鏡'){
      text='毎ターン最初に陽を獲得した時、'+sum('sunGuard')+'ブロック';
      if(g.gainedYang)text+='。このターンは陽を獲得済み';
    }else if(id==='eye_残照'){

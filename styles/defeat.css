@@ -1,0 +1,219 @@
+dialog.defeatScene {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(100vw,177.778dvh);
+  height:min(100dvh,56.25vw);
+  max-width:none;
+  max-height:none;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:#040410;
+  color:#faf8ff;
+  user-select:none;
+  container-type:size;
+}
+dialog.defeatScene::backdrop {background:#040410;opacity:var(--curtain,1);backdrop-filter:none}
+.defeatStage .sky {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(100deg,#04030be0,#06051dc4 44%,#04041555),var(--art-city,url(../assets/images/web/city.webp)) center/cover;
+}
+.defeatStage canvas {
+  position:absolute;
+  height:100%;
+  width:auto;
+  right:0;
+  top:0;
+  mask-image:linear-gradient(100deg,transparent 15%,#000 30%);
+}
+.defeatStage .shade {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,#03030e 0%,transparent 24%,transparent 80%,#04021480),
+             linear-gradient(90deg,#06041255 38%,transparent 70%);
+  box-shadow:inset 0 0 10cqw #02020ab3;
+}
+.defeatStage .epilogue {
+  position:absolute;
+  top:49%;
+  left:8%;
+  transform:translateY(-50%);
+  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+  text-shadow:0 2px 12px #000;
+}
+.defeatStage .epilogue strong {
+  display:block;
+  font-size:5.7cqw;
+  letter-spacing:.19em;
+  line-height:1.45;
+}
+.defeatStage .epilogue small {
+  display:flex;
+  align-items:center;
+  gap:1em;
+  color:var(--accent);
+  font:bold 1.05cqw/1.5 Georgia,serif;
+  letter-spacing:.52em;
+}
+.defeatStage .epilogue small::before,
+.defeatStage .epilogue small::after {
+  content:"";
+  width:3cqw;
+  height:1px;
+  background:currentColor;
+  box-shadow:0 0 8px currentColor;
+}
+.defeatStage .epilogue small::after {width:11cqw}
+.defeatStage .epilogue b {
+  display:block;
+  color:var(--accent);
+  font-size:1.5cqw;
+  letter-spacing:.17em;
+  margin:1.35em 0 .5em;
+}
+.defeatStage .epilogue p {
+  max-width:40cqw;
+  margin:0;
+  font-size:1.8cqw;
+  letter-spacing:.05em;
+  line-height:1.5;
+  line-break:strict;
+  text-wrap:balance;
+}
+.defeatStage .reply b {margin-top:.85em;color:#f8a5ff}
+.defeatScene button {
+  position:absolute;
+  right:3%;
+  bottom:5%;
+  font-size:clamp(12px,1.1cqw,20px);
+  background:#09081cbc;
+  border-color:#ffffff66;
+  min-height:38px;
+}
+.defeatScene button:focus-visible {outline:2px solid var(--accent)}
+.defeatScene .elapsed {
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:2px;
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+  transform-origin:left;
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px) {
+  dialog.defeatScene {width:100vw;height:100dvh}
+}
+@container (aspect-ratio < 4/3) {
+  .defeatStage canvas {
+    width:min(100cqw,79cqh);
+    height:auto;
+    right:50%;
+    transform:translateX(50%);
+    mask-image:linear-gradient(#000 60%,transparent);
+  }
+  .defeatStage .shade {background:linear-gradient(transparent 28%,#050414cc 60%,#04030b)}
+  .defeatStage .epilogue {top:66%;left:0;width:100%;text-align:center}
+  .defeatStage .epilogue strong {font-size:min(11cqw,8cqh);text-indent:.19em}
+  .defeatStage .epilogue small {font-size:min(3cqw,2cqh);justify-content:center}
+  .defeatStage .epilogue small::before,.defeatStage .epilogue small::after {width:12cqw}
+  .defeatStage .epilogue b {font-size:min(4cqw,3cqh);margin-top:.75em}
+  .defeatStage .epilogue p {max-width:92cqw;margin-inline:auto;font-size:min(4.7cqw,3.4cqh)}
+}
+
+/* On the final frame the same stage stays behind the run details and controls. */
+.defeatStage{display:contents}
+.defeatStage h2{font:inherit;letter-spacing:normal;margin:0;text-shadow:inherit}
+main .summary.characterResult{
+  display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;
+  isolation:isolate;container-type:size;position:relative;overflow:auto;
+  color:#fff;background:#050414;font-size:1.16cqw;line-height:1.5;
+}
+.characterResult .defeatStage :is(.sky,canvas,.shade){z-index:-1;pointer-events:none}
+.characterResult .epilogue{
+  position:relative;top:auto;left:auto;transform:none;margin:2cqw 0 1.6cqw 5.4cqw;
+  text-align:left;flex-shrink:0;
+}
+.characterResult .epilogue strong{font-size:4.7cqw;line-height:1.35;letter-spacing:.15em}
+.characterResult .epilogue b{font-size:1.44cqw;margin:.6em 0 .14em}
+.characterResult .epilogue p{font-size:1.68cqw;max-width:47cqw}
+.characterResult .epilogue .reply b{margin-top:.46em}
+.characterResult>:where(small,p,.stats,nav,.kosukeResult){
+  position:relative;flex-shrink:0;margin:0 0 0 5.4cqw;text-shadow:0 1px 7px #050219;
+}
+.characterResult>small{letter-spacing:.1em;color:#d9cfea;font-size:1.05cqw}
+.characterResult>p{font-size:1.22cqw;margin-top:.3em}
+.characterResult .stats{
+  display:grid;grid-template-columns:repeat(5,1fr);align-items:baseline;
+  width:55cqw;padding:1.1cqw 0;gap:0;margin-top:1.5cqw;
+  background:linear-gradient(90deg,#211a3880,#0a082262);
+  border-block:1px solid #ccbdec45;color:#ded6f5;font-size:1.11cqw;
+}
+.characterResult .stats>div+div{border-left:1px solid #d2c2ff36}
+.characterResult .stats b{color:#fff;font:700 2.18cqw/1.36 Georgia,serif}
+.characterResult nav{width:90cqw;display:flex;flex-wrap:wrap;gap:.68em;margin-block:1.8cqw 2.2cqw;font-size:1.15cqw}
+.characterResult nav button{padding:.7em 1em;background-color:#0d0b1eef}
+.characterResult nav button:is(:hover,:focus-visible){border-color:var(--accent);box-shadow:0 0 .8em #c9adff40}
+@container (aspect-ratio >= 4/3) and (aspect-ratio < 19/10){
+  .characterResult[data-hero=kanade] :is(.kosukeResult,.stats){width:49cqw}
+  .characterResult[data-hero=kanade] .kosukeResult b{font-size:2.12cqw}
+}
+@media(prefers-reduced-motion:no-preference){
+  .characterResult.resultReady>:is(small,p,.stats,nav,.kosukeResult){animation:resultArrive .45s ease-out both}
+  @keyframes resultArrive {from {opacity:0;translate:0 .8em}to{opacity:1;translate:0 0}}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+  main .summary.characterResult nav{gap:5px;justify-content:flex-start}
+  main .summary.characterResult nav button{font-size:clamp(11px,1.6cqw,14px);padding:4px 8px;min-height:34px}
+}
+@container (aspect-ratio >= 4/3) and (width < 950px){
+  .characterResult>small,.characterResult .stats{font-size:clamp(9px,1.47cqw,12px)}
+  .characterResult>p,.characterResult .epilogue b{font-size:clamp(10px,1.54cqw,14px)}
+  .characterResult .epilogue p{font-size:clamp(12px,1.88cqw,16px)}
+}
+@container (aspect-ratio > 2/1){
+  .characterResult .epilogue{margin-block:1cqw .7cqw}
+  .characterResult .epilogue strong{font-size:4.1cqw}
+  .characterResult .stats{padding-block:.65cqw;margin-top:.9cqw}
+  .characterResult nav{margin-block:1cqw}
+}
+@container (aspect-ratio < 4/3){
+  .characterResult .epilogue{
+    margin: min(71cqw,33cqh) auto 1.15em;text-align:center;width:100%;
+  }
+  .characterResult .epilogue strong{font-size:min(9.6cqw,6.6cqh);text-indent:.15em}
+  .characterResult .epilogue b{font-size:clamp(13px,3.5cqw,20px);margin-top:.35em}
+  .characterResult .epilogue p{font-size:clamp(14px,4.1cqw,23px);max-width:94cqw;margin:auto}
+  .characterResult>:is(small,p,.stats,nav,.kosukeResult){text-align:center;margin-inline:auto}
+  .characterResult>small{font-size:clamp(10px,2.55cqw,15px);letter-spacing:.05em;margin-top:1.2cqw}
+  .characterResult>p{font-size:clamp(11px,2.85cqw,17px);margin-top:.15em}
+  .characterResult .stats{width:96cqw;font-size:clamp(10px,2.75cqw,16px);margin-top:3cqw;padding:2.3cqw 0}
+  .characterResult .stats b{font-size:clamp(17px,4.8cqw,28px)}
+  main .summary.characterResult nav{width:96cqw;justify-content:center;margin-block:3.4cqw 5cqw}
+  main .summary.characterResult nav button{min-height:39px;font-size:clamp(12px,3.2cqw,16px)}
+}
+/* Leave the faces visible above the text on a short phone or a portrait tablet. */
+@container (aspect-ratio < 4/3) and (aspect-ratio > 12/25){
+  .characterResult .defeatStage canvas{
+    width:min(100cqw,44cqh);
+    mask-image:linear-gradient(#000 62%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+    mask-composite:intersect;
+  }
+  .characterResult .epilogue{margin-top:33cqh}
+  .characterResult .epilogue strong{font-size:min(9.4cqw,5.9cqh)}
+  .characterResult .stats{padding-block:1.5cqw;margin-top:2cqw}
+  main .summary.characterResult nav{margin-block:2.5cqw}
+}
+@container (aspect-ratio > 2/1) or ((aspect-ratio < 4/3) and (aspect-ratio > 12/25)){
+  .characterResult[data-hero=kanade] .epilogue :is(b,p){
+    display:inline-block;margin-block:.12em;vertical-align:baseline;
+  }
+  .characterResult[data-hero=kanade] .epilogue b{margin-right:.4em}
+}
+@container (aspect-ratio < 4/3) and (height <= 690px){
+  .characterResult .epilogue{margin-bottom:0}
+  main .summary.characterResult nav button{min-height:35px}
+}

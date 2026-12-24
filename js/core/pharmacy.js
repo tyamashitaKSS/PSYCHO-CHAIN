@@ -70,7 +70,7 @@ const pharmacy=(()=>{
  function install(Run,{cards,alcorKit,duetKit,combatRules}){
  Object.assign(Run.prototype,{
   enableVials(){
-   this.vials={slots:Array(3).fill(null),chance:40,pending:[],shop:[],serial:0};
+   this.vials={slots:Array(this.ascent>=4?2:3).fill(null),chance:40,pending:[],shop:[],serial:0};
    return this;
   },
   rollVial(tier,exclude=[]){
@@ -259,10 +259,10 @@ const pharmacy=(()=>{
     }
     case 'redraw':
      for(const j of [...picks].sort((a,b)=>b-a)){
-      this.discard.push(this.hand.splice(j,1)[0]);
+      this.discardCard(this.hand.splice(j,1)[0]);
       this.handKeys.splice(j,1);this.discounts.splice(j,1);
      }
-     this.take(picks.length+2*k);break;
+     this.cleanVHand();this.take(picks.length+2*k);break;
     case 'fury':p.strength+=8*k;p.vialBattle.str+=8*k;break;
     case 'keep':v.keep=true;break;
     case 'heal':p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*3*k/10));break;

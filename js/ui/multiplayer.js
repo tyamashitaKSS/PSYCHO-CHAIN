@@ -58,7 +58,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
      unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       (p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+       (p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
        '<span class="seatLabel">'+(j+1)+'P</span>'+
        '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
@@ -116,6 +116,8 @@ window.addEventListener('DOMContentLoaded',()=>{
      finish=Math.max(finish,combat.attack(actor,player,events,flight,entry.card,entry.performer));
      const delay=Math.min(k*70,280);
      if(flight)finish=Math.max(finish,flight.impact+delay);
+     if(motion&&events.some(eliasUI.isTrigger))finish=Math.max(finish,eliasUI.triggerDuration(events,flight)+delay);
+     if(motion&&events.some(jeffUI.isRevival))finish=Math.max(finish,(flight?.impact||0)+delay+jeffUI.revivalTime+100);
      const active=session;
      const run=()=>{
        if(active!==session||!state||game?.floor!==mine.floor||game?.phase!=='battle')return;
@@ -196,6 +198,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!room)return lobby();
    document.body.classList.add('inParty');
    const old=game,mine=Run.restore(room.players[i]);
+   if(old?.phase==='battle'&&mine.violette&&mine.violette.serial>old.violette?.serial)violetteUI.animate(mine.violette);
    const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
    const entries=(room.effects||[]).filter(e=>e.id>seen);
    // Keep later actions queued until both casts have finished.
@@ -239,9 +242,14 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
      if(mine.phase!=='battle'&&motion){
        busy=true;
+       const active=session,poker=entries.find(e=>e.poker)?.poker;
+       const chain=poker&&violetteUI.animate(poker);
        const fade=mine.phase==='lost'?380:combat.fadeDuration/effectSpeed();
        if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:fade,delay:duration,fill:'forwards'});
-       setTimeout(()=>{busy=false;paint()},duration+fade);
+       setTimeout(async()=>{
+         if(chain)await chain;
+         if(active===session){busy=false;paint()}
+       },duration+fade);
        return;
      }
    }

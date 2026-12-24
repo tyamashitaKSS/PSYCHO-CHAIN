@@ -1,4 +1,3 @@
-.heroIcons:has([data-do="focusHero:jeff"]) button{width:12.4cqw;font-size:1.02cqw}
 .roster:has([data-do="focusHero:jeff"][aria-pressed=true]) .heroImage,
 .heroIcons [data-do="focusHero:jeff"] span{transform:scaleX(-1)}
 .heroIcons [data-do="focusHero:jeff"] span small:not(:empty){left:0;right:auto;transform:scaleX(-1)}
@@ -16,7 +15,7 @@
 .mega .jfReaction{height:108%;bottom:1%;filter:drop-shadow(0 0 .5cqw #ffdb85)}
 .jfSprite:has(>.jfMegaPose)>.jfMan{visibility:hidden}
 .jfMegaPose,.jfSprite .jfReaction.jfDivine{position:absolute;pointer-events:none;left:50%;translate:-50% 0;height:111%;bottom:-1.6%;aspect-ratio:2/3;filter:drop-shadow(0 0 .5cqw #ffdb85)}
-.jfMegaPose:before,.jfSprite .jfReaction.jfDivine:before{content:"";position:absolute;inset:0;transform:scaleX(-1);clip-path:none;background:url(../assets/images/jeff/mega-poses.png) 0 0/200% 200% no-repeat}
+.jfMegaPose:before,.jfSprite .jfReaction.jfDivine:before{content:"";position:absolute;inset:0;transform:scaleX(-1);clip-path:none;background:var(--art-jeff-mega-poses,url(../assets/images/web/jeff/mega-poses.webp)) 0 0/200% 200% no-repeat}
 .jfMegaPose.jfPoint:before{background-position:100% 0}
 .jfSprite .jfReaction.jfDivine.jfGuard:before{background-position:0 100%}
 .jfSprite .jfReaction.jfDivine.jfHurt:before{background-position:100% 100%}
@@ -25,11 +24,11 @@
 .jfDivine>.jfBarrier ellipse+ellipse{stroke:#fff3ca;stroke-width:1.5}
 .jfMegaPose:before,.jfSprite .jfReaction.jfDivine:before{image-rendering:auto}
 /* Align the feet in both cells. The extended palm is just left of the atlas midpoint. */
-.jfReaction:before{content:"";position:absolute;inset:0;background:url(../assets/images/jeff/reactions.png) center/contain no-repeat;transform:translateX(-23%) scaleX(-1);clip-path:inset(0 54% 0 0)}
+.jfReaction:before{content:"";position:absolute;inset:0;background:var(--art-jeff-reactions,url(../assets/images/web/jeff/reactions.webp)) center/contain no-repeat;transform:translateX(-23%) scaleX(-1);clip-path:inset(0 54% 0 0)}
 .jfGuard:before{transform:translateX(28%) scaleX(-1);clip-path:inset(0 0 0 46%)}
 .jfReaction>.jfBarrier{position:absolute;width:39%;height:65%;left:69%;top:-11.5%;margin:0;fill:none;stroke:none;transform-origin:46% 40%;filter:drop-shadow(0 0 .2cqw #42faff) drop-shadow(0 0 .7cqw #0059ff)}
 .jfSprite:has(>.jfThunderPose)>.jfMan{visibility:hidden}
-.jfThunderPose{position:absolute;bottom:-2%;left:50%;height:133%;aspect-ratio:.45;transform:translateX(-50%) scaleX(-1);background:url(../assets/images/jeff/thunder.png) 7% 0/auto 100% no-repeat;filter:drop-shadow(0 0 .56cqw #4285ff)}
+.jfThunderPose{position:absolute;bottom:-2%;left:50%;height:133%;aspect-ratio:.45;transform:translateX(-50%) scaleX(-1);background:var(--art-jeff-thunder,url(../assets/images/web/jeff/thunder.webp)) 7% 0/auto 100% no-repeat;filter:drop-shadow(0 0 .56cqw #4285ff)}
 .jfThunderPose.release{background-position:97.7% 0}
 .mega .jfThunderPose{filter:drop-shadow(0 0 .55cqw #ffdb85)}
 .jfWeapon{position:absolute;left:37%;top:45%;width:26%;height:66%;transform-origin:center;transform:rotate(var(--a)) translateY(calc(0cqw - var(--r)));filter:grayscale(1) sepia(1) saturate(5) hue-rotate(165deg) drop-shadow(0 0 .4cqw #2489ff);opacity:.72}
@@ -119,6 +118,14 @@
 }
 .statusIcon[data-status="冥王の裁き"]{background:radial-gradient(#961732,#240316);border-color:#ff667c;box-shadow:0 0 .5cqw #f31545aa}
 .foe .tags:has([data-status="冥王の裁き"]){width:190%;left:-45%;top:calc(100% - .13cqw)}
+.kuonMoveName{margin-right:.6em;white-space:nowrap}
+@media (max-width:700px) and (orientation:portrait){
+ .battle .field .unit .intent:has(.kuonMoveName){flex-wrap:wrap;white-space:nowrap;row-gap:0;padding:.25em .55em}
+ .kuonMoveName{flex-basis:100%;margin:0}
+ .battle .field .foe .tags:has([data-status="冥王の裁き"]){width:120%;left:-10%;gap:2px;white-space:nowrap}
+ .foe .tags:has([data-status="冥王の裁き"]) .statusIcon{width:21px;margin:1px 3px}
+ .foe .tags:has([data-status="冥王の裁き"]) .statusIcon i{font-size:10px;right:-3px}
+}
 .statusIcon[data-status="冥王の裁き"] i{background:#820322;color:white;bottom:.08cqw}
 .hand .card.kuonJudged{
  border-color:#ff3d5f;
@@ -186,8 +193,8 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 .jfChoice>div{display:flex;align-items:stretch;justify-content:center;gap:.6cqw;flex-wrap:wrap;width:92cqw;max-height:43cqw;overflow:auto}
 .jfChoice button{width:16cqw;flex-direction:column;gap:.65cqw;padding:1cqw;font-size:1.18cqw;white-space:normal}
 .jfChoice small{font-size:1.04cqw;line-height:1.4}
-.jfDuel{background:url(../assets/images/awakening/kuon-portrait.webp) 88% bottom/contain no-repeat,radial-gradient(ellipse at right,#631830,#070d21 70%);text-align:left;justify-content:start;padding:7cqw}
-.jfDuel.jfMeeting{background:linear-gradient(transparent 47%,#050921cc 65%,#030615 100%),url(../assets/images/jeff/faceoff.png) center/cover;place-content:end start;padding:0 5cqw 3cqw}
+.jfDuel{background:var(--art-awakening-kuon-portrait,url(../assets/images/web/awakening/kuon-portrait.webp)) 88% bottom/contain no-repeat,radial-gradient(ellipse at right,#631830,#070d21 70%);text-align:left;justify-content:start;padding:7cqw}
+.jfDuel.jfMeeting{background:linear-gradient(transparent 47%,#050921cc 65%,#030615 100%),var(--art-jeff-faceoff,url(../assets/images/web/jeff/faceoff.webp)) center/cover;place-content:end start;padding:0 5cqw 3cqw}
 .jfDuel.jfMeeting article{width:90cqw;display:grid;grid-template-columns:60cqw 1fr;column-gap:2cqw;line-height:1.5;text-shadow:0 1px 5px #020515}
 .jfMeeting article :is(small,h1,p){grid-column:1;margin:.2cqw 0}
 .jfMeeting article h1{font-size:3.3cqw;line-height:1.2}
@@ -205,15 +212,58 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 @keyframes jfPulse{from{opacity:.32}to{opacity:1}}
 .jfFX{pointer-events:none;position:absolute;inset:0;z-index:21;display:grid;place-items:center}
 .jfFX img{height:100%;width:100%;object-fit:contain;position:absolute}
-.jfCut{inset:18% 0 28%;color:#fff8cc;font:italic bold 5cqw Georgia;border-block:2px solid #ffc869;background:url(../assets/images/jeff/jeff-solo.png) 17% 6%/auto 390% no-repeat,linear-gradient(110deg,#091641,#295ecf,#070a22);animation:jfSweep .92s both}
+.jfCut{inset:18% 0 28%;color:#fff8cc;font:italic bold 5cqw Georgia;border-block:2px solid #ffc869;background:var(--art-jeff-jeff-solo,url(../assets/images/web/jeff/jeff-solo.webp)) 17% 6%/auto 390% no-repeat,linear-gradient(110deg,#091641,#295ecf,#070a22);animation:jfSweep .92s both}
 .jfCut b{margin-left:38%;text-shadow:0 0 1cqw #73dfff}
 .jfCut ruby{ruby-position:over;white-space:nowrap}
 .jfCut rt{font:700 1.45cqw/1.3 sans-serif;letter-spacing:.14em;text-align:center;color:#fff}
-.jfTen{background:url(../assets/images/jeff/ten.png) center/cover;align-items:end;justify-items:end;padding:0 7% 1%;text-shadow:0 0 .6cqw #190207,0 0 1cqw #aa001d;font-size:3.9cqw}
+.kuonCut{
+ position:absolute;inset:0;z-index:120;pointer-events:none;display:grid;place-items:center;overflow:hidden;
+ background:linear-gradient(#05020afa,#08020db8 49%,#05020afa);--rim:#ff2547;--light:#ffc0c1
+}
+.kuonReturn{--rim:#ffaf4b;--light:#ffe6a8}
+.kuonPanel{
+ position:relative;isolation:isolate;width:100%;aspect-ratio:2.4;max-height:100%;overflow:hidden;
+ background:#0c0918;border-block:1px solid var(--light);box-shadow:0 0 2cqw var(--rim)
+}
+.kuonScene,.kuonEyes{position:absolute;inset:0;background:center/cover no-repeat}
+.kuonScene{background-image:var(--art-jeff-kuon-ten,url(../assets/images/web/jeff/kuon-ten.webp))}
+.kuonEyes{background-image:var(--art-jeff-ten,url(../assets/images/web/jeff/ten.webp))}
+.kuonReturn .kuonScene{background-image:var(--art-jeff-kuon-revival,url(../assets/images/web/jeff/kuon-revival.webp))}
+.kuonTitle{
+ position:absolute;z-index:2;bottom:6%;right:5%;color:#fff7e8;text-align:right;
+ font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+ filter:drop-shadow(0 .18cqw .2cqw #090512) drop-shadow(0 0 .75cqw #0a030ef0)
+}
+.kuonTitle small,.kuonTitle em{display:block;font:bold 1.45cqw/1.5 "Yu Gothic",sans-serif;letter-spacing:.3em;color:var(--light)}
+.kuonTitle b{
+ display:block;font-size:7.4cqw;line-height:1.2;letter-spacing:.04em;transform:skewX(-10deg);
+ text-shadow:.1cqw .18cqw #75112d,0 0 .65cqw var(--rim)
+}
+.kuonTitle b:after{content:"";display:block;height:.12cqw;margin:.4cqw auto;background:linear-gradient(90deg,transparent,var(--light),transparent)}
+.kuonReturn .kuonTitle{left:3.5%;right:auto;bottom:32%;text-align:center}
+.kuonReturn .kuonTitle b{font-size:5.5cqw;letter-spacing:.04em;white-space:nowrap;transform:none}
+.kuonReturn em{margin-top:1cqw;letter-spacing:.12em;font-size:1.9cqw}
+.kuonRuby{position:absolute;left:49%;top:30%;translate:-50% -50%;width:27%;aspect-ratio:1;background:radial-gradient(closest-side,#fff 0%,#ffdf8bf0 5%,#ff293492 19%,transparent 88%);mix-blend-mode:screen}
+.kuonRuby:after{content:"";position:absolute;left:-50%;top:50%;width:200%;height:.2cqw;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 1cqw #ff5858}
+.kuonPanel i{display:block;position:absolute;pointer-events:none}
+.kuonTen i{
+ width:130%;left:-15%;height:.23cqw;background:linear-gradient(90deg,transparent,#ff1f4a 20%,white 55%,#ff7690 85%,transparent);
+ transform-origin:right center;box-shadow:0 0 .6cqw #ff002f,0 0 .2cqw white
+}
+.kuonReturn i{height:.9cqw;width:.28cqw;box-shadow:0 0 .45cqw #ff7b19;background:#ffdf86;border-radius:100% 0}
+@media (orientation:portrait){
+ .kuonPanel{top:-6%}
+ .kuonTitle small,.kuonTitle em{font-size:2.65cqw}
+}
 main:has(>.jfClash){position:relative}
 .jfClash{position:absolute;inset:0;z-index:100;isolation:isolate;touch-action:none}
-.jfClash canvas{display:block;width:100%;height:100%;background:#06071b}
+.jfClash canvas{display:block;width:100%;height:100%;object-fit:contain;background:#06071b}
 .jfClash button{position:absolute;right:2cqw;top:1.6cqw;padding:.62em 1.3em;font-size:1.4cqw;background:#060b20dd;color:#fff4d6;border:1px solid #f5d291aa}
+@media(max-aspect-ratio:4/3){
+ .jfClash{background:linear-gradient(#06071bee,#06071bc4 38% 62%,#06071bee),var(--art-city,url(../assets/images/web/city.webp)) 26% top/auto 150% no-repeat,#06071b}
+ .jfClash canvas{position:absolute;top:50%;transform:translateY(-50%);height:auto;mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
+ .jfClash button{top:12px;right:12px;min-height:44px;font-size:max(14px,1.4cqw)}
+}
 .jfBlueLance{filter:hue-rotate(220deg) drop-shadow(0 0 1cqw #39bcff)}
 .jfStrike{filter:drop-shadow(0 0 1cqw var(--ink));animation:jfSlash .6s both}
 .jfStrike.jfBlueLance{filter:hue-rotate(220deg) drop-shadow(0 0 .8cqw #39bcff)}

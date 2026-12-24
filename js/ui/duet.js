@@ -1,26 +1,29 @@
 'use strict';
-function selectionPortrait(key){
- const focus={alcor:50,chain:70,blood:75,ice:65,eye:90,jeff:36}[key];
- if(focus===undefined)return portrait(key);
- return `background:url(assets/images/select-${key==="jeff"?"jeff-lightning":key}.png) ${focus}% center / cover no-repeat`;
+function selectionPortrait(key,small=false){
+ const focus={alcor:50,chain:70,blood:75,ice:65,eye:90,jeff:36,violette:28,elias:68}[key];
+ const position=key==='kanade'?'center 35%':focus+'% center';
+ const file=battleArt.portrait(key);
+ const layer=path=>battleArt.background(path)+' '+position+' / cover no-repeat';
+ // The icon is already available while the selected portrait is decoding.
+ const preview=layer('thumb/'+file);
+ return 'background:'+(small?preview:layer(file)+','+preview);
 }
 function heroBetaLabel(key){
- return key==='jeff'?'（ベータ版）':'';
+ return ['jeff','violette','elias'].includes(key)?'（ベータ版）':'';
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
+ battleArt.select(key);
  root.style.setProperty('--accent',h.color);
  root.querySelector('.heroDetails').innerHTML=`
    <div class="heroImage" style="${selectionPortrait(key)}"></div>
    <article><small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
-   <b>HP ${h.max}</b>　${h.skill}
-   <h3>初期レリック　<span data-relic="starter_${key}" data-hint="">${relics["starter_"+key].name}</span></h3><p>${terms(h.hint)}</p>
+   <b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}
+   <h3>初期レリック　<span data-relic="starter_${key}" data-hint="">${relics["starter_"+key].name}</span></h3><p>${terms(h.hint,key)}</p>
    ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}</article>`;
  for(const b of root.querySelectorAll('.heroIcons button'))b.setAttribute('aria-pressed',b.dataset.do==='focusHero:'+key);
 }
 const duetUI=(()=>{
- const poses=new Image();
- poses.src='assets/images/kanade-battle.png';
  function sprite({last}){
    const focus=last==null?'':` data-performer="${last}" role="img" aria-label="直前の演者：${duetKit.roles[last]}"`;
    return `<div class="sprite duetPair"${focus}>${last==null?'':'<i class="performerGlow"></i>'}</div>`;
@@ -103,7 +106,7 @@ const duetUI=(()=>{
        sim.events.reduce((sum,ev)=>sum+(ev[0]===x.i&&ev[2]==='hit'?ev[3]:0),0):old.hp-x.hp;
      const shield=old.block-x.block;
      const name=sim.enemies.length>1?String.fromCharCode(65+x.i)+' ':'';
-     if(damage)parts.push(name+damage+'ダメージ');
+     if(damage)parts.push(name+sim.previewPower(x,damage)+'ダメージ');
      if(shield)parts.push(name+'敵防御−'+shield);
      const count=sim.duet.marks[x.i]||0;
      if(count!==(game.duet.marks[x.i]||0))parts.push(name+'音紋→'+count+(count?'（起爆 '+sim.effectPower(x,sim.attackPower(duetKit.burstDamage(sim,count)))+'）':''));

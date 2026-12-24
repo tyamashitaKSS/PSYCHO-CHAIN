@@ -137,6 +137,8 @@ for(const [owner,name,desc,glyph] of [
  ['ice','時間固定','戦闘開始時に氷弾を1枚生成する。','氷'],
  ['eye','魔眼','戦闘開始時に陰と陽を1ずつ得て、敵全体の死線を1本ずつ切断済みにする。','眼'],
  ['kanade','呼応','毎ターン最初の交代で1枚引く。','響'],
+ ['elias','死者の手記','毎ターン開始時に山札から3枚捨てる。毎ターン1回、捨て札から蘇生できる。蘇生したカードは使用後に廃棄する。捨て札からカードを使用するたび、または埋葬が発動するたび、ミラの筋力を3上げる。','糸'],
+ ['violette','怪盗の予告状','戦闘開始時、初手＋2枚、エネルギー＋2。','♠'],
  ['alcor','火種','毎ターン最初の炎技で1枚引く。','炎']
 ]){
  const id='starter_'+owner;
@@ -156,6 +158,8 @@ for(const [id,name,desc,art] of [
  relics[id]={id,name,desc,art,price:100,rarity:prize?'rare':'uncommon',...(prize?{source:'八神'}:{}),...(id==='jReturn'?{}:{owner:'jeff'})};
 }
 const kuonSkills={
+ elias:[['六本目の指','ミラの初期筋力＋5'],['交霊会','毎ターン蘇生回数＋1'],['補強縫合','ミラの筋力が上がるたびに5ブロック']],
+ violette:[['秘密の切り札','戦闘開始時、レッドジョーカーを1枚生成'],['常勝の手口','すべての役のダメージ＋2'],['二重底','毎ターン開始時、追加で1枚引く']],
  jeff:[
  ['雷神の心臓','帯電を合計2得るたび、消費せずにライトニング10を2回。《残響雷》による帯電は対象外。毎ターン初回は2回とも敵全体に命中。'],
  ['神々の共演','錬成枠＋2。初手に1種選んで追加。毎ターン1回、錬成した神器の使用時効果を無料で発動。'],
@@ -310,11 +314,19 @@ Object.entries(itomeRepairs).forEach(([key,[name,desc]],tile)=>{
  const id='itome_'+key;
  relics[id]={id,name,desc,tile,encounterArt:6+tile,source:'鋳留',sheet:'itome-repairs',rarity:'rare'};
 });
-const awakeningArt={jeff:33,chain:15,blood:18,ice:21,eye:24,kanade:27,alcor:30};
+const awakeningArt={elias:39,violette:36,jeff:33,chain:15,blood:18,ice:21,eye:24,kanade:27,alcor:30};
 for(const [owner,options] of Object.entries(kuonSkills)){
  options.forEach(([name,...effects],i)=>{
    const sheet=owner+i,id='kuon_'+sheet;
-   relics[id]={id,name,desc:effects.join('。')+'。',owner,encounterArt:awakeningArt[owner]+i,source:'八神',sheet,...(owner==='jeff'?{illustration:'jeff/'+['01-zeus','02-hera','03-athena'][i]+'.png'}:{}),rarity:'rare'};
+   relics[id]={id,name,desc:effects.join('。')+'。',owner,encounterArt:awakeningArt[owner]+i,source:'八神',sheet,...(owner==='elias'?{illustration:'elias.png'}:{}),...(owner==='violette'?{illustration:'violette-right.png'}:{}),...(owner==='jeff'?{illustration:'jeff/'+['01-zeus','02-hera','03-athena'][i]+'.png'}:{}),rarity:'rare'};
  });
 }
+for(const [id,name,desc] of [
+ ['alicePage','白紙の最終頁','各戦闘で初めて捨て札を山札に戻したとき、追加で2枚引き、エネルギー＋1。'],
+ ['aliceFlower','帰り道の押し花','各戦闘で初めて敵の攻撃でHPが減った直後、HPを2回復し、5ブロックを得る。'],
+ ['aliceBook','飛び出す絵本','2ターン目に8ブロックを得て、追加で1枚引く。'],
+ ['aliceTea','終わらないお茶会','エネルギーを1以上残してターンを終えると、次のターンにエネルギー＋1、追加で1枚引く。'],
+ ['aliceComma','迷子の句読点','毎ターン、4枚目のカード使用後に敵全体に5ダメージ。'],
+ ['aliceCrown','描きかけの王冠','3ターン目の開始時に、戦闘終了まで筋力＋1、敏捷＋1。']
+])relics[id]={id,name,desc,source:'アリス',rarity:'uncommon'};
 if(typeof module!=='undefined')module.exports=relics;

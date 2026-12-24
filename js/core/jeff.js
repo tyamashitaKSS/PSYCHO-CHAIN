@@ -99,7 +99,7 @@ weapons.forEach(([name,cost],i)=>{
 register('jCollect','コンセンテス・ディ','スキル',0,'錬成数が1以上でメガーロス！に移行。保留・廃棄','self',{keep:true,exile:true});
 register('jZeus','ゼウスの雷霆','攻撃',2,'生成済みの柱数×5ダメージ。保留・廃棄','single',{keep:true,exile:true,light:true});
 for(const up of [false,true])register('jHades'+(up?'+':''),'ハーディス'+(up?'＋':''),'攻撃',0,'単体に130ダメージ。'+(up?'':'エセリアル・')+'廃棄','single',{ethereal:!up,exile:true,up,hades:true});
-heroes.jeff={name:'ジェフ',selectionName:'ジェフ・グランファーネス',kana:'Jeff Grandfurnace',skill:'蒼雷とコンセンテス・ディ',max:75,color:'#4285FF',
+heroes.jeff={name:'ジェフ',selectionName:'ジェフ・グランファーネス',kana:'Jeff Grandfurnace',skill:'蒼雷＆神器',max:75,color:'#4285FF',
  hint:'戦闘開始時に《アテナ》を錬成する。レリックを押すと十二柱の生成履歴を確認できる。神器を手札に3種類揃えると「メガーロス！」が自動発動。神器が1種類以下になると解除。一部の雷やパワーが強化され、雷を使うたびにライトニング5が発動する。',
  initial:[0,0,0,0,-1,-1,-1,-1,-2,-3].map(key),opening:[0,-1,-2,-3,0].map(key),tiers,
  pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,labels:['神器錬成','ライトニング']};
@@ -181,10 +181,10 @@ function hit(g,e,n,pierce=false,light=false,bonus=0){
 function spread(g,e,damage){
  for(const other of live(g))if(other!==e)effect(g,other,Math.floor(damage/2));
 }
-function effect(g,e,n){
+function effect(g,e,n,cap){
  if(!e?.hp||!n)return;
  const attack=g.resolvingAttack;g.resolvingAttack=false;
- try{g.hurt(e,n,false,'effect')}finally{g.resolvingAttack=attack}
+ try{g.hurt(e,n,false,'effect',false,cap)}finally{g.resolvingAttack=attack}
 }
 // The number attached to ライトニング is damage, never the number of triggers.
 function boltDamage(card,mega){
@@ -511,7 +511,7 @@ function cleaned(g){
  sync(g);
 }
 function reflect(g,e,n,blocked){
- if(g.jeff.t.athenaReflect)effect(g,e,blocked);
+ if(g.jeff.t.athenaReflect)effect(g,e,blocked,blocked);
  if(blocked>0&&g.jeff.mega)for(const a of powers(g,47))bolts(g,1,false,blocked,e);
 }
 return {start,sync,turn,begin,bonus,view,generate,drawWeapon,choose,discount,freeIndex,discardable,copyFirst,before,after,resolve,onBlock,end,cleaned,reflect,has,weapons,weaponDescription,wid,ids,weapon,pick};

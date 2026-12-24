@@ -5,8 +5,7 @@ const jeffClash=(()=>{
  function preload(){
   for(const id of ['city','kuon1','mega-poses','13-hades','03-athena','blade-lock']){
    if(art[id])continue;
-   const img=art[id]=new Image();
-   img.src='assets/images/'+(id==='city'?'':'jeff/')+id+'.png';
+   art[id]=battleArt.image((id==='city'?'':'jeff/')+id+'.png');
   }
  }
  const clamp=x=>Math.min(1,Math.max(0,x));
@@ -19,8 +18,13 @@ const jeffClash=(()=>{
   const layer=document.createElement('div');
   layer.className='jfClash';
   layer.innerHTML='<canvas width="1280" height="720" aria-hidden="true"></canvas><button type="button">スキップ　»</button>';
-  const c=layer.querySelector('canvas').getContext('2d');
+  const canvas=layer.querySelector('canvas');
+  // Keep choreography in 1280×720 coordinates. Phones can composite the
+  // same 16:9 shot using half the pixels, matching the compact cut-in.
+  if(root.clientWidth<=700){canvas.width=896;canvas.height=504}
+  const c=canvas.getContext('2d');
   if(!c)return;
+  c.scale(canvas.width/1280,canvas.height/720);
   const choice=battle.querySelector('.jfChoice'),skip=layer.querySelector('button');
   const speed=effectSpeed();
   let frame,startTime,next=0,lastTime=0,closed=false;
@@ -80,8 +84,9 @@ const jeffClash=(()=>{
    const img=jeff?art['mega-poses']:art.kuon1;
    if(!ready(img))return;
    c.save();c.translate(x,y);c.scale(jeff?-dir:dir,1);c.rotate(angle);
-   const h=jeff?768:512,w=jeff?244:382,cols=jeff?2:3;
-   c.drawImage(img,pose%cols*512,Math.floor(pose/cols)*h,512,h,-w/2,-182,w,jeff?366:382);
+   const w=jeff?244:382,cols=jeff?2:3;
+   const sw=img.naturalWidth/cols,sh=img.naturalHeight/2;
+   c.drawImage(img,pose%cols*sw,Math.floor(pose/cols)*sh,sw,sh,-w/2,-182,w,jeff?366:382);
    c.restore();
   }
   function arena(t,i,age){
@@ -154,7 +159,7 @@ const jeffClash=(()=>{
     c.strokeStyle='#dbfaff';c.lineWidth=28*(1-p);c.beginPath();c.arc(640,310,920*Math.sqrt(p),0,7);c.stroke();
     c.fillStyle='rgba(227,247,255,'+(1-clamp(p*2.6))+')';c.fillRect(0,0,1280,720);
    }
-   layer.querySelector('canvas').style.opacity=String(clamp((8000-t)/260));
+   canvas.style.opacity=String(clamp((8000-t)/260));
   }
   function tick(now){
    if(!layer.isConnected||!motion)return finish();

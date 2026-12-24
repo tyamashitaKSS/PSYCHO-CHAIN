@@ -20,9 +20,11 @@ header strong svg{color:#ba8aff;font-size:1.23em}
 .tool svg{margin:0}
 .plain,.plain:hover{background:transparent;border-color:transparent;box-shadow:none;color:#c9c4e4}
 .plain:hover{color:white}
-.title{background:linear-gradient(90deg,#030316ad,transparent 72%),url(../assets/images/title.png) center/cover}
+.title,.boot{background:linear-gradient(90deg,#030316ad,transparent 72%),var(--art-title,url(../assets/images/web/title.webp)) center/cover}
+.boot{display:flex;align-items:flex-end;padding:3cqw 5cqw;letter-spacing:.1em;color:#e0d7ff}
+@media(max-width:700px){:root{--art-title:url(../assets/images/web/small/title.webp)}}
 .title header{background:none;border:none;height:6.5cqw}
-.opening{background:#291d18 url(../assets/images/alice-opening.png?v=smile2) center/cover}
+.opening{background:var(--art-alice-opening,url(../assets/images/web/alice-opening.webp)) center/cover,#291d18 url(../assets/images/web/preview/alice-opening.webp) center/cover}
 .opening .readOpening{width:100%;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(transparent 60%,#1a0c088c);text-align:left;white-space:normal}
 .aliceDialogue{position:absolute;inset:auto 8% 4%;padding:1.2cqw 3cqw 1cqw;color:#fff6e5;background:linear-gradient(105deg,#1e1413f7,#302021ed);border:1px solid #f0c986;outline:1px solid #d8ab6666;outline-offset:-.42cqw;box-shadow:0 .5cqw 2cqw #21100780;font:600 1.8cqw/1.7 "Yu Mincho","Hiragino Mincho ProN",serif}
 .aliceDialogue>strong{display:flex;align-items:center;gap:1em;color:#ffdc9d;letter-spacing:.18em;font-size:1.55cqw;margin-bottom:.35cqw}
@@ -36,7 +38,7 @@ header strong svg{color:#ba8aff;font-size:1.23em}
 .aliceGifts:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 14%,#251616e8 32%,#110e1f 75%)}
 .aliceGifts .aliceDialogue{inset:0 0 0 24%;padding:2cqw 2cqw 0 0;background:none;border:0;outline:0;box-shadow:none;text-shadow:0 1px .4em #130617}
 .aliceGifts .aliceDialogue>strong{max-width:52cqw}
-.summary.aliceCards{background:linear-gradient(#24140fd4,#1c1211ef),url(../assets/images/alice-opening.png?v=smile2) center/cover}
+.summary.aliceCards{background:linear-gradient(#24140fd4,#1c1211ef),var(--art-alice-opening,url(../assets/images/web/alice-opening.webp)) center/cover}
 .aliceCards>small{color:#ffdc9d}
 .brand{position:absolute;top:11cqw;left:8cqw;width:35cqw;text-align:center}
 .brand small,.summary small{font-size:1.08cqw;letter-spacing:.38em;color:#d7c4ff}
@@ -47,7 +49,7 @@ h1 em{font-size:1.38em;margin-left:-.1em;background:linear-gradient(#f6ecff,#b29
 .start{display:flex;align-items:center;justify-content:space-between;width:23cqw;margin:4.5cqw auto .55cqw;font-size:1.45cqw;padding:.84em 1.6em;clip-path:polygon(5% 0,100% 0,100% 75%,95% 100%,0 100%,0 25%)}
 footer{position:absolute;bottom:2cqw;width:100%;padding:0 3cqw;color:#c3b9dc;font-size:.9cqw;letter-spacing:.18em}
 footer span{height:1px;background:#b7aeff45}
-.battle{background:linear-gradient(#0a092155,transparent 35%,#060619 72%),url(../assets/images/city.png) center top /auto 73% no-repeat,#060619}
+.battle{background:linear-gradient(#0a092155,transparent 35%,#060619 72%),var(--art-city,url(../assets/images/web/city.webp)) center top /auto 73% no-repeat,#060619}
 .location{border-left:1px solid #77749f;padding-left:1.5em;margin-left:.5em}
 .field{height:27cqw;display:flex;align-items:center;justify-content:space-between;padding:0 8cqw 0 11cqw}
 .enemies{display:flex;gap:2cqw;justify-content:center;width:41cqw}
@@ -58,7 +60,7 @@ footer span{height:1px;background:#b7aeff45}
 .intent{height:2.5cqw;display:flex;align-items:center;justify-content:center;gap:.2em;font-size:1.25cqw;background:#250e24ee;border:1px solid #ee678d;padding:0 1.1em;border-radius:2em;color:#ffadb9}
 .hero .intent{visibility:hidden}
 s{opacity:.6}
-.sprite{background:url(../assets/images/fighters.png) 0 0/300% 200%;width:18.5cqw;height:18.5cqw;filter:drop-shadow(0 0 .6cqw #544099);animation:breathe 3s ease-in-out infinite alternate;transform-origin:bottom}
+.sprite{background:var(--art-fighters,url(../assets/images/web/fighters.webp)) 0 0/300% 200%;width:18.5cqw;height:18.5cqw;filter:drop-shadow(0 0 .6cqw #544099);animation:breathe 3s ease-in-out infinite alternate;transform-origin:bottom}
 @keyframes breathe{to{transform:translateY(-.24cqw)}}
 .target .sprite{filter:drop-shadow(0 0 .6cqw #ff467e)}
 .target:hover .sprite{filter:drop-shadow(0 0 1cqw #ff6480) brightness(1.4)}
@@ -120,14 +122,14 @@ s{opacity:.6}
 .hand:has(.card:nth-child(8)) .card strong{font-size:1cqw;text-align:left;padding-left:.53cqw}
 .hand:has(.card:nth-child(8)) .card:not(:hover):not(.chosen) strong{width:7.15cqw;overflow:hidden;text-overflow:ellipsis}
 .card:disabled{filter:brightness(.52) saturate(.5);cursor:default}
-.art{background-image:url(../assets/images/cards.png);background-size:400% 400%}
+.art{background-image:var(--art-cards,url(../assets/images/web/cards.webp));background-size:400% 400%}
 .art{width:100%;height:10.9cqw;position:absolute;top:.23cqw;left:0;clip-path:inset(0 2% 24% round .35cqw)}
 .cost{position:absolute;top:-.52cqw;left:-.5cqw;width:2.45cqw;height:2.45cqw;border:2px solid #d5c0ff;border-radius:50%;background:radial-gradient(#8657ff,#311369);font:bold 1.5cqw/2.16cqw Arial;box-shadow:0 2px 6px #020113}
 .card small{position:absolute;top:6.84cqw;right:.24cqw;color:var(--color);background:#08071ce8;font-size:.81cqw;letter-spacing:.09em;padding:.15em .65em}
 .card strong{position:absolute;top:8.7cqw;left:0;width:100%;font-size:1.14cqw}
 .desc{position:absolute;top:10.9cqw;left:.7cqw;right:.7cqw;color:#e0deee;font-size:1cqw;line-height:1.44}
 .desc i{color:#e3bc78;font-size:.9em}
-.summary{background:linear-gradient(#070521ac,#090719fa),url(../assets/images/city.png) center/cover;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.summary{background:linear-gradient(#070521ac,#090719fa),var(--art-city,url(../assets/images/web/city.webp)) center/cover;display:flex;flex-direction:column;justify-content:center;align-items:center}
 h2{font-size:4cqw;letter-spacing:.17em;margin:.18em 0;text-shadow:0 0 1em #8e67ff}
 .offers{gap:5cqw;transform:scale(1.38);margin:5.7cqw auto 6.4cqw}
 .offers .card:hover{transform:translateY(-.6em)}
@@ -146,7 +148,7 @@ h4{color:#ba9aff;margin:1em 0 0}
 .fx.chain{color:#e2caff;border-block:5px dashed silver}
 @keyframes rise{from{transform:translate(-50%,-30%);opacity:0}5%{opacity:1}to{transform:translate(-50%,-150%);opacity:0}}
 .still *{animation:none!important;transition:none!important}
-.roster{background:linear-gradient(#09062770,#05051dec),url(../assets/images/city.png) center/cover;text-align:center}
+.roster{background:linear-gradient(#09062770,#05051dec),var(--art-city,url(../assets/images/web/city.webp)) center/cover,url(../assets/images/web/preview/city.webp) center/cover;text-align:center}
 .roster h2{font-size:2.5cqw;margin:1.8cqw 0 2cqw}
 .people{display:flex;justify-content:center;gap:1.35cqw}
 .person{width:21.7cqw;white-space:normal;padding:0;text-align:left;border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:linear-gradient(#0a091af2, color-mix(in srgb,var(--accent) 27%,#070715) 46%,#100e22 65%);border-radius:.8cqw;overflow:hidden}
@@ -262,7 +264,7 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 
 /* Four drawn casting frames share the original sprite's footprint. */
 .hero .sprite[data-slam]{
- background-image:url(../assets/images/reiji-slam.png)!important;
+ background-image:var(--art-reiji-slam,url(../assets/images/web/reiji-slam.webp))!important;
  background-size:200% 200%!important;
  animation:none;
  filter:drop-shadow(0 0 .45cqw #983dff);
@@ -325,3 +327,10 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 .volumeRow{display:grid;grid-template-columns:6em minmax(80px,1fr) 4em;gap:12px;align-items:center;margin:18px 0;font-weight:bold}
 .volumeRow input[type=range]{width:100%;min-width:0;padding:0;accent-color:#58e9dc;cursor:pointer}
 .volumeRow output{text-align:right;font-variant-numeric:tabular-nums;color:#58e9dc}
+
+.roster #level{min-width:0;max-width:clamp(6em,22vw,16em);text-overflow:ellipsis}
+.bossPass{height:100%;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#481935,#0b0917 72%);overflow:auto}
+.bossPass article{max-width:38em;padding:2em}
+.bossPass small{color:#ffb478;letter-spacing:.14em}
+.bossPass h1{font-size:clamp(1.6rem,5vw,3.5rem);margin:.5em 0}
+.bossPass button{margin-top:1em}

@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ジェフ参戦・薬瓶と最終ボスの更新 ｜ PSYCHO CHAIN パッチノート</title>
+<title>銀城 菫とエリアス参戦・アセンション（ベータ版）｜ PSYCHO CHAIN パッチノート</title>
 <style>
 body{margin:auto;max-width:44rem;padding:2rem 6vw 4rem;background:#110f21;color:#edeafa;font:1rem/1.9 system-ui,sans-serif}
 a,strong{color:#81f2df}header{background:linear-gradient(90deg,#110f21 25%,transparent 95%),url(assets/images/kanade.png) right 35%/55% auto no-repeat;padding:4rem 0 2rem}
@@ -61,11 +61,97 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .bossArt{display:block;aspect-ratio:1;overflow:hidden;background:radial-gradient(ellipse,#413765,transparent 72%);margin-bottom:.5rem}
 .bossArt img{display:block;width:200%;height:auto}
 @media(max-width:34rem){.bossGrid{grid-template-columns:1fr}}
+.release h1{line-height:1.35;text-wrap:balance}
+.release h1 span{display:block;font-size:.65em;color:#d5c2ff;margin-top:.35em}
+.release h2{scroll-margin:1rem;text-wrap:balance}
+.release h2 small{display:block;font-size:.85rem;letter-spacing:.04em}
+.release nav{margin:1rem 0}
+.release nav:first-of-type{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center}
+@media(max-width:36rem){.release nav:first-of-type{grid-template-columns:repeat(2,1fr);gap:.4rem;font-size:.92rem}}
+.release figure{margin:1rem 0}
+.release figure img{border:1px solid #484060;box-sizing:border-box}
+.release .tip{border-left:3px solid #81f2df;padding:.65rem 1rem;background:#172637}
+.release .levels{display:grid;grid-template-columns:max-content 1fr;align-items:baseline}
+.release .levels dt,.release .levels dd{margin:0;padding:.6rem 0;border-top:1px solid #484060}
+.release .levels dt{color:#81f2df;padding-right:.9rem}
+.release .levels dd{display:block;line-height:1.75}
+.release .levels dd b{color:#edeafa}
+.release a:focus-visible,.release a:hover{color:#ffd88a}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
-<header class="balance"><small>封鎖都市 ／ パッチノート</small><h1>ジェフ参戦<br>十二柱の神器と蒼雷</h1><time datetime="2026-12-23">2026年12月23日</time></header>
+<article class="release" id="update-20261224">
+<header class="balance"><small>封鎖都市 ／ パッチノート</small>
+<h1>銀城 菫とエリアス参戦<span>アセンション（ベータ版）開放</span></h1>
+<time datetime="2026-12-24">2026年12月24日</time></header>
+<p>手札でポーカーの役を作る菫と、捨て札から相棒を強くするエリアスが加わり、選べる異能力者は全9組になりました。新キャラ2組とソロの新難度「アセンション」はベータ版です。</p>
+<nav class="jump" aria-label="12月24日の更新内容"><a href="#sumire">銀城 菫</a><a href="#elias">エリアス</a><a href="#ascension">アセンション</a><a href="#balance-1224">既存キャラの調整</a><a href="#fixes-1224">不具合修正</a><a href="#city-1224">探索・演出</a></nav>
+
+<h2 id="sumire"><small>銀城 菫（ぎんじょう すみれ） ／ 最大HP 60</small>怪盗ヴィオレットのポーカー</h2>
+<figure><img width="1344" height="756" src="assets/images/web/select-violette.webp" alt="怪盗ヴィオレットこと銀城 菫"></figure>
+<p>数字のある札を使うと、数字とマークが記録されます。ポーカーの役がそろった瞬間に<strong>敵全体に追加ダメージ</strong>。記録はターンをまたいで残り、5枚目の判定が終わるとリセットされます。</p>
+<ul>
+<li>初期レリック「怪盗の予告状」で、戦闘開始時の手札が2枚、エネルギーが2増えます。</li>
+<li>同じ5枚の組で、それぞれの役が初めてそろったときに発動します。ワンペアで全体に6ダメージ。その後、同じ数字をもう1枚使えば、スリーカードでさらに12ダメージです。</li>
+</ul>
+<p class="tip"><strong>最初に試すなら</strong>　記録が空のときに、0コストの「早業」から「銀刺突」を使ってみましょう。7が2枚分記録され、単体攻撃と同時にワンペアで敵全体を攻撃できます。</p>
+
+<h2 id="elias"><small>エリアス・ローゼンベルク ／ 最大HP 60</small>死霊術でミラを育てる</h2>
+<figure><img width="1344" height="756" src="assets/images/web/select-elias.webp" alt="エリアス・ローゼンベルク" loading="lazy"></figure>
+<p>初期レリック「死者の手記」で、毎ターン開始時に山札から3枚を捨てます。捨て札からカードを使うか「埋葬」が発動するたびに、<strong>ミラの筋力が3上昇</strong>。ミラはターン終了時、ランダムな敵1体に筋力分のダメージを与えます。</p>
+<ul>
+<li><strong>蘇生</strong>　毎ターン1回、捨て札の青枠のカードを表示コストで使えます。緑に光る「フラッシュバック」なら、蘇生回数を残したまま使えます。どちらも使用後は廃棄されます。</li>
+<li><strong>埋葬</strong>　山札から直接捨て札に移ったときに発動します。手札から捨てた場合は発動しません。</li>
+</ul>
+<p class="tip"><strong>初手の見どころ</strong>　「縫合防壁」が山札から捨てられると、埋葬で3ブロックを得ます。ミラの初期筋力も5から8に上がり、そのターンの攻撃が強くなります。</p>
+
+<h2 id="ascension">アセンション（ベータ版）</h2>
+<p>新しくソロで始めるとき、キャラクター選択画面で難度を選べます。<strong>試験期間中は最初からA10まで選択可能</strong>です。「制約」を押すと、選んだ難度のルールを確認できます。数値や内容は今後調整する予定です。</p>
+<p>A0は通常ルールです。A1からは下の表の制約が順に加わります。たとえばA3では、強敵の増加、HPの制限、ゴールドの減少がすべて適用されます。</p>
+<dl class="levels">
+<dt>A1</dt><dd><b>強敵の群れ</b>　強敵の割合が約20%から約33%に上昇。ショップ・宝箱・ボスは集計から除きます。</dd>
+<dt>A2</dt><dd><b>疲弊</b>　最大HPの80%で出発。第1・第2面の突破時には、減っているHPの80%を回復します。</dd>
+<dt>A3</dt><dd><b>貧困</b>　戦闘報酬のゴールドが25%減少します。</dd>
+<dt>A4</dt><dd><b>狭いベルト</b>　薬瓶の初期枠が3枠から2枠になります。</dd>
+<dt>A5</dt><dd><b>深淵の刻印</b>　使用も削除もできない呪いが初期デッキに1枚加わります。ターン終了時に手札に残っていれば、その戦闘中は廃棄されます。</dd>
+<dt>A6</dt><dd><b>インフレ</b>　ショップのカード削除が60Gから80Gになります。</dd>
+<dt>A7</dt><dd><b>枯渇</b>　レアカードの抽選率が通常戦で5%から3%、強敵戦で10%から7%に下がります。</dd>
+<dt>A8</dt><dd><b>頑強なる敵</b>　敵のHPが1.5倍になります。</dd>
+<dt>A9</dt><dd><b>凶悪なる敵</b>　敵の攻撃に1.5倍の補正がかかります。</dd>
+<dt>A10</dt><dd><b>連戦</b>　第3面で異なる最終ボスと2連戦。間に追加の回復や報酬はありません。</dd>
+</dl>
+
+<h2 id="balance-1224">既存キャラクターの調整</h2>
+<ul>
+<li><strong>黒羽 零司</strong>　「電柱引き抜き」に5ブロック、強化後に8ブロックを追加しました。コストはどちらも0で、生成する電柱は通常1枚、強化後2枚です。</li>
+<li><strong>月城 夜刀</strong>　「玄月・黒龍護身」「烈日・白龍一閃」は対応する構えが10の間、次のターンにも保留されます。両方が10になると「天地開闢」に合体。陰と陽を消費するタイミングを合体時から使用時に変更しました。「陰陽極致」では使用後に各5が残ります。</li>
+<li><strong>ジェフ・グランファーネス</strong>　キャラクター選択画面の能力名を「蒼雷＆神器」に変更。「メガーロス！」の変身演出を更新しました。</li>
+</ul>
+<details><summary>再戦ボス「八神久遠＆ハーディス」の調整</summary>
+<ul>
+<li>パワーを使うたびに受ける「冥王の裁き」を8から12ダメージに強化。ブロックで防げます。</li>
+<li>HPにダメージを通した一撃ごとの筋力上昇が＋1から＋2になりました。「タイタス昇華」で一度だけHP30%で復活し、筋力を引き継ぎます。</li>
+<li>「落星」の基本威力を34から42、「冥王十閃」を10×10回から12×10回に引き上げるなど、攻撃と自己強化を見直しました。</li>
+</ul></details>
+<h2 id="fixes-1224">不具合修正</h2>
+<ul>
+<li><strong>ジェフ</strong>　「月神錬成」や「帯電装甲」によるターン開始時のライトニングで最後の敵を倒したとき、すぐに勝利判定が行われるようにしました。</li>
+<li><strong>ジェフ</strong>　敵の被ダメージが増えているとき、「アテナ」の反射がその一撃でブロックした量を超える不具合を修正しました。</li>
+<li><strong>夜刀</strong>　「烈日・白龍一閃」と「天地開闢」の説明に、使用時にどの構えが0になるかを明記しました。</li>
+<li><strong>ダメージ予測</strong>　敵を倒せる攻撃の予測値が残りHPで頭打ちになる表示を修正。最後の一撃で残りHPを超えた分も、敵ごとに表示します。</li>
+</ul>
+<h2 id="city-1224">探索と演出の変更</h2>
+<ul>
+<li>新しいランは各面13地点から15地点へ、全3面で45地点になりました。7地点目は宝箱、14地点目は休憩所、15地点目はボスです。イベントが3回連続するルートもなくなりました。</li>
+<li>通常戦の基本報酬を35Gから18Gに変更しました。強敵戦は75Gのままです。A3以上ではここからさらに25%減ります。</li>
+<li>アリスの贈り物に専用の異常物品6種が登場。「白紙の最終頁」は、各戦闘で初めて捨て札を山札に戻したときに2枚引き、エネルギーを1得ます。</li>
+<li>最終ボス撃破後の会話と敗北時の演出を追加しました。スマートフォンでは画面幅に合わせた軽量画像を使い、戦闘画面の操作や表示も調整しました。</li>
+</ul>
+<nav class="jump" aria-label="更新記事の移動"><a href="index.html">ゲームを始める</a><a href="#update-20261224">記事の先頭へ</a><a href="#update-20261223">前回の更新へ ↓</a></nav>
+</article>
+
+<header class="balance archive" id="update-20261223"><small>封鎖都市 ／ パッチノート</small><h1>ジェフ参戦<br>十二柱の神器と蒼雷</h1><time datetime="2026-12-23">2026年12月23日</time></header>
 <figure>
-  <img class="jeffPortrait" src="assets/images/select-jeff-lightning.png" width="1672" height="941" alt="キャラクター選択画面のジェフ・グランファーネス">
+  <img loading="lazy" class="jeffPortrait" src="assets/images/select-jeff-lightning.png" width="1672" height="941" alt="キャラクター選択画面のジェフ・グランファーネス">
 </figure>
 <p>7組目の異能力者「ジェフ・グランファーネス」が登場。神器は手札に残すだけで「威光」を発揮し、使うと廃棄されます。雷で攻め続けるか、ここぞという場面で神器を使うかが腕の見せどころです。</p>
 <h2>神器を3種類そろえて「メガーロス！」</h2>
@@ -77,12 +163,12 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <h2>薬瓶を持ち歩けるようになりました</h2>
 <p>新しく始めたソロのランでは、戦闘報酬やショップ、イベントで薬瓶を入手できます。最初の所持枠は3本分です。</p>
 <div class="vials">
-<figure><img src="assets/images/pharmacy/blast.svg" width="96" height="108" alt=""><figcaption>爆薬瓶</figcaption></figure>
-<figure><img src="assets/images/pharmacy/shield.svg" width="96" height="108" alt=""><figcaption>硬化薬</figcaption></figure>
-<figure><img src="assets/images/pharmacy/draw.svg" width="96" height="108" alt=""><figcaption>集中薬</figcaption></figure>
-<figure><img src="assets/images/pharmacy/energy.svg" width="96" height="108" alt=""><figcaption>活力薬</figcaption></figure>
-<figure><img src="assets/images/pharmacy/frost.svg" width="96" height="108" alt=""><figcaption>極冷液</figcaption></figure>
-<figure><img src="assets/images/pharmacy/cut.svg" width="96" height="108" alt=""><figcaption>開眼薬</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/blast.svg" width="96" height="108" alt=""><figcaption>爆薬瓶</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/shield.svg" width="96" height="108" alt=""><figcaption>硬化薬</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/draw.svg" width="96" height="108" alt=""><figcaption>集中薬</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/energy.svg" width="96" height="108" alt=""><figcaption>活力薬</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/frost.svg" width="96" height="108" alt=""><figcaption>極冷液</figcaption></figure>
+<figure><img loading="lazy" src="assets/images/pharmacy/cut.svg" width="96" height="108" alt=""><figcaption>開眼薬</figcaption></figure>
 </div>
 <p>「爆薬瓶」は敵1体に25ダメージ、「活力薬」はエネルギーを2得る薬瓶です。キャラクター専用の薬瓶もあり、刹那の「極冷液」は敵全体に凍結5を与え、夜刀の「開眼薬」は敵1体の死線を3本切断します。</p>
 <p>イベント「怪しい調合師」では、コモンかアンコモンの薬瓶を1本渡すと、レア度が1段階上の薬瓶に交換できます。</p>
@@ -94,10 +180,10 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <h2>天頂管理区画の最終ボス4体を刷新</h2>
 <p>マップの「最終ボス」を押すと、今回の相手の能力を確認できます。各戦闘の攻略のヒントは下から開けます。</p>
 <div class="bossGrid">
-<details><summary><span class="bossArt"><img src="assets/images/final-eden.webp" width="768" height="768" alt=""></span>都市統括AI・EDEN</summary><p>HPが半分になると終焉管理AIに移行します。「斜陽」が増えるほど「黄昏の審判」が強力に。黒陽を倒すと本体に15固定ダメージを与え、斜陽を最大2枚廃棄できます。</p></details>
-<details><summary><span class="bossArt"><img src="assets/images/final-justice.webp" width="768" height="768" alt=""></span>最終執行者・JUSTICE</summary><p>装置を壊すと本体の筋力が4増え、次の攻撃の初撃が15強くなります。防壁を壊せば本体の防御も消えるので、反撃に備えつつ一気に攻めるチャンスです。</p></details>
-<details><summary><span class="bossArt"><img src="assets/images/final-infinity.webp" width="768" height="1536" alt=""></span>永久機関・INFINITY</summary><p>第4形態の勝利条件は心臓の破壊です。本体を倒したターンの残りと、続く2ターンが攻撃のチャンス。心臓に与えたダメージは復活後も残ります。</p></details>
-<details><summary><span class="bossArt"><img src="assets/images/final-genesis.webp" width="768" height="1152" alt=""></span>創造主・GENESIS</summary><p>創造エネルギーが100になると「天地創造」が発動します。装置を1基壊すとエネルギーが20減少。すべて壊すと「創造失敗」で本体に80固定ダメージを与え、行動を中止させます。</p></details>
+<details><summary><span class="bossArt"><img loading="lazy" src="assets/images/final-eden.webp" width="768" height="768" alt=""></span>都市統括AI・EDEN</summary><p>HPが半分になると終焉管理AIに移行します。「斜陽」が増えるほど「黄昏の審判」が強力に。黒陽を倒すと本体に15固定ダメージを与え、斜陽を最大2枚廃棄できます。</p></details>
+<details><summary><span class="bossArt"><img loading="lazy" src="assets/images/final-justice.webp" width="768" height="768" alt=""></span>最終執行者・JUSTICE</summary><p>装置を壊すと本体の筋力が4増え、次の攻撃の初撃が15強くなります。防壁を壊せば本体の防御も消えるので、反撃に備えつつ一気に攻めるチャンスです。</p></details>
+<details><summary><span class="bossArt"><img loading="lazy" src="assets/images/final-infinity.webp" width="768" height="1536" alt=""></span>永久機関・INFINITY</summary><p>第4形態の勝利条件は心臓の破壊です。本体を倒したターンの残りと、続く2ターンが攻撃のチャンス。心臓に与えたダメージは復活後も残ります。</p></details>
+<details><summary><span class="bossArt"><img loading="lazy" src="assets/images/final-genesis.webp" width="768" height="1152" alt=""></span>創造主・GENESIS</summary><p>創造エネルギーが100になると「天地創造」が発動します。装置を1基壊すとエネルギーが20減少。すべて壊すと「創造失敗」で本体に80固定ダメージを与え、行動を中止させます。</p></details>
 </div>
 <h2>レリックと戦闘演出</h2>
 <p>各キャラクターの固有効果を初期レリックとして表示するようにしました。カード使用時やパワー発動時の演出を追加し、強敵やボスの姿も行動や形態に合わせて変化するようになりました。</p>
@@ -719,19 +805,19 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 <p>第2面では久世か天音、第3面では鋳留か八神に出会います。画像を選ぶと拡大できます。</p>
 <figure>
 <figcaption><strong>久世 蒼真</strong>限定の支給品からひとつを選べます。</figcaption>
-<a href="assets/images/talk-kuze.jpg"><img src="assets/images/talk-kuze.jpg" width="1280" height="720" alt="久世 蒼真との会話「礼はいらない。死なれると面倒だからな。」"></a>
+<a href="assets/images/talk-kuze.jpg"><img loading="lazy" src="assets/images/talk-kuze.jpg" width="1280" height="720" alt="久世 蒼真との会話「礼はいらない。死なれると面倒だからな。」"></a>
 </figure>
 <figure>
 <figcaption><strong>天音 礼生</strong>「光の手ほどき」で戦い方を教えてくれます。</figcaption>
-<a href="assets/images/talk-amane.jpg"><img src="assets/images/talk-amane.jpg" width="1280" height="720" alt="天音 礼生との会話「私は天音礼生。人を探してるの。」"></a>
+<a href="assets/images/talk-amane.jpg"><img loading="lazy" src="assets/images/talk-amane.jpg" width="1280" height="720" alt="天音 礼生との会話「私は天音礼生。人を探してるの。」"></a>
 </figure>
 <figure>
 <figcaption><strong>鋳留 有吾</strong>身体を修繕し、攻撃力や耐久力を高めてくれます。</figcaption>
-<a href="assets/images/talk-itome.jpg"><img src="assets/images/talk-itome.jpg" width="1280" height="720" alt="鋳留 有吾との会話「この先は危険です。貴方も傷ついているはず。少し体を見せてください」"></a>
+<a href="assets/images/talk-itome.jpg"><img loading="lazy" src="assets/images/talk-itome.jpg" width="1280" height="720" alt="鋳留 有吾との会話「この先は危険です。貴方も傷ついているはず。少し体を見せてください」"></a>
 </figure>
 <figure>
 <figcaption><strong>八神 久遠</strong>キャラクターごとに異なる「異能覚醒」を選べます。</figcaption>
-<a href="assets/images/talk-kuon.jpg"><img src="assets/images/talk-kuon.jpg" width="1280" height="720" alt="八神 久遠との会話「俺は八神久遠。こいつは相棒のハーディスだ。」"></a>
+<a href="assets/images/talk-kuon.jpg"><img loading="lazy" src="assets/images/talk-kuon.jpg" width="1280" height="720" alt="八神 久遠との会話「俺は八神久遠。こいつは相棒のハーディスだ。」"></a>
 </figure>
 <p>たとえば零司の異能覚醒「無限鎖槍」は、連射数を次のターンに持ち越し、連射の上限を5本から8本に引き上げます。</p>
 <h2>各面を13地点に短縮</h2>

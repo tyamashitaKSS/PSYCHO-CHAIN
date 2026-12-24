@@ -407,7 +407,7 @@ function polarityPlan(g,e,poles,move){
  }
  move.convert=2*Math.floor(core.block/10);
  const [power,,next]=poles.moves[(step+1)%poles.moves.length];
- const base=scaledAttack(core,power+poles.boost+move.convert+core.str+g.attackBonus);
+ const base=scaledAttack(g,core,power+poles.boost+move.convert+core.str+g.attackBonus);
  move.nextPower=core.down>1?reduced(base):base;
  if(g.frail>1)move.nextPower=g.incomingDamage(move.nextPower);
  return {index,value,hits,notice:'次の'+next.name+' '+move.nextPower+'（変換＋'+move.convert+'）'};
@@ -462,7 +462,7 @@ function sectorPlan(g,e,spec,team){
      if(index===0)notice='干潮 → 増水・次は魚雷'+Math.min(6,e.loadSize+1)+'発';
      if(index===1){
        move.loading=true;
-       const power=spec.moves[2][0]+e.str+g.attackBonus;
+       const power=scaledAttack(g,e,spec.moves[2][0]+e.str+g.attackBonus);
        const shot=e.down>1?reduced(power):power;
        move.salvo=g.frail>1?g.incomingDamage(shot):shot;
        const pending=e.located&&e.bind?g.bindDamage(e,team):0;
@@ -557,7 +557,7 @@ function sectorPlan(g,e,spec,team){
      if(index===2)hits=e.torpedoes;
      else if(deep)value+=4;
      if(index===1){
-       const power=scaledAttack(e,spec.moves[2][0]+e.str+g.attackBonus);
+       const power=scaledAttack(g,e,spec.moves[2][0]+e.str+g.attackBonus);
        const shot=e.down>1?reduced(power):power;
        move.salvo=g.frail>1?g.incomingDamage(shot):shot;
        move.rounds=pending.torpedoes;
@@ -649,7 +649,7 @@ function sectorPlan(g,e,spec,team){
        move.rage=h.retaliation;
        if(h.inheritGun){
          move.follow=2;
-         const raw=scaledAttack(h,4+h.str+g.attackBonus);
+         const raw=scaledAttack(g,h,4+h.str+g.attackBonus);
          move.followPower=g.incomingDamage(h.down?reduced(raw):raw);
        }
      }
@@ -757,7 +757,7 @@ function sectorPlan(g,e,spec,team){
 
  }
  const guard=move.guard||Math.max(0,-value);
- const base=move.doom?999:value>0?scaledAttack(e,value+e.str+g.attackBonus):0;
+ const base=move.doom?999:value>0?scaledAttack(g,e,value+e.str+g.attackBonus):0;
  return {index,value:value<0?-guard:value,base,attack:e.down?reduced(base):base,hits,notice,heal,drain,delay,tax,guard,defense:Math.max(0,-value),strength:move.strength,move};
 }
 function finishSectorRound(g,team){
@@ -843,8 +843,9 @@ function finishSectorRound(g,team){
  });
 }
 function reduced(value){return Math.floor(value*0.75)}
-function scaledAttack(e,n){
- return e.attackRate==null?n:Math.max(0,Math.round(n*e.attackRate));
+function ascentAttack(g,n){return g.ascent>=9?Math.round(n*1.5):n}
+function scaledAttack(g,e,n){
+ return ascentAttack(g,e.attackRate==null?n:Math.max(0,Math.round(n*e.attackRate)));
 }
 function furnacePlan(e,index){
  const heat=e.heat??0,wear=e.armorWear??0;
@@ -862,16 +863,20 @@ function furnacePlan(e,index){
 }
 // Separate lookup keeps the rematch out of route and bestiary rolls.
 const kuonMoves=[
- [12,2,{name:'旋風槍'}],[16,1,{name:'返し石突',guard:20}],[8,1,{name:'相棒、頼んだ！',follow:1,last:20}],[34,1,{name:'落星'}],
- [8,2,{name:'双影乱舞',follow:1,last:18}],[-35,1,{name:'血脈の盾'}],[6,5,{name:'牙の輪舞'}],[42,1,{name:'冥府落とし'}],
- [8,4,{name:'冥槍乱舞'}],[-40,1,{name:'血の盟約',strength:3}],[30,1,{name:'深淵の構え'}],[10,10,{name:'冥王十閃'}]
+ [14,2,{name:'旋風槍'}],[22,1,{name:'返し石突',guard:20}],[12,1,{name:'相棒、頼んだ！',follow:1,last:24}],[42,1,{name:'落星'}],
+ [10,2,{name:'双影乱舞',follow:1,last:22}],[-35,1,{name:'血脈の盾',strength:2}],[8,5,{name:'牙の輪舞'}],[52,1,{name:'冥府落とし'}],
+ [10,4,{name:'冥槍乱舞'}],[-40,1,{name:'血の盟約',strength:4}],[40,1,{name:'深淵の構え'}],[12,10,{name:'冥王十閃',ultimate:true}]
 ];
-const kuonJudgment=8;
-Object.defineProperty(encounters,'kuon',{value:{rematch:true,kuonJudgment,kind:'boss',name:'八神久遠＆ハーディス',hp:2000,finalHP:2000,place:'再会の決闘',moves:kuonMoves,trait:'相棒',rule:'吸血で槍が成長。致死時に一度だけHP30％で蘇る。冥王の裁き：パワーを使用するたび、使用者に'+kuonJudgment+'ダメージ。ブロック可能。',tip:'冥王十閃には脱力と筋力低下を重ねよう。'}});
+const kuonJudgment=12,kuonBloodStrength=2;
+Object.defineProperty(encounters,'kuon',{value:{
+ rematch:true,kuonJudgment,kuonBloodStrength,kind:'boss',name:'八神久遠＆ハーディス',hp:2000,finalHP:2000,place:'再会の決闘',moves:kuonMoves,trait:'タイタス昇華',
+ rule:'致死時に一度だけHP30％で復活し、筋力をすべて引き継ぐ。HPにダメージを通した一撃ごとに吸血し、久遠の行動後に筋力＋'+kuonBloodStrength+'。冥王の裁きはパワーを使うたびに使用者へ'+kuonJudgment+'ダメージ。ブロック可能。',
+ tip:'パワーを使う前にブロックで吸血を防ごう。冥王十閃には脱力と筋力低下を重ねよう。'
+}});
 function forecast(g,e,team){
  if(g.foe?.rematch){
   const index=(e.form-1)*4+e.step,[value,hits,src]=kuonMoves[index],move={...src};
-  const base=value>0?value+e.str:0,guard=move.guard||Math.max(0,-value);
+  const base=value>0?ascentAttack(g,value+e.str):0,guard=move.guard||Math.max(0,-value);
   return {index,value,hits,move,base,guard,strength:move.strength||0,attack:Math.max(0,e.down?reduced(base):base),notice:'第'+e.form+'形態',defense:guard,heal:0,tax:0,delay:0,drain:0};
  }
  const id=e.stage??g.stage, spec=encounters[id];
@@ -1010,10 +1015,10 @@ function forecast(g,e,team){
      break;
  }
  const power=value+e.str+g.attackBonus+mod;
- const base=move.mirror?value:scaledAttack(e,id===16?g.moonDamage(power):power);
+ const base=move.mirror?value:scaledAttack(g,e,id===16?g.moonDamage(power):power);
  const defense=value<0?-value:move.guard||0;
  const guard=defense;
  if(value<0)value=-guard;
  return {value,hits,base,defense,guard,move,strength:move.strength??(value?0:1),attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }
-if(typeof module!=='undefined')module.exports={groupSize,encounters,forecast,reduced,finishSectorRound,mutationForm};
+if(typeof module!=='undefined')module.exports={ascentAttack,groupSize,encounters,forecast,reduced,finishSectorRound,mutationForm};

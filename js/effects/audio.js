@@ -1,7 +1,18 @@
 'use strict';
 const howlStart=400,howlRise=120;
+// Lead is the time in ms from the start of each recording to contact.
+const eliasAttacks={
+ needle:{id:'eliasNeedle',file:'elias-thud',gain:.91,lead:65},
+ mira:[
+   {id:'miraImpact1',file:'mira-tap',gain:.81,lead:53},
+   {id:'miraImpact2',file:'mira-punch',gain:.85,lead:81},
+   {id:'miraImpact3',file:'mira-impact',gain:.66,lead:125},
+   {id:'miraImpact4',file:'mira-crush',gain:.69,lead:83},
+   {id:'miraImpact5',file:'mira-blast',gain:.73,lead:135}
+ ]
+};
 // Pure translation of committed combat events. Times use the animation clock.
-function soundCues(key,events,flight){
+function soundCues(key,events,flight,speed=1){
  const cues=[],once=new Set(),counts=new Map(),last=new Map();
  const add=(id,time=0,rate=1)=>cues.push({id,time,rate});
  const unique=(id,time,tag=id,rate=1)=>{
@@ -9,12 +20,13 @@ function soundCues(key,events,flight){
  };
  if(flight?.card?.mega&&flight.card.thunder)add('fingerSnap',flight.card.snapAt);
  const has=kind=>events.some(e=>e[2]===kind);
+ const violettePower=key==='violette'&&has('activate');
  const finale=events.find(e=>e[2]==='duetFinal');
  if(finale){
    add(finale[1]?'rhapsody':'requiem');
    return cues;
  }
- const duetSounds=new Set(events.filter(e=>e[2]==='sfx').map(e=>e[1]));
+ const effects=new Set(events.filter(e=>e[2]==='sfx').map(e=>e[1]));
  const accents={answer:32,mark:120,burst:180,soloS:96,soloK:96};
  const shatter=has('ice')||events.some(e=>e[2]==='sfx'&&e[1]==='shatter');
  const hasBindTick=events.some(e=>e[2]==='sfx'&&e[1]==='bindTick');
@@ -23,6 +35,26 @@ function soundCues(key,events,flight){
  const intensity=Math.min(5,1+Math.max(0,...shots.map(e=>e[1])));
  const objects=flight?.throws??events.filter(e=>e[2]==='throw').flatMap(e=>[e[1]].flat()).map((id,i)=>({id,time:i*70}));
  for(const {id,time} of objects)add(['rock','rain'].includes(id)?'rock':'crash',time);
+ // A doll event owns the next ev[4] results, even when all enemies are hit.
+ // One impact per swing. Burials and passive damage are not Elias's needles.
+ const indirect=new Set();
+ if(key==='elias'){
+   let swing=0,burials=0;
+   events.forEach((ev,index)=>{
+     if(ev[2]!=='doll'&&ev[2]!=='burial')return;
+     if(ev[2]==='burial'){
+       add('power',flight?.delays?.get(ev)??burials*180);
+       burials++;
+     }
+     for(let j=1;j<=ev[4];j++)indirect.add(events[index+j]);
+     if(ev[2]==='doll'&&ev[3]?.hits?.length){
+       const at=flight?.delays?.get(ev);
+       const hit=eliasAttacks.mira[(ev[3].stage??1)-1]||eliasAttacks.mira[0];
+       add(hit.id,at==null?swing*130:Math.max(0,at-hit.lead*speed));
+       swing++;
+     }
+   });
+ }
  const bloodImpacts=new Map();
  let blade='blade',projectile=false,shotIndex=0;
  for(const ev of events){
@@ -36,6 +68,16 @@ function soundCues(key,events,flight){
    if(kind==='activate')unique('power',0);
    if(kind==='duetRelay')unique('relay',85);
    if(kind==='sfx'){
+     // Use the skill cue only if the card produced no block, hand, or other sound.
+     if(label==='violetteSkill')continue;
+     if(label==='violetteChain'){
+       const last=ev[3]-1;
+       // Leave the first beat to the shared power sound when a power completes a hand.
+       const start=violettePower?240:0;
+       for(let j=0;j<last;j++)add('violetteRole',start+j*240,2**(j/Math.max(6,last-1)));
+       add('violetteFinal',start+last*240);
+       continue;
+     }
      if(label==='kuonCuts'){
        const start=t??0;
        add('blade',start,1.18);
@@ -54,8 +96,8 @@ function soundCues(key,events,flight){
        for(let j=0;j<ev[3];j++)unique(label,start+85*j,label+j,1+.035*j);
        continue;
      }
-     if(label==='block'&&['guardK','guardS','together'].some(id=>duetSounds.has(id)))continue;
-     if(label==='mark'&&duetSounds.has('burst'))continue;
+     if(label==='block'&&['guardK','guardS','together'].some(id=>effects.has(id)))continue;
+     if(label==='mark'&&effects.has('burst'))continue;
      if(Object.hasOwn(accents,label)){unique(label,accents[label]);continue}
      if(label==='howl'){unique(label,howlStart+howlRise);continue}
      if(label==='freeze'&&shatter)continue;
@@ -70,7 +112,14 @@ function soundCues(key,events,flight){
      projectile=true;
    }
    if(kind==='iceShot'){add('shot',t??shotIndex*80);shotIndex++;projectile=true}
-   if(kind!=='hit'||hasBindTick||i<0||special||objects.length)continue;
+   if(kind!=='hit'||violettePower||hasBindTick||i<0||special||objects.length)continue;
+   if(key==='elias'){
+     if(indirect.has(ev)||has('activate')||flight?.eliasType&&flight.eliasType!=='攻撃')continue;
+     const at=Math.max(0,(t??0)-eliasAttacks.needle.lead*speed,(last.get(i)??-80)+80);
+     last.set(i,at);
+     unique('eliasNeedle',at,'eliasNeedle'+at);
+     continue;
+   }
    if(key==='jeff'){
      const card=flight?.jeffCard;
      if(ev[4]==='lightning'){
@@ -92,7 +141,7 @@ function soundCues(key,events,flight){
    const bloodImpact=bloodImpacts.get(i);
    bloodImpacts.delete(i);
    const blood=bloodImpact==='rake'?'claw':bloodImpact==='thorns'?'thorns':'crash';
-   const id={chain:'punch',blood,ice:'pierce',eye:blade,alcor:blade}[key];
+   const id={chain:'punch',blood,ice:'pierce',eye:blade,alcor:blade,violette:'violetteHit'}[key];
    if(!id||key==='ice'&&shatter)continue;
    // Area attacks share an impact. Separate successive hits on the same target.
    const lead=key==='blood'&&id!=='thorns'?60:0;
@@ -100,6 +149,7 @@ function soundCues(key,events,flight){
    last.set(i,time);
    unique(id,time,id+time,key==='blood'?1+(n%3-1)*.055:1);
  }
+ if(!cues.length&&effects.has('violetteSkill'))add('violetteSkill',0,.85);
  return cues;
 }
 
@@ -107,10 +157,18 @@ const gameAudio=(()=>{
  const path=name=>'assets/sound/'+name+(name.endsWith('.wav')?'':'.mp3');
  // [sample, synthesized layer, sample gain]. Replacing a recipe needs no UI changes.
  const sounds={
+   eliasLaunch:['elias-needle',null,.65],
+   // The impact is mixed at 2.33 s into the lift. The fast cut keeps the pitch.
+   kosukeGravity:['kosuke-gravity',null,.96],
+   kosukeGravityFast:['kosuke-gravity-fast',null,.96],
    fingerSnap:[null,'snap'],
    thunder:['雷魔法1',null,.56],zeus:['雷魔法2',null,.72],zeusMax:['雷魔法4',null,.8],
    awakenRise:[null,'grow'],awakenStrike:[null,'deep'],
    kanadeHit:['決定ボタンを押す43',null,.89],shionHit:['ナイフで突き刺す2',null,.48],
+   ...Object.fromEntries([eliasAttacks.needle,...eliasAttacks.mira].map(({id,file,gain})=>[id,[file,null,gain]])),
+   violetteHit:['弓矢が刺さる'],
+   violetteSkill:['決定ボタンを押す28'],
+   violetteRole:['決定ボタンを押す28'],violetteFinal:['決定ボタンを押す36'],
    // Both clips run from 0 to 7.5 s with a 400 ms fade-out.
    requiem:['Asphalt_Horizon-7_5-fade.wav',null,1],
    rhapsody:['duet-finale7_5-fade.wav',null,.52],
@@ -170,6 +228,7 @@ const gameAudio=(()=>{
  function music(name){
    if(name&&!tracks.has(name)){
      const audio=new Audio(path(name));
+     audio.preload='none';
      audio.loop=true;
      tracks.set(name,{audio,level:0});
      connectTrack(tracks.get(name));
@@ -197,8 +256,40 @@ const gameAudio=(()=>{
  }
  const concertoTrack='空を切り裂いて';
  let inBattle=false,concert=false;
+ // The first input used to start every sample (including both duet endings)
+ // at the same time as the roster. Keep the existing on-demand playback path.
+ const loading=new Set();
+ const heroSounds={
+   chain:['rock','crash','bindTick','chain'],blood:['claw','crash','howl'],
+   ice:['shot','freeze','shatter','pierce'],eye:['blade','iai'],
+   alcor:['blade','iai','note'],jeff:['thunder','zeus','zeusMax','pierce','blade','iai'],
+   elias:[eliasAttacks.needle.id,...eliasAttacks.mira.map(hit=>hit.id)],
+   violette:['violetteHit','violetteRole','violetteFinal'],
+   kanade:['kanadeHit','shionHit',...Object.keys(sounds).filter(id=>id!=='rhapsody'&&sounds[id][0]?.startsWith('duet-'))]
+ };
+ let samples=[];
+ function warmSamples(ids){
+   if(!ctx||!enabled||!se||location.protocol==='file:'||navigator.connection?.saveData)return;
+   for(const id of ids){
+     const name=sounds[id][0];
+     if(!name||buffers.has(name)||loading.has(name))continue;
+     loading.add(name);
+     fetch(path(name),{priority:'low'}).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
+       .then(b=>buffers.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name));
+   }
+ }
  function scene(g){
    inBattle=g?.phase==='battle';
+   samples=[];
+   if(inBattle){
+     const keys=[g.key,...(window.online?.allies||[]).map(ally=>ally.key)];
+     samples=['enemy','power',...keys.flatMap(key=>heroSounds[key]||[])];
+     if(keys.includes('kanade')&&g.turn>1)samples.push('requiem','rhapsody');
+     if(g.sector===3&&g.foe?.kind==='boss')samples.push('kosukeGravity','kosukeGravityFast',...(keys.includes('elias')?['eliasLaunch']:[]));
+   }else if(g?.phase==='won'){
+     samples=['kosukeGravity','kosukeGravityFast','eliasLaunch',...Object.values(heroSounds).flat()];
+   }
+   warmSamples(samples);
    if(!inBattle)concert=false;
    if(concert)return;
    music(!g?'n36':['won','lost'].includes(g.phase)?null:
@@ -223,8 +314,11 @@ const gameAudio=(()=>{
  }
  function load(on){
    enabled=on;
-   bgm=clamp(journal.read('bgmVolume',40),40);
-   se=clamp(journal.read('seVolume',70),70);
+   // The standalone ending gallery has no journal and uses the default levels.
+   if(typeof journal!=='undefined'){
+     bgm=clamp(journal.read('bgmVolume',40),40);
+     se=clamp(journal.read('seVolume',70),70);
+   }
    update();
  }
  function volume(type,v){
@@ -241,12 +335,7 @@ const gameAudio=(()=>{
        const limiter=ctx.createDynamicsCompressor();
        limiter.threshold.value=-12;limiter.ratio.value=8;
        bus.connect(limiter).connect(ctx.destination);
-       if(location.protocol!=='file:'){
-         for(const name of new Set(Object.values(sounds).map(s=>s[0]).filter(Boolean))){
-           fetch(path(name)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))
-             .then(b=>buffers.set(name,b)).catch(()=>{});
-         }
-       }
+       warmSamples(['start','confirm',...samples]);
      }catch{ctx=null}
    }
    for(const track of tracks.values())connectTrack(track);
@@ -294,7 +383,7 @@ const gameAudio=(()=>{
    }
    buffers.set(id,b);return b;
  }
- function voice(source,gain,rate,finale=false){
+ function voice(source,gain,rate,finale=false,offset=0){
    if(finale)finaleVoice?.stop();
    if(voices.size>=12){
      const first=Array.from(voices).find(v=>v!==finaleVoice);
@@ -311,7 +400,8 @@ const gameAudio=(()=>{
    if(typeof source==='string'){
      const audio=new Audio(path(source));
      v={stop:()=>{audio.pause();finish()},adjust:()=>audio.volume=gain*se/100};
-     v.adjust();if(source==='duet-note.wav')audio.preservesPitch=false;audio.playbackRate=rate;
+     v.adjust();if(source==='duet-note.wav'||source===sounds.violetteRole[0])audio.preservesPitch=false;audio.playbackRate=rate;
+     if(offset>0)audio.currentTime=offset;
      audio.onended=audio.onerror=finish;
      audio.play().catch(finish);
    }else{
@@ -320,18 +410,23 @@ const gameAudio=(()=>{
      node.connect(amp).connect(bus);
      v={stop:()=>{node.stop();finish()}};
      node.onended=finish;
-     node.start();
+     node.start(0,offset);
    }
    voices.add(v);
    if(finale){finaleVoice=v;tracks.forEach(setVolume)}
+   return v;
  }
- function play(id,rate=1){
+ function play(id,rate=1,offset=0){
    if(!audible()||!se||!sounds[id])return;
    const finale=id==='requiem'||id==='rhapsody';
    if(finale&&(concert||tracks.get(concertoTrack)?.level))return;
    const [sample,layer,gain=.84]=sounds[id];
-   if(sample)voice(buffers.get(sample)||sample,gain,rate,finale);
-   if(layer&&ctx)voice(synth(layer),1,rate);
+   const recording=sample&&voice(buffers.get(sample)||sample,gain,rate,finale,offset);
+   const extra=layer&&ctx&&voice(synth(layer),1,rate);
+   return ()=>{
+     if(voices.has(recording))recording.stop();
+     if(voices.has(extra))extra.stop();
+   };
  }
  function schedule(id,time=0,rate=1){
    if(!audible()||!se)return;
@@ -347,7 +442,9 @@ const gameAudio=(()=>{
      tracks.get(concertoTrack).audio.currentTime=0;
    }
    if(!audible()||!se)return;
-   for(const {id,time,rate} of soundCues(key,events,flight))schedule(id,time+offset,rate);
+   // The animation clock accelerates, but the attack samples play at their original rate.
+   const speed=key==='elias'?effectSpeed():1;
+   for(const {id,time,rate} of soundCues(key,events,flight,speed))schedule(id,time+offset,rate);
  }
  if(typeof document!=='undefined'){
    for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,true);
@@ -355,4 +452,4 @@ const gameAudio=(()=>{
  }
  return {spectrum,load,scene,play,schedule,action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
 })();
-if(typeof module!=='undefined')module.exports={soundCues};
+if(typeof module!=='undefined')module.exports={soundCues,eliasAttacks};

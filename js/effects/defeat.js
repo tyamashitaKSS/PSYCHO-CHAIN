@@ -1,0 +1,465 @@
+'use strict';
+const defeatFX=(()=>{
+ const lines={
+   chain:[
+     '……この手から、鎖がほどけていく。',
+     '車は浮くのに、腕一本上がらないか。',
+     '伏せろ。……瓦礫が落ちる。',
+     '一本でいい。あの柱に、届けば……。',
+     '鎖の音がやんだ。……妙に静かだな。',
+     '俺ごと縛れば、止められたか……？',
+     '逃げ道は空けた。……先に行け。',
+     '……浮けよ。小石ひとつくらい。',
+     '最後の一本、見切ってたのか。',
+     '手を離すぞ。……もう、支えきれない。'
+   ],
+   blood:[
+     'くそっ……まだ、拳は握れるのに。',
+     'へっ、いいのをもらっちまった。',
+     '吠えろよ……喉、どうしちまった？',
+     '立てよ、俺の脚！　……立てってんだ。',
+     'あと一発、殴り合おうぜ……なあ。',
+     '牙までへし折るかよ……気に入った！',
+     '血が足りねえ。……頭が冷えてきたぜ。',
+     'おい、勝手に爪を引っ込めんなよ。',
+     'ハッ……今のは、骨に響いたぜ。',
+     '寝てろってか？　……五分だけだぞ。'
+   ],
+   ice:[
+     'あと一秒だけ、止められたら……。',
+     '秒針が……私を追い越していく。',
+     'あら……吐く息が、もう白くない。',
+     '指先が冷たい。……これが、寒さ？',
+     '今の一瞬に、戻れたなら……。',
+     '氷が解ける音って、雨に似てるのね。',
+     '待って。まだ、さよならを言ってない。',
+     '凍らせた涙まで、溶けちゃった。',
+     '……時計の音が、こんなに大きい。',
+     '雪が地面に着くまで、そばにいて。'
+   ],
+   eye:[
+     '……もう、死線が見えない。',
+     '一寸、踏み込みが浅かった。',
+     '見えていた。斬れなかった。それだけだ。',
+     '……参った。見事な間合いだ。',
+     'せめて、刀を鞘に……。',
+     '魔眼に頼りすぎたか。未熟だな。',
+     '最後の一太刀に、迷いが出た。',
+     '読まれたのは、こちらの呼吸か。',
+     'この眼を閉じても、今の一手は忘れぬ。',
+     '刀を拾う手が……震えるとはな。'
+   ],
+   alcor:[
+     '残火、ゼロ。……ここまでか。',
+     '極光剣、再起動。……応答しろ。',
+     '侵蝕が、指先まで……。',
+     '出力を切れ。……巻き込むぞ。',
+     '視界不良。……灰か、これは。',
+     '仮面は外すな。……頼む。',
+     '冷却完了。……寒いな。',
+     'まだ火はある。燃やすものがない。',
+     '限界値を……読み違えたか。',
+     'この灯だけは、消すな……。'
+   ],
+   jeff:[
+     '見事だ！　……この一戦、君に譲ろう。',
+     'メガーロス！　ああ、君に言ったんだ。',
+     'ああ、愉快だ。負けてなお、胸が躍る！',
+     '君の名を聞かせてくれ。忘れたくない。',
+     'すまない、アテナ。私の読み負けだ。',
+     '雷鳴が遠いな……もう幕引きかい？',
+     'さあ、握手を！　……手が上がらないな。',
+     '十二柱も、今の一撃には驚いただろう！',
+     '参ったよ。次の勝負は、いつにする？',
+     '惜しいな。まだ君の底が見えない。'
+   ],
+   kanade:[
+     ['シオン……返事、してよ。', '……聴こえてるよ、奏。'],
+     ['ごめん。拍、ずれちゃった。', 'ハハッ、あれは裏拍！'],
+     ['次の小節、お願い。', '……そこ、二人でやるとこ。'],
+     ['背中が、寒いよ。', 'ごめん。影が薄くてさ。'],
+     ['音量、上げてもいい？', '……もう、最大だよ。'],
+     ['最後の音、聴こえた？', 'うん。綺麗だった。'],
+     ['ひとりじゃ、奏でられない。', 'なら、今日はここまで！'],
+     ['アンコールは……？', '次の夜まで、お預け。'],
+     ['シオン、消えないで。', '目を閉じて。そこにいる。'],
+     ['……静かになったね。', 'しっ。まだ余韻がある。']
+   ],
+   violette:[
+     '……フォールド。お見事ですわ。',
+     'あら、袖の中までお見通し？',
+     '今夜はわたくしが、出し抜かれる番ね。',
+     '予告状、出すのが早すぎたかしら。',
+     'その切り札……ぜひ盗みたかった。',
+     '仮面の下は、見ないお約束よ。',
+     'あと一枚。……欲をかきましたわ。',
+     'ふふっ。拍手くらい、いただけるかしら？',
+     'まあ。わたくしから笑顔を盗むなんて。',
+     '零時の鐘……逃げ損ねましたわ。'
+   ],
+   elias:[
+     'ミラ、もう踊らなくていい。',
+     '糸を切ろう。……君まで倒れてしまう。',
+     'おや、手が震える。針が通らないな。',
+     '私の名を呼ぶのは……誰の魂だ？',
+     'ミラ、その手を少し貸してくれ。',
+     '死者を起こす私が、眠くなるとはね。',
+     'その鐘は、私のために鳴っているのか。',
+     '泣かないで。頬の糸がほどけてしまう。',
+     '次は私が、君に起こされる番かな。',
+     'ミラ……最後に、君の顔を見せて。'
+   ]
+ };
+
+ // Draw once per scene. Each hero has a separate pool, unrelated to the run seed.
+ const pools=new Map();
+ function nextLine(key){
+   if(!pools.has(key))pools.set(key,{remaining:[],last:null});
+   const pool=pools.get(key);
+   if(!pool.remaining.length)pool.remaining=lines[key].slice();
+   // At a cycle boundary, keep the last line eligible for later draws.
+   const options=pool.remaining.length>1?pool.remaining.filter(line=>line!==pool.last):pool.remaining;
+   const chosen=options[Math.floor(Math.random()*options.length)];
+   pool.remaining.splice(pool.remaining.indexOf(chosen),1);
+   pool.last=chosen;
+   return chosen;
+ }
+ const sheets=new Map();
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function preload(key){
+   if(lines[key]&&!reduced())return sheet(key);
+ }
+ function sheet(key){
+   if(!sheets.has(key)){
+     const image=new Image();
+     image.decoding='async';
+     image.src='assets/images/defeat/'+key+'.webp';
+     image.decode?.().catch(()=>{});
+     sheets.set(key,image);
+   }
+   return sheets.get(key);
+ }
+
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ const tau=Math.PI*2;
+ function stroke(c,points,width=2){
+   c.lineWidth=width;
+   c.beginPath();
+   for(const [x,y] of points)c.lineTo(x,y);
+   c.stroke();
+ }
+ function ring(c,x,y,r,w=2){
+   c.lineWidth=w;
+   c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
+ }
+
+ // Render the diffuse light at a sixth of the resolution, then draw the crisp
+ // shapes on top. Blurring every individual bar/link used to stall the finale.
+ function lightLayer(){
+   const surface=document.createElement('canvas');
+   surface.width=surface.height=120;
+   const light=surface.getContext('2d',{willReadFrequently:true});
+   light?.scale(1/6,1/6);
+   return light;
+ }
+ const effectEnd={blood:.86,eye:.98,alcor:1.21,jeff:1.13};
+ // All choreography uses seconds on the same clock as the three cel changes.
+ function signature(c,key,t,color){
+   const split=clamp((t-.34)/1.38),fall=split*split;
+   c.save();
+   c.globalCompositeOperation='lighter';
+   c.fillStyle=c.strokeStyle=color;
+   c.globalAlpha=.85*(1-clamp((t-1.05)/1.5));
+   switch(key){
+    case 'chain':
+     // Each half pulls away from the snapped link.
+     c.translate(365,515);c.rotate(-.35);c.beginPath();
+     for(const side of [-1,1]){
+       for(let i=0;i<10;i++){
+         c.save();
+         c.translate(side*(23+i*49+split*225),fall*(370-i*30));
+         c.rotate(-side*split*(1.7-i*.17));
+         c.moveTo(32,0);c.ellipse(0,0,32,i%2?6:15,0,0,tau);c.restore();
+       }
+     }
+     c.lineWidth=5;c.stroke();
+     break;
+    case 'blood':{
+     const pulse=Math.min(1,t/.86);
+     c.translate(340,505);
+     c.globalAlpha=.8*(1-pulse);
+     ring(c,0,0,40+pulse*410,9-7*pulse);
+     for(let i=-1;i<=1;i++){
+       const x=i*66-120;
+       c.beginPath();c.moveTo(x-90,220);
+       c.quadraticCurveTo(x+60,0,x+350,-410*pulse);
+       c.quadraticCurveTo(x+95,-15,x-90,220);c.fill();
+     }
+     break;
+    }
+    case 'ice':
+     c.translate(342,335);
+     c.rotate(Math.min(t,.54)*1.6);c.beginPath();
+     for(let i=0;i<12;i++){
+       c.save();c.rotate(i*tau/12);
+       c.translate(0,-fall*(135+i*18));c.rotate(fall*(i%3-1));
+       c.moveTo(0,-285);c.lineTo(0,-321);
+       c.moveTo(-330*Math.sin(.25),-330*Math.cos(.25));
+       c.arc(0,0,330,-Math.PI/2-.25,-Math.PI/2+.25);
+       c.restore();
+     }
+     c.lineWidth=6;c.stroke();
+     if(t<.85)stroke(c,[[-75,181],[0,0],[104,242]],3);
+     break;
+    case 'eye':
+     for(let i=0;i<3;i++){
+       const u=clamp((t-.18*i)/.62);
+       if(!u||u===1)continue;
+       c.save();c.translate(350,310+i*84);c.rotate(i===1?.65:-.49);
+       stroke(c,[[-640+u*1000,0],[-540+u*1400,0]],7*(1-u));
+       c.restore();
+     }
+     break;
+    case 'alcor':
+     // Glowing heat gauge drains and the visor signal breaks into strips.
+     for(let i=0;i<16;i++){
+       if(i>=16*(1-clamp(t/1.12)))break;
+       c.fillRect(218+i*19,575,13,22);
+     }
+     if(t<1.21)for(let i=0;i<9;i++){
+       const n=i*83+Math.floor(t*18)*37;
+       c.fillRect(n%620,(n*29)%720,n%172,1+i%4);
+     }
+     break;
+    case 'jeff':
+     for(let i=0;i<4;i++){
+       if(t>1.13-i*.18)continue;
+       c.beginPath();
+       for(let j=0;j<18;j++){
+         const noise=Math.sin(j*78+i*20+Math.floor(t*21)*35);
+         c.lineTo(120+j*33+noise*28,540-j*(11+i*9)+noise*57);
+       }
+       c.lineWidth=2+i%2;c.stroke();
+     }
+     break;
+    case 'kanade':
+     for(const side of [-1,1]){
+       c.fillStyle=side<0?'#32dfff':'#ff45ec';
+       c.beginPath();
+       const volume=1-clamp((t-(side<0?.76:.23))/1.05);
+       for(let i=0;i<42;i++){
+         const h=volume*(4+60*Math.abs(Math.sin(i*1.1+t*11)*Math.cos(i*.24-t*3)));
+         c.rect(358+side*i*8,520-h,4,h*2+1);
+       }
+       c.fill();
+     }
+     break;
+    case 'violette':
+     c.globalCompositeOperation='source-over';
+     for(let i=0;i<4;i++){
+       const u=clamp((t-i*.1)/1.55);
+       c.save();
+       c.translate(510+(i-1.5)*(50+145*u)-150*u,475-380*u+795*u*u+i*12);
+       c.rotate((i-1.5)*(.28+3*u));
+       c.scale(Math.cos(u*8+i),1);
+       c.fillStyle='#32134b';c.fillRect(-37,-52,74,104);
+       c.lineWidth=3;c.strokeRect(-37,-52,74,104);
+       c.fillStyle='#efd6ff';c.textAlign='center';c.font='46px serif';
+       c.fillText('♠♥♦♣'[i],0,15);c.restore();
+     }
+     break;
+    case 'elias':
+     // Souls spiral out of the broken vessel, leaving a single drop.
+     for(let i=0;i<7;i++){
+       const u=clamp((t-.15*i)/1.85);
+       if(!u||u===1)continue;
+       c.save();c.globalAlpha=.85*Math.sin(u*Math.PI);
+       c.translate(556+Math.sin(u*7+i*2.4)*74+u*58,535-570*u);
+       c.beginPath();c.moveTo(0,-46);
+       c.bezierCurveTo(27,13,-24,22,0,-46);c.fill();
+       ring(c,0,-6,13,1);c.restore();
+     }
+     if(t>1.5){
+       c.beginPath();c.arc(525,587+450*(t-1.5)**2,4,0,tau);c.fill();
+     }
+     break;
+   }
+   c.restore();
+ }
+
+ function draw(c,image,key,t,color,light){
+   const size=image.naturalHeight;
+   const frame=t<.42?0:t<1.08?1:2;
+   const recoil=1-clamp(t/.33);
+   const zoom=1.02+.075*recoil+.045*clamp(t/3.3);
+   c.save();
+   c.translate(360+5*recoil*Math.sin(t*88),360+4*recoil*Math.cos(t*63));
+   // Only Sumire faces left in the solo source art. Keep the duet as drawn.
+   c.scale(key==='violette'?-zoom:zoom,zoom);
+   c.drawImage(image,size*frame+4,4,size-8,size-8,-360,-360,720,720);
+   c.restore();
+   c.save();
+   c.fillStyle=color;
+   c.globalAlpha=.28*recoil;c.fillRect(0,0,720,720);
+   c.fillStyle='#060317';
+   c.globalAlpha=.25*clamp((t-1.1)/1.6);c.fillRect(0,0,720,720);
+   c.restore();
+   if(t>=(effectEnd[key]??2.55))return;
+   if(light){
+     light.clearRect(0,0,720,720);
+     signature(light,key,t,color);
+     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.58;
+     c.drawImage(light.canvas,0,0,720,720);c.restore();
+   }
+   signature(c,key,t,color);
+ }
+
+ // The same stage moves out of the animation dialog into the result, retaining its
+ // canvas, heading and dialogue. A skip or reduced motion draws the final pose directly.
+ const lossLines=new WeakMap();
+ function makeStage(g,clear,line){
+   const {key,hero}=g,duet=key==='kanade';
+   const stage=document.createElement('div');
+   stage.className='defeatStage';
+   stage.innerHTML='<div class="sky"></div><canvas width="720" height="720" aria-hidden="true"></canvas>'+
+     '<div class="shade"></div><div class="epilogue"><small aria-hidden="true"></small>'+
+     '<h2><strong></strong></h2><b></b><p></p></div>';
+   const title=stage.querySelector('.epilogue');
+   title.querySelector('small').textContent=clear?'CLEAR':'DEFEAT';
+   title.querySelector('strong').textContent=clear?'第3層突破':'戦闘敗北';
+   title.querySelector('b').textContent=duet?'鳴瀬 奏':hero.name;
+   title.querySelector('p').textContent='「'+(duet?line[0]:line)+'」';
+   if(duet){
+     const reply=document.createElement('div');
+     reply.className='reply';
+     reply.innerHTML='<b>シオン</b><p></p>';
+     reply.querySelector('p').textContent='「'+line[1]+'」';
+     title.append(reply);
+   }
+   return stage;
+ }
+ function accent(g){return g.key==='jeff'?'#71bbff':g.hero.color}
+ function finalPose(summary,stage,g){
+   const image=sheet(g.key),canvas=stage.querySelector('canvas');
+   const paint=()=>{
+     if(stage.parentNode!==summary||!image.naturalHeight)return;
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     if(!ctx)return;
+     try{draw(ctx,image,g.key,3.6,accent(g))}
+     catch(error){console.error('リザルトの立ち絵を描画できませんでした',error)}
+   };
+   canvas.oncontextrestored=paint;
+   if(image.complete)paint();
+   else image.addEventListener('load',paint,{once:true});
+ }
+ function result(summary,g,clearLine=null,deferPose=false){
+   if(clearLine===null&&!lossLines.has(g))lossLines.set(g,nextLine(g.key));
+   const stage=makeStage(g,clearLine!==null,clearLine??lossLines.get(g));
+   summary.classList.add('characterResult');
+   summary.dataset.hero=g.key;
+   summary.style.setProperty('--accent',accent(g));
+   summary.querySelector('h2').remove();
+   summary.prepend(stage);
+   // The duel covers the result. Only paint the still if it is actually shown.
+   const showPose=()=>finalPose(summary,stage,g);
+   if(!deferPose)showPose();
+   return showPose;
+ }
+
+ function play(g,speed,clearLine=null){
+   const clear=clearLine!==null;
+   const {key,hero}=g;
+   const image=preload(key);
+   if(!image||document.querySelector('.defeatScene'))return;
+   const scene=document.createElement('dialog');
+   scene.className='defeatScene';
+   scene.dataset.hero=key;
+   const heading=clear?'第3層突破':'戦闘敗北';
+   if(clear)scene.classList.add('clearEpilogue');
+   scene.setAttribute('aria-label',hero.name+'　'+heading);
+   const color=accent(g);
+   scene.style.setProperty('--accent',color);
+   const summary=main.querySelector('.characterResult');
+   const stage=summary?.querySelector('.defeatStage')??makeStage(g,clear,clearLine??nextLine(key));
+   const canvas=stage.querySelector('canvas');
+   const c=canvas.getContext('2d',{willReadFrequently:true});
+   if(!c)return;
+   const light=lightLayer();
+   scene.innerHTML='<button type="button">スキップ　»</button><div class="elapsed"></div>';
+   scene.prepend(stage);
+   const title=stage.querySelector('.epilogue'),bar=scene.querySelector('.elapsed');
+   const name=title.querySelector('b'),quote=title.querySelector('p'),reply=title.querySelector('.reply');
+   const duration=reply?4.35:3.6;
+   document.body.append(scene);
+   let request,start,lastPaint=-Infinity,settled=false;
+   canvas.oncontextrestored=()=>{settled=false;lastPaint=-Infinity};
+   function close(finished=false){
+     cancelAnimationFrame(request);
+     const before=finished===true&&summary?.isConnected?title.getBoundingClientRect():null;
+     if(summary?.isConnected&&stage.parentNode===scene){
+       canvas.style.removeProperty('opacity');
+       for(const el of [title,name,quote,reply])el?.removeAttribute('style');
+       summary.prepend(stage);
+       finalPose(summary,stage,g);
+       summary.classList.add('resultReady');
+     }
+     scene.close();scene.remove();
+     // Ease the same title into its new position as the stats appear.
+     if(before&&title.animate&&!reduced()){
+       const after=title.getBoundingClientRect();
+       const x=before.left-after.left,y=before.top-after.top;
+       title.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],
+         {duration:410/speed,easing:'cubic-bezier(.2,.8,.3,1)'});
+     }
+   }
+   scene.querySelector('button').onclick=close;
+   scene.onkeydown=e=>{
+     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+   };
+   scene.oncancel=close;
+   // Never expose a stale result pose between the two dialogs.
+   canvas.style.opacity=0;
+   title.style.opacity=0;bar.style.transform='scaleX(0)';
+   scene.showModal();
+   const opened=performance.now();
+   function tick(now){
+     try{renderFrame(now)}
+     catch(error){
+       console.error('リザルト演出を続行できませんでした',error);
+       close();
+     }
+   }
+   function renderFrame(now){
+     if(!scene.open||game?.phase!==(clear?'won':'lost')||game.key!==key||!main.querySelector('.summary'))return close();
+     if(!image.complete){
+       if(now-opened>900)return close();
+       request=requestAnimationFrame(tick);return;
+     }
+     if(!image.naturalHeight)return close();
+     start??=now;
+     const t=(now-start)*speed/1000;
+     if(t>=duration)return close(true);
+     if(!settled&&now-lastPaint>=1000/60-1){
+       draw(c,image,key,t,color,light);
+       lastPaint=now;
+       settled=t>=3.3;
+     }
+     if(canvas.style.opacity!=='1')canvas.style.opacity=clear?clamp(t/.2):1;
+     const enter=clamp((t-.28)/.46);
+     title.style.opacity=enter;
+     title.style.translate=(-2*(1-enter)**3)+'cqw 0';
+     name.style.opacity=clamp((t-.74)/.36);
+     quote.style.opacity=clamp((t-(reply ? .8 : 1.02))/.4);
+     if(reply)reply.style.opacity=clamp((t-1.65)/.4);
+     bar.style.transform='scaleX('+t/duration+')';
+     if(!summary){
+       scene.style.opacity=clamp((duration-t)/.42);
+       scene.style.setProperty('--curtain',scene.style.opacity);
+     }
+     request=requestAnimationFrame(tick);
+   }
+   request=requestAnimationFrame(tick);
+   return true;
+ }
+ return {play,preload,result};
+})();

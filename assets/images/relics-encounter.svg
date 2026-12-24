@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 384" width="1152" height="1152">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 448" width="1152" height="1344">
 <defs>
 <radialGradient id="base"><stop stop-color="#473362"/><stop offset="1" stop-color="#0b0c20"/></radialGradient>
 <linearGradient id="g0" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".53" stop-color="#ffc344"/><stop offset="1" stop-color="#ffc344" stop-opacity=".65"/></linearGradient>
@@ -180,4 +180,10 @@
 </g><g id="kuon_jeff0" transform="translate(192 320)"><circle cx="32" cy="32" r="27" fill="#142653" stroke="#edc174" stroke-width="3"/><path d="M38 5L12 37H29L23 59L53 24H36Z" fill="#42caff" stroke="#fffad6" stroke-width="3"/></g>
 <g id="kuon_jeff1" transform="translate(256 320)"><circle cx="32" cy="32" r="27" fill="#142653" stroke="#edc174" stroke-width="3"/><path d="M10 19L23 29L32 11L41 29L54 19L48 46H16Z" fill="#42caff" stroke="#fffad6" stroke-width="3"/></g>
 <g id="kuon_jeff2" transform="translate(320 320)"><circle cx="32" cy="32" r="27" fill="#142653" stroke="#edc174" stroke-width="3"/><path d="M32 9L52 18V33L32 55L12 33V18Z" fill="#42caff" stroke="#fffad6" stroke-width="3"/></g>
+<g id="kuon_violette0" transform="translate(0 384)"><rect width="64" height="64" fill="#39215a"/><text x="32" y="48" font-size="48" fill="#efdcff" text-anchor="middle">♠</text></g>
+<g id="kuon_violette1" transform="translate(64 384)"><rect width="64" height="64" fill="#39215a"/><text x="32" y="48" font-size="48" fill="#efdcff" text-anchor="middle">♦</text></g>
+<g id="kuon_violette2" transform="translate(128 384)"><rect width="64" height="64" fill="#39215a"/><text x="32" y="48" font-size="48" fill="#efdcff" text-anchor="middle">♣</text></g>
+<g id="kuon_elias0" transform="translate(192 384)"><rect width="64" height="64" fill="#113637"/><text x="32" y="48" font-size="44" fill="#98ffdc" text-anchor="middle">✋</text></g>
+<g id="kuon_elias1" transform="translate(256 384)"><rect width="64" height="64" fill="#113637"/><text x="32" y="48" font-size="44" fill="#98ffdc" text-anchor="middle">✧</text></g>
+<g id="kuon_elias2" transform="translate(320 384)"><rect width="64" height="64" fill="#113637"/><text x="32" y="48" font-size="44" fill="#98ffdc" text-anchor="middle">✥</text></g>
 </svg>

@@ -134,7 +134,7 @@ const yatoFX=(()=>{
  // The three 1024 × 512 cells share a horizontal thrust axis. Contact
  // is measured at the tip of the last cell, not at the actor's centre.
  const thrustSheet=new Image();
- thrustSheet.src='assets/images/yato-thrust.png';
+ battleArt.register(['eye'],thrustSheet,'yato-thrust.png');
  const thrustHit=370;
  function thrust(sprite,enemy){
    const stage=sprite.closest('.battle'),target=stage?.querySelector('#unit'+enemy+' .sprite');

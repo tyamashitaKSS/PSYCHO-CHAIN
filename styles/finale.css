@@ -1,0 +1,148 @@
+dialog.finaleScene {
+  --gold:#ffdc9a;
+  --ink:#050415;
+  --serif:"Yu Mincho","Hiragino Mincho ProN",serif;
+  position:fixed;
+  inset:0;
+  width:min(100vw,177.778dvh);
+  height:min(100dvh,56.25vw);
+  max-width:none;
+  max-height:none;
+  padding:0;
+  margin:auto;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  container-type:size;
+  background:var(--ink);
+  color:#fff;
+  user-select:none;
+}
+.finaleScene::backdrop{background:#020109;backdrop-filter:none}
+.finaleScene canvas {position:absolute;inset:0;width:100%;height:100%}
+.finaleScene::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 7cqw #030318aa;
+  background:linear-gradient(#04031666,transparent 18%,transparent 75%,#04031688);
+}
+.finaleCut,.finaleText,.finaleMove,.finaleHits {display:none;position:absolute;z-index:1}
+.finaleScene:is([data-phase=greeting],[data-phase=question],[data-phase=reply]) :is(.finaleCut,.finaleText) {display:block}
+.finaleCut {
+  top:17%;left:0;width:100%;height:44.2%;
+  background-size:100% auto;background-repeat:no-repeat;
+  border-block:1px solid var(--gold);
+  box-shadow:0 0 0 4px #0007,0 0 38px #05010d;
+}
+.finaleCut::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#05052088,transparent 23%,transparent 78%,#07021d77);
+}
+.finaleText {
+  inset:auto 0 0;padding:5cqh 10cqw 5cqh;height:39%;
+  background:linear-gradient(#08071cda,#060418 85%);
+  font:600 1.95cqw/1.73 var(--serif);letter-spacing:.05em;
+}
+.finaleText b {
+  font-size:1.63cqw;display:flex;align-items:center;gap:1.3em;letter-spacing:.14em;
+  color:var(--gold);text-shadow:0 0 1em #f6c98677;
+}
+.finaleText b::before{content:"";width:.48em;height:.48em;transform:rotate(45deg);background:currentColor}
+.finaleText b::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.52}
+.finaleText p{white-space:pre-line;margin:.56em 0 0;line-break:strict}
+.finaleScene[data-phase=question] .finaleText b{color:var(--hero)}
+.finaleScene[data-phase=question] .finaleCut{border-color:var(--hero)}
+.finaleScene[data-phase=question]:is([data-hero=violette],[data-hero=jeff]) .finaleCut {scale:-1 1}
+.finaleScene[data-phase=assault] .finaleHits:not([hidden]){
+  display:grid;grid-template-columns:auto auto;align-items:baseline;
+  left:5%;top:7%;gap:.3em .7em;
+  font-size:1.35cqw;text-shadow:0 2px 8px #020318;
+}
+.finaleHits small {grid-column:span 2;color:#fff3dc;letter-spacing:.12em}
+.finaleHits strong {color:#fff;font:italic 700 3.9cqw/1 Georgia,serif}
+.finaleHits span {font:700 1.5cqw Georgia,serif;color:var(--gold)}
+.finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {
+  display:block;left:50%;top:15%;transform:translate(-50%,-50%);
+  font:800 2.9cqw var(--serif);text-indent:.28em;letter-spacing:.28em;
+  color:#fff7de;text-shadow:0 1px 5px #000,0 0 1em #fdb950;
+}
+.finaleMove::before,.finaleMove::after {
+  content:"";position:absolute;left:5%;width:90%;height:1px;
+  background:linear-gradient(90deg,transparent,#ffd883,transparent);
+}
+.finaleMove::before {top:-.25em}
+.finaleMove::after {bottom:-.25em}
+.finaleControls {position:absolute;top:3.2%;right:2%;display:flex;gap:.6em;z-index:2;font-size:clamp(12px,1.1cqw,20px)}
+.finaleControls button {
+  color:#fff3de;background:#080719d9;border:1px solid #eedaae7a;
+  min-height:36px;padding:.55em 1.1em;border-radius:.32em;cursor:pointer;font:inherit;
+}
+.finaleControls button:is(:hover,:focus-visible) {background:#423452;outline:1px solid #ffe7ab}
+.finaleTime {position:absolute;bottom:0;left:0;width:100%;height:2px;z-index:2;background:var(--gold);transform:scaleX(0);transform-origin:left}
+.clearEpilogue .epilogue small,.clearEpilogue .epilogue strong{color:#ffe2a6}
+.clearEpilogue .epilogue strong{font-size:5.1cqw}
+.clearEpilogue .sky {background:linear-gradient(100deg,#04030bec,#050622aa),var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover}
+
+.characterResult.thirdClear .epilogue :is(strong,small){color:#ffe2a6}
+.characterResult.thirdClear .sky {background:linear-gradient(100deg,#04030bec,#050622aa),var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover}
+.characterResult.thirdClear>small{color:#ede1c4}
+.characterResult .kosukeResult{
+  display:grid;grid-template-columns:1fr 1.05fr 1fr 1.12fr;align-items:center;
+  width:55cqw;gap:1.1cqw;margin-top:1.4cqw;padding-right:1.25cqw;
+  background:linear-gradient(95deg,#27284ddd,#0a0920ed 65%,#20192ad9);
+  border-block:1px solid #ffd38a8f;
+}
+.kosukePhoto{
+  width:100%;height:6.8cqw;background:var(--art-finale-cut,url(../assets/images/web/finale/cut.webp)) 48% 0/auto 200%;
+  mask-image:linear-gradient(90deg,#000 60%,transparent);
+}
+.kosukeScore strong{display:block;font:700 1.72cqw "Yu Mincho",serif;letter-spacing:.09em;margin-bottom:.24em}
+.kosukeResult span{white-space:nowrap;font-size:1cqw;color:#ddd7ed}
+.kosukeResult b{display:block;font:700 2.45cqw/1.25 Georgia,serif;letter-spacing:.01em;overflow-wrap:anywhere}
+.kosukeResult .kosukeTotal{color:#ffde99}
+.kosukeResult>small{grid-column:1/-1;padding:4px 12px;color:#ffbf9a}
+@container (aspect-ratio >= 4/3) and (width < 950px){
+  .kosukeResult span{font-size:clamp(8px,1.26cqw,12px)}
+  .kosukeScore strong{font-size:clamp(12px,1.9cqw,16px)}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+  dialog.finaleScene {width:100vw;height:100dvh}
+}
+@container (aspect-ratio < 4/3) {
+  .characterResult .kosukeResult{
+    width:96cqw;grid-template-columns:15fr 24fr 24fr 26fr;
+    margin:3cqw auto 0;padding:.4em 1.5cqw .4em 0;gap:1cqw;
+  }
+  .kosukePhoto {height:14cqw}
+  .kosukeScore strong{font-size:clamp(12px,3.2cqw,21px)}
+  .kosukeResult span{font-size:clamp(9px,2.45cqw,14px);white-space:normal}
+  .kosukeScore span{white-space:nowrap}
+  .kosukeResult b{font-size:clamp(16px,4.7cqw,26px)}
+  .kosukeResult>small{font-size:12px}
+}
+@container (aspect-ratio < 4/3) and (aspect-ratio > 12/25){
+  .characterResult .kosukeResult{margin-top:2cqw}
+  .kosukePhoto{height:min(14cqw,9cqh)}
+}
+@media(max-aspect-ratio:4/3){
+  .finaleScene::before {
+    content:"";position:absolute;inset:-9%;background:var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover;
+    filter:blur(16px) brightness(.47);
+  }
+}
+@container (aspect-ratio < 4/3) {
+  .finaleScene canvas {
+    inset:46% auto auto 50%;width:128%;height:auto;
+    transform:translate(-50%,-50%);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);
+  }
+  .finaleScene::after {background:linear-gradient(#030118,#04031800 27%,transparent 63%,#040316)}
+  .finaleScene .finaleCut {height:32%;top:22%;background-size:auto 200%}
+  .finaleScene[data-phase=question] .finaleCut {background-size:cover}
+  .finaleScene .finaleText {height:46%;padding:3.5cqh 6cqw;font-size:min(4.3cqw,3.45cqh)}
+  .finaleScene .finaleText p {text-wrap:balance}
+  .finaleScene .finaleText b {font-size:min(4.5cqw,3.8cqh)}
+  .finaleScene[data-phase=assault] .finaleHits:not([hidden]) {top:10%;left:5%;font-size:min(4cqw,3.4cqh)}
+  .finaleScene .finaleHits strong {font-size:min(9cqw,6.7cqh)}
+  .finaleScene .finaleHits span {font-size:min(4cqw,3.4cqh)}
+  .finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {top:14%;font-size:6cqw}
+  .clearEpilogue .epilogue strong {font-size:min(10cqw,8cqh)}
+}

@@ -1,13 +1,13 @@
 .battle[data-hero=eye] #unit-1 .sprite,.ally[data-hero=eye] .sprite{width:27.5cqw;flex-shrink:0;pointer-events:none}
 .battle[data-hero=eye] #unit-1 .sprite[data-frame]::before,.ally[data-hero=eye] .sprite[data-frame]::before{
- inset:0 -25%;background:url(../assets/images/yato-moves.png) var(--pose) / 200% 300% no-repeat;
+ inset:0 -25%;background:var(--art-yato-moves,url(../assets/images/web/yato-moves.webp)) var(--pose) / 200% 300% no-repeat;
  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 97%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);mask-composite:intersect
 }
 .battle[data-hero=eye] #unit-1:after{content:"";position:absolute;inset:4cqw -3cqw 4cqw;pointer-events:none;background:radial-gradient(ellipse at 36% 48%,var(--sun,transparent),transparent 39%),radial-gradient(ellipse at 64% 56%,var(--moon,transparent),transparent 38%);mix-blend-mode:screen}
 .battle[data-hero=eye]:has(.yang i:nth-of-type(5).lit){--sun:#ffb72f66}
 .battle[data-hero=eye]:has(.yin i:nth-of-type(5).lit){--moon:#9e61ff77}
 .battle[data-ready=true] #unit-1 .sprite:not([data-frame]){filter:drop-shadow(0 0 .45cqw #ffd575) drop-shadow(0 0 .65cqw #7646df)}
-.battle[data-ready=true] #unit-1:before{content:"";position:absolute;top:1cqw;width:21cqw;height:21cqw;background:url(../assets/images/yato-dragons.png) center / contain no-repeat;opacity:.42}
+.battle[data-ready=true] #unit-1:before{content:"";position:absolute;top:1cqw;width:21cqw;height:21cqw;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center / contain no-repeat;opacity:.42}
 .portrait[style*="yato-fixed"]{background-size:144% auto!important;background-position:34% 49%!important}
 #party span[style*="yato-fixed"],.seats span[style*="yato-fixed"],.partner[style*="yato-fixed"]{background-size:405% auto!important;background-position:46% 4%!important}
 .bloodSeal,.taiji{position:absolute;top:11cqw;left:1.7cqw;width:13cqw;text-align:center;text-shadow:0 .12cqw .3cqw #080617,0 0 .6cqw black;z-index:4}
@@ -32,7 +32,7 @@
 .half b{pointer-events:auto;position:absolute;bottom:-12%;background:#0b081af2;padding:.18em .42em;border:1px solid var(--ink);border-radius:.38em;font-size:1.12cqw;white-space:nowrap;z-index:2}
 .half b:after{content:attr(data-after)}
 .yin b{right:52%}.yang b{left:52%}
-.crest{position:absolute;inset:14%;background:url(../assets/images/yato-dragons.png) center/contain;opacity:.15;pointer-events:auto}
+.crest{position:absolute;inset:14%;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center/contain;opacity:.15;pointer-events:auto}
 .yin .crest{clip-path:inset(0 50% 0 0)}.yang .crest{clip-path:inset(0 0 0 50%)}
 .orb{position:absolute;top:31%;font:700 2.7cqw Georgia;pointer-events:auto;filter:drop-shadow(0 0 .42cqw var(--ink))}
 .yin .orb{left:17%}.yang .orb{right:17%}
@@ -52,7 +52,7 @@
 .card.ultimate{--lift:0cqw;--tilt:0deg;background:linear-gradient(135deg,#5f401a,#080714 60%,#442561)}
 .dealing .hand{pointer-events:none}
 .eclipseFX{position:absolute;inset:0;pointer-events:none;z-index:7;background:#05031188;animation:ultimate calc(1.5s / var(--speed)) both}
-.eclipseFX i{position:absolute;left:33%;top:2%;width:34%;aspect-ratio:1;background:url(../assets/images/yato-dragons.png) center/contain;animation:dragon calc(1.5s / var(--speed)) both}
+.eclipseFX i{position:absolute;left:33%;top:2%;width:34%;aspect-ratio:1;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center/contain;animation:dragon calc(1.5s / var(--speed)) both}
 .eclipseFX i:first-child{clip-path:inset(0 50% 0 0);--angle:-160deg;--dir:-42%}
 .eclipseFX i:nth-child(2){clip-path:inset(0 0 0 50%);--angle:160deg;--dir:42%}
 .eclipseFX strong{position:absolute;top:62%;left:0;width:100%;text-align:center;font:bold 3.1cqw serif;letter-spacing:.7em;color:#ffdf95;text-shadow:0 0 1cqw black}
@@ -64,7 +64,7 @@
 
 .battle[data-special=moonGuard] #unit-1 .sprite,.ultimate.moonGuard{filter:drop-shadow(0 0 .7cqw #9954ff)}
 .battle[data-special=sunStrike] #unit-1 .sprite,.ultimate.sunStrike{filter:drop-shadow(0 0 .7cqw #ffc54a)}
-.eclipseFX.moonGuard i,.eclipseFX.sunStrike i{background-image:url(../assets/images/ascension.png);background-size:300% 200%;background-position:0 0;mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.eclipseFX.moonGuard i,.eclipseFX.sunStrike i{background-image:var(--art-ascension,url(../assets/images/web/ascension.webp));background-size:300% 200%;background-position:0 0;mask-image:radial-gradient(closest-side,#000 58%,transparent)}
 .eclipseFX.sunStrike i{background-position:50% 0}
 .eclipseFX.moonGuard b{background:#b59bff;box-shadow:0 0 1cqw .6cqw #ac5dff}
 .eclipseFX.moonGuard strong{color:#e5d1ff}
@@ -124,7 +124,7 @@
 .eyeGuide strong{font-size:1.32em;letter-spacing:.08em;color:#ff91a8;border-right:1px solid #992445;padding-right:.75em}
 @media(pointer:coarse){.eyeStatus{position:relative}.eyeStatus::after{content:"";position:absolute;inset:-.55cqw -.06cqw}}
 
-.yatoThrust{position:absolute;left:0;top:0;z-index:7;pointer-events:none;background:url(../assets/images/yato-thrust.png) 0 0/100% 300% no-repeat;filter:drop-shadow(0 0 .35cqw #9a0034)}
+.yatoThrust{position:absolute;left:0;top:0;z-index:7;pointer-events:none;background:var(--art-yato-thrust,url(../assets/images/web/yato-thrust.webp)) 0 0/100% 300% no-repeat;filter:drop-shadow(0 0 .35cqw #9a0034)}
 .yatoThrust i{position:absolute;right:1%;top:35%;width:34%;height:.19cqw;background:linear-gradient(90deg,transparent,#ff0038 65%,#fff8ef);transform-origin:right;box-shadow:0 0 .48cqw #ff0038}
 .cutBurst.pierceBurst{rotate:0deg}
 .thrustFocus{position:absolute;left:50%;top:42%;translate:-50% -50%;width:8.4%;aspect-ratio:1;border:.2cqw solid #ff0040;border-radius:50%;background:#490013;box-shadow:0 0 .7cqw #ff003d;pointer-events:none}

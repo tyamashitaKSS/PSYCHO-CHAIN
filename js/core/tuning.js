@@ -4,7 +4,7 @@ function cardTuning(cards){
  const ruleDefaults={frostLimit:10,frostPercent:20,frostLoss:1,stanceLimit:10,iaiNeed:3,voidNeed:5,iaiBase:10,iaiBoost:25,voidScale:2};
  const rules={...ruleDefaults};
  const special={
-  car:{auto:1},sign:{road:1},pole:{wire:2},box:{cargo:1},lift:{recover:3},double:{bindScale:2},
+  car:{auto:1},sign:{road:1},box:{cargo:1},lift:{recover:3},double:{bindScale:2},
   road:{bind:2},auto:{rock:2},bloodarm:{bloodStep:4,hit:10,minHits:1},
   spawn:{shard:1},lance:{spear:1},blizzard:{all:13,spear:2},'blizzard+':{all:15,berg:2},leap:{replays:3},
   dual:{extraHits:1},point:{weak:1,down:1,fist:20},

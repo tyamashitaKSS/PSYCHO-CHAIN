@@ -4,7 +4,8 @@ const sectorArt=(()=>{
    増幅:'amplifier',修復:'repair',防壁:'barrier',照準:'target',分身:'double',
    妨害:'jammer',副砲:'cannon',燃料:'fuel',処刑:'execution',動力:'power'
  };
- return {device:name=>'url(assets/images/device-'+devices[name]+'.png)'};
+ const file=name=>devices[name]&&'device-'+devices[name]+'.png';
+ return {file,device:name=>battleArt.scene(file(name))};
 })();
 
 const cityIcons={
@@ -55,7 +56,7 @@ function routeChart(g,preview=false){
    const cls='stop '+n.type+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
    const desc=n.floor+'　'+label+'　'+nodeName(n)+(n.stage!==null?'　／　'+encounters[n.stage].rule:'');
    const mark=n.type==='boss'
-     ?'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(n.stage)+'"></span></span>'+icon('boss')
+     ?'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(n.stage,null,false,null,true)+'"></span></span>'+icon('boss')
      :icon(done&&!here?'check':symbol);
    nodes.push(btn(!preview&&active?'visit:'+n.id:'',mark+
      (here?'<small>現在地</small>':active?'<small>'+(g.floor?label:'ルート '+(n.lane+1))+'</small>':''),cls,
@@ -63,8 +64,8 @@ function routeChart(g,preview=false){
  }
  return '<div class="chart"><svg class="edges" aria-hidden="true" '+(g.sector===3?'viewBox="0 0 100 100" preserveAspectRatio="none"':'')+'>'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
 }
-function selectDestination(city,arg){
- const duration=480/effectSpeed();
+async function selectDestination(city,arg){
+ const duration=motion?480/effectSpeed():0;
  const chosen=city.querySelectorAll('[data-do="visit:'+arg+'"]');
  const road=city.querySelector('.now[data-to="'+arg+'"]');
  city.style.setProperty('--travel-time',duration+'ms');
@@ -74,14 +75,26 @@ function selectDestination(city,arg){
  busy=true;
  // Send the vote immediately. Online paint waits until busy clears.
  const onlineVote=window.online?.duo;
- setTimeout(()=>{
-   busy=false;
-   city.classList.remove('traveling');
-   for(const button of chosen)button.classList.remove('chosen');
-   road?.classList.remove('chosen');
-   if(!onlineVote&&city.isConnected)cityCommand(game,'visit',arg);
- },duration);
  if(onlineVote)online.command('visit',arg);
+ // Overlap decoding with the normal travel animation. Never delay a party vote.
+ const opening=!game.floor&&!(game.sector>1);
+ const ready=opening&&battleArt.firstBattle(game,'high');
+ if(!opening&&!onlineVote)battleArt.destination(game,game.map[arg],'high');
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ if(duration)await delay(duration);
+ if(ready&&!onlineVote&&city.isConnected){
+   const notice=setTimeout(()=>{
+     const label=city.querySelector('.directions b');
+     if(label)label.textContent='戦闘準備中…';
+   },100);
+   await Promise.race([ready,delay(1200)]);
+   clearTimeout(notice);
+ }
+ busy=false;
+ city.classList.remove('traveling');
+ for(const button of chosen)button.classList.remove('chosen');
+ road?.classList.remove('chosen');
+ if(!onlineVote&&city.isConnected)cityCommand(game,'visit',arg);
 }
 function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
@@ -210,7 +223,7 @@ function market(g){
  ${btn('buy:'+i,s.sold?'売り切れ':icon('coin')+s.price+' G','',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
  <nav>
  ${g.stock.some(s=>!s.sold)?btn('offerUpgrades','強化後'):''}
- ${btn('purge',g.removed?'削除済み':'カード削除　60 G','',g.removed||g.gold<60||g.deck.length<=5?'disabled':'')}
+ ${btn('purge',g.removed?'削除済み':'カード削除　'+g.removalCost+' G','',g.removed||g.gold<g.removalCost||g.deck.length<=5?'disabled':'')}
  ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav></div></section>`;
 }
 function upgradeList(g){
@@ -305,8 +318,8 @@ function cityCommand(g,cmd,arg){
    modal('カード購入', '<div class="purchase">'+(cards[item.id].pair?alcorCompare(item.id):tile(item.id))+btn('pay:'+arg,item.price+' G で購入','primary')+btn('close','キャンセル')+'</div>');return;
  }
  case 'pay':dialog.close();g.buy(+arg);break;
- case 'purge':modal('削除するカードを選択　／　60 G'+(g.priority!=null?'（指定カードを削除すると初手指定も解除）':''),'<div class="list catalog">'+g.deck.map((id,i)=>tile(id,'confirmRemove:'+i)).join('')+'</div>');return;
- case 'confirmRemove':modal(g.priority===+arg?'初手指定を解除して削除しますか？':'このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+btn('remove:'+arg,'60 G で削除','primary')+btn('close','キャンセル')+'</div>');return;
+ case 'purge':modal('削除するカードを選択　／　'+g.removalCost+' G'+(g.priority!=null?'（指定カードを削除すると初手指定も解除）':''),'<div class="list catalog">'+g.deck.map((id,i)=>id==='ascentCurse'?'':tile(id,'confirmRemove:'+i)).join('')+'</div>');return;
+ case 'confirmRemove':modal(g.priority===+arg?'初手指定を解除して削除しますか？':'このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+btn('remove:'+arg,g.removalCost+' G で削除','primary')+btn('close','キャンセル')+'</div>');return;
  case 'remove':dialog.close();g.remove(+arg);break;
  default:return;
  }

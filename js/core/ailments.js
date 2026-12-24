@@ -162,7 +162,7 @@ function createAilments(cards){
      else if(pile==='draw'){
        const slots=Math.max(0,g.draw.length-g.prepared.length)+1;
        g.draw.splice(Math.floor(g.randomOrder.random()*slots),0,id);
-     }else g.discard.push(id);
+     }else g.discardCard(id);
      g.events.push([-1,cards[id].name,'ailment']);
    }
  }
@@ -214,7 +214,7 @@ function createAilments(cards){
    const burns=g.hand.filter(id=>id==='burn').length;
    if(burns)damage(g,3*burns);
    if(g.foe.eden&&g.hand.includes('sunset'))damage(g,g.sunsetCount(g.hand)*g.sunsetPower());
-   for(const id of g.hand)if(id==='infection'&&copies(g,id)<5)g.discard.push(id);
+   for(const id of g.hand)if(id==='infection'&&copies(g,id)<5)g.discardCard(id);
    if(g.hand.includes('timeBomb')&&--g.fuse<=0){
      remove(g,'timeBomb');
      damage(g,bombDamage(g));

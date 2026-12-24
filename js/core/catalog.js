@@ -12,6 +12,7 @@ function defineUpgrades(cards){
     bind:['5ダメージ、拘束4','hit:5 bind:4'],
     car:['自動車1枚を生成。5ブロック','auto:1 block:5'],
     sign:['道路標識を2枚生成','road:2'],
+    pole:['電柱を2枚生成。8ブロックを得る。','wire:2 block:8'],
     iron:['拘束8','bind:8'],
     wall:['9ブロック、拘束3','block:9 bind:3'],
     power:['戦闘中、投擲威力＋5','power:5'],
@@ -395,6 +396,7 @@ function expandPools(heroes,cards){
   cards.compress.actions=parseActions('block:9 draw:2');
   // Keep saved decks and card editor keys stable across the Reiji rework.
   for(const [id,ops] of Object.entries({
+    pole:'wire:1 block:5',
     repel:'lancePower:5 draw:1', reverse:'lancePower:3', release:'lancePower:7',
     armor:'lancePower:10', perfect:'charge:2 draw:1', beam:'lancePower:6 volleyScale:2'
   }))cards[id].actions=parseActions(ops);
@@ -633,8 +635,6 @@ expandPools.applyBalance=function(heroes,cards){
   "car+":{"desc":"自動車を2枚生成。","cost":0,"tune":{"auto":2,"cost":0},"actions":[["auto",2]]},
   "sign":{"desc":"道路標識を1枚生成。","cost":0,"tune":{"road":1,"cost":0},"exile":false,"actions":[["road",1]]},
   "sign+":{"desc":"道路標識を2枚生成。","cost":0,"tune":{"road":2,"cost":0},"exile":false,"actions":[["road",2]]},
-  "pole":{"desc":"電柱を1枚生成。","cost":0,"tune":{"wire":1,"cost":0},"actions":[["wire",1]]},
-  "pole+":{"desc":"電柱を2枚生成。","cost":0,"tune":{"wire":2,"cost":0},"actions":[["wire",2]]},
   "box":{"desc":"コンテナを1枚生成。","cost":0,"tune":{"energy":0,"cargo":1,"cost":0},"actions":[["energy",0],["cargo",1]]},
   "box+":{"desc":"エネルギー＋1。コンテナを1枚生成。","cost":0,"tune":{"energy":1,"cargo":1,"cost":0},"actions":[["energy",1],["cargo",1]]},
   "big":{"desc":"敵全体に16ダメージ。瓦礫を3枚生成。","cost":2,"tune":{"all":16,"rock":3,"cost":2},"actions":[["all",16],["rock",3]]},
@@ -857,8 +857,8 @@ expandPools.applyBalance=function(heroes,cards){
   "ice_絶対零時+":{"desc":"捨て札を3枚まで山札の上に戻す。3枚引く。","cost":2,"tune":{"draw":3,"cost":2},"type":"スキル","actions":[["draw",3]],"returnFrom":null,"targetMode":"self","target":false,"pick":"topdeck"},
   "ice_shatterDraw":{"desc":"保留中の氷弾を1枚破壊し、Lv分引く。","cost":0,"tune":{"breakIce":1,"cost":0},"actions":[["breakIce",1]],"exile":false},
   "ice_shatterDraw+":{"desc":"保留中の氷弾を1枚破壊し、Lv+1分引く。","cost":0,"tune":{"breakIce":1,"cost":0},"actions":[["breakIce",1]],"exile":false},
-  "sunStrike":{"desc":"敵1体に30ダメージを2回。保留・消滅。","cost":0,"tune":{"sunStrike":30,"cost":0,"hits":2},"actions":[["sunStrike",30]],"exile":false},
-  "eclipse":{"desc":"敵全体に40ダメージを2回。30ブロック。保留・消滅。","cost":0,"tune":{"eclipse":40,"block":30,"cost":0,"hits":2},"actions":[["eclipse",40],["block",30]],"exile":false},
+  "sunStrike":{"desc":"敵1体に30ダメージを2回。陽を0にする。保留・消滅。","cost":0,"tune":{"sunStrike":30,"cost":0,"hits":2},"actions":[["sunStrike",30]],"exile":false},
+  "eclipse":{"desc":"敵全体に40ダメージを2回。30ブロック。陰と陽を0にする。保留・消滅。","cost":0,"tune":{"eclipse":40,"block":30,"cost":0,"hits":2},"actions":[["eclipse",40],["block",30]],"exile":false},
   "alS25":{"desc":"侵蝕率＋30%。このターン侵蝕率の上限99%。2枚引く。廃棄。","cost":0,"tune":{"cost":0}},
   "alS25+":{"desc":"侵蝕率＋30%。このターン侵蝕率の上限99%。3枚引く。廃棄。","cost":0,"tune":{"cost":0}},
   "alS26":{"desc":"ブロック7。手札にない灰燼の数だけ2ブロック追加。","cost":0,"tune":{"cost":0}},

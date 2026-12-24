@@ -37,17 +37,17 @@
  repeating-conic-gradient(from 10deg,#ffb049aa 0deg,transparent 2deg 16deg);
  mask-image:radial-gradient(circle,black 25%,transparent 69%)}
 .alFighter>span{display:block;position:absolute;bottom:0;left:0;width:100%;aspect-ratio:1;
- background:url(../assets/images/aurora-sword.png) 0 0/200% auto no-repeat;clip-path:inset(0 16% 0 0)}
+ background:var(--art-aurora-sword,url(../assets/images/web/aurora-sword.webp)) 0 0/200% auto no-repeat;clip-path:inset(0 16% 0 0)}
 .alFighter:is([data-swing=fire],[data-stance=fire]:not([data-swing]))>span{
- background-image:url(../assets/images/aurora-fire.png);clip-path:polygon(0 0,94% 0,94% 62%,78% 74%,78% 100%,0 100%);left:6%}
+ background-image:var(--art-aurora-fire,url(../assets/images/web/aurora-fire.webp));clip-path:polygon(0 0,94% 0,94% 62%,78% 74%,78% 100%,0 100%);left:6%}
 .alFighter[data-al-pose=strike]>span{
  width:116%;left:-13%;bottom:-15%;background-size:172.42% auto;background-position:right top;clip-path:inset(0 0 14% 0)}
 .alFighter[data-swing=fire][data-al-pose=strike]>span{
- width:156%;aspect-ratio:3/2;left:-15%;bottom:-4%;background:url(../assets/images/aurora-finish.png) center bottom/contain no-repeat;clip-path:none}
+ width:156%;aspect-ratio:3/2;left:-15%;bottom:-4%;background:var(--art-aurora-finish,url(../assets/images/web/aurora-finish.webp)) center bottom/contain no-repeat;clip-path:none}
 .alFighter[data-stance=fire]::before{content:"";position:absolute;width:0;height:0;
- background-image:url(../assets/images/aurora-trail.png),url(../assets/images/aurora-finish.png)}
+ background-image:var(--art-aurora-trail,url(../assets/images/web/aurora-trail.webp)),var(--art-aurora-finish,url(../assets/images/web/aurora-finish.webp))}
 .alFlameTrail{position:absolute;aspect-ratio:2;pointer-events:none;z-index:5;transform-origin:10% 20%;
- background:url(../assets/images/aurora-trail.png) center/contain no-repeat;mix-blend-mode:screen;
+ background:var(--art-aurora-trail,url(../assets/images/web/aurora-trail.webp)) center/contain no-repeat;mix-blend-mode:screen;
  filter:drop-shadow(0 0 .46cqw #ff4900)}
 .alFlameTrail i{position:absolute;width:3%;height:1%;border-radius:50%;background:#ffec97;box-shadow:0 0 .3cqw #ff6500}
 .alFighter[data-al-pose=hurt]>span{background-position:left bottom;clip-path:inset(1% 4% 0 0)}
@@ -85,7 +85,7 @@
 .fx.alcor{color:#ffca58;white-space:nowrap}
 .alFlash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 25% 63%,#ffbf5088,transparent 45%);animation:alPulse calc(.52s / var(--speed)) both}
 .alFlash.alAwake{background:radial-gradient(circle at 50% 80%,#fffcde,#ff691d70 20%,transparent 55%)}
-.alFlash.alCut{background:url(../assets/images/alcor-cut.png) center/100% auto no-repeat;animation:alSlash calc(1.08s / var(--speed)) both}
+.alFlash.alCut{background:var(--art-alcor-cut,url(../assets/images/web/alcor-cut.webp)) center/100% auto no-repeat;animation:alSlash calc(1.08s / var(--speed)) both}
 .alCut:after{content:"";position:absolute;inset:0;background:linear-gradient(163deg,transparent 46%,#ff751f 49%,white 50%,#ff751f 51%,transparent 54%),radial-gradient(ellipse 12% 80% at 74% 52%,#fffde2,#ff7b00aa 44%,transparent);animation:alPulse calc(.4s / var(--speed)) calc(.63s / var(--speed)) both}
 @keyframes alPulse{0%,100%{opacity:0}28%{opacity:1}}
 @keyframes alSlash{0%{opacity:0;transform:translateX(-45%)}18%,58%{opacity:1;transform:translateX(0)}72%{filter:brightness(2)}100%{opacity:0;transform:translateX(12%)}}

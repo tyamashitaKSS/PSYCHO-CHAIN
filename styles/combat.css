@@ -7,7 +7,7 @@
 .hero .sprite>.powerPose:is([data-form=blood],[data-form=beast]){--charge:#ff285b}
 .hero .sprite>.powerPose:is([data-form=ice],[data-form=alcor]){--charge:#69eeff}
 .hero .sprite>.powerPose:is([data-form=eye],[data-form=fire]){--charge:#ffae32}
-.heroEyes{position:fixed;z-index:90;pointer-events:none;aspect-ratio:6.4;transform:skewY(-2deg);background:url(../assets/images/hero-eyes.webp) center var(--row)/100% auto no-repeat;box-shadow:inset 0 2px var(--glint),inset 0 -2px var(--glint),inset 0 0 18px #08041b}
+.heroEyes{position:fixed;z-index:90;pointer-events:none;aspect-ratio:6.4;transform:skewY(-2deg);background:var(--art-hero-eyes,url(../assets/images/web/hero-eyes.webp)) center var(--row)/100% auto no-repeat;box-shadow:inset 0 2px var(--glint),inset 0 -2px var(--glint),inset 0 0 18px #08041b}
 .heroEyes.blood{--row:8%;--glint:#ff5366}
 .heroEyes.ice{--row:49%;--glint:#93f7ff}
 .heroEyes.chain{--row:94%;--glint:#da90ff}
@@ -38,7 +38,7 @@ body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1
 .howlFX,.howlFX i{position:absolute;pointer-events:none}
 .howlFX{inset:0}
 .howlAura{inset:-55% -40% -18%;background:radial-gradient(ellipse,#fff2db 0%,#ff205ee0 25%,#ae04388a 45%,transparent 70%)}
-.howlWolf{inset:-16% -8% 0;background:url(../assets/images/blood-howl.png) center bottom/contain no-repeat;transform-origin:50% 100%}
+.howlWolf{inset:-16% -8% 0;background:var(--art-blood-howl,url(../assets/images/web/blood-howl.webp)) center bottom/contain no-repeat;transform-origin:50% 100%}
 .howlWave{width:106%;aspect-ratio:1;left:10%;top:-60%;border:.13cqw solid #ffddbd;border-radius:50%;box-shadow:0 0 .6cqw #ff2558,inset 0 0 1.1cqw #ff184f;mask-image:linear-gradient(#000 55%,transparent 94%)}
 .howlSpark{left:50%;top:82%;width:1%;height:4%;background:linear-gradient(#fff6cb,#ff144c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%)}
 .hero .sprite.beast:not([data-frame]){
@@ -46,7 +46,7 @@ body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1
 }
 .hero .sprite.beast:not([data-frame])::before{
  content:"";position:absolute;inset:0 4.696%;
- background:url(../assets/images/blood-beast-motion.png) left center/331.098% 100% no-repeat
+ background:var(--art-blood-beast-motion,url(../assets/images/web/blood-beast-motion.webp)) left center/331.098% 100% no-repeat
 }
 .hero .sprite[data-frame]:not([data-slam]){
  background-image:none!important;position:relative;animation:none

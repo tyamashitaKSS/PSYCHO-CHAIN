@@ -80,9 +80,9 @@ main:has(.awakeningCut){position:relative}
 .stop.treasure{box-shadow:0 0 1cqw #ffc94466}
 .common{--grade:#d9e2fe}.uncommon{--grade:#69e9ff}.rare{--grade:#ffda70}
 .relicCopy small.grade{color:var(--grade);letter-spacing:.04em}
-.relicIcon.emblem{border:1px solid var(--grade);background-image:url(../assets/images/relics-extended.webp);background-size:600% 600%;background-origin:border-box;aspect-ratio:1}
+.relicIcon.emblem{border:1px solid var(--grade);background-image:var(--art-relics-extended,url(../assets/images/web/relics-extended.webp));background-size:600% 600%;background-origin:border-box;aspect-ratio:1}
 .supplyBadge .emblem{width:1.6em;vertical-align:middle;margin-right:.35em;border-radius:.25em;border-color:#75fff5}
-.treasureRoom{background:radial-gradient(ellipse at 50% 36%,#43366b99,#060719e8 66%),url(../assets/images/city-map.png) center/cover}
+.treasureRoom{background:radial-gradient(ellipse at 50% 36%,#43366b99,#060719e8 66%),var(--art-city-map,url(../assets/images/web/city-map.webp)) center/cover}
 .chestReward{margin:3.5cqw auto 0;width:46cqw;text-align:center}
 .chestReward>small{font-size:1.2cqw;letter-spacing:.24em;color:#e8d7ff}
 .chestSeal{position:relative;margin:2.7cqw auto 1.8cqw;display:grid;place-items:center;width:10cqw;aspect-ratio:1;color:var(--grade);border:1px solid;border-radius:50%;box-shadow:0 0 4cqw color-mix(in srgb,currentColor 35%,transparent),inset 0 0 2cqw #ffffff24}
@@ -93,7 +93,7 @@ main:has(.awakeningCut){position:relative}
 .chestReward .relicIcon{width:6.4cqw}
 .chestReward button{margin-top:2.1cqw;padding:.75em 4em;font-size:1.42cqw}
 
-.relicIcon.emblem.encounterIcon{background-image:url(../assets/images/relics-encounter.svg)}
+.relicIcon.emblem.encounterIcon{background-size:600% 700%;background-image:url(../assets/images/relics-encounter.svg)}
 .relicIcon.emblem.relicSeries{background-image:url(../assets/images/relics-series.webp);background-size:300% 200%}
 
 .amane .giftPanel{background:linear-gradient(105deg,#170c2a91,#090720ed 34%,#0e0a21f7)}
@@ -102,8 +102,8 @@ main:has(.awakeningCut){position:relative}
 .amane .giftRow{margin-left:25%;position:relative;gap:1cqw}
 
 /* 鋳留 有吾 */
-.encounter.itome{--glow:#93e4ff;background:radial-gradient(ellipse at 48% 36%,#28577a99,#030918ea 84%),url(../assets/images/sector-3-map.png) center/cover}
-.itomePortrait{position:absolute;inset:0;background:url(../assets/images/awakening/itome.png) center 1.2cqw/51cqw auto no-repeat;filter:drop-shadow(0 0 2cqw #6ac8ff44)}
+.encounter.itome{--glow:#93e4ff;background:radial-gradient(ellipse at 48% 36%,#28577a99,#030918ea 84%),var(--art-sector-3-map,url(../assets/images/web/sector-3-map.webp)) center/cover}
+.itomePortrait{position:absolute;inset:0;background:var(--art-awakening-itome,url(../assets/images/web/awakening/itome.webp)) center 1.2cqw/51cqw auto no-repeat;filter:drop-shadow(0 0 2cqw #6ac8ff44)}
 .itome .conversation{height:21%;line-height:1.55;padding:1em 2.4em 1.5em}
 .itome .conversation em{font:normal .66em sans-serif;letter-spacing:.18em}
 .gravityEye{position:absolute;left:61%;top:25%;width:4cqw;aspect-ratio:1;border-radius:50%;background:#00030e;box-shadow:inset 0 0 .7cqw #5d53a7,0 0 .24cqw #fff,0 0 1.6cqw #8ccfff;opacity:0}
@@ -125,7 +125,7 @@ main:has(.awakeningCut){position:relative}
 }
 .giftRow .giftItem:nth-child(2){--glow:#90d8ff;--tint:#163d71}
 .giftRow .giftItem:nth-child(3){--glow:#79f7d0;--tint:#115049}
-.repairArt{background-image:url(../assets/images/awakening/itome-repairs.webp);background-size:306% 306%}
+.repairArt{background-image:var(--art-awakening-itome-repairs,url(../assets/images/web/awakening/itome-repairs.webp));background-size:306% 306%}
 .choiceArt{background-size:306% 204%}
 .repairArt,.choiceArt,.giftArt{position:relative;background-repeat:no-repeat;border-radius:.55cqw .55cqw 0 0;box-shadow:inset 0 -2cqw 2cqw -.3cqw #050716b0}
 :is(.repairArt,.choiceArt,.giftArt):after{content:"";position:absolute;inset:auto 0 0;height:.15cqw;background:linear-gradient(90deg,#986632,#fff4c6,#986632)}

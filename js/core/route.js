@@ -3,7 +3,7 @@ const relicCatalog=typeof module!=='undefined'?require('./relics.js'):relics;
 const enemyCatalog=typeof module!=='undefined'?require('./enemies.js').encounters:encounters;
 // Layout uses alternating forks and merges. Each lane has a way in and a way out.
 const routeTypes={
- fight:['通常戦闘','sword','#bfc7ff','カード3択と 35 G'],
+ fight:['通常戦闘','sword','#bfc7ff','カード3択と 18 G'],
  elite:['強敵','elite','#ff8385','異常物品・レアを含む3択・75 G'],
  rest:['休憩所','rest','#6cf6cf','HP回復・最大HP強化・カード強化'],
  shop:['ショップ','shop','#ffd077','異常物品・カード購入・削除'],
@@ -42,8 +42,8 @@ const cityPlans=[
 const isStop=type=>type==='shop'||type==='rest';
 // A lane's weight is the number of distinct prefixes reaching it.
 // Splitting adds that weight to the final path count. Merging preserves it.
-function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests){
- const boss=compact?13:16;
+function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes){
+ const boss=longRoutes?15:compact?13:16;
  const random=n=>Math.floor(shuffle.random()*n);
  let weights=Array(count).fill(1),paths=count;
  const rows=[weights.map(()=> 'fight')],links=[];
@@ -52,13 +52,19 @@ function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,e
  const delayMerge=uniqueRoutes&&count===5;
  const forkFloors=compact?[3,5,7,9,11]:[4,6,8,10,12,14];
  const forks=shuffle(forkFloors.filter(n=>!delayMerge||n!==3)).slice(0,target-count);
- const merges=shuffle([3,4,5,6,7,8,9,10,11,12,13,14].filter(n=>n<boss-1&&!forks.includes(n))).slice(0,target-3);
+ const merges=shuffle([3,4,5,6,7,8,9,10,11,12,13,14].filter(n=>n<(longRoutes?12:boss-1)&&!forks.includes(n))).slice(0,target-3);
  let events=0;
  for(let floor=2;floor<=boss;floor++){
    // Each new lane lists its parents in vertical order. Adjacent merges
    // and forks cannot cross. Reserve a single-prefix lane for each fork.
    const parents=weights.map((_,i)=>[i]);
-   if(floor>=boss-1)parents.splice(0,parents.length,weights.map((_,i)=>i));
+   // In the 15-stop campaign the branches narrow to two lanes at 12
+   // and meet at 13, just before the shared rest and boss.
+   if(floor>=boss-1||(longRoutes&&floor===13))parents.splice(0,parents.length,weights.map((_,i)=>i));
+   else if(longRoutes&&floor===12){
+     const mid=Math.floor(weights.length/2+shuffle.random());
+     parents.splice(0,parents.length,weights.slice(0,mid).map((_,i)=>i),weights.slice(mid).map((_,i)=>i+mid));
+   }
    else if(forks.includes(floor)&&paths<target){
      const candidates=parents.filter(([i])=>weights[i]<=target-paths);
      const [i]=shuffle(candidates)[0];
@@ -75,6 +81,10 @@ function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,e
    const types=weights.map(()=> 'fight');
    if(floor>=boss-1)types[0]=floor===boss-1?'rest':'boss';
    else if(compact&&floor===7)types.fill('treasure');
+   else if(longRoutes){
+     types.fill('event');
+     if([6,9].includes(floor))types[random(types.length)]='shop';
+   }
    else{
      const lanes=shuffle(types.map((_,i)=>i));
      if((compact?[4,6,8,10]:[5,8,10,12,14]).includes(floor)){
@@ -92,13 +102,97 @@ function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,e
    }
    rows.push(types);
  }
- if(balancedRoutes&&!balanceRooms(rows,links,shuffle,eventShops,lateRests))return null;
+ if(longRoutes){
+   if(!placeCampaignRooms(rows,links,shuffle,moreElites))return null;
+ }else if(balancedRoutes&&!balanceRooms(rows,links,shuffle,eventShops,lateRests,moreElites))return null;
  return {rows,links};
+}
+// A shared node counts once in the map budget, but towards every path using it.
+// Keep complete paths (including prefixes of merges) so even the easiest route
+// has three normal encounters, an elite and at most two optional rests.
+function placeCampaignRooms(rows,links,shuffle,moreElites){
+ // A shop on an unmerged lane keeps an alternative open to the first elites.
+ const shopLane=shuffle(links[2].filter(from=>from.length===1))[0][0];
+ rows[2][shopLane]='shop';
+ const grid=rows.map((row,i)=>row.map((_,lane)=>({row,lane,floor:i+1,paths:[]})));
+ let prefixes=grid[0].map(s=>[[s]]);
+ for(const [i,parents] of links.entries()){
+   prefixes=parents.map((from,lane)=>from.flatMap(j=>prefixes[j].map(p=>[...p,grid[i+1][lane]])));
+ }
+ const paths=prefixes.flat().map(nodes=>({nodes,fight:1,elite:0,rest:1}));
+ for(const p of paths)for(const s of p.nodes)s.paths.push(p);
+ const slots=grid.flat().filter(s=>s.row[s.lane]==='event');
+ const seats=slots.length+rows[0].length+1;
+ // Shops, the chest row and the boss are outside the room allocation.
+ // Target ~20% more normal nodes than the old 10.5 (A0) / 7 (A1+).
+ // The per-route minimum takes priority over the ordinary fight budget,
+ // particularly at A1+, while the elite fraction is fixed per map.
+ const budget={fight:Math.round(seats*(moreElites ? .20 : .325))-rows[0].length,
+   elite:Math.round(seats*(moreElites ? .33 : .20)),rest:Math.round(seats*.15)-1};
+ const typeOf=s=>s.row[s.lane];
+ function place(s,type){
+   s.row[s.lane]=type;
+   for(const p of s.paths)p[type]++;
+   budget[type]--;
+ }
+ function best(type,score){
+   let pick=null,max=-Infinity;
+   for(const s of slots){
+     if(s.row[s.lane]!=='event')continue;
+     const value=score(s)+shuffle.random();
+     if(value>max){max=value;pick=s}
+   }
+   if(!pick)return false;
+   place(pick,type);return true;
+ }
+ // Starts merging before elites unlock need distinct prefixes.
+ for(const from of links[1]){
+   if(from.length>1)place(grid[1][shuffle(from)[0]],'fight');
+ }
+ // Cover the least served routes first. Prefer common stretches, leaving
+ // the other lanes free for different risk/reward choices.
+ while(paths.some(p=>p.fight<3)){
+   if(!best('fight',s=>{
+     const missing=s.paths.filter(p=>p.fight<3);
+     if(!missing.length)return -Infinity;
+     return missing.length*3-Math.abs(s.floor-(missing[0].fight===1?4:10))*.11;
+   }))return false;
+ }
+ while(budget.fight>0){
+   if(!best('fight',s=>-s.paths.length-s.row.filter(t=>t==='fight').length))return false;
+ }
+ // Every optional rest must be legal on both sides of every junction.
+ while(budget.rest>0){
+   if(!best('rest',s=>{
+     if(s.floor<5||s.paths.some(p=>p.rest>=3||isStop(typeOf(p.nodes[s.floor-2]))||
+         isStop(typeOf(p.nodes[s.floor]))))return -Infinity;
+     return -s.row.filter(t=>t==='rest').length-Math.max(...s.paths.map(p=>p.rest));
+   }))break;
+ }
+ // Spread elites across branches. Prefer breaking up three events and
+ // avoid three consecutive elites when another placement is available.
+ while(budget.elite>0){
+   if(!best('elite',s=>{
+     if(s.floor<4||s.floor===4&&s.paths.every(p=>typeOf(p.nodes[2])==='shop'))return -Infinity;
+     const uncovered=s.paths.some(p=>!p.elite);
+     let breaksRun=0,cluster=0;
+     for(const {nodes} of s.paths){
+       for(let i=s.floor-3;i<s.floor;i++){
+         const a=typeOf(nodes[i]),b=typeOf(nodes[i+1]),c=typeOf(nodes[i+2]);
+         if(a==='event'&&b===a&&c===a)breaksRun=1;
+         if((a==='elite')+(b==='elite')+(c==='elite')===2)cluster=1;
+       }
+     }
+     return 10*Number(uncovered)+6*breaksRun-3*cluster-1.3*s.paths.length-s.row.filter(t=>t==='elite').length;
+   }))return false;
+ }
+ return paths.every(p=>p.elite>0);
 }
 // Count fixed encounters too. Allocate fractional seats by largest remainder,
 // breaking ties with the map RNG so neither fights nor events are favored.
-function balanceRooms(rows,links,shuffle,eventShops,lateRests){
+function balanceRooms(rows,links,shuffle,eventShops,lateRests,moreElites){
  const weights=lateRests?{fight:28,event:30,elite:20,rest:22}:{fight:30,event:30,elite:20,rest:20};
+ if(moreElites){weights.fight-=10;weights.elite+=10}
  const rooms=rows.flat().filter(type=>type in weights);
  const quota={},types=shuffle(Object.keys(weights));
  let left=rooms.length;
@@ -117,6 +211,13 @@ function balanceRooms(rows,links,shuffle,eventShops,lateRests){
    const fork=parents[lane].some(p=>parents.some((from,i)=>i!==lane&&from.includes(p)));
    return [{row,lane,floor:index+1,fork}];
  }));
+ // Free late slots for elites before allocating the remaining events.
+ if(moreElites){
+   for(const {row,lane} of shuffle(slots.filter(s=>s.floor<4))){
+     if(quota.event<=0)break;
+     row[lane]='event';quota.event--;
+   }
+ }
  // Place rests around the fixed shops and final rest, checking every fork and merge.
  function canRest({floor,lane}){
    const i=floor-1;
@@ -139,21 +240,28 @@ function balanceRooms(rows,links,shuffle,eventShops,lateRests){
 }
 // Compare the visible stops along all 6–8 paths, including the initial choice.
 // Keep each prefix through merges so a later fork cannot hide a duplicate.
-function distinctPaths({rows,links}){
+function validPaths({rows,links},uniqueRoutes,limitEvents){
  let paths=rows[0].map(type=>[type]);
  for(const [index,parents] of links.entries()){
    const row=rows[index+1];
    paths=parents.map((from,lane)=>from.flatMap(i=>paths[i].map(path=>path+'/'+row[lane])));
  }
  const routes=paths.flat();
- return new Set(routes).size===routes.length;
+ if(limitEvents&&routes.some(route=>route.includes('/event/event/event')))return false;
+ return !uniqueRoutes||new Set(routes).size===routes.length;
 }
-function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false,balancedRoutes=false,eventShops=false,lateRests=false){
+function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false,balancedRoutes=false,eventShops=false,lateRests=false,moreElites=false,limitEvents=false,longRoutes=false){
  let plan=null;
  if(sparse){
-   // Keep the chosen map size when retrying a layout with duplicate paths.
-   const count=4+Math.floor(shuffle.random()*2),target=6+Math.floor(shuffle.random()*3);
-   do{plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests)}while(!plan||uniqueRoutes&&!distinctPaths(plan));
+   // Keep the chosen map size when retrying a layout with invalid paths.
+   let count=4+Math.floor(shuffle.random()*2),target=6+Math.floor(shuffle.random()*3),tries=0;
+   do{
+     if((moreElites||longRoutes)&&++tries%50===0){
+       count=4+Math.floor(shuffle.random()*2);
+       target=6+Math.floor(shuffle.random()*3);
+     }
+     plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes);
+   }while(!plan||(uniqueRoutes||limitEvents)&&!validPaths(plan,uniqueRoutes,limitEvents));
  }
  const map=[];
  const bags={};
@@ -213,7 +321,7 @@ class CityRoute{
  }
  enterSector(sector,shuffle){
    this.sector=sector;delete this.ink;
-   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes,this.balancedRoutes,this.eventShops,this.lateRests);
+   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes,this.balancedRoutes,this.eventShops,this.lateRests,this.ascent>=1,this.limitEvents,this.longRoutes);
    this.path=[];
  }
  get floorCount(){return this.map.at(-1).floor}
@@ -230,6 +338,9 @@ class CityRoute{
  get dropName(){return relicCatalog[this.drop]?.name}
  marketPrice(price){return this.owns('rx_coupon')?Math.round(price*.8):price}
  get giftRelicName(){return relicCatalog[this.giftRelic]?.name}
+ rollAliceRelic(){
+   return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].source==='アリス'&&!this.owns(id)))[0];
+ }
  bossRelic(){
    return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].boss&&!this.owns(id)))[0];
  }
@@ -251,7 +362,8 @@ class CityRoute{
  }
  acquire(id){
    const r=relicCatalog[id];
-   if(!r||r.starter||r.pharmacy&&!this.vials||r.source||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
+   if(!r||r.starter||r.pharmacy&&!this.vials||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
+   if(r.source&&!(r.source==='アリス'&&this.phase==='alice'&&this.gifts?.includes('relic')&&id===this.giftRelic))return false;
    this.relics.push(id);
    if(r.pharmacy)this.vialAcquire(id);
    if(r.hpGain){this.max+=r.hpGain;this.hp+=r.hpGain}
@@ -381,8 +493,8 @@ class CityRoute{
    this.note='カードをデッキに追加しました';
  }
  remove(i){
-   if(this.phase!=='shop'||this.removed||this.gold<60||!this.deck[i]||this.deck.length<=5)return;
-   this.gold-=60;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
+   if(this.phase!=='shop'||this.removed||this.gold<this.removalCost||this.deck[i]==='ascentCurse'||!this.deck[i]||this.deck.length<=5)return;
+   this.gold-=this.removalCost;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
    this.shopAction='remove';
  }
  leave(){

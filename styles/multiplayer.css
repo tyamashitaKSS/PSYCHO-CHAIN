@@ -11,7 +11,7 @@ body.inParty{grid-template-rows:6% 94%}
 #partyNotice{color:#ffca8b}
 dialog:has(#partyMenu){width:min(54em,90vw)}
 #partyMenu input{flex:1}
-.partyLobby{background:linear-gradient(#07061ad9,#110c2eee),url(../assets/images/city.png) center/cover;display:grid;justify-items:center;align-content:center;gap:1.6em}
+.partyLobby{background:linear-gradient(#07061ad9,#110c2eee),var(--art-city,url(../assets/images/web/city.webp)) center/cover;display:grid;justify-items:center;align-content:center;gap:1.6em}
 .partyLobby h2{font-size:2em;margin:0}
 .partyLobby small{color:#ccb3ff;letter-spacing:.17em}
 .partyLobby code{color:#ffdf99;font:bold 1.6em monospace;letter-spacing:.18em;vertical-align:middle}
