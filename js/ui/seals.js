@@ -308,10 +308,14 @@ const seals=(()=>{
      <img src="${battleArt.source('heart.png')}" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
      <footer>${beast?'<b>◈ 獣化中</b>':''}</footer></aside>`;
  }
- function half(key,n){
+ function stanceValue(n){
+   return Math.max(0,Math.min(combatRules.stanceLimit,n));
+ }
+ function half(key,value){
+   const n=stanceValue(value);
    const dark=key==='yin',name=dark?'陰':'陽';
    const ticks=Array.from({length:combatRules.stanceLimit},(_,i)=>'<i data-step="'+(i+1)+'" class="'+(i<n?'lit':'')+'" style="--deg:'+((dark?-1:1)*(180-(i+.5)*180/combatRules.stanceLimit))+'deg"></i>').join('');
-   return `<div class="half ${key} level${[0,1,3,5,7,9,10].filter(k=>n*10/combatRules.stanceLimit>=k).length}" data-term="${name}の構え">
+   return `<div class="half ${key} level${[0,1,3,5,7,9,10].filter(k=>n*10/combatRules.stanceLimit>=k).length}" data-value="${n}" data-term="${name}の構え">
      <span class="crest"></span><span class="orb">${dark?'☾':'☀'}</span>${ticks}
      <b>${name} ${n}</b></div>`;
  }
@@ -341,12 +345,16 @@ const seals=(()=>{
    for(const k of ['yin','yang']){
      const side=main.querySelector('.half.'+k);
      if(!side)continue;
-     for(const tick of side.querySelectorAll('i')){
+     const before=Number(side.dataset.value);
+     const after=stanceValue(sim?.[k]??before);
+     // A conversion can spend the first tick on one side while filling the other.
+     for(const tick of side.querySelectorAll('i[data-step]')){
        const n=Number(tick.dataset.step);
-       tick.classList.toggle('pending',!!sim&&((n<=sim[k])!==(n<=game[k])));
+       tick.classList.toggle('pending',before<n&&n<=after);
+       tick.classList.toggle('spending',after<n&&n<=before);
      }
      const b=side.querySelector('b');
-     b.dataset.after=sim&&sim[k]!==game[k]?'→'+sim[k]:'';
+     b.dataset.after=after!==before?'→'+after:'';
    }
  }
  function change(before,g){
@@ -362,8 +370,9 @@ const seals=(()=>{
    }
    if(g.key!=='eye')return;
    if(g.reserve[0]==='eclipse'&&g.events.some(e=>e[2]==='awaken')&&before.yin+before.yang>0){
-     for(const [i,side] of main.querySelectorAll('.wheel .half').entries()){
-       side.animate([{rotate:(i?1:-1)*180+'deg',filter:'brightness(3)'},{rotate:'0deg'}],{duration:620/effectSpeed()});
+     // Keep the first and last ticks in place while the two dragons merge.
+     for(const [i,crest] of main.querySelectorAll('.wheel .half .crest').entries()){
+       crest.animate([{rotate:(i?1:-1)*180+'deg'},{rotate:'0deg'}],{duration:620/effectSpeed()});
      }
      main.querySelector('.ultimate.eclipse')?.animate([{scale:.3,opacity:0},{scale:1.13,opacity:1},{scale:1}],{duration:520/effectSpeed()});
    }

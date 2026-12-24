@@ -27,10 +27,12 @@
 .half{position:absolute;inset:0;pointer-events:none}
 .half i{position:absolute;inset:1.7% 49% 89%;transform-origin:50% 519%;transform:rotate(var(--deg));background:#454053;border-radius:100% 100% 20% 20%;width:3%}
 .half .lit,.sealSpark{background:var(--ink);box-shadow:0 0 .45cqw var(--ink)}
-.half .pending{animation:forecast .4s infinite alternate;background:white;outline:1px solid var(--ink)}
-@keyframes forecast{to{opacity:.15}}
+.half .pending{animation:forecast .4s infinite alternate;background:white;outline:1px solid var(--ink);box-shadow:0 0 .5cqw var(--ink)}
+@keyframes forecast{to{opacity:.48}}
+.half .spending{background:linear-gradient(135deg,#261222 40%,#ff98a5 41% 59%,#261222 60%);outline:1px solid #ff98a5;box-shadow:none}
 .half b{pointer-events:auto;position:absolute;bottom:-12%;background:#0b081af2;padding:.18em .42em;border:1px solid var(--ink);border-radius:.38em;font-size:1.12cqw;white-space:nowrap;z-index:2}
 .half b:after{content:attr(data-after)}
+.half:has(.spending) b:after{color:#ff98a5}
 .yin b{right:52%}.yang b{left:52%}
 .crest{position:absolute;inset:14%;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center/contain;opacity:.15;pointer-events:auto}
 .yin .crest{clip-path:inset(0 50% 0 0)}.yang .crest{clip-path:inset(0 0 0 50%)}
