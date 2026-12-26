@@ -10,17 +10,21 @@ const vialUI=(()=>{
  function emblem(r){
   return '<span class="relicIcon rxSeal '+r.rarity+'" style="background-image:url(assets/images/pharmacy/'+r.id+'.svg),radial-gradient(circle,#403968,#0e1023)" data-relic="'+r.id+'" data-hint="" role="img" aria-label="'+rarityName(r.id)+'　'+r.name+'　'+r.desc+'"></span>';
  }
+ function effect(id){
+  return id==='beast'&&game?.key==='koga'?'マックスが戦闘終了まで暴走し、血液＋10':book[id].desc;
+ }
  function info(id){
-  const v=book[id];return tiers[v.tier]+' ｜ '+v.name+'　'+v.desc;
+  const v=book[id];return tiers[v.tier]+' ｜ '+v.name+'　'+effect(id);
  }
  function button(op,label,i=0,off=false,title=''){
   return '<button data-rx="'+op+'" data-index="'+i+'" title="'+title+'" '+(off?'disabled':'')+'>'+label+'</button>';
  }
  function shelf(g){
-  return '<div class="rxShop">'+g.vials.shop.map((id,i)=>{
-   if(!id)return '<span>売り切れ</span>';
-   const price=g.marketPrice(book[id].price);
-   return button('buy',flask(id)+book[id].name+'　<b>'+price+' G</b>',i,price>g.gold,info(id));
+  return '<div class="goods rxShop"><h3>'+icon('vial')+'ポーション</h3>'+g.vials.shop.map((id,i)=>{
+   if(!id)return '<span class="goodsItem soldVial">'+icon('check')+'購入済み</span>';
+   const price=g.vialPrice(id),v=book[id];
+   return '<button class="goodsItem '+['common','uncommon','rare'][v.tier]+(price>g.gold?' shortGold':'')+'" data-rx="inspect" data-index="'+i+'" data-title="'+tiers[v.tier]+'　'+v.name+'" data-hint="'+effect(id)+'">'+
+     flask(id)+'<span class="product"><small>'+tiers[v.tier]+'</small><strong>'+v.name+'</strong></span><b>'+price+' G</b></button>';
   }).join('')+'</div>';
  }
  function stockButton(id,i,op){
@@ -38,25 +42,25 @@ const vialUI=(()=>{
   const heading=g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利';
   main.innerHTML='<section class="summary rxSummary"><header><b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
     '<small>'+sectorName(g)+'　／　'+g.foe.name+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択':heading)+'</h2>'+
-    (picking?'<div class="offers">'+g.offers.map(id=>tile(id,(cards[id].pair?'alOffer:':'choose:')+id)).join('')+'</div><nav>'+button('back','戻る')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
+    (picking?'<div class="offers">'+g.offers.map(rewardCard).join('')+'</div><nav>'+button('back','戻る')+(g.key==='queen'?queenUI.offerButton(g):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
     '<div class="rxRows">'+rows+'</div><nav>'+(rows?'<small>残した報酬は失われます</small>'+button('next','次へ　›'):'')+'</nav>')+'</section>';
   const root=main.firstElementChild;
   if(until>performance.now()){root.inert=true;setTimeout(()=>root.inert=false,until-performance.now())}
+ }
+ function rack(g,bar){
+   const v=g.vials;
+   const div=document.createElement('div');
+   div.className='rxRack';
+   div.innerHTML=v.slots.map((id,i)=>id?'<button class="rxSlot t'+book[id].tier+'" data-slot="'+i+'" aria-label="'+info(id)+'">'+flask(id)+'<sup>'+seals[book[id].tier]+'</sup></button>':'<span class="rxSlot empty">◇</span>').join('');
+   bar.insertBefore(div,bar.querySelector(':scope > .line'));
+   const hp=bar.querySelector('.life');
+   if(hp)hp.dataset.rxSeat=window.online?.seatIndex??0;
  }
  function attach(g){
   const v=g.vials,root=main.firstElementChild;
   if(!root||root.querySelector('.rxRack'))return;
   const bar=root.querySelector('header');
-  if(bar&&['battle','map','shop','rest','reward','event'].includes(g.phase)){
-   const div=document.createElement('div');
-   div.className='rxRack';
-   div.innerHTML=v.slots.map((id,i)=>id?'<button class="rxSlot t'+book[id].tier+'" data-slot="'+i+'" aria-label="'+info(id)+'">'+flask(id)+'<sup>'+seals[book[id].tier]+'</sup></button>':'<span class="rxSlot empty">◇</span>').join('');
-   bar.insertBefore(div,bar.querySelector(':scope > .line'));
-   {
-    const hp=bar.querySelector('.life');
-    if(hp)hp.dataset.rxSeat=window.online?.seatIndex??0;
-   }
-  }
+  if(bar&&['battle','map','shop','rest','reward','event'].includes(g.phase))rack(g,bar);
   if(g.phase==='event')for(const b of root.querySelectorAll('[data-do^="respond:"]')){
     if(g.choices[+b.dataset.do.split(':')[1]]?.trade){delete b.dataset.do;b.dataset.rx='exchange'}
   }
@@ -74,6 +78,9 @@ const vialUI=(()=>{
   if(busy||!game?.vials)return;
   a.serial??=game.vials.serial;
   if(dialog.open)dialog.close();
+  if((a.op==='use'||a.op==='drop')&&(a.serial!==game.vials.serial||game.vials.slots[a.i]!==a.id)){
+   return notify('状況が変わりました。薬瓶を選び直してください');
+  }
   if(window.online?.duo){online.send('vial',a);return true}
   const battle=game.phase==='battle';
   if(!game.vial(a)){notify('今は使用できません');return}
@@ -82,10 +89,13 @@ const vialUI=(()=>{
  }
  function selectCards(a){
   const g=game,boost=g.owns('rx_catalyst')?2:1;
-  if(a.id==='redraw')return battle(true,{
-   kind:'redraw',name:book[a.id].name,slots:g.hand.map((_,i)=>i),min:0,max:Math.min(3*boost,g.hand.length),
-   onPick:picks=>act({...a,picks})
-  });
+  if(a.id==='redraw'){
+   selected=-1;
+   return battle(true,{
+    kind:'redraw',name:book[a.id].name,slots:g.hand.map((_,i)=>i),min:0,max:Math.min(3*boost,g.hand.length),
+    onPick:picks=>act({...a,picks})
+   });
+  }
   const source=a.id==='seek'?'draw':'discard';
   const max=Math.min((a.id==='seek'?2:1)*boost,g.handLimit-g.hand.length);
   if(!max||!g[source].length)return notify('対象のカードか手札の空きがありません');
@@ -108,6 +118,14 @@ const vialUI=(()=>{
    choosing=op==='cards'?game.seed+':'+game.sector+':'+game.floor+':'+game.key:null;
    render();return;
   }
+  if(op==='inspect'){
+   const id=v.shop[i];
+   if(game.phase!=='shop'||!id)return;
+   const price=game.vialPrice(id),missing=price-game.gold,full=!v.slots.includes(null);
+   const label=full?'薬瓶の所持枠が満杯です':missing>0?'所持金不足（あと '+missing+' G）':price+' G で購入';
+   return modal('ポーションの購入','<div class="relicRow detailVial">'+flask(id)+'<span class="relicCopy"><strong>'+book[id].name+'</strong><small>'+tiers[book[id].tier]+'</small><span>'+effect(id)+'</span></span></div>'+
+     marketPayment(game,price,button('buy',label,i,full||missing>0)));
+  }
   if(op==='exchange'){
    const options=v.slots.map((id,j)=>id&&book[id].tier<2?stockButton(id,j,'trade'):'').join('');
    return modal('調合する薬瓶を選択','<nav>'+(options||'交換できる薬瓶がありません')+'</nav>');
@@ -118,6 +136,106 @@ const vialUI=(()=>{
   if(act({op,i,id}))gameAudio.play('confirm');
  });
 
+ function resolveVial(a){
+   if(a.op==='drop'){
+     modal(book[a.id].name+'を捨てますか？','<nav>'+btn('close','戻る')+'<button id="rxDrop">捨てる</button></nav>');
+     dialog.querySelector('#rxDrop').onclick=()=>act(a);
+   }else if(['recover','seek','redraw'].includes(a.id)){
+     if(dialog.open)dialog.close();
+     selectCards(a);
+   }else return act(a);
+ }
+ // The rack and the battle shortcut use the same targets and validity checks.
+ function vialActions(slot){
+   const i=Number(slot.dataset.slot),id=game.vials.slots[i],item=book[id],serial=game.vials.serial;
+   if(!item)return;
+   const choices=[];
+   function add(text,target,op='use'){
+     choices.push({text,action:{op,target,i,id,serial}});
+   }
+   const battle=game.phase==='battle';
+   if(id==='bribe'&&game.phase==='shop')add('100 G に換金',undefined,'cash');
+   if(battle&&item.mode==='enemy'){
+     for(const el of main.querySelectorAll('.enemies .foe:not(.regrowing)')){
+       const e=game.enemies[Number(el.id.slice(4))];
+       if(e?.hp)add(e.name+'　HP '+e.hp,e.i);
+     }
+   }else if(item.mode==='ally'&&(battle||['heal','life'].includes(id))){
+     const team=window.online?.duo?online.seats:[game];
+     team.forEach((p,j)=>{
+       if(!p.hp||battle!==(p.phase==='battle')||id==='heal'&&p.hp>=p.max)return;
+       add((team.length>1?(j+1)+'P '+heroes[p.key].name:'自分')+'　HP '+p.hp+' / '+p.max,j);
+     });
+   }else if(battle&&item.mode!=='auto')add(item.mode==='area'?'敵全体に使用':'使用する');
+   const note=item.mode==='auto'?'自動で発動する薬瓶です。':'今は使用できません。';
+   function run(a,confirmed=false){
+     if(!slot.isConnected||game?.vials?.serial!==serial||game.vials.slots[i]!==id){
+       dialog.close();return notify('状況が変わりました。薬瓶を選び直してください');
+     }
+     if(a.op==='drop'&&confirmed)return act(a);
+     resolveVial(a);
+   }
+   const buttons=choices.map(({text},j)=>'<button data-use-vial="'+j+'">'+text+'</button>').join('');
+   const targets='<p>'+effect(id)+'</p><nav class="padVial">'+(buttons||note)+'</nav>';
+   return {i,id,item,choices,note,targets,run,drop:{op:'drop',i,id,serial}};
+ }
+ function select(slot){
+   if(!game?.vials||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||
+      game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
+   const bottle=vialActions(slot);
+   if(!bottle)return;
+   modal(bottle.item.name,bottle.targets+'<nav>'+btn('close','戻る')+'<button data-dispose-vial>捨てる…</button></nav>');
+   for(const b of dialog.querySelectorAll('[data-use-vial]'))b.onclick=()=>bottle.run(bottle.choices[b.dataset.useVial].action);
+   dialog.querySelector('[data-dispose-vial]').onclick=()=>bottle.run(bottle.drop);
+ }
+ function potions(){
+   if(game?.phase!=='battle'||drag)return;
+   // Keep an underlying card/performer dialog intact until an action commits.
+   const panel=padPanel.open('ポーション');
+   panel.classList.add('padPotionPanel');
+   const content=document.createElement('div');
+   panel.append(content);
+   const bottles=[...main.querySelectorAll('.rxSlot[data-slot]')].map(vialActions).filter(Boolean);
+   const locked=game.wheelPending||game.queen?.choices.length||window.online?.finished||!game.hp||pendingEnd;
+   function show(title,html){
+     panel.querySelector('h3').textContent=title;
+     panel.setAttribute('aria-label',title);
+     content.innerHTML=html;
+     panel.scrollTop=0;
+   }
+   function choose(bottle,op){
+     const {i,item,choices,targets,drop}=bottle;
+     function run(a){
+       panel.close();
+       bottle.run(a,true);
+     }
+     if(op==='drop'){
+       show(item.name+'を捨てますか？','<nav><button data-vial-back>戻る</button><button id="rxDrop">捨てる</button></nav>');
+       content.querySelector('#rxDrop').onclick=()=>run(drop);
+     }else if(item.mode==='enemy'||item.mode==='ally'){
+       show(item.name,targets+'<nav><button data-vial-back>戻る</button></nav>');
+       for(const b of content.querySelectorAll('[data-use-vial]'))b.onclick=()=>run(choices[b.dataset.useVial].action);
+     }else return run(choices[0].action);
+     content.querySelector('[data-vial-back]').onclick=()=>list(i,op);
+   }
+   function list(index,action){
+     const rows=bottles.map(({i,id,item,choices,note})=>{
+       const button=(op,label,disabled)=>'<button data-potion-'+op+'="'+i+'"'+
+         (disabled?' disabled':i===index&&action===op?' data-vial-focus':'')+'>'+label+'</button>';
+       return '<div class="padBottle">'+flask(id)+'<div><strong>'+item.name+'</strong><p>'+effect(id)+'</p>'+
+         (!choices.length?'<small>'+note+'</small>':'')+'</div>'+
+         button('use','使用する',locked||!choices.length)+button('drop','捨てる',locked)+'</div>';
+     });
+     show('ポーション','<div class="padPotions">'+(rows.join('')||'<p>ポーションを持っていません。</p>')+'</div>'+
+       (locked&&rows.length?'<p>現在はポーションを操作できません。</p>':'')+'<nav><button data-vial-close>戻る</button></nav>');
+     content.querySelector('[data-vial-close]').onclick=()=>panel.close();
+     for(const bottle of bottles)for(const op of ['use','drop']){
+       const button=content.querySelector('[data-potion-'+op+'="'+bottle.i+'"]');
+       button.onclick=()=>choose(bottle,op);
+     }
+   }
+   list();panel.showModal();
+ }
  function lift(d){
   const {layer,size}=castFX.create(),ghost=d.slot.querySelector('img').cloneNode();
   layer.classList.add('rxCast');
@@ -211,13 +329,7 @@ const vialUI=(()=>{
    if(!a)return;
    if(fly)busy=false;
    if(d.slot.isConnected&&game.vials?.serial===a.serial){
-    if(a.op==='drop'){
-     modal(book[a.id].name+'を破棄しますか？','<nav>'+btn('close','戻る')+'<button id="rxDrop">破棄する</button></nav>');
-     dialog.querySelector('#rxDrop').onclick=()=>act(a);
-    }else if(choose)selectCards(a);
-    else{
-     if(act(a)&&motion)castFX.impact(d.dest);
-    }
+    if(resolveVial(a)&&motion)castFX.impact(d.dest);
    }
    flushEnd();
   }
@@ -245,5 +357,5 @@ const vialUI=(()=>{
   if(ev.pointerId===drag?.pointer)cancel();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
- return {emblem,shelf,rewards,attach};
+ return {emblem,shelf,rewards,rack,attach,select,potions};
 })();

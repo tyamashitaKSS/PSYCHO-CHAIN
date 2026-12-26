@@ -1,5 +1,5 @@
 'use strict';
-// Coordinates use the same 1280 × 720 stage as the other battle projectiles.
+// Battle coordinates are 1280 units wide. The stage grows vertically on phones.
 const iceFX=(()=>{
  const tau=2*Math.PI, clamp=t=>Math.max(0,Math.min(1,t));
  const snow='#f1ffff',aqua='#62eeff',blue='#4687ff';
@@ -15,14 +15,25 @@ const iceFX=(()=>{
    light.addColorStop(0,color);light.addColorStop(1,color.slice(0,7)+'00');
    c.fillStyle=light;c.fillRect(-r,-r,r*2,r*2);
  }
+ // Reuse the six faces across all particles. Construct only on first use
+ // so non-canvas previews and other heroes pay no setup cost.
+ let faces;
  function crystal(c,x,y,angle,r,w,tint=blue){
+   faces??=[
+     'M-1 0L-.27 -1L1 0L-.27 1Z',
+     'M-.96 0L-.26 -.9L.88 0L-.26 .9Z',
+     'M-.96 0L-.26 -.9L-.04 -.12L-.26 .9Z',
+     'M-.26 -.9L.88 0L-.04 -.12Z',
+     'M-.26 .9L-.04 -.12L.88 0Z',
+     'M-.96 0L-.04 -.12L.94 0L-.24 .22Z'
+   ].map(d=>new Path2D(d));
    c.save();c.translate(x,y);c.rotate(angle);c.scale(r,w);
-   poly(c,[-1,0,-.27,-1,1,0,-.27,1],snow);
-   poly(c,[-.96,0,-.26,-.9,.88,0,-.26,.9],tint);
-   poly(c,[-.96,0,-.26,-.9,-.04,-.12,-.26,.9],'#2850b4');
-   poly(c,[-.26,-.9,.88,0,-.04,-.12],'#a6ffff');
-   poly(c,[-.26,.9,-.04,-.12,.88,0],'#36caff');
-   poly(c,[-.96,0,-.04,-.12,.94,0,-.24,.22],snow);
+   c.fillStyle=snow;c.fill(faces[0]);
+   c.fillStyle=tint;c.fill(faces[1]);
+   c.fillStyle='#2850b4';c.fill(faces[2]);
+   c.fillStyle='#a6ffff';c.fill(faces[3]);
+   c.fillStyle='#36caff';c.fill(faces[4]);
+   c.fillStyle=snow;c.fill(faces[5]);
    c.restore();
  }
  function dial(c,r,turn){
@@ -57,117 +68,179 @@ const iceFX=(()=>{
    }
    c.restore();
  }
+ // The same six crops drive the cards, floating ammunition and projectiles.
+ // Coordinates are in the 1536 x 1024 master, including the off-centre row seam.
+ const atlas='ice/crystals.webp';
+ const crops=[
+   [45,155,430,195],[521,153,494,199],[1116,14,346,458],
+   [25,484,470,504],[545,473,445,532],[1053,487,427,484]
+ ];
+ const cropIndex=(level,merged)=>merged?5:level-1;
+ function gem(c,image,level,merged,x,y,angle,length){
+   if(length<.1)return;
+   const [sx,sy,w,h]=crops[cropIndex(level,merged)];
+   if(!image?.naturalWidth){
+     if(level<=2)crystal(c,x,y,angle,length*.5,length*.13);
+     else{c.save();c.translate(x,y);block(c,length*.46,angle);c.restore()}
+     return;
+   }
+   const k=image.naturalWidth/1536,r=length/Math.max(w,h);
+   c.save();c.translate(x,y);c.rotate(angle);
+   c.drawImage(image,sx*k,sy*k,w*k,h*k,-w*r/2,-h*r/2,w*r,h*r);
+   c.restore();
+ }
+ // A charge, followed by a separate flight. The mountain rises over the
+ // target and drops vertically. Both ends stay exact even on a tall stage.
+ const charge=[0,43,79,104,137,197],travel=[0,211,229,302,342,459];
  function path(job,t){
    const {from,to,level,merged}=job;
-   const arc=Math.sin(Math.PI*t);
-   let progress=t,dy=0;
-   if(merged)dy=-50*arc;
-   else if(level===1)dy=-24*arc;
-   else if(level===2)progress=t*t;
-   else if(level===3)dy=-64*arc;
-   else if(level===4){progress=t*t;dy=-48*arc}
-   else{
-     progress=1-(1-clamp(t/.82))**2;
-     const drop=clamp((t-.62)/.38);
-     const peak=157;
-     dy=(peak-from.y)*Math.sin(clamp(t/.62)*Math.PI/2)+(to.y-peak)*drop*drop;
+   const arc=Math.sin(Math.PI*t),s=1-t;
+   if(level===5&&!merged){
+     const up=clamp(t/.57),drop=clamp((t-.62)/.38);
+     const peak=Math.max(123,Math.min(from.y,to.y)-Math.min(390,to.size*1.25));
+     return {x:to.x+(from.x-to.x)*(1-up)**2,y:peak+(from.y-peak)*(1-up)**3+(to.y-peak)*drop**2};
    }
-   return {x:from.x+(to.x-from.x)*progress,y:Math.max(79+level*15,level===5&&!merged?from.y+dy:from.y+(to.y-from.y)*progress+dy)};
+   const p=merged?t*t*(3-2*t):level===1?t:level===2?t*t:level===3?.35*t+.65*t*t:t*t*t;
+   const height=(merged?57:level===3?90:level===4?66:level===2?0:28)+(job.rear?61:0);
+   return {x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p-Math.min(height,from.y*.36)*arc*(.65+.7*s)};
  }
- function launch(c,job,t){
-   const {level,merged,from}=job;
-   const p=path(job,t),prev=path(job,Math.max(0,t-.025));
-   const angle=Math.atan2(p.y-prev.y,p.x-prev.x);
-   const r=[0,18,25,42,59,77][level];
-   c.save();c.globalAlpha=clamp(t*10);
-   c.save();c.translate(from.x,from.y);c.globalAlpha*=clamp(1-t*1.6);
-   dial(c,20+t*45,-t*2);c.restore();
-   // Sample the curved flight path for the fading wake.
-   for(let i=0;i<15;i++){
-     const a=path(job,clamp(t-i*.024)),b=path(job,clamp(t-(i+1)*.024));
-     const fade=1-i/15;
-     c.save();c.globalAlpha*=fade;
-     line(c,[a.x,a.y,b.x,b.y],'#3ba8ff62',r*.72*fade);
-     line(c,[a.x,a.y,b.x,b.y],aqua,5*fade);
-     if(i%2)crystal(c,b.x,b.y+Math.sin(i*4+t*7)*r*.7,t+i,7*fade,3*fade);
+ function launch(c,job,time){
+   const {level,merged,from,image}=job,{glow:light,star,ring,ribbon}=yatoStyle.ink;
+   const prepare=clamp(time/job.charge),t=clamp((time-job.charge)/(job.duration-job.charge));
+   const p=path(job,t),next=path(job,Math.min(1,t+.012));
+   const angle=Math.atan2(next.y-p.y,next.x-p.x);
+   const r=merged?49+level*7:[0,34,86,61,80,114][level];
+   const col=merged?'#b984ff':level===5?'#ffe389':aqua;
+   c.save();c.globalAlpha*=clamp(prepare*3);
+   // The footprint marks the chosen target before the vertical drop.
+   if(level===5&&!merged&&t>.18){
+     const u=clamp((t-.18)*2.9),radius=Math.min(134,job.to.size*.57)*u;
+     c.save();c.translate(job.to.x,job.to.y+job.to.size*.34);
+     c.scale(1,.29);c.rotate(t*2.06);
+     c.globalAlpha*=u*.87;
+     ring(c,0,0,radius,col,4);ring(c,0,0,radius*.82,aqua,3);
+     for(let j=0;j<6;j++){
+       c.rotate(tau/6);line(c,[radius,0,-radius*.5,radius*.866],snow,1.6);
+       star(c,radius,0,12+7*t,col);
+     }
      c.restore();
    }
+   if(t<.57){
+     c.save();c.translate(from.x,from.y);c.globalAlpha*=clamp(1-t/.57);
+     light(c,0,0,92,col,.65);
+     c.scale(1-.38*t,1);
+     dial(c,14+prepare*(20+level*3)+t*66,-time*.004);
+     for(let j=0;j<6;j++){
+       c.rotate(tau/6);
+       const d=24+(1-prepare)*65+t*150;
+       crystal(c,d,0,0,4+6*prepare,2);
+     }
+     c.restore();
+   }
+   if(t>0){
+     const start=Math.max(0,t-(level===5?.26:.46));
+     const trail=(u,side=0)=>{
+       const v=path(job,u),w=(t-u)*r*1.23;
+       return [v.x+side*Math.sin(17*u)*w*.37,v.y+side*Math.cos(16*u)*w];
+     };
+     c.save();c.globalCompositeOperation='lighter';
+     ribbon(c,u=>trail(u),start,t,r*.83,blue,.42,false);
+     ribbon(c,u=>trail(u),start,t,Math.max(9,r*.21),aqua,.81);
+     if(merged||level!==1)for(const side of [-1,1]){
+       ribbon(c,u=>trail(u,side),start,t,r*.075,side>0?col:aqua,.84);
+     }
+     c.restore();
+     for(let j=1;j<13;j++){
+       const u=t-.032*j;
+       if(u<0)break;
+       const [x,y]=trail(u,j%2?1.2:-1.2),f=1-j/13;
+       c.save();c.globalAlpha*=f;
+       crystal(c,x+8*Math.cos(j*6),y+Math.sin(j*4.7)*22,angle+j+t*3,4+9*f,1+3*f);
+       c.restore();
+     }
+   }
    c.translate(p.x,p.y);
-   const size=.32+.68*clamp(t*3);
+   const size=(.54+.46*prepare)*(.82+.18*clamp(t*6));
    c.scale(size,size);
-   glow(c,r*2.1,'#6df4ffcc');
-   if(merged){
-     dial(c,r*1.23,t*2);
-     for(const side of [-1,1]){
-       const offset=side*Math.cos(t*tau)*r*.63*(1-t);
-       c.save();c.translate(offset,-offset);block(c,r*.68,t*side*3+side);c.restore();
-       crystal(c,offset,offset,side*.9,r*1.35,r*.22);
+   light(c,0,0,r*1.72,merged?'#9755ff':blue,.76);
+   light(c,0,0,r*1.26,aqua,.7);
+   if(merged||level>=4){
+     c.save();c.rotate(-.35);
+     ring(c,0,0,r*1.15,col,2,.46);
+     if(level===5&&!merged)dial(c,r*.95,t*.8);
+     for(let i=0;i<6;i++){
+       const a=i*tau/6+time*.008;
+       const x=Math.cos(a)*r*1.18,y=Math.sin(a)*r*.46;
+       if(merged)star(c,x,y,12,i%2?col:aqua,a);
+       else crystal(c,x,y,a+.9,13,4);
      }
-   }else if(level===1){
-     crystal(c,0,0,angle,28,12);
-   }else if(level===2){
-     c.rotate(angle);
-     for(const s of [-1,1]){
-       const pts=[];
-       for(let x=-96;x<18;x+=3)pts.push(x,s*Math.sin(x*.074-t*10)*18);
-       line(c,pts,'#aaffffbb',2);
-       crystal(c,-42,s*10,-s*.23,37,6);
-     }
-     crystal(c,0,0,0,88,13);
-   }else if(level===3){
-     block(c,r,t*5);
-   }else if(level===4){
-     dial(c,r*1.38,-t*4);
-     block(c,r,t*3);
-     for(let i=0;i<7;i++){
-       const a=t*5+i*tau/7;
-       crystal(c,Math.cos(a)*r*1.3,Math.sin(a)*r*1.3,a+1.5,21,7);
-     }
-   }else{
-     dial(c,r*1.14,t*1.5);
-     for(let i=-2;i<=2;i++){
-       const h=74-13*Math.abs(i);
-       crystal(c,i*29,12+Math.abs(i)*9,-Math.PI/2+i*.19,h,25);
-     }
-     for(let i=-2;i<=2;i++)crystal(c,i*27,42-Math.abs(i)*4,Math.PI/2-i*.23,46-Math.abs(i)*8,19);
-     crystal(c,0,-6,-Math.PI/2,85,24);
+     c.restore();
+   }
+   const turn=merged?t*tau+.54:level<=2?angle:level===3?t*3.6:level===4?t*4.9:0;
+   gem(c,image,level,merged,0,0,turn,r*2);
+   if(level===2&&!merged){
+     for(const side of [-1,1])gem(c,image,2,false,-r*.63,side*26,angle+side*.1,84);
+   }
+   c.globalCompositeOperation='lighter';
+   star(c,(level<=2?r*.84:0),level<=2?0:-r*.74,10+level*2+Math.sin(time*.022)*6,col,t*.6);
+   if(level===5&&!merged&&t>.36){
+     c.globalAlpha*=clamp((t-.36)*6);
+     star(c,0,r*.88,42,col);
    }
    c.restore();
  }
  function shatter(c,job,t){
-   const {level,merged,to}=job,r=30+level*17;
+   const {level,merged,to}=job,{glow:light,star,ring,ribbon,stroke}=yatoStyle.ink;
+   const r=33+level*21,main=merged?'#cd92ff':aqua,gold='#ffe3a4';
    c.save();c.translate(to.x,to.y);
-   c.globalAlpha=(1-t)**1.45;
-   glow(c,r*1.4,'#ceffffec');
-   if(level>=4||merged)dial(c,r*(.62+.7*t),t*.5);
-   if(level===2)line(c,[-130,0,100,0],snow,4*(1-t));
-   if(level===5&&!merged){
-     for(let k=-3;k<=3;k++){
-       crystal(c,k*33,54-Math.abs(k)*4,-Math.PI/2+k*.23,(102-12*Math.abs(k))*Math.sin(Math.PI*t),19);
+   const open=1-(1-t)**3;
+   c.globalAlpha*=(1-t)**1.12;
+   c.save();c.globalCompositeOperation='lighter';
+   light(c,0,0,r*1.62,main,.87);
+   ring(c,0,0,r*(.2+open),main,1+4*(1-t),.73,-.33);
+   ring(c,0,0,r*1.49*open,snow,1.6,.31,.18);
+   star(c,0,0,r*1.31*(1-t),main,.24);
+   if(level<=2||merged){
+     const a=Math.atan2(to.y-job.from.y,to.x-job.from.x);
+     c.rotate(a);
+     for(const side of merged?[-1,1]:[0]){
+       const trace=u=>[(u-.5)*r*5,side*(u-.5)*r*2+(u-.5)**2*34];
+       ribbon(c,trace,0,1,21*(1-t),side<0?main:aqua,.93);
      }
    }
-   for(let i=0;i<6;i++){
-     c.rotate(tau/6);
-     const d=r*(.32+Math.sqrt(t));
-     line(c,[0,0,d,0],snow,2);
-     line(c,[d*.8,-d*.22,d*.57,0,d*.8,d*.22],aqua,2);
+   c.restore();
+   if(level>=3&&!merged){
+     const n=level===5?4:level===4?3:2;
+     for(let k=-n;k<=n;k++){
+       const a=k*.32,reach=(1-Math.abs(k)*.12)*r*1.24;
+       const d=reach*Math.min(1,open*2.8);
+       gem(c,job.image,2,false,Math.sin(a)*d*.64,56-Math.cos(a)*d*.65,a-Math.PI/2,d*1.55);
+     }
    }
-   for(let i=0;i<6+level*4;i++){
-     const a=i*2.4,dist=r*(.35+1.4*Math.sqrt(t))*(.6+i%5*.14);
-     crystal(c,Math.cos(a)*dist,Math.sin(a)*dist+t*t*50,a+t*4,5+level*2,3+level*.6);
+   for(let j=0;j<6;j++){
+     c.rotate(tau/6);
+     const d=r*(.46+open*.82);
+     stroke(c,0,0,d,0,snow,2);
+     line(c,[d*.86,-d*.17,d*.67,0,d*.86,d*.17],main,2);
+     if(level>=4)star(c,d,0,18,j%2?gold:main,t);
+   }
+   for(let i=0;i<7+level*4;i++){
+     const a=i*2.4,dist=r*(.23+1.45*Math.sqrt(t))*(.62+i%5*.14);
+     crystal(c,Math.cos(a)*dist,Math.sin(a)*dist+t*t*73,a+t*4,4+level*2,2+level*.6,main);
    }
    c.restore();
  }
  function draw(c,job,elapsed){
    const time=elapsed-job.start;
-   if(time<0||time>job.duration+300)return;
-   c.lineCap='round';
-   if(time<job.duration)launch(c,job,time/job.duration);
-   else shatter(c,job,(time-job.duration)/300);
+   if(time<0||time>job.duration+job.tail)return;
+   c.save();c.lineCap='round';
+   if(time<job.duration)launch(c,job,time);
+   else shatter(c,job,(time-job.duration)/job.tail);
+   c.restore();
  }
  const levelOf=iceLevel;
  // Faceted shards share silhouettes between the held card and the battlefield.
- function blade(level){
+ function fallbackBlade(level){
    const spike=(x,y,w,h,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+w/20+' '+h/60+')">'+
      '<path fill="#2584da" stroke="#c5ffff" d="M0 0L-10 -12 -8 -42 0 -60 9 -43 10 -10Z"/>'+
      '<path fill="#94faff" d="M0 0L-8 -42 0 -60 2 -39Z"/><path fill="#fff" d="M-8 -42L0 -60 9 -43 1 -35Z"/>'+
@@ -183,59 +256,107 @@ const iceFX=(()=>{
    }
    return '<svg class="iceBlade lv'+level+'" viewBox="0 0 160 90" aria-hidden="true">'+ring+shape+'</svg>';
  }
+ // Keep the picture clear when the atlas is still decoding on a cold start.
+ function blade(level,merged=false){
+   const image=battleArt.image(atlas);
+   if(image.complete&&!image.naturalWidth)return fallbackBlade(level);
+   const [x,y,w,h]=crops[cropIndex(level,merged)];
+   const margin=level<3?12:28;
+   return '<svg class="iceBlade lv'+level+'" viewBox="'+[-margin,-margin,w+2*margin,h+2*margin].join(' ')+'" aria-hidden="true">'+
+     '<svg width="'+w+'" height="'+h+'" overflow="hidden"><image x="'+(-x)+'" y="'+(-y)+'" href="'+battleArt.source(atlas)+'" width="1536" height="1024"/></svg></svg>';
+ }
  function card(id,i){
    const c=cards[id],level=levelOf(id),stage=iceIds.indexOf(id)+1;
    const next=stage&&cards[iceIds[stage]];
-   const breaking=selected>=0&&cards[game.hand[selected]].returnFrom==='reserve';
-   const count=Math.min(level,game.handLimit-game.hand.length+1);
-   const detail=breaking?'破壊で'+count+'枚引く':next?'次ターン → '+next.ice:level===5?'発射準備完了':'合成済み';
-   return btn('held:'+i,`<div class="art">${blade(level)}</div><b class="cost" data-term="コスト">0</b>
+   const breaking=selected>=0&&cards[game.hand[selected]]?.returnFrom==='reserve';
+   const count=Math.min(level+Number(!!cards[game.hand[selected]]?.base),game.handLimit-game.hand.length+1);
+   const detail=breaking?'破壊で'+count+'枚引く':!stage?'合成済み':next?'次ターン → '+next.ice:'発射準備完了';
+   const rim=stage&&level===5?'<span class="iceRim" aria-hidden="true"></span>':'';
+   return btn('held:'+i,`<div class="art">${blade(level,!stage)}</div><b class="cost" data-term="コスト">0</b>
      <small>${terms('保留')}　${stage?'':'合成 '}${level===5?'MAX Lv.5':'Lv.'+level}</small><strong>${terms(c.name)}</strong>
-     <div class="desc"><b>威力 ${game.displayedAttack(c.ice)}</b><br>${detail}</div>`,
-     'card iceCard'+(level===5?' maxIce':'')+(breaking?' breakable':''),game.canPlay(i,true)?'':'disabled');
+     <div class="desc"><b>威力 ${game.displayedAttack(c.ice)}</b><br>${detail}</div>${rim}`,
+     'card iceCard'+(!stage?' fusedIce':level===5?' maxIce':'')+(breaking?' breakable':''),game.canPlay(i,true)?'':'disabled');
  }
- // The spear and its retained card share a slot even when two have the same level.
- const positions=[[20,7,-18],[-1,8,-33],[21,16,-7],[0,16,-18],[10,2,-6]];
- const width=level=>4+1.48*level;
+ // Normalized around the fighter, independent of plate height and party zoom.
+ const positions=[[.58,-.31,-14],[-.58,-.24,-23],[.59,.19,5],[-.58,.24,-13],[-.31,-.5,-8]];
+ const width=level=>[0,.29,.43,.32,.36,.39][level];
  function spear(id,i){
-   const level=levelOf(id);
-   return `<span aria-hidden="true" class="iceSpear" data-slot="${i}" data-level="${level}"
-     style="width:${width(level)}cqw">${blade(level)}</span>`;
+   const level=levelOf(id),merged=!iceIds.includes(id);
+   return `<span aria-hidden="true" class="iceSpear${merged?' fusedIce':''}" data-slot="${i}" data-level="${level}" data-ice="${id}">${blade(level,merged)}</span>`;
  }
+ function position(unit,current){
+   const b=unit.getBoundingClientRect();
+   const sprite=unit.querySelector('.sprite').getBoundingClientRect(),r=Math.min(sprite.width,sprite.height);
+   if(!b.height||!b.width||!r)return;
+   const stage=main.getBoundingClientRect(),narrow=stage.height>stage.width;
+   for(const el of current){
+     const place=+el.dataset.place,level=+el.dataset.level;
+     const [x,y,angle]=positions[place];
+     const w=r*width(level)*(narrow?.81:1);
+     const cx=Math.max(stage.left+w*.56,sprite.left+sprite.width/2+r*(narrow?x*.93:x));
+     const cy=sprite.top+sprite.height/2+r*(narrow&&place===4?-.68:y);
+     Object.assign(el.style,{left:(cx-b.left)/b.width*100+'%',top:(cy-b.top)/b.height*100+'%',
+       width:w/b.width*100+'%',rotate:(level<3?angle:angle*.34)+'deg'});
+   }
+ }
+ if(typeof window!=='undefined')window.addEventListener('resize',()=>{
+   if(typeof main==='undefined'||!main)return;
+   for(const unit of main.querySelectorAll('.hero,.ally')){
+     const current=unit.querySelectorAll('.iceSpear');
+     if(current.length)position(unit,current);
+   }
+ });
  function sync(old,root=main,player=game){
-   // Keep surviving spears in place when the hand closes up after a shot or merge.
+   const current=root.querySelectorAll('.iceSpear');
+   if(!current.length)return;
    const previous=Array.from(old).filter(el=>el.style.visibility!=='hidden');
+   // Fusion consumes from the right, even when a full rack has no room to
+   // make the extra shard. A replay never consumes the real held object.
    if(previous.length>player.reserve.length){
      const broken=player.events?.find(ev=>ev[2]==='breakIce');
-     if(broken)previous.splice(broken[1],1);else previous.splice(0,2);
+     if(broken)previous.splice(broken[1],1);
+     else{
+       const shot=player.events?.find(ev=>ev[2]==='iceShot'&&ev[3]!=null);
+       if(shot)previous.splice(shot[3],1);
+       else previous.splice(Math.max(0,player.reserve.length-1));
+     }
    }
    const free=positions.map((_,i)=>i).filter(i=>!previous.some(el=>+el.dataset.place===i));
-   for(const el of root.querySelectorAll('.iceSpear')){
+   const unit=current[0].parentElement;
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   for(const el of current){
      const i=+el.dataset.slot,level=+el.dataset.level;
      const place=previous[i]?+previous[i].dataset.place:free.shift();
-     const [x,y,angle]=positions[place];
      el.dataset.place=place;
-     Object.assign(el.style,{left:x+'cqw',top:y+'cqw',rotate:angle+'deg',
-       animationDelay:-(performance.now()+place*560)%3000+'ms'});
+     el.style.animationDelay=-(performance.now()+place*560)%3000+'ms';
      const button=player===game&&main.querySelector('[data-do="held:'+i+'"]');
      for(const type of ['pointerenter','pointerleave','focus','blur'])
        if(button)button.addEventListener(type,()=>el.classList.toggle('lit',button.matches(':hover,:focus-visible')));
      const before=Number(previous[i]?.dataset.level);
-     if(!motion||before>=level)continue;
-     if(before&&button)button.querySelector(".iceBlade")?.animate([{scale:.48,filter:"brightness(3)"},{scale:1.13,offset:.7},{scale:1}],{duration:440/effectSpeed()});
-     el.animate([{scale:before?width(before)/width(level):0},{scale:1.09,offset:.75},{scale:1}],
-       {duration:380,easing:'ease-out'});
+     if(!motion||reduce||before>=level&&previous[i]?.dataset.ice===el.dataset.ice)continue;
+     const blade=before&&button&&button.querySelector(".iceBlade");
+     if(blade)blade.animate([{scale:.48,filter:"brightness(2)"},{scale:1.13,offset:.7},{scale:1}],{duration:410}).playbackRate=effectSpeed();
+     el.animate([{scale:before?.6:.05,opacity:.14,rotate:'-31deg',filter:'brightness(2.4)'},
+       {scale:1.16,opacity:1,filter:'brightness(1.45)',offset:.65},{scale:1}],{duration:410,easing:'ease-out'}).playbackRate=effectSpeed();
+     el.classList.add('crystallize');
    }
+   position(unit,current);
  }
- function create(id,slot,to,rect,scale,previous,selector='.hero'){
-   const source=main.querySelector(selector+' .iceSpear[data-slot="'+slot+'"]')||main.querySelector(selector+' .sprite');
-   const b=source.getBoundingClientRect();
-   const from={x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height/2-rect.top)/scale};
-   if(source.classList.contains('iceSpear'))source.style.visibility='hidden';
-   const stage=iceIds.indexOf(id)+1;
-   const level=levelOf(id);
-   const duration=[0,285,350,430,510,640][level];
-   return {id,level,merged:!stage,from,to,duration,start:Math.max(0,previous+150-duration)};
+ function snapshot(selector,rect){
+   const k=1280/rect.width;
+   return Array.from(main.querySelectorAll(selector+' .iceSpear'),el=>{
+     const b=el.getBoundingClientRect();
+     return {el,x:(b.left+b.width*.5-rect.left)*k,y:(b.top+b.height*.5-rect.top)*k,
+       level:+el.dataset.level,merged:el.classList.contains('fusedIce')};
+   });
  }
- return {draw,create,card,spear,sync};
+ function duration(level){return charge[level]+travel[level]}
+ function windup(level,ms=duration(level)){return ms*charge[level]/duration(level)}
+ function recovery(level){return 235+level*31}
+ function shot(id,from,to,at,available,image){
+   const level=levelOf(id),ms=Math.min(duration(level),available);
+   return {id,image,level,merged:!iceIds.includes(id),from,to,start:at-ms,duration:ms,
+     charge:windup(level,ms),tail:recovery(level)};
+ }
+ return {draw,shot,card,spear,sync,snapshot,path,gem,crystal,duration,windup,recovery,atlas};
 })();

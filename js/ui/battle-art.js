@@ -3,11 +3,15 @@
 // must all request the same WebP URL for the browser to share a download.
 const battleArt=(()=>{
  const root='assets/images/';
- const inUse=new Map(),originals=new Set(),sheets=new Map(),elements=new Map();
+ const inUse=new Map(),originals=new Set(),sheets=new Map(),elements=new Map(),urls=new Map();
  const saveData=()=>navigator.connection?.saveData;
  const name=file=>file.replace(/\.\w+$/,'');
  const variable=file=>'--art-'+name(file).replaceAll('/','-');
- const original=file=>root+(file==='elias/starter.webp'?'elias/cards-atlas.webp':file.replace(/^thumb\//,''));
+ // Some newer sets ship as WebP only. Their full-size backup sits in web/,
+ // not beside the source PNGs. A bad small sheet must not make a pose vanish.
+ const fullWeb=/^(?:yato|koga|eye|blood|duet|ice|reiji|alcor|boss-fx)\//;
+ const original=file=>root+(file==='elias/starter.webp'?'elias/cards-atlas.webp':
+   fullWeb.test(file)&&file.endsWith('.webp')?'web/'+file:file.replace(/^thumb\//,''));
  const narrow=matchMedia('(max-width:700px)').matches;
  // Use the transfer the browser just made, not a guessed network speed.
  // Keep the choice stable across resizes so a rotation cannot reload a scene.
@@ -16,55 +20,86 @@ const battleArt=(()=>{
    titleEntry.transferSize/titleEntry.duration<550;
  const compact=narrow||saveData()||slow||matchMedia('(pointer:coarse) and (max-width:1100px)').matches||
    ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType);
+ // A 24 cqw fighter fits in a 416 px cel on a standard laptop. The
+ // smaller sheets also cover the in-hand cards and particle sizes here.
+ // Keep widescreen cut-ins and high-density displays at full resolution.
+ const stagePixels=Math.min(globalThis.innerWidth||Infinity,(globalThis.innerHeight||Infinity)*16/9)*(globalThis.devicePixelRatio||1);
+ const fittedSheets=[
+   /^(?:fighters|deck-concert1|concert\/(?:poses|shion))\.png$/,
+   /^yato\/(?:stance|edge|charge|parry)\.webp$/,
+   /^koga\/(?:rage-)?(?:stance|ready|attack|guard|hurt|power|whistle|lunge|finish)\.webp$/,
+   /^queen\/(?:stance|swords|basic|cleave-(?:petals|feathers|(?:black|white)-[123]))\.webp$/
+ ];
  function reduced(file){
    if(file==='title.png')return narrow;
-   return compact&&(small.has(file)||/^(?:select-|foes-|elite-|final-|finale\/|rare-|shared-(?!relic))/.test(file));
+   if(stagePixels<=1440&&small.has(file)&&fittedSheets.some(pattern=>pattern.test(file)))return true;
+   return compact&&(small.has(file)||/^(?:select-|foes-|elite-|final-|finale\/|rare-|shared-(?!relic)|awakening\/[\w-]+\d\.webp$)/.test(file));
  }
  function source(file){
-   if(originals.has(file))return original(file);
-   return root+'web/'+(reduced(file)?'small/':'')+name(file)+'.webp';
+   if(file.startsWith('events/')||file.startsWith('queen/')&&!reduced(file)||originals.has(file))return original(file);
+   const revision=/^(?:deck-concert[124]|concert-stance|concert\/(?:cuts|defeat|gravity|poses|victory))\.png$/.test(file)?'?v=liveHands1':
+     file==='alcor/inferno.webp'?'?v=alFlash3':
+     file==='violette/battle/flush.webp'?'?v=vtPalm1':
+     /^jeff\/(?:tenth|thirteenth)\.png$/.test(file)?'?v=grip5':
+     /^yato\/card-7[6-9]\.webp$/.test(file)?'?v=yaArt2':
+     /^koga\/card-[0-6]\.webp$/.test(file)?'?v=kgBasic1':'';
+   return root+'web/'+(reduced(file)?'small/':'')+name(file)+'.webp'+revision;
  }
  function element(file){
    const src=source(file);
-   if(!originals.has(file))elements.set(src,file);
+   if(src!==original(file))elements.set(src,file);
    return src;
  }
  const background=(file,prefix='')=>'var('+variable(file)+',url('+prefix+source(file)+'))';
  const afterPaint=fn=>requestAnimationFrame(()=>requestAnimationFrame(fn));
  const gifts='awakening/gifts.webp';
  const fighters={
+   queen:['queen/stance.webp','queen/swords.webp','queen/regalia.webp'],
    chain:[],blood:['heroes.png','heart.png'],ice:['heroes.png'],
-   eye:['yato-fixed.png','yato-dragons.png','yato-eye-anime.png'],
+   concert:['concert/poses.png','concert/shion.png'],
+   koga:['heart.png','koga/order-3.webp'],
+   yato:['yato/stance.webp'],
+   eye:['eye/guard.webp','yato-dragons.png','yato-eye-anime.png'],
    alcor:['aurora-sword.png'],kanade:['kanade-idle.png'],
    jeff:['jeff/normal.png','jeff/03-athena.png'],violette:['violette-right.png'],
    elias:['elias/battle/E11.webp','elias/battle/M11.webp']
  };
  const decks={
+   queen:['queen/basic.webp'],
    chain:['deck-chain1.jpg','cards.png'],blood:['deck-blood1.jpg','deck-mixed.jpg'],
-   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],
+   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],yato:[],koga:[],concert:['deck-concert1.png','thumb/deck-concert4.png'],
    alcor:['deck-alcor-blade.png','deck-alcor-support.png'],kanade:['deck-kanade1.jpg'],
    jeff:['jeff/basic.png','jeff/relics.png'],elias:['elias/starter.webp'],
    violette:[0,1,2,3,54,55].map(id=>'violette/cards/vt'+id+'.png')
  };
  // Only sheets with a compact derivative belong here. Keep the full grid at
  // both sizes so the same crop works for the map, the battle and the journal.
- const small=new Set(['city.png','city-map.png','alice-opening.png',gifts,'kanade.png','fighters.png','elias/cards-atlas.webp',
-   'venues.png','private-room.png','reizei.png','awakening/itome.png','awakening/amane.png',
+ const small=new Set(['concert-stance.png','kanade-another-live.png','deck-concert1.png','deck-concert2.png','deck-concert3.png','deck-concert4.png','city.png','city-map.png','alice-opening.png',gifts,'kanade.png','fighters.png','elias/cards-atlas.webp',
+   'venues.png','private-room.png','reizei-salon.png','reizei.png','awakening/itome.png','awakening/amane.png',
    'awakening/kuon.webp','awakening/kuze.webp','gaius.png','gaius-stances.png','no09.png',
    'sector-3-boss-forms.png','sector-3-forms.png','levia-brood.png','solar-wings.png',
    'hounds.png','witch-mirrors.png','serpent-heads.png','eden-eclipse.png','arbiter-wings.png',
    'deck-defense.png','deck-alcor-fire.png','chain-ice.png','yato-arts.png','ascension.png','skills.png',
    'deck-kanade.jpg','jeff/uncommon.png','jeff/rare.png','jeff/divine.png',
    ...['kuon-encounter','faceoff','kuon1','kuon2','kuon3','kuon3ten','kuon-revival','kuon-ten','ten','blade-lock','jeff-solo'].map(k=>'jeff/'+k+'.png'),
-   ...Object.values(decks).flat().filter(file=>!file.startsWith('violette/')),
+   ...['duelist','battlement','first-spark','consentes','fulmen','olympus','thirteenth','abyss','tenth','hunt','war','tide','vault','hearth','banquet'].map(k=>'jeff/'+k+'.png'),
+   ...Object.values(decks).flat().filter(file=>!file.startsWith('violette/')&&!file.startsWith('thumb/')),
    ...['blood','eye','alcor','kanade','violette','elias'].flatMap(key=>fighters[key])]);
  for(const group of ['chain','eye','blood','ice','kanade'])small.add('deck-'+group+'2.jpg');
- for(const key of ['chain','eye','blood','ice','kanade','alcor']){
-   for(let i=0;i<3;i++)small.add('awakening/'+key+i+'.webp');
- }
  for(const sector of [2,3])for(const room of ['map','battle'])small.add('sector-'+sector+'-'+room+'.png');
+ for(const file of ['awaken','collapse','skyline','vertical','towers','barrage','strike','ascend','chaincast'])small.add('reiji/'+file+'.webp');
  small.delete('heart.png');
  small.delete('yato-eye-anime.png');
+ small.add('eye/guard.webp');
+ small.add('concert/gravity.png');
+ small.add('koga/gravity.webp');
+ small.add('yato/stance.webp');
+ for(const pose of ['stance','rage-stance','rage-ready'])small.add('koga/'+pose+'.webp');
+ for(const pose of ['select','stance','swords','basic','common','uncommon','edicts',
+    'gaze','black','white','revoke','court','court-tall','cleave-petals','cleave-feathers',
+    ...[1,2,3].flatMap(i=>['cleave-black-'+i,'cleave-white-'+i])]){
+   small.add('queen/'+pose+'.webp');
+ }
  function scene(file,prefix=''){
    load(file,'auto');
    return background(file,prefix);
@@ -73,14 +108,22 @@ const battleArt=(()=>{
  function card(style){
    return style.replace(/url\((\.\.\/)?assets\/images\/([-\w/.]+\.(?:png|jpg|webp))\)/g,(url,prefix,file)=>{
      // The three single-panel concert cards are already small WebPs.
-     if(file.startsWith('kanade-'))return url;
+     if(file.startsWith('kanade-')||file.startsWith('events/'))return url;
      return scene(file,prefix);
    });
  }
  function portrait(key){
-   return key==='kanade'?'kanade.png':'select-'+(key==='jeff'?'jeff-lightning':key)+'.png';
+   return key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+(key==='jeff'?'jeff-lightning':key)+'.png';
  }
- function foe(id){
+ // Portraits omit the action index. On the battlefield use the announced move.
+ const cityPoses={radio:{3:'radio-live'},boxer:{1:'boxer-windup'},safe:{2:'safe-shield'}};
+ function foe(id,step,stunned=false){
+   if(typeof encounters!=='undefined'&&encounters[id]?.zen)return 'events/s3-enemies.webp';
+   if(['hermit','ferryman','wreck'].includes(id))return 'events/s2-'+id+'.webp';
+   if(Object.hasOwn(cityPoses,id)){
+     const pose=id==='boxer'&&stunned?'boxer-down':cityPoses[id][step]||id;
+     return 'events/s1-'+pose+'.webp';
+   }
    if(id==='kuon')return 'jeff/kuon1.png';
    if(id<5)return 'fighters.png';
    if(id===17)return 'gaius.png';
@@ -112,16 +155,18 @@ const battleArt=(()=>{
  },true);
  // Limit strong references to decoded room/card art over a long run. Canvas
  // animation sheets have their own owners. Never evict an in-flight download.
- const pixelBudget=compact?10e6:28e6;
+ const pixelBudget=compact?12e6:28e6;
  let pixels=0;
  function remember(file,item){
-   if(sheets.has(file)||inUse.get(file)!==item)return;
+   if(sheets.get(file)?.image||inUse.get(file)!==item)return;
    item.pixels=item.image.naturalWidth*item.image.naturalHeight;
    pixels+=item.pixels;
    if(pixels<=pixelBudget)return;
    for(const [key,old] of inUse){
      if(!old.pixels)continue;
      inUse.delete(key);
+     urls.delete(old.image.src);
+     if(lastUsed===old)lastUsed=null;
      pixels-=old.pixels;
      if(pixels<=pixelBudget)break;
    }
@@ -132,9 +177,10 @@ const battleArt=(()=>{
      if(!cached.image.complete&&(priority==='high'||priority==='auto'&&cached.image.fetchPriority==='low')){
        cached.image.fetchPriority=priority;
      }
-     if(!sheets.has(file)){
+     if(cached.pixels&&cached!==lastUsed){
        inUse.delete(file);
        inUse.set(file,cached);
+       lastUsed=cached;
      }
      return cached.ready;
    }
@@ -144,6 +190,7 @@ const battleArt=(()=>{
      image.fetchPriority=priority;
      image.onload=()=>{
        image.onload=image.onerror=null;
+       urls.set(image.src,file);
        if(image.decode)image.decode().catch(()=>{}).then(resolve);
        else resolve();
      };
@@ -159,17 +206,98 @@ const battleArt=(()=>{
        }
      };
      image.src=source(file);
-     if(reduced(file))setBackground(file,image.src);
+     // Inline styles already reference the compact URL. Only CSS fallback
+     // declarations need a root variable (setting one invalidates the tree).
+     if(reduced(file)&&(!file.includes('/')||/^(?:jeff|awakening|finale|violette)\//.test(file)||
+          /^queen\/(?:stance|swords|gaze)\./.test(file)))setBackground(file,image.src);
    });
    const item={image,ready};
    inUse.set(file,item);
    ready.then(()=>remember(file,item));
    return ready;
  }
+ let lastUsed;
  // Canvas effects need the same image object, including a possible fallback.
  function image(file){
    load(file);
    return inUse.get(file).image;
+ }
+ // drawImage can synchronously decode the WebP again even after img.decode().
+ // Keep a small, separate LRU of ready canvas sources. Effects holding a
+ // reference may outlive an eviction, so don't close a bitmap under a frame.
+ const textures=new Map(),textureBudget=compact?8e6:16e6;
+ let texturePixels=0;
+ function texture(file){
+   const bitmap=textures.get(file);
+   if(!bitmap)return image(file);
+   textures.delete(file);
+   textures.set(file,bitmap);
+   return bitmap;
+ }
+ function snapshot(url){
+   const file=urls.get(url);
+   if(file){
+     if(!textures.has(file))warm([file]);
+     return texture(file);
+   }
+   const img=new Image();
+   img.decoding='async';img.src=url;
+   return img;
+ }
+ async function cacheTexture(file){
+   if(!globalThis.createImageBitmap||textures.has(file))return;
+   const img=inUse.get(file)?.image;
+   if(!img?.naturalWidth)return;
+   try{
+     const bitmap=await createImageBitmap(img);
+     if(textures.has(file)||inUse.get(file)?.image!==img){bitmap.close();return}
+     // The same renderers also run in standalone galleries with ordinary images.
+     Object.assign(bitmap,{naturalWidth:bitmap.width,naturalHeight:bitmap.height,src:img.src,complete:true});
+     textures.set(file,bitmap);
+     texturePixels+=bitmap.width*bitmap.height;
+     for(const [key,old] of textures){
+       if(texturePixels<=textureBudget)break;
+       textures.delete(key);
+       texturePixels-=old.width*old.height;
+     }
+   }catch{/* A cross-origin or unsupported bitmap still draws via the image. */}
+ }
+ // Visible artwork always goes directly through load(). Only speculative FX
+ // wait here, with bounded concurrency and a chance to paint between decodes.
+ const waiting=new Map(),active=new Map();
+ const idle=fn=>globalThis.requestIdleCallback?requestIdleCallback(fn,{timeout:160}):setTimeout(fn,12);
+ let scheduled=false;
+ function pump(){
+   if(scheduled||!waiting.size||active.size>=(compact?2:3))return;
+   scheduled=true;
+   idle(()=>{
+     scheduled=false;
+     for(const [file,job] of waiting){
+       waiting.delete(file);
+       if(!job.valid())continue;
+       active.set(file,job);
+       load(file).then(()=>{
+         const current=active.get(file);
+         if(current.canvas&&current.valid())return cacheTexture(file);
+       }).finally(()=>{active.delete(file);pump()});
+       break;
+     }
+     pump();
+   });
+ }
+ function warm(files,canvas=true){
+   const run=typeof game==='undefined'?null:game;
+   if(!run||!motion)return;
+   const valid=()=>game===run&&motion&&['alice','aliceCards','map','battle'].includes(run.phase);
+   for(const file of files){
+     if(!file||textures.has(file))continue;
+     if(!canvas&&inUse.has(file))continue;
+     // A co-op update replaces the local Run while an identical sheet may
+     // still be decoding. Transfer the request to the latest consumer.
+     const queue=active.has(file)?active:waiting;
+     queue.set(file,{canvas:canvas||queue.get(file)?.canvas,valid});
+   }
+   pump();
  }
  const batch=(files,priority)=>Promise.all(files.map(file=>load(file,priority)));
  function register(keys,image,file,hasCompact=true){
@@ -177,50 +305,172 @@ const battleArt=(()=>{
    sheets.set(file,{keys,image});
  }
  register(['kanade'],new Image(),'kanade-cut.png');
- register(['alcor'],new Image(),'alcor-cut.png');
+ register(['alcor-rare'],new Image(),'alcor-cut.png');
  register(['kanade-together'],new Image(),'kanade-moves.png');
  for(const pose of ['fire','finish','trail'])register(['alcor-fire'],new Image(),'aurora-'+pose+'.png');
  function prepare(key){
+   const files=[],backgrounds=[];
    for(const [file,{keys,image}] of sheets){
-     if(keys.includes(key)&&!image.src)load(file);
+     if(!keys.includes(key)||image?.src)continue;
+     // Retained Image instances belong to CSS/SVG poses or to renderers
+     // drawing them directly. A second canvas copy would never be used.
+     if(image||key.startsWith('koga')||key.startsWith('elias'))backgrounds.push(file);
+     else files.push(file);
    }
+   if(files.length)warm(files);
+   if(backgrounds.length)warm(backgrounds,false);
+ }
+ function enraged(actor){
+   return actor.koga?.rage||actor.hp*2<=actor.max||actor.awake==='koga2';
+ }
+ function combatants(actor){
+   const list=fighters[actor.key]||[];
+   if(actor.key!=='koga')return list;
+   return [...list,...(enraged(actor)?['koga/rage-ready.webp','koga/max-rage.webp']:['koga/stance.webp','koga/max.webp'])];
  }
  function prepareActor(actor){
-   prepare(actor.key);
-   if(actor.alcor?.fire)prepare('alcor-fire');
+   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const saving=saveData(),hand=actor.hand||[],reserve=actor.reserve||[];
+   if(reducedMotion&&['alcor','queen','koga'].includes(actor.key))return;
+   const ids=saving?hand:[...hand,...(actor.deck||[])];
+   if(actor.key==='koga'){
+     const rage=enraged(actor);
+     prepare(rage?'koga-rage':'koga');
+     if(rage||!saving&&(actor.hp<=actor.max*.68||ids.some(id=>cards[id]?.code==='R11'))){
+       warm(['koga/rage-ready.webp','koga/rage-stance.webp','koga/max-rage.webp','koga/cut-1.webp'],false);
+       if(!rage)prepare('koga-rage');
+     }
+     if(!saving)warm([0,1,2].map(i=>'koga/order-'+i+'.webp'),false);
+   }else if(actor.key==='queen'){
+     const form=actor.queen?queenKit.stage(actor.queen,actor.sector):1;
+     warm(['queen/stance.webp','queen/swords.webp','queen/regalia.webp']);
+     warm(queenFX.stripsFor(form));
+     if(!saving){
+       warm(['queen/black.webp','queen/white.webp'],false);
+       if(ids.some(id=>cards[id]?.law))warm(['queen/gaze.webp'],false);
+       if(form===3)warm(['queen/revoke.webp','queen/pardon.webp','queen/court'+(innerWidth<innerHeight?'-tall':'')+'.webp']);
+     }
+   }else prepare(actor.key);
+   if(actor.key==='blood'&&!reducedMotion){
+     // The starter deck uses the regular poses. Warm the larger panels
+     // for specials or in advance of the half-HP transformation.
+     const special=ids.some(id=>bloodStyle.arts.some(a=>a.id===(cards[id]?.base||id)));
+     if(special||actor.beast||actor.hp<=actor.max*.8||actor.turn>1||actor.awake==='blood1')prepare('blood-art');
+   }
+   if(actor.key==='yato'){
+     warm(['yato/stance.webp']);
+     const count=actor.yato?.turn?.count||{};
+     const marks=[...'雪月花'].map(s=>count[s]||0);
+     for(const {id,form} of yatoStyle.arts){
+       const near=form===4?marks.every(n=>n>=2):form===3?marks.filter(Boolean).length>=2:marks[form]>=2;
+       if(reserve.includes(id)||(!saving&&near&&!actor.yato?.turn?.made?.includes(id)))prepare('yato-'+form);
+     }
+   }
+   if(actor.key==='concert'){
+     if(actor.energy>=6||ids.some(id=>cards[id]?.cost>=9))prepare('concert-stage');
+     if(actor.energy>=15)prepare('concert-solo');
+   }
+   if(!saving&&['chain','ice','eye','alcor','kanade','jeff','yato','concert','violette','blood'].includes(actor.key)){
+     // Cinematic attacks reuse the opponent already visible on the field.
+     // A texture is only needed if the encounter actually used this atlas.
+     const file=game.phase==='battle'?foe(game.stage):'fighters.png';
+     if(inUse.has(file))warm([file]);
+   }
+   if(actor.jeff&&typeof jeffStyle!=='undefined')jeffStyle.prepare(actor,saveData());
+   if(actor.key==='chain'&&typeof reijiStyle!=='undefined'){
+     warm(reijiStyle.rareAssets(ids));
+   }
+   if(actor.key==='eye'||actor.key==='ice'){
+     warm((actor.key==='ice'?iceStyle:eyeStyle).rareAssets(ids));
+     if(actor.key==='eye'){
+       for(const art of eyeStyle.arts){
+         const near=[actor.yin>=7,actor.yang>=7,actor.yin>=7&&actor.yang>=7,actor.sight?.some(s=>s?.cuts>=2)][art.art];
+         if(reserve.includes(art.id)||!saving&&near)warm([art.image,art.land]);
+       }
+     }
+   }
+   if(actor.alcor){
+     if(actor.alcor.fire||actor.alcor.invasion>=alcorKit.criticalStart)prepare('alcor-fire');
+     warm(alcorStyle.rareAssets(ids));
+   }
    if(actor.duet&&(!actor.first||actor.turn>1))prepare('kanade-together');
  }
  function title(){
    load('title.png','high').then(()=>afterPaint(()=>{
      // On phones and slow links, keep bandwidth available for "Continue".
-     if(!saveData()&&main.querySelector('.title')&&
-        !(compact&&main.querySelector('[data-do="resume"]')))roster();
+     const screen=main.querySelector('.title');
+     if(saveData()||!screen||main.querySelector('[data-do="resume"]'))return;
+     // Small previews suffice for a quick start. Avoid decoding full scenes
+     // while the player opens the journal, help, or a different character.
+     roster(false).then(()=>{
+       if(compact)return;
+       setTimeout(()=>{
+         if(screen.isConnected&&!saveData()&&!document.hidden)rosterArt();
+       },1000);
+     });
    }));
  }
- function roster(){
+ function rosterArt(){
+   return batch(['city.png',portrait('chain')]);
+ }
+ function roster(full=true){
    // Prioritize tiny scene previews so a quick skip never needs a blank backdrop.
    if(!saveData())for(const scene of ['city','alice-opening','city-map']){
      load('preview/'+scene+'.png','high');
    }
-   return batch(['city.png',...Object.keys(heroes).map(k=>'thumb/'+portrait(k)),portrait('chain')]);
+   if(full)load('city.png');
+   // Alternate styles share a roster slot. Their icons appear only on toggle.
+   return batch(Object.keys(heroes).map(k=>'thumb/'+portrait(k)));
  }
  function select(key){
    load(portrait(key),'high');
+   load('thumb/'+portrait(key),'auto');
    roster();
    if(!saveData())load('alice-opening.png');
  }
  function firstBattle(run,priority='low'){
-   const files=['city.png','fighters.png',...fighters[run.key],...decks[run.key]];
+   const files=['city.png','fighters.png',...combatants(run),...decks[run.key]];
+   // A restored first fight can have a much larger deck than its opening hand.
+   if(run.key==='koga'||run.key==='yato'){
+     const ids=run.phase==='battle'?run.hand:run.deck;
+     for(const id of ids){
+       const c=cards[id];
+       if(c?.owner===run.key&&Number.isInteger(c.art)&&
+          (run.phase==='battle'||c.rarity==='basic'))files.push(run.key+'/card-'+c.art+'.webp');
+     }
+   }
    if(run.deck.some(id=>['bookmark','paperCastle','goldenKey'].includes(id)))files.push('shared-relic.png');
-   if(window.online?.duo)for(const ally of online.allies)files.push(...fighters[ally.key]);
-   return batch(files,priority);
+   if(window.online?.duo)for(const ally of online.allies)files.push(...combatants(ally));
+   return batch([...new Set(files)],priority);
  }
  function warmBattle(run){
    firstBattle(run).then(()=>{
-     if(game===run&&motion&&['alice','aliceCards','map'].includes(run.phase))prepare(run.key);
+     if(game!==run||!motion||saveData()||!['alice','aliceCards','map'].includes(run.phase))return;
+     prepareActor(run);
+     if(window.online?.duo)for(const ally of online.allies)prepareActor(ally);
    });
  }
+ // Keep the setting through the three arena bouts and through all three lift floors.
+ const stages=[
+   null,{2:'radio',11:'ring',14:'safe'},
+   {6:'salvage',9:'passage',15:'trench'},
+   {3:'solar',4:'reflection',7:'vault',13:'elevator'}
+ ];
+ function cityStage(run){
+   const sector=run.zen?3:run.sea?2:1;
+   const key=stages[sector][(run.zen||run.sea||run.city)?.n];
+   return key?'events/s'+sector+'-'+key+'-stage.webp':null;
+ }
+ function eventPicture(sector,s){
+   if(sector===1&&s.n===11&&s.wins===2)return 'events/s1-champion.webp';
+   if(sector===2&&s.n===2&&s.train?.stops.length===3)return 'events/s2-homecoming.webp';
+   if(sector===3&&s.step==='fall')return 'events/s3-weightless.webp';
+   if(sector===3&&s.n===14&&s.step==='result'&&s.seq&&zenKit.games.trace(s.board,s.seq).tier===2)
+     return 'events/s3-homeport.webp';
+   return 'events/s'+sector+'-'+String(s.n).padStart(2,'0')+(sector===3&&s.n<=10?'.png':'.webp');
+ }
  function world(run,room){
+   if(room==='battle'&&(run.city?.fighting||run.sea?.fighting||run.zen?.fighting)&&cityStage(run))return cityStage(run);
    if(run.sector>1)return 'sector-'+run.sector+'-'+room+'.png';
    return room==='map'?'city-map.png':'city.png';
  }
@@ -229,9 +479,17 @@ const battleArt=(()=>{
  }
  function roomFiles(run,type){
    switch(type){
-     case 'event':return ['venues.png','awakening/incidents.webp'];
+     case 'event':
+       if(run.zen)return [eventPicture(3,run.zen)];
+       if(run.sea)return [eventPicture(2,run.sea)];
+       if(run.sector===1&&run.newRoutes&&!run.oldCity){
+         // A map preview must not roll an event, or load every possible illustration.
+         if(!run.city)return ['events/s1-choices.webp','events/s1-relics.webp'];
+         return [eventPicture(1,run.city)];
+       }
+       return ['venues.png','awakening/incidents.webp'];
      case 'rest':return run.sector>1?[]:['venues.png'];
-     case 'shop':return run.sector>1?['reizei.png']:['private-room.png','reizei.png'];
+     case 'shop':return ['reizei-salon.png','reizei.png'];
      case 'treasure':return ['city-map.png'];
      default:return [];
    }
@@ -241,6 +499,8 @@ const battleArt=(()=>{
    // Opening sprites can differ from the portrait shown on the map.
    const body=({10:'hounds.png',17:'gaius-stances.png',27:'serpent-heads.png',28:'no09.png'})[id]||foe(id);
    const files=[world(run,'battle'),body];
+   if(id==='hermit')files.push('events/s2-lock.webp');
+   if(id==='radio')files.push('events/s1-speaker.webp');
    if(id===15)files.push('solar-wings.png');
    if(id===32)files.push('levia-brood.png');
    if(id===44)files.push('arbiter-wings.png');
@@ -268,11 +528,15 @@ const battleArt=(()=>{
    }));
  }
  function nextArt(run){
+   if(motion&&typeof sectorBossFX!=='undefined'&&sectorBossFX.handles(run.stage)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     warm([sectorBossFX.art(run.stage),sectorBossFX.art(run.stage,true)]);
+   }
    if(run.foe.rematch){
      const form=run.enemies[0].form;
      if(form<3)load('jeff/kuon'+(form+1)+'.png');
-     else if(motion)batch(['jeff/kuon3ten.png','jeff/ten.png','jeff/kuon-ten.png']);
+     else if(motion)batch(['jeff/kuon3ten.png','jeff/ten.png','jeff/kuon-ten.png','jeff/abyss.png','jeff/tenth.png']);
      if(motion&&!run.enemies[0].partner)load('jeff/kuon-revival.png');
+     if(motion&&form<3)load('jeff/13-hades.png');
    }else if(run.stage===50)load('eden-eclipse.png');
    else if(run.stage===52)load('sector-3-boss-forms.png');
    else if(run.foe.genesis)for(const unit of run.enemies){
@@ -316,8 +580,13 @@ const battleArt=(()=>{
    if(['event','rest','shop'].includes(run.phase)){
      const type=run.node?.type==='treasure'?'treasure':run.phase;
      const files=roomFiles(run,type);
-     if(type!=='treasure'&&(type!=='shop'||run.sector>1))files.push(world(run,'map'));
+     if(type!=='treasure'&&type!=='shop')files.push(world(run,'map'));
      const ready=batch(files,'high');
+     // Warm only the stage of an actual event that offers a fight, after its picture.
+     if(type==='event'&&cityStage(run)&&run.choices?.some(c=>!c.locked&&
+        (c.op==='fight'||c.op==='panel'||c.op==='ready'||c.op==='climb'||c.op==='open'&&run.city?.opened?.length===2))){
+       follow(run,ready,()=>{const stage=cityStage(run);if(stage)load(stage)});
+     }
      if(type==='rest')follow(run,ready,()=>{
        for(const id of run.options)if(run.map[id].type==='boss')destination(run,run.map[id]);
      });
@@ -335,13 +604,22 @@ const battleArt=(()=>{
    if(run.phase==='battle'){
      // On resume the map has not warmed these files. Defer effects until the
      // visible combatants are decoded, even if the city was already cached.
-     const files=run.foe.kind==='boss'&&run.turn===1?battleFiles(run,run.stage):[world(run,'battle')];
+     const files=(run.foe.kind==='boss'||run.city?.fighting||run.sea?.fighting||run.zen?.fighting)&&run.turn===1?battleFiles(run,run.stage):[world(run,'battle')];
      if(run.key==='chain')files.push('fighters.png');
-     else if(!run.elias&&!run.jeff)files.push(...fighters[run.key]);
+     else if(!run.elias&&!run.jeff)files.push(...combatants(run));
      if(run.alcor?.fire)files.push('aurora-fire.png');
      const ready=run.first?firstBattle(run,'high'):batch(files,'high');
      if(run.foe.kind==='boss')follow(run,ready,()=>nextArt(run));
+     if(run.foe.city&&run.turn===1)follow(run,ready,()=>{
+       const poses=Object.values(cityPoses[run.stage]);
+       if(run.stage==='boxer')poses.push('boxer-down');
+       batch(poses.map(key=>'events/s1-'+key+'.webp'));
+     });
      if(!motion)return;
+     // The first picture may be needed as soon as the hand is interactive.
+     // Keep the large effects and backgrounds behind the visible combatants.
+     if(run.alcor&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+       batch(alcorStyle.portraitFiles(run.hand||[]),'high');
      ready.then(()=>{
        if(game!==run||run.phase!=='battle'||!motion)return;
        prepareActor(run);
@@ -356,5 +634,121 @@ const battleArt=(()=>{
      });
    }
  }
- return {register,upcoming,source:element,background,scene,card,portrait,foe,boss,title,select,firstBattle,load,image,destination,follow};
+ // Preserve the 1280-unit stage even on tall phones. Keep a pixel budget for
+ // translucent layers that are cleared and composited on every frame.
+ function sizeEffect(canvas,rect,height,limit=1){
+   const density=rect.width*(globalThis.devicePixelRatio||1)/1280;
+   const ratio=Math.min(limit,Math.max(.625,density),Math.sqrt(1600000/(1280*height)));
+   canvas.width=Math.round(1280*ratio);
+   canvas.height=Math.round(height*ratio);
+   canvas.fxHeight=height;
+   return ratio;
+ }
+ // Overlays whose coordinates are in CSS pixels share the same bound as
+ // the 1280-unit battle surface. Keep the geometry independent of DPR.
+ function overlayScale(w,h){
+   return Math.min(globalThis.devicePixelRatio||1,2,1440/w,Math.sqrt(1280000/(w*h)));
+ }
+ return {sizeEffect,overlayScale,register,upcoming,source:element,background,scene,card,portrait,foe,boss,cityStage,eventPicture,title,select,firstBattle,load,image,texture,snapshot,warm,destination,follow};
+})();
+
+// A cold GPU can spend more than a frame compiling each combination of
+// clips, masks and gradients. Rasterize the small, static combinations in
+// software at the display's own density. The browser retains the result and
+// schedules another paint only when its HTML, images or styles have changed.
+// Transforms and fades still run on their original compositor layers.
+const battlePaint=(()=>{
+ const supported=typeof ResizeObserver==='function'&&
+   typeof globalThis.HTMLCanvasElement?.prototype?.requestPaint==='function'&&
+   typeof globalThis.CanvasRenderingContext2D?.prototype?.drawElementImage==='function';
+ function layer(host,name,bleed,fill){
+   if(!supported||!host)return;
+   const canvas=document.createElement('canvas');
+   canvas.setAttribute('content','drawable');
+   if(canvas.content!=='drawable'||!('onpaint' in canvas))return;
+   canvas.className='battlePaint '+name;
+   canvas.setAttribute('aria-hidden','true');
+   canvas.style.setProperty('--bleed',bleed);
+   const box=document.createElement('div');
+   box.setAttribute('drawable','');
+   canvas.append(box);
+   let observer;
+   function restore(){
+     observer?.disconnect();
+     canvas.onpaint=canvas.oncontextlost=null;
+     if(fill&&fill.parentNode===box)canvas.replaceWith(fill);
+     else canvas.remove();
+   }
+   try{
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     if(!ctx)return;
+     observer=new ResizeObserver(([entry])=>{
+       if(!canvas.isConnected){observer.disconnect();return}
+       // Device-pixel boxes can report the host screen's pixel count under
+       // mobile emulation. Never allocate below the page's effective DPR.
+       const size=entry.devicePixelContentBoxSize?.[0];
+       // The emblems rotate on the cards and enlarge on focus.
+       const density=devicePixelRatio*(name==='rqEmblemPaint'||name==='yaDialPaint'?1.5:1);
+       const w=Math.max(size?.inlineSize||0,Math.round(entry.contentRect.width*density));
+       const h=Math.max(size?.blockSize||0,Math.round(entry.contentRect.height*density));
+       if(!w||!h)return;
+       if(canvas.width!==w)canvas.width=w;
+       if(canvas.height!==h)canvas.height=h;
+     });
+     canvas.oncontextlost=restore;
+     canvas.onpaint=()=>{
+       if(!canvas.isConnected)return;
+       try{
+         ctx.clearRect(0,0,canvas.width,canvas.height);
+         ctx.drawElementImage(box,0,0);
+       }catch{restore()}
+     };
+     const device=typeof ResizeObserverEntry==='function'&&'devicePixelContentBoxSize' in ResizeObserverEntry.prototype;
+     observer.observe(canvas,{box:device?'device-pixel-content-box':'content-box'});
+     host.append(canvas);
+     if(fill)box.append(fill);
+     return box;
+   }catch{restore()}
+ }
+
+ // Yato's nine stones share a complex set of SVG gradients. Leave the
+ // animated glints and the open eye on their original timeline.
+ function dial(stage){
+   if(!supported)return;
+   const svg=stage.querySelector('.yaGauge>svg');
+   if(!svg||svg.querySelector('.yaSheen,.yaIris'))return;
+   const holder=document.createElement('span');
+   holder.className='yaDial';
+   svg.replaceWith(holder);
+   holder.append(svg);
+   if(!layer(holder,'yaDialPaint','20px',svg))holder.replaceWith(svg);
+ }
+ function setup(stage,key){
+   if(!supported||!stage)return;
+   if(key==='yato')dial(stage);
+   if(key==='queen'&&!stage.closest('.still')){
+     // Only the decoration moves. Text, controls and term targets keep
+     // their native rendering and hit areas, including in landscape.
+     for(const el of stage.querySelectorAll('.rqHalo'))layer(el,'rqHaloPaint','1px');
+     for(const el of stage.querySelectorAll('.hand .rqWrit,.rqBar .rqCrest'))layer(el,'rqEmblemPaint','1.5em');
+     for(const el of stage.querySelectorAll('.rqPair .rqJudge,.rqLimit'))layer(el,'rqDetailPaint','0px');
+     layer(stage.querySelector('.rqGem'),'rqGemPaint','1em')?.append(document.createElement('div'));
+     layer(stage.querySelector('.rqGauge'),'rqDialPaint','2.5em');
+     layer(stage.querySelector('.rqBar .rq-revoke'),'rqMetalPaint','0px');
+   }
+   if(key==='concert'){
+     for(const card of stage.querySelectorAll('.hand .lcCard.basic.framed:not(.stopActive)')){
+       layer(card,'framePaint','14px');
+       if(!card.classList.contains('lcIntro'))layer(card.querySelector('.cost'),'costPaint','13px');
+     }
+   }
+ }
+ function glow(el){
+   layer(el,'glowPaint','2.5em',el.firstChild);
+ }
+ function shield(el){
+   const box=layer(el,'shieldPaint','2.5em');
+   if(box)box.append(document.createElement('div'));
+ }
+ return {setup,glow,shield,dial};
 })();

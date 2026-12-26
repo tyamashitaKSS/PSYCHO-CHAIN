@@ -75,6 +75,9 @@ const routeInk=(()=>{
      const r=layer.getBoundingClientRect();
      const scale=n=>Math.max(0,Math.min(100,Math.round(n*10000)/100));
      const x=scale((e.clientX-r.left)/r.width),y=scale((e.clientY-r.top)/r.height);
+     trace(x,y,r);
+   }
+   function trace(x,y,r){
      if(mode==='eraser'){
        // Distance to each segment in screen pixels, including fast, sparse strokes.
        const hits=([,p])=>p.some(([u,v],j)=>{
@@ -106,6 +109,45 @@ const routeInk=(()=>{
      if(e.type==='pointerup')sample(e);
      if(lines!==drawing.before){remember(drawing.before);save()}
      drawing=null;
+   };
+   // The pad selects map stops. A tap marks a stop, a hold joins the selected
+   // stops in one stroke. The same ink, eraser and history serve both inputs.
+   chart.padInk=(action,node)=>{
+     if(action==='end'||action==='cancel'){
+       if(drawing?.id!=='pad')return;
+       const {before}=drawing;
+       drawing=null;
+       if(action==='cancel'){lines=before;refresh();return}
+       if(lines!==before){remember(before);save()}
+       return;
+     }
+     if(mode==='select'||busy||!node||!chart.contains(node))return;
+     const x=parseFloat(node.style.left),y=parseFloat(node.style.top);
+     const r=layer.getBoundingClientRect();
+     if(action==='start'&&!drawing){
+       drawing={id:'pad',before:lines};
+       if(mode==='pen'){
+         const points=[];
+         const radius=Math.min(node.offsetWidth,node.offsetHeight)*.67;
+         for(let i=0;i<=24;i++){
+           const a=i*Math.PI/12;
+           points.push([x+radius*100*Math.cos(a)/r.width,y+radius*100*Math.sin(a)/r.height]);
+         }
+         lines=[...lines,[color,points]];
+         refresh();
+       }
+     }
+     if(drawing?.id!=='pad')return;
+     if(mode==='eraser'){
+       trace(x,y,r);
+       // Include the ring around the selected stop, even on a wide screen.
+       const radius=Math.min(node.offsetWidth,node.offsetHeight)*.67;
+       trace(x+radius*100/r.width,y,r);
+     }else if(action==='move'){
+       const points=lines.at(-1)[1];
+       points.push([x,y]);
+       layer.lastChild.setAttribute('points',points.join(' '));
+     }
    };
    refresh();
  }

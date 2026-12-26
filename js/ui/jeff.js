@@ -1,6 +1,6 @@
 'use strict';
 const jeffUI=(()=>{
- const files='01-zeus 02-hera 03-athena 04-apollo 05-aphrodite 06-ares 07-artemis 08-dionysus 09-hephaestus 10-hermes 11-poseidon 12-hestia 13-hades'.split(' ');
+ const files=jeffArt.weapons;
  const asset=i=>battleArt.source('jeff/'+files[i]+'.png');
  const image=(i,cl='')=>'<img alt="" class="'+cl+'" src="'+asset(i)+'">';
  const symbols=['ϟ','♛','◈','☀','❀','⚔','☾','♧','⚒','➳','♆','♨'];
@@ -24,33 +24,9 @@ const jeffUI=(()=>{
   a.playbackRate=effectSpeed();
   return a;
  }
- const combos=[
-  [[1,3],[2],[3,1],[4]],
-  [[1,3,1],[2],[1,3,4,3,1],[4]],
-  [[1,3,1,4],[2],[3],[3,2,1,4,3,1,2,4,3,5]]
- ];
- function kuonMove(sprite,hits){
-  const form=+sprite.style.getPropertyValue('--kuon-form')||1;
-  const step=+sprite.style.getPropertyValue('--kuon-step');
-  const combo=combos[form-1][step],ultimate=form===3&&step===3;
-  const ms=700+150*Math.max(0,hits-1),poses=[[0,0]];
-  const path=[{translate:'0 0',offset:0}];
-  const count=Math.max(1,hits);
-  for(let k=0;k<count;k++){
-   const i=combo[k%combo.length],t=210+150*k;
-   const leap=ultimate?[1,4].includes(i):i===4||form===2&&i===3;
-   poses.push([(t-65)/(ms-145),i]);
-   path.push({translate:hits?((k%2?-83:-105)+'% '+(leap?'-24%':'0')):'0 0',offset:t/ms});
-  }
-  poses.push([1,combo.at(-1)]);
-  frames(sprite,ultimate?'3ten':form,poses,ms-145);
-  path.push({translate:'0 0',offset:1});
-  const a=sprite.animate(path,{duration:ms,easing:'linear'});
-  a.playbackRate=effectSpeed();
- }
  function kuonHit(sprite,delay,partner){
   const form=+sprite.style.getPropertyValue('--kuon-form');
-  if(!form)return;
+  if(!form||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   frames(sprite,form,partner?[[0,5],[.52,2],[1,2]]:[[0,5],[1,5]],partner?560:190,delay);
  }
  function clash(unit){if(motion&&unit)jeffClash.start(main)}
@@ -89,10 +65,10 @@ const jeffUI=(()=>{
    c.clearRect(0,0,600,600);
    for(const side of [-1,1]){
     const x=300+side*126,y=side<0?129:123;
-    bloom(c,x,y,50*glow,glow);
+    jeffArt.glow(c,x,y,50*glow,jeffArt.sky,glow);
     for(let i=0;i<3;i++){
      const dx=side*(i===0?-70:42+i*18);
-     arc(c,x+dx,y+(i===1?-65:100)*(1-.5*p),x,y,2,Math.floor(t/55)+side*21+7*i,glow);
+     jeffArt.arc(c,x+dx,y+(i===1?-65:100)*(1-.5*p),x,y,2,Math.floor(t/55)+side*21+7*i,jeffArt.blue,glow);
     }
    }
    frame=requestAnimationFrame(draw);
@@ -148,223 +124,36 @@ const jeffUI=(()=>{
   anim.addEventListener('cancel',clear,{once:true});
   return true;
  }
- // One small discharge per Lightning activation. An area bolt shares a timestamp.
- function lightning(events,units,flight,rect){
-  const order=new Map();
-  for(const ev of events)if(!order.has(ev[5]))order.set(ev[5],order.size);
-  const start=flight.impact?flight.impact+145:135;
-  const spacing=Math.min(115,550/Math.max(1,order.size-1));
-  const targets=new Map(units.map(u=>{
-   const height=main.querySelector('#unit'+u.i+' .sprite')?.getBoundingClientRect().height;
-   return [u.i,{...u,h:Math.min(165,(height||rect.width*.18)*.68*1280/rect.width)}];
-  }));
-  const jobs=[];
-  for(const ev of events){
-   const p=targets.get(ev[0]);
-   if(!p)continue;
-   const k=order.get(ev[5]),time=start+k*spacing;
-   flight.delays.set(ev,time);
-   flight.impact=Math.max(flight.impact,time);
-   jobs.push({...p,time,k});
-  }
-  if(flight.card?.thunder)flight.card.ms=flight.impact+250;
-  return (c,t)=>{
-   c.save();c.globalCompositeOperation='lighter';
-   for(const {x,y,h,time,k} of jobs){
-    const age=t-time;
-    if(age< -65||age>=215)continue;
-    const end=y-h*.12,top=end-h,sx=x+Math.sin(k*4.1+1)*h*.16;
-    const a=age<0?1+age/65:1-age/215;
-    bloom(c,sx,top,28,a*.75);
-    if(age<0)continue;
-    arc(c,sx,top,x,end,2.1,k*17+Math.floor(age/65),a);
-    bloom(c,x,end,55,a);
-    for(let i=0;i<7;i++){
-     const angle=i*2.4+k,r=age*.24;
-     c.beginPath();c.moveTo(x+Math.cos(angle)*r,end+Math.sin(angle)*r);
-     c.lineTo(x+Math.cos(angle)*(r+9),end+Math.sin(angle)*(r+9));
-     c.lineWidth=1.6;c.strokeStyle='rgba(125,224,255,'+a+')';c.stroke();
+ // The hand may redraw between committing an attack and its first frame.
+ // Bind the release to the sprite that is actually on the field at that time.
+ function castPose(selector,s,art){
+  if(s.reduced||s.passive||!s.attack&&!s.thunder)return;
+  if(s.kind==='hades'){
+   let standing;
+   return t=>{
+    if(t<s.cutMs-99||t>s.first+264||!jeffArt.ready(art.duelist)){
+     standing?.classList.remove('jfLunge');
+     return;
     }
+    if(!standing?.isConnected)standing=main.querySelector(selector+' .jfSprite');
+    standing?.classList.add('jfLunge');
+   };
+  }
+  const sheet=s.mega?poses:s.thunder?atlas:reactions;
+  let layer;
+  return t=>{
+   if(t>s.mainEnd+210){layer?.remove();return}
+   if(!sheet.naturalWidth)return;
+   if(!layer?.isConnected){
+    const sprite=main.querySelector(selector+' .jfSprite');
+    if(!sprite)return;
+    layer=document.createElement('span');
+    layer.className=s.mega?'jfMegaPose '+(s.thunder?'jfSnap':'jfPoint'):s.thunder?'jfThunderPose':'jfReaction jfGuard';
+    layer.setAttribute('aria-hidden','true');
+    sprite.append(layer);
    }
-   c.restore();
+   if(s.thunder)layer.classList.toggle('release',t>=s.snapAt);
   };
- }
- function crown(c,x,t,impact){
-  const alpha=Math.max(0,Math.min(1,(t-40)/180,(impact+220-t)/190));
-  if(!alpha)return;
-  c.save();
-  c.globalAlpha=alpha;
-  c.translate(Math.max(140,Math.min(x,1140)),109);
-  c.strokeStyle='#ffe190';c.shadowColor='#497dff';c.shadowBlur=7;
-  for(const r of [89,113,121]){
-   c.beginPath();c.ellipse(0,0,r,r*.38,0,0,Math.PI*2);c.lineWidth=1.6;c.stroke();
-  }
-  c.font='bold 16px serif';c.textAlign='center';c.textBaseline='middle';
-  symbols.forEach((s,i)=>{
-   const a=i*Math.PI/6+t*.00085;
-   const x=110*Math.cos(a),y=43*Math.sin(a);
-   c.beginPath();c.arc(x,y,11,0,Math.PI*2);
-   c.fillStyle='#102054';c.fill();c.stroke();
-   c.fillStyle='#ffeba2';c.fillText(s,x,y+1);
-  });
-  c.restore();
- }
- function thunder(spec,events,target,units,flight,selector,actor,rect){
-  const impact=380,groups=new Map();
-  if(spec.mega)spec.snapAt=impact;
-  for(const ev of events){
-   if(ev[0]<0||ev[2]!=='hit'||ev[4]==='lightning')continue;
-   if(!groups.has(ev[0]))groups.set(ev[0],[]);
-   groups.get(ev[0]).push(ev);
-  }
-  if(!groups.size)groups.set(target,[]);
-  const strikes=[];
-  flight.card=spec;
-  flight.impact=impact;
-  for(const [id,hits] of groups){
-   const enemy=units.find(u=>u.i===id);
-   if(!enemy)continue;
-   const span=Math.min(360,Math.max(0,hits.length-1)*105);
-   hits.forEach((ev,k)=>flight.delays.set(ev,impact+span*k/Math.max(1,hits.length-1)));
-   flight.impact=Math.max(flight.impact,impact+span);
-   const height=main.querySelector('#unit'+id+' .sprite')?.getBoundingClientRect().height||0;
-   strikes.push({...enemy,ground:enemy.y+height*.4*1280/rect.width,span,count:Math.min(5,hits.length||1)});
-  }
-  spec.ms=flight.impact+310;
-  // resolveAction redraws the field between preparing the flight and its first frame.
-  let sprite;
-  const pose=document.createElement('span');
-  pose.className=spec.mega?'jfMegaPose jfSnap':'jfThunderPose';
-  const level=spec.id==='jZeus'?1+Math.floor(actor.pillars.length/3):Number(actor.jeff.mega);
-  const power=1+level*.18;
-  let palm,arms=[];
-  function draw(c,t){
-   if(!sprite?.isConnected)sprite=main.querySelector(selector+' .jfSprite');
-   if(sprite?.isConnected&&(spec.mega?poses:atlas).naturalWidth&&t<665){
-    if(!pose.isConnected){
-     sprite.append(pose);
-     const box=sprite.getBoundingClientRect(),s=1280/rect.width;
-     palm={x:(box.left+box.width*(spec.mega ? .61 : .69)-rect.left)*s,y:(box.bottom-box.height*(spec.mega ? .96 : 1.21)-rect.top)*s,h:box.height*s};
-     if(spec.mega)arms=[...sprite.querySelectorAll('.jfWeapon')].map(w=>{
-      const b=w.getBoundingClientRect();
-      return {x:(b.left+b.width/2-rect.left)*s,y:(b.top+b.height/2-rect.top)*s};
-     });
-    }
-    pose.classList.toggle('release',t>=impact);
-   }else pose.remove();
-   c.save();
-   const rise=Math.min(1,t/300),fade=Math.max(0,1-(t-impact)/270);
-   const shade=c.createLinearGradient(0,0,0,480);
-   shade.addColorStop(0,'rgba(4,10,54,'+(.36*rise*fade)+')');
-   shade.addColorStop(1,'rgba(5,16,80,0)');
-   c.fillStyle=shade;c.fillRect(0,0,1280,480);
-   c.globalCompositeOperation='lighter';
-   if(spec.mega&&palm&&t<impact+175){
-    const {x,y}=palm,dt=t-impact;
-    const spark=Math.max(0,1-Math.abs(dt)/112);
-    bloom(c,x,y,12+spark*20,.45*rise+spark*.55);
-    if(spark){
-     for(let i=0;i<8;i++){
-      const a=i*Math.PI/4,r=(i%2?12:30)*spark;
-      c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);stroke(c,1.3,spark);
-     }
-    }
-    for(const p of arms){
-     const glow=Math.min(1,Math.max(0,(t-100)/200),fade);
-     bloom(c,p.x,p.y,42,glow*.7);
-     if(glow)arc(c,p.x,p.y-40,p.x+8,p.y+40,1.3,Math.floor(t/60),glow);
-    }
-   }else if(!spec.mega&&palm&&t<impact+125){
-    const {x,y,h}=palm;
-    const sweep=Math.max(0,Math.min(1,(t-impact+65)/75));
-    const handX=x+sweep*h*.10,handY=y+sweep*h*.50;
-    const glow=rise*Math.min(1,(impact+125-t)/120);
-    bloom(c,handX,handY,54*power*glow,glow);
-    if(t<impact)arc(c,x,y,x+Math.sin(t*.045)*28,-5,1.4,Math.floor(t/48),rise);
-    if(sweep>0){
-     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+h*.34*sweep,y+h*.18*sweep,handX,handY);
-     c.quadraticCurveTo(x+h*.27*sweep,y+h*.20*sweep,x,y);
-     const trail=c.createLinearGradient(x,y,handX,handY);
-     trail.addColorStop(0,'transparent');trail.addColorStop(.6,'#319bff');trail.addColorStop(1,'white');
-     c.globalAlpha=glow;c.fillStyle=trail;c.fill();c.globalAlpha=1;
-    }
-   }
-   if(spec.mega&&spec.id==='jZeus'&&strikes.length){
-    c.globalCompositeOperation='source-over';
-    crown(c,strikes[0].x,t,impact);
-    c.globalCompositeOperation='lighter';
-   }
-   for(const p of strikes){
-    const {x,y}=p;
-    if(t<impact){
-     bloom(c,x,0,165*rise,.55*rise);
-     continue;
-    }
-    const dt=t-impact;
-    const gap=p.span/Math.max(1,p.count-1);
-    const idx=gap?Math.min(p.count-1,Math.floor(dt/gap)):0;
-    const age=dt-idx*gap,alpha=Math.max(0,1-age/285);
-    if(!alpha)continue;
-    const seed=p.i*41+idx*19+Math.floor(age/58);
-    const end=p.ground;
-    bloom(c,x,y,152*power,alpha*.86);
-    for(let side=-1;side<=1;side++){
-     const dx=side*(80+level*14)+Math.sin(seed)*29;
-     const zeus=spec.mega&&spec.id==='jZeus';
-     arc(c,x+dx,zeus?109:-8,x,end,(side?1.4:5)*power*(zeus?1.55:1),seed+side*4,alpha*(side ? .65 : 1));
-    }
-    c.beginPath();c.ellipse(x,end,12+age*.47*power,4+age*.1,0,0,Math.PI*2);
-    stroke(c,3*alpha,alpha);
-    for(let k=0;k<24;k++){
-     const a=k*2.4,v=.23+(k%7)*.08;
-     const sx=Math.cos(a)*v,sy=-Math.abs(Math.sin(a))*v;
-     c.beginPath();c.moveTo(x+sx*age,end+sy*age+age*age*.001);
-     c.lineTo(x+sx*(age+18),end+sy*(age+18)+age*age*.001);
-     c.lineWidth=1+k%3;c.strokeStyle='rgba(125,222,255,'+alpha+')';c.stroke();
-    }
-   }
-   c.restore();
-  }
-  draw.cleanup=()=>pose.remove();
-  return draw;
- }
- function bloom(c,x,y,r,a){
-  if(r<=0)return;
-  const g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,'rgba(209,252,255,'+a+')');
-  g.addColorStop(.28,'rgba(35,138,255,'+a*.74+')');
-  g.addColorStop(1,'rgba(12,50,255,0)');
-  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
- }
- function stroke(c,width,a){
-  c.lineJoin='round';
-  for(const [size,color] of [[10,'21,66,246,.09'],[5,'21,105,255,.23'],[2.3,'40,180,255,.6'],[1,'225,252,255,1']]){
-   c.globalAlpha=a;c.strokeStyle='rgba('+color+')';c.lineWidth=width*size;c.stroke();
-  }
-  c.globalAlpha=1;
- }
- function arc(c,x,y,tx,ty,width,seed,a){
-  // Subdivide the discharge into finer forks without consuming the run's random sequence.
-  let state=(seed+101)*9187;
-  const noise=()=>((state=Math.imul(state,1664525)+1013904223|0)/2147483648);
-  const forks=[];
-  function segment(ax,ay,bx,by,r,depth,branch){
-   if(!depth){c.lineTo(bx,by);return}
-   const mx=(ax+bx)/2+noise()*r,my=(ay+by)/2+noise()*r*.42;
-   if(branch&&depth===3)forks.push([mx,my]);
-   segment(ax,ay,mx,my,r*.58,depth-1,branch);
-   segment(mx,my,bx,by,r*.58,depth-1,branch);
-  }
-  const length=Math.abs(ty-y);
-  c.beginPath();c.moveTo(x,y);
-  segment(x,y,tx,ty,length*.115,length>100?6:4,true);
-  stroke(c,width,a);
-  c.beginPath();
-  for(const [px,py] of forks){
-   c.moveTo(px,py);
-   segment(px,py,px+noise()*length*.36,py+Math.sign(ty-y)*Math.min(length*.2,Math.abs(ty-py)),length*.055,4,false);
-  }
-  stroke(c,Math.min(1.4,width*.42),a*.8);
  }
  function command(unit,mega){
   const sprite=unit.querySelector('.jfSprite');
@@ -422,28 +211,17 @@ const jeffUI=(()=>{
   });
   return duration;
  }
- function transform(){
-  if(motion)battleArt.load('jeff/jeff-solo.png','high');
-  flash(main.querySelector('.field'),'jfCut','<b><ruby>μεγάλος！<rt>メガーロス！</rt></ruby></b>');
- }
- function announce(){
-  flash(main.querySelector('.field'),'jfComplete','<div class="jfRing">'+ring()+'</div><strong>十二柱集結</strong>',1550);
- }
  const revivalTime=1800;
  function isRevival(event){return event[2]==='shield'&&event[3]==='kuonRevive'}
  // Play on the battle clock. Only committed hits, never a preview, can open a cut-in.
- function kuonCut(stage,{revive=0,delay=0}={}){
-  if(!motion||!stage)return 0;
-  battleArt.load(revive?'jeff/kuon-revival.png':'jeff/kuon-ten.png','high');
-  if(!revive)battleArt.load('jeff/ten.png','high');
-  const duration=revive?revivalTime:1440;
+ function kuonCut(stage,{revive,delay=0}={}){
+  if(!motion||!stage||!revive||matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;
+  battleArt.load('jeff/kuon-revival.png','high');
   const layer=document.createElement('div');
-  layer.className='kuonCut '+(revive?'kuonReturn':'kuonTen');
+  layer.className='kuonCut kuonReturn';
   layer.setAttribute('aria-hidden','true');
-  layer.innerHTML='<div class="kuonPanel"><div class="kuonScene"></div>'+
-    (revive?'<div class="kuonRuby"></div>':'<div class="kuonEyes"></div>')+
-    '<div class="kuonTitle">'+(revive?'<small>ハーディス</small><b>'+encounters.kuon.trait+'</b><em>復活　HP ＋'+revive+'</em>':
-     '<small>八神 久遠</small><b>冥王十閃</b>')+'</div></div>';
+  layer.innerHTML='<div class="kuonPanel"><div class="kuonScene"></div><div class="kuonRuby"></div>'+
+   '<div class="kuonTitle"><small>ハーディス</small><b>'+encounters.kuon.trait+'</b><em>復活　HP ＋'+revive+'</em></div></div>';
   stage.append(layer);
   const panel=layer.firstChild,scene=panel.firstChild;
   const play=(node,frames,start,ms,easing='linear')=>{
@@ -451,38 +229,27 @@ const jeffUI=(()=>{
    a.playbackRate=effectSpeed();
    return a;
   };
-  const life=play(layer,[{opacity:0},{opacity:1,offset:.065},{opacity:1,offset:.91},{opacity:0}],0,duration);
-  life.onfinish=life.oncancel=()=>layer.remove();
-  const open='polygon(0 0,100% 0,100% 100%,0 100%)';
-  const seam=revive?'polygon(48% 0,49% 0,49% 100%,48% 100%)':'polygon(0 64%,100% 32%,100% 33%,0 65%)';
-  play(panel,[{clipPath:seam},{clipPath:open,offset:.17},{clipPath:open,offset:.87},{clipPath:seam}],0,duration);
-  play(panel.lastChild,[{opacity:0,translate:revive?'0 24%':'30% 0',filter:'blur(.5cqw)'},
-   {opacity:1,translate:'0 0',filter:'blur(0)'}],revive?260:440,245,'cubic-bezier(.12,.78,.2,1)');
-  if(revive){
-   // The ruby flashes twice, just as it does when Hades answers Kuon at the meeting.
-   play(scene,[{filter:'brightness(.35) saturate(.35)'},{filter:'brightness(1.12)',offset:.25},{filter:'brightness(1)'}],0,duration);
-   const gem=panel.querySelector('.kuonRuby');
-   play(gem,[{opacity:0,scale:.2},{opacity:1,scale:1,offset:.25},{opacity:0,scale:1.4}],120,530).effect.updateTiming({iterations:2});
-   for(let i=0;i<22;i++){
-    const ember=document.createElement('i');
-    ember.style.left=(i*37%100)+'%';
-    ember.style.top=(70+i*19%36)+'%';
-    panel.append(ember);
-    play(ember,[{opacity:0,transform:'translateY(0) rotate(25deg)'},{opacity:1,offset:.26},
-     {opacity:0,transform:'translate('+((i%5)-2)*2+'cqw,-'+(10+i%7*4)+'cqw) rotate(205deg)'}],i*41,700+i%4*120);
-   }
-  }else{
-   play(panel.querySelector('.kuonEyes'),[{clipPath:open},{clipPath:'polygon(0 35%,100% 5%,100% 65%,0 95%)',offset:.45},{clipPath:seam,opacity:0}],275,215);
-   play(scene,[{translate:'5% 0',scale:1.15},{translate:'0 0',scale:1,offset:.28},{translate:'-1% 0',scale:1.06}],300,1140,'ease-out');
-   for(let i=0;i<10;i++){
-    const slash=document.createElement('i');
-    slash.style.top=(8+i*31%85)+'%';
-    slash.style.rotate=((i%2?-1:1)*(8+i*11%27))+'deg';
-    panel.append(slash);
-    play(slash,[{opacity:0,transform:'scaleX(0)'},{opacity:1,transform:'scaleX(1)',offset:.32},{opacity:0,transform:'scaleX(1) scaleY(.1)'}],330+i*87,285);
-   }
+  for(const [time,id,rate] of [[154,'kuRuby',.85],[681,'kuRuby',1.07],[823,'kuBlood',.96]]){
+   gameAudio.schedule(id,delay+time,rate);
   }
-  return delay+duration;
+  const life=play(layer,[{opacity:0},{opacity:1,offset:.065},{opacity:1,offset:.91},{opacity:0}],0,revivalTime);
+  life.onfinish=life.oncancel=()=>layer.remove();
+  const open='polygon(0 0,100% 0,100% 100%,0 100%)',seam='polygon(48% 0,49% 0,49% 100%,48% 100%)';
+  play(panel,[{clipPath:seam},{clipPath:open,offset:.17},{clipPath:open,offset:.87},{clipPath:seam}],0,revivalTime);
+  play(panel.lastChild,[{opacity:0,translate:'0 24%',filter:'blur(.5cqw)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],260,245,'cubic-bezier(.12,.78,.2,1)');
+  // The ruby flashes twice, just as it does when Hades answers Kuon at the meeting.
+  play(scene,[{filter:'brightness(.35) saturate(.35)'},{filter:'brightness(1.12)',offset:.25},{filter:'brightness(1)'}],0,revivalTime);
+  const gem=panel.querySelector('.kuonRuby');
+  play(gem,[{opacity:0,scale:.2},{opacity:1,scale:1,offset:.25},{opacity:0,scale:1.4}],120,530).effect.updateTiming({iterations:2});
+  for(let i=0;i<22;i++){
+   const ember=document.createElement('i');
+   ember.style.left=(i*37%100)+'%';
+   ember.style.top=(70+i*19%36)+'%';
+   panel.append(ember);
+   play(ember,[{opacity:0,transform:'translateY(0) rotate(25deg)'},{opacity:1,offset:.26},
+    {opacity:0,transform:'translate('+((i%5)-2)*2+'cqw,-'+(10+i%7*4)+'cqw) rotate(205deg)'}],i*41,700+i%4*120);
+  }
+  return delay+revivalTime;
  }
 
  function sprite(g){
@@ -498,7 +265,7 @@ const jeffUI=(()=>{
    return '<span class="jfWeapon w'+i+(i===11?' jfBlue':'')+'" style="--a:'+a+'deg;--r:'+(k%2?10:9)+'cqw">'+image(i+1)+'</span>';
   }).join('');
   const man=battleArt.source(j.mega?'jeff/jeff-solo.png':'jeff/normal.png');
-  return '<div class="sprite jfSprite '+(j.mega?'mega':'')+'">'+weapons+'<img class="jfMan" src="'+man+'" alt=""></div>';
+  return '<div class="sprite jfSprite '+(j.mega?'mega':'')+'" data-charge="'+j.charge+'">'+weapons+'<img class="jfMan" src="'+man+'" alt=""></div>';
  }
  const ring=()=>symbols.map((_,k)=>'<b style="--a:'+k*30+'deg">'+symbols[k]+'</b>').join('');
  function bar(g){
@@ -558,9 +325,15 @@ const jeffUI=(()=>{
   if(opened)dialog.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   else dialog.scrollTop=0;
  }
+ function handChoice(g){
+  const q=g.jeff?.choices[0];
+  if(!['discard','zero'].includes(q?.kind))return;
+  return {kind:q.kind,name:'ジェフ',slots:q.options,min:1,max:1,onPick:([i])=>action('jeffChoice',i)};
+ }
  function choices(g){
   const q=g.jeff?.choices[0];if(!q)return '';
-  const pile={opening:g.draw,discard:g.hand,retrieve:g.discard,zero:g.hand}[q.kind];
+  if(q.kind==='discard'||q.kind==='zero')return '';
+  const pile={opening:g.draw,retrieve:g.discard}[q.kind];
   const title={opening:'初手のパワーを選ぶ',discard:'捨てるカードを選ぶ',retrieve:'回収するパワーを選ぶ',zero:'コストを0にするカードを選ぶ',invoke:'神々の共演'}[q.kind]||'錬成する神器を選ぶ';
   return '<section class="jfChoice"><h2>'+title+'</h2><div>'+q.options.map(k=>{
    const c=pile?cards[pile[k]]:jeffKit.view(g,cards[jeffKit.wid(k)]);
@@ -574,7 +347,10 @@ const jeffUI=(()=>{
     if(motion)jeffClash.preload();
     else battleArt.load('jeff/kuon1.png');
   });
-  main.innerHTML='<section class="jfDuel '+(win?'':'jfMeeting')+'"><article><small>第3層　／　八神久遠 ＆ ハーディス</small><h1>'+(win?'果たされた決着':'もう一度、君と')+'</h1>'+
+  const facing=win?'':'<div class="jfFacing'+(motion?' jfLive':'')+'" style="--jf-tempo:'+effectSpeed()+'" aria-hidden="true">'+
+    '<div class="jfFaceoff"><i class="jfGleam"></i></div>'+
+    '<div class="jfBlades"><i>'+image(0)+'</i><i>'+image(12)+'<b class="jfGleam"></b></i></div></div>';
+  main.innerHTML='<section class="jfDuel '+(win?'':'jfMeeting')+'">'+facing+'<article><small>第3層　／　八神久遠 ＆ ハーディス</small><h1>'+(win?'果たされた決着':'もう一度、君と')+'</h1>'+
     (win?'<p>久遠「俺たちの負けだ、ジェフ」</p><p>ジェフ「メガーロス！　次はもっと強くなった君と戦いたい！　もちろん、君もだよ、ハーディス」</p><h3>'+(g.key==='jeff'?'神々の寵児　／　果たされた欲望':'冥府からの帰還')+'</h3>'+btn('duelContinue','先へ進む','primary'):
     '<p>ジェフ「ヘーレテ、八神久遠！　今度こそ、心ゆくまで力比べをしようじゃないか！」</p><p>槍の赤い宝石が短く二度光る。久遠はジェフから目を逸らさず、穂先を向けた。</p><p>久遠「……聞いたか、ハーディス。今度こそ、だとさ。行くぞ、相棒」</p><strong>敗北するとラン終了。'+(g.coop?'全員の同意で挑戦。':'')+'</strong><nav>'+(g.duelVote!=null?'仲間の選択を待っています':btn('rematch:0','今回は見送る')+btn('rematch:1','再戦する','primary'))+'</nav>')+'</article></section>';
  }
@@ -597,7 +373,19 @@ const jeffUI=(()=>{
   if(op==='jHistory')return history(game,+arg);
   if(game.coop)return online.send(op,Number(arg||0));
   const before=game.events?.length||0;
+  const choice=op==='jeffChoice'&&game.jeff?.choices[0]?.kind;
+  const weapon=choice&&!['opening','discard','retrieve','zero'].includes(choice)&&Number(arg)>=0;
   if(game[op](Number(arg||0))){
+   // A held relic can fire from the choice panel without playing a card.
+   // Replay only this invocation. Earlier events belong to the previous cast.
+   if(weapon&&game.jeff&&!game.jeff.choices.length){
+    const events=game.events.slice(before);
+    if(!events.some(e=>e[2]==='enemyAction')&&(choice==='invoke'||events.some(e=>e[2]==='hit'))){
+     main.querySelector('.jfChoice')?.remove();
+     resolveAction(jeffKit.wid(Number(arg)),game.target,null,null,null,events);
+     return;
+    }
+   }
    render();
    // Invoking a held weapon can deal a lethal hit without playing a card.
    if(op==='jeffChoice'&&game.foe?.rematch&&motion){
@@ -610,5 +398,5 @@ const jeffUI=(()=>{
    }
   }
  }
- return {kuonArt,kuonMove,kuonHit,kuonCut,isRevival,revivalTime,charge,sprite,bar,history,choices,duel,action,clash,cast,thunder,lightning,reaction,transform,announce,apolloParts,playApollo};
+ return {kuonArt,kuonHit,kuonCut,isRevival,revivalTime,charge,sprite,bar,hide,history,handChoice,choices,duel,action,clash,cast,castPose,reaction,apolloParts,playApollo};
 })();

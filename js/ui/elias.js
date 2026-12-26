@@ -15,14 +15,34 @@ const eliasUI=(()=>{
  // follows its source, even if the source has already left the battlefield.
  const isMove=e=>e[2]==='elMill'||e[2]==='elSoulAdd';
  const isTrigger=e=>isMove(e)||['burial','doll','echo','elFeed'].includes(e[2]);
+ const queued=(e,flight)=>isTrigger(e)&&!(e[2]==='echo'&&flight?.card?.elias&&flight.card.echo);
  const travel=920,stagger=105;
  const triggerLife=(e,flight)=>isMove(e)?travel+(e[3].length-1)*stagger:
   e[2]==='echo'?Math.max(460,(flight?.impact||0)+150)+820:e[2]==='burial'?920:1120;
  const impactAt=270;
  function triggerDuration(events,flight){
   let duration=0;
-  for(const ev of events)if(isTrigger(ev))duration+=triggerLife(ev,flight)-(duration?100:0);
-  return duration;
+  for(const ev of events)if(queued(ev,flight))duration+=triggerLife(ev,flight)-(duration?100:0);
+  return duration+(duration&&flight?.card?.elias?flight.card.lead:0);
+ }
+ // A single label for each rare power and recipient, even when a whole
+ // batch of ailments arrives together. Preserve event identity for timing.
+ function rareGains(events){
+  const result=new Map(),groups=new Map();
+  for(const event of events){
+   const info=event[3];
+   if(event[2]!=='strength'||!info?.el)continue;
+   const key=info.el+info.who,first=groups.get(key);
+   if(first){
+    first.gain+=info.gain;
+    result.set(event,null);
+   }else{
+    const item={...info,row:groups.size};
+    groups.set(key,item);
+    result.set(event,item);
+   }
+  }
+  return result;
  }
  function dollResult(ev,enemies){
   const [,,,info,,gain]=ev,notes=[];
@@ -42,7 +62,7 @@ const eliasUI=(()=>{
  function dollBanner(panel,ev){
   const [,k,,info]=ev;
   const caption={auto:'自動攻撃',extra:'追加攻撃',all:'全体攻撃'}[info.mode];
-  const name='ミラ',life='威力 '+info.amount;
+  const name='ミラ',life='威力 '+info.amount+(info.resonance?'　共鳴 ×'+info.resonance:'');
   panel.className='elDollFlash';
   panel.innerHTML='<svg viewBox="0 0 72 84" aria-hidden="true"><path d="M9 7L63 14M12 15L60 6M13 13V53M59 12V53M36 11V24" fill="none"/><circle cx="36" cy="32" r="9"/><path d="M29 45L43 45L50 68Q36 76 22 68Z"/><path d="M30 46L21 55L13 50M42 46L51 55L59 50M31 71L29 81M41 71L43 81" fill="none"/><circle cx="21" cy="55" r="3"/><circle cx="51" cy="55" r="3"/></svg><div><small></small><strong></strong><div class="elResult"></div></div>';
   panel.querySelector('small').textContent=caption+'　'+life;
@@ -142,9 +162,9 @@ const eliasUI=(()=>{
    a.playbackRate=speed;
    return a;
   };
-  let delay=0,lastBlock=0;
+  let delay=flight?.card?.elias?flight.card.lead:0,lastBlock=0;
   for(const [index,ev] of events.entries()){
-   if(!isTrigger(ev))continue;
+   if(!queued(ev,flight))continue;
    const [,id,type,result,length,gain]=ev;
    const impact=delay+impactAt,life=triggerLife(ev,flight);
    if(flight?.delays){
@@ -179,6 +199,7 @@ const eliasUI=(()=>{
     ],delay,life);
     fx(panel.querySelector('.elResult'),[{opacity:0,transform:'translateX(-6%)'},{opacity:1,transform:'none'}],impact-95,160);
     animateMira(hero,fx,delay,false);
+    if(result.resonance)resonate(hero,fx,delay);
    }else{
     flight?.delays?.set(ev,impact);
     panel.className='elBurial';
@@ -299,6 +320,7 @@ const eliasUI=(()=>{
   const sim=Run.restore(game.snapshot());
   sim.hand.push(sim.discard.splice(slot,1)[0]);sim.handKeys.push(-999);
   const q=sim.cardChoice(sim.hand.length-1);
+  if(q.source==='hand'&&!q.refs)return chooseInHand(c.name,q,commit);
   multi(c.name,q.slots.map(i=>[label(sim[q.source||'hand'][i]),i]),q.min,q.max,commit);
  }
  // Layout and joint pins use the same original-image coordinates as the gallery.
@@ -342,7 +364,7 @@ const eliasUI=(()=>{
   const {strength,severed}=g.elias,{stage,scale}=growth(strength);
   const rank=stageNames[stage-1],next=stages[stage];
   const caption=severed?'自動攻撃停止':'筋力 '+strength+'　段階 '+rank+(next?'　次の段階まで '+(next-strength):'　最大段階');
-  return '<div class="sprite elPair'+(severed?' elSevered':'')+'" data-el-stage="'+stage+'" data-el-pose="normal" data-el-strength="'+strength+'">'+
+  return '<div class="sprite elPair'+(severed?' elSevered':g.elias.multiplier?' elResonant':'')+'" data-el-stage="'+stage+'" data-el-pose="normal" data-el-strength="'+strength+'">'+
    '<svg viewBox="0 0 1000 760" preserveAspectRatio="xMidYMax meet" role="img" aria-label="エリアスとミラ　'+caption+'">'+
    poses.map((p,i)=>scene(stage,scale,p,i)).join('')+(stage===5?scene(stage,scale,'normal',0,true):'')+'</svg>'+
    '<span class="elStrength" data-term="ミラ" data-elias-term title="'+caption+'">ミラ '+(severed?'自動停止':'<em>'+rank+'</em>　筋力 <b>'+strength+'</b>')+'</span></div>';
@@ -368,6 +390,27 @@ const eliasUI=(()=>{
    };
   };
   if(delay)setTimeout(start,delay/effectSpeed());else start();
+ }
+ // Use the committed strike, not the current multiplier (already consumed).
+ // Keeping the light inside the charge group makes it follow Mira's lunge.
+ function resonate(hero,fx,delay){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const wires=hero.querySelector('.elPair:not(.elSevered) .el-charge .elWires');
+  if(!wires)return;
+  for(const path of wires.querySelectorAll('.elThread')){
+   const light=path.cloneNode(false);
+   light.setAttribute('class','elHeartbeat');
+   light.setAttribute('pathLength','100');
+   light.setAttribute('stroke-dasharray','14 110');
+   wires.append(light);
+   const pulse=fx(light,[
+    {strokeDashoffset:'14',opacity:0},
+    {opacity:1,offset:.2},
+    {opacity:1,offset:.86},
+    {strokeDashoffset:'-100',opacity:0}
+   ],delay,impactAt,'linear');
+   pulse.onfinish=pulse.oncancel=()=>light.remove();
+  }
  }
  function animateMira(hero,fx,delay,feeding){
   const pair=hero.querySelector('.elPair');
@@ -438,10 +481,11 @@ const eliasUI=(()=>{
   if(n===6||n===23){
    const list=(n===6?g.hand:g.draw).map((id,j)=>[label(id),j]).filter(x=>n!==6||x[1]!==i);
    if(!list.length)return show(c.name,'選べるカードがありません。',[]);
+   if(n===6)return chooseInHand(c.name,{kind:'discard',slots:list.map(x=>x[1])},sel=>commit({sel}));
    if(n===23)list.sort((a,b)=>a[0].localeCompare(b[0]));
    return multi(c.name,list,1,1,sel=>commit({sel}));
   }
   commit({});
  }
- return {isTrigger,triggers,triggerDuration,dollResult,growth,sprite,pose,panel,choose,discard,discardHand,showing,use,usable,preview,picking,canConfirm:()=>!pick?.required||!!pick.sel.length,pickAction};
+ return {isTrigger,triggers,triggerDuration,rareGains,dollResult,growth,sprite,pose,panel,choose,discard,discardHand,showing,use,usable,preview,picking,canConfirm:()=>!pick?.required||!!pick.sel.length,pickAction};
 })();

@@ -1,0 +1,1063 @@
+/* 氷室刹那 / 赤の女王 · garnet velvet, ivory and sapphire */
+.roster[data-style=queen] .heroImage { background-color:#190e23!important; }
+.roster[data-style=queen] .yaSwitch [aria-pressed=true] {background:linear-gradient(140deg,#672041,#371738);color:#ffe9bc;border-color:#d4ab72}
+.roster[data-style=queen] .primary {background:linear-gradient(110deg,#732342,#462149);border-color:#edc88c;color:#fff3d7}
+.battle[data-hero=queen]{--rq-gold:#f1cf94;--rq-ink:#120f21}
+.battle[data-hero=queen] .field{position:relative}
+.battle[data-hero=queen] .hero .plate{background:linear-gradient(113deg,#231525fa,#0d0b19fa);border-color:#a4825c}
+.battle[data-hero=queen] .energy,.battle[data-hero=queen] .prompt>b{color:#f7dcab}
+.battle[data-hero=queen] .energy svg{fill:#f0b678}
+body:not(.partyBattle) .battle[data-hero=queen] .field{padding-left:15cqw}
+.rqSprite.sprite{position:relative;overflow:visible;isolation:isolate;
+ background:none;animation:none;filter:none}
+.rqChair,.rqHalo,.rqSword{display:block;position:absolute;pointer-events:none}
+.rqChair{inset:-12% -7% -1%;background:var(--art-queen-stance,url(../assets/images/queen/stance.webp)) center bottom/contain no-repeat;z-index:1}
+/* Limit the ground shadow to the throne. Its silhouette is independent
+   of the turning halo and the two floating, individually lit swords. */
+.rqSprite .rqChair{filter:drop-shadow(0 .25cqw .5cqw #100825)}
+.rqChair:has(canvas){background:none}
+.rqChair canvas{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.rqHalo{width:93%;aspect-ratio:1;top:-7%;left:3.5%;border-radius:50%;animation:rqOrbit 65s linear infinite}
+.rqHalo,.rqHaloPaint>[drawable]::before{
+ background:radial-gradient(circle,#671532aa 15%,#e4937144 45%,transparent 66%),
+ repeating-conic-gradient(#f3cf846b 0 1deg,transparent 1deg 6deg);
+ mask:radial-gradient(circle,#000 44%,transparent 44.5% 54%,#000 54.3% 55%,transparent 55% 61%,#000 61% 66%,transparent 66%)}
+.rqHalo:has(>.rqHaloPaint){mask:none;background:none}
+.rqHaloPaint>[drawable]::before{content:"";position:absolute;inset:var(--bleed);border-radius:50%}
+.rqSword{height:105.6%;width:auto;aspect-ratio:290/620;z-index:2;top:-11.8%;
+ background-image:var(--art-queen-swords,url(../assets/images/queen/swords.webp));background-repeat:no-repeat;
+ background-size:432.42% 202.26%;background-position:var(--rq-column) 0%;
+ transform-origin:50% 25%;--rq-column:11.52%;color:#ffedca;filter:drop-shadow(0 0 .18em #fff8) drop-shadow(0 .1em .5em #ffdda066)}
+.rqSword[data-form="2"]{--rq-column:50%}
+.rqSword[data-form="3"]{--rq-column:88.45%}
+.rqSword.black{background-position-y:99.25%;color:#cb3472;filter:drop-shadow(0 0 .12em #fb99aa) drop-shadow(0 .1em .52em #be205a85)}
+/* In still mode the swords and badges share the same static surface.
+   Use a single painted halo instead of nested blur passes at battle entry. */
+body.still .battle .rqSprite .rqSword{
+ filter:none;
+ background:var(--art-queen-swords,url(../assets/images/queen/swords.webp)) var(--rq-column) var(--rq-row,0%) / 432.42% 202.26% no-repeat,
+            radial-gradient(ellipse 36% 49% at 50% 49%,var(--rq-light,#ffdda04d),transparent)
+}
+body.still .battle .rqSword.black{--rq-row:99.25%;--rq-light:#ff24574f}
+.rqSprite .rqSword{left:-21%;--rq-angle:-10deg;animation:rqFloat 3.7s ease-in-out infinite alternate}
+.rqSprite .rqSword.black{left:auto;right:-21%;--rq-angle:10deg;animation-delay:-3.1s}
+.rqSprite .rqSword:after{content:"";position:absolute;left:46%;top:19.6%;width:8%;aspect-ratio:1;background:#fff3d2;
+ transform:rotate(45deg);box-shadow:0 0 .3em .1em #ff5177,0 0 1em .3em currentColor;animation:rqGleam 2.8s ease-in-out infinite alternate}
+@keyframes rqGleam{from{opacity:.18}to{opacity:.85}}
+@keyframes rqFloat{from{transform:translateY(0) rotate(var(--rq-angle))}to{transform:translateY(4.5%) rotate(calc(var(--rq-angle) * .81))}}
+@keyframes rqOrbit{to{transform:rotate(360deg)}}
+.rqStay{display:block;position:absolute;top:-1.7em;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font-size:.96em;letter-spacing:.1em;background:#fff5d9;color:#2b1737;border:1px solid #e0ad6f;box-shadow:0 0 .5em #362731;line-height:1.4;padding:0 .75em;border-radius:2em}
+/* The bezels, the crown and the writ share four transparent heraldic emblems. */
+.rqJudge,.rqRecord{--rq-emblem:0 100%}
+.rq-white{--rq-emblem:0 0}
+.rq-black{--rq-emblem:100% 0}
+.rqCrest,.rqGauge:before,.rqWrit,.rqRecord:before,.rqGloss summary:before,.rqEmblemPaint>[drawable]::before{
+ background:url(../assets/images/queen/regalia.webp) var(--rq-emblem,0 100%) / 200% 200% no-repeat;
+ display:block;aspect-ratio:1;pointer-events:none
+}
+.rqCrest,.rqWrit,.rqGauge:before,.rqRecord:before{
+ --rq-filter:drop-shadow(0 1px 1px #16081995) drop-shadow(0 0 .38em var(--rq-aura,#f0744c40));
+ filter:var(--rq-filter)
+}
+.rqBar .rqCrest:has(>.rqEmblemPaint){position:relative}
+.rqBar .rqCrest:has(>.rqEmblemPaint),.hand .rqWrit:has(>.rqEmblemPaint){background:none;filter:none}
+.rqEmblemPaint>[drawable]::before{content:"";position:absolute;inset:var(--bleed);filter:var(--rq-filter)}
+.rqGauge{
+ position:absolute;display:grid;gap:.52em;left:1.08cqw;top:50%;transform:translateY(-50%);isolation:isolate;
+ width:10cqw;padding:1.36em .96em .72em;font-size:1.04cqw;line-height:1.15;z-index:2;
+ color:#fff0d3;border:1px solid transparent;font-weight:500;border-radius:.45em
+}
+.rqGauge,.rqDialPaint>[drawable]::before{
+ background:
+  radial-gradient(ellipse at 50% -30%,#9229479c,transparent 68%) padding-box,
+  linear-gradient(154deg,#361323fa,#190d1cf5 46%,#0f0a19fb) padding-box,
+  linear-gradient(155deg,#fff4c5,#bd7a4c 25%,#735039 55%,#e2b679 70%,#854125) border-box;
+ box-shadow:inset 0 0 0 .18em #170e1b,inset 0 0 0 .24em #d8b38059,0 .35em 1.2em #07020d85;
+}
+.rqDialPaint,.rqDetailPaint{z-index:-1}
+.rqDialPaint>[drawable]::before{
+ content:"";position:absolute;inset:calc(var(--bleed) - 1px);border:1px solid transparent;border-radius:inherit
+}
+.rqGauge:has(>.rqDialPaint){background:none;box-shadow:none}
+.rqGauge:is(:hover,:focus-visible) .rqDialPaint>[drawable]::before{border-color:#ffdc9a}
+.rqGauge:before{content:"";position:absolute;left:50%;top:-1.78em;width:3.45em;transform:translateX(-50%)}
+.rqGauge:hover,.rqGauge:focus-visible{transform:translateY(-50%);filter:brightness(1.15);border-color:#ffdc9a}
+.rqGauge small{color:#f4d59f;font-size:.91em;letter-spacing:.06em;font-weight:700}
+.rqGauge small:first-child{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.15em}
+.rqGauge small:last-of-type{padding-top:.47em;border-top:1px solid #c59f6457;letter-spacing:0;white-space:nowrap}
+.rqGauge [data-queen-term]:hover{color:#fff0b5;text-shadow:0 0 .52em #ff854e99}
+.rqGauge strong{display:block;text-align:center;font-weight:600}
+.rqGauge sub{font-size:.8em;color:#e6ccad;vertical-align:baseline}
+.rqGauge em{font:700 1.7em Georgia,serif;color:#ffdfa3;margin:0 .04em;text-shadow:0 0 .46em #ff824783}
+.rqGauge i{display:block;height:.32em;background:#85516a77;margin:0 0 .12em;position:relative}
+.rqGauge i:after{content:"";display:block;height:100%;background:linear-gradient(90deg,#d20e43,#ffd68e);
+ transform-origin:left;transform:scaleX(var(--rq-progress));box-shadow:0 0 .55em #d57055}
+.rqGauge i:before{content:"";position:absolute;right:0;top:-.09em;width:.46em;height:.46em;transform:rotate(45deg);background:#ffca80;box-shadow:0 0 .68em #ff695b}
+.rqGauge>span{display:flex;align-items:baseline;justify-content:space-between;font-size:.99em;color:#e3d4d6}
+.rqGauge>span b{color:#fff6e4;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+/* The two verdicts share one charge. Keep the diagonal divider outside both hit areas. */
+.rqBar{
+ --rq-gold:linear-gradient(117deg,#dc9e55,#fff3c7 16%,#a46234 37%,#602f22 50%,#ecb779 68%,#fff5bf 83%,#a84f24);
+ --rq-corner:.7em;
+ --rq-frame:polygon(var(--rq-corner) 0,calc(100% - var(--rq-corner)) 0,100% var(--rq-corner),100% calc(100% - var(--rq-corner)),calc(100% - var(--rq-corner)) 100%,var(--rq-corner) 100%,0 calc(100% - var(--rq-corner)),0 var(--rq-corner));
+ display:flex;align-items:center;justify-content:center;gap:1.26cqw;min-width:0;font-size:.98cqw
+}
+.rqBar button{font-size:inherit;line-height:1.08;white-space:nowrap;letter-spacing:.025em}
+.rqBar svg{flex:none;width:1.1em;height:1.1em;stroke-width:1.75;margin:0 .25em 0 0;vertical-align:-.16em}
+.rqDecision{
+ --diag:1.07em;--rim:max(1px,.11em);
+ display:flex;flex-direction:column;position:relative;flex:none;width:43.5cqw;height:4.78cqw;min-width:0;
+ background:var(--rq-gold);clip-path:var(--rq-frame);padding:var(--rim);white-space:nowrap
+}
+.rqLimit{
+ display:flex;align-items:center;justify-content:center;gap:1em;flex:none;
+ font-size:.94em;height:1.42em;color:#fff1c9;letter-spacing:.055em;line-height:1;font-weight:700;
+ margin-bottom:max(1px,.045em);
+ clip-path:polygon(0 var(--rq-corner),var(--rq-corner) 0,calc(100% - var(--rq-corner)) 0,100% var(--rq-corner),100% 100%,0 100%)
+}
+.rqLimit,.rqLimit .rqDetailPaint>[drawable]{background:radial-gradient(ellipse at 50% -80%,#5c1a31,#1a1020 76%)}
+.rqLimit:has(>.rqDetailPaint){position:relative;isolation:isolate;background:none}
+.rqLimit em{font-size:.96em;letter-spacing:.02em;font-style:normal;color:#f8ce8e;border-left:1px solid #bd896087;padding-left:1em}
+.rqLimit svg{width:6.4em;height:1.18em;stroke-width:1.15;margin:0;color:#dca964}
+.rqLimit svg:last-child{transform:scaleX(-1)}
+.rqPair{
+ position:relative;flex:1;min-height:0;
+ clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rq-corner)),calc(100% - var(--rq-corner)) 100%,var(--rq-corner) 100%,0 calc(100% - var(--rq-corner)))
+}
+.rqBar .rqPair .rqJudge{
+ position:absolute;inset-block:0;display:flex;align-items:center;justify-content:center;gap:.88em;
+ width:calc(50% + var(--diag) - var(--rim));min-height:0;min-width:0;padding:0;
+ border-radius:0;line-height:1.06;transform:none
+}
+.rqBar .rqPair .rqJudge,.rqPair .rqDetailPaint>[drawable]{
+ background:var(--rq-face);
+ box-shadow:inset 0 -4px 7px -5px #100720ab,inset 0 2px 3px #ffecbf4d
+}
+.rqBar .rqPair .rq-white{left:0;padding-right:var(--diag);clip-path:polygon(0 0,100% 0,calc(100% - var(--diag)*2) 100%,0 100%)}
+.rqBar .rqPair .rq-black{right:0;flex-direction:row-reverse;padding-left:var(--diag);clip-path:polygon(calc(var(--diag)*2) 0,100% 0,100% 100%,0 100%)}
+.rqPair .rqJudge:before{display:none}
+.rqBar .rqPair .rqJudge:after{inset:.15em;clip-path:none;opacity:.73}
+.rqBar .rqPair .rq-white:after{border-right:0}
+.rqBar .rqPair .rq-black:after{border-left:0}
+.rqBar .rqPair .rqCrest{width:3.2em;flex:none}
+.rqBar .rqPair :is(.rqCaption,.rqHeadline,.rqResult){
+ display:flex;align-items:center;justify-content:center;color:inherit;font:inherit;line-height:1.06;pointer-events:none
+}
+.rqBar .rqPair .rqCaption{flex-direction:column;gap:.19em}
+.rqBar .rqPair .rqHeadline{gap:.85em;line-height:1.13;min-height:1.57em}
+.rqBar .rqPair strong{font-size:1.46em;letter-spacing:.11em;line-height:1;padding:0;border:0}
+.rqBar .rqPair .rqResult{font-size:.89em;border-left:1px solid var(--rq-line);padding-left:.84em;font-weight:700;letter-spacing:.01em}
+.rqBar .rqPair b{font-size:1.56em;line-height:1;margin-left:.21em}
+.rqBar .rqPair .rqLong b{font-size:1.28em;letter-spacing:0}
+.rqBar .rqPair small{align-self:center;font-size:.93em;line-height:1.08;letter-spacing:.035em;font-weight:700}
+.rqBar .rqPair small em{font-style:normal;color:var(--rq-dye)}
+.rqPair .rq-white{--rq-dye:#173f83;--rq-ring:#2264be}
+.rqPair .rq-black{--rq-dye:#ffabb1;--rq-ring:#ffe9a8}
+.rqBar .rqPair .rqJudge:enabled:is(:hover,:focus-visible){filter:brightness(1.09) saturate(1.18)}
+.rqBar .rqPair .rqJudge:focus-visible:after{border:2px solid var(--rq-ring);opacity:1}
+.rqBar .rqPair .rqJudge:enabled:is(:hover,:focus-visible) small{text-decoration:underline;text-underline-offset:.14em}
+.rqBar .rqPair .rqJudge:disabled{filter:grayscale(1) brightness(.86);cursor:default}
+.rqBar .rqPair .rqJudge.rqChosen{filter:none;opacity:1;--rq-line:#dfb271;box-shadow:inset 0 0 .86em #ffa75282}
+.rqPair .rqChosen .rqDetailPaint>[drawable]{box-shadow:inset 0 0 .86em #ffa75282}
+.rqBar .rqPair .rqJudge:has(>.rqDetailPaint){background:none;box-shadow:none}
+.rqPair .rqChosen .rqResult{color:var(--rq-dye)}
+.rqGem{
+ position:absolute;left:50%;top:50%;z-index:1;width:.95em;height:.95em;
+ transform:translate(-50%,-50%) rotate(45deg)
+}
+.rqGem,.rqGemPaint>[drawable]>div{background:var(--rq-gold);box-shadow:0 0 0 1px #47172e,0 1px .45em #110614ab}
+.rqGem:before,.rqGemPaint>[drawable]>div:before{content:"";position:absolute;inset:12%;background:conic-gradient(from 25deg,#ffc6a5,#ff5872 7%,#a00528 19%,#390a1e 30%,#670720 43%,#ed2154 58%,#a40026 77%,#ff9574)}
+.rqGem:after,.rqGemPaint>[drawable]>div:after{content:"";position:absolute;inset:26%;background:linear-gradient(120deg,#ffb69a,#c0053f 55%,#7b0211)}
+.rqGemPaint>[drawable]>div{position:absolute;inset:var(--bleed)}
+.rqGem:has(>.rqGemPaint){background:none;box-shadow:none}
+.rqGem:has(>.rqGemPaint):before,.rqGem:has(>.rqGemPaint):after{display:none}
+.rqPair:has(.rqChosen) .rqGem{filter:saturate(.15) brightness(.83)}
+.rqDivider{height:3.28cqw;width:1px;background:linear-gradient(transparent,#d7a067,transparent);position:relative}
+.rqDivider:before{content:"";position:absolute;left:50%;top:50%;width:.32em;height:.32em;transform:translate(-50%,-50%) rotate(45deg);background:#ad764b;outline:1px solid #c8995d8c;outline-offset:2px}
+@media(hover:hover){
+ .battle[data-hero=queen]:has(.rqPair .rq-white:enabled:is(:hover,:focus-visible)){--rq-target:#a2dcff}
+ .battle[data-hero=queen]:has(.rqPair .rq-black:enabled:is(:hover,:focus-visible)){--rq-target:#ff6780}
+ .battle[data-hero=queen]:has(.rqPair button:enabled:is(:hover,:focus-visible)) .hand .rqToneR{
+   outline:max(1px,.13cqw) solid var(--rq-target);box-shadow:0 0 .84cqw var(--rq-target)
+ }
+}
+.rqBar .rqJudge{
+ --bevel:.76em;
+ --rq-shape:polygon(var(--bevel) 0,calc(100% - var(--bevel)) 0,100% var(--bevel),100% calc(100% - var(--bevel)),calc(100% - var(--bevel)) 100%,var(--bevel) 100%,0 calc(100% - var(--bevel)),0 var(--bevel));
+ position:relative;isolation:isolate;display:grid;align-items:center;justify-items:center;
+ grid-template-columns:auto 1fr auto;grid-template-rows:1fr 1fr;column-gap:.67em;
+ font-weight:700;clip-path:var(--rq-shape);border:0;border-radius:0;
+ background:var(--rq-gold);
+ transition:filter .2s,transform .16s
+}
+.rqBar .rqJudge:before,.rqBar .rqJudge:after,.rqMetalPaint>[drawable]:before,.rqMetalPaint>[drawable]:after{
+ content:"";position:absolute;z-index:-1;clip-path:var(--rq-shape);pointer-events:none
+}
+.rqBar .rqJudge:before,.rqMetalPaint>[drawable]:before{
+ inset:max(1px,.1em);background:
+ radial-gradient(ellipse 32% 128% at 14% 49%,var(--rq-aura),transparent 96%),
+ linear-gradient(111deg,transparent 26%,#fff2ce22 27%,transparent 53%),var(--rq-face);
+ box-shadow:inset 0 -4px 9px var(--rq-shade),inset 0 2px 4px #ffdfac4f
+}
+.rqBar .rqJudge:after,.rqMetalPaint>[drawable]:after{
+ inset:.25em;--bevel:.6em;
+ background:linear-gradient(106deg,transparent 24%,#fff 49%,transparent 76%) -9em 0/7em 100% no-repeat;
+ border:1px solid var(--rq-line);opacity:.54
+}
+.rqMetalPaint{z-index:-1}
+.rqBar .rq-revoke:has(>.rqMetalPaint){background:none}
+.rqBar .rq-revoke:has(>.rqMetalPaint):before,.rqBar .rq-revoke:has(>.rqMetalPaint):after{display:none}
+.rqMetalPaint>[drawable]{background:var(--rq-gold);isolation:isolate}
+.rq-revoke:focus-visible .rqMetalPaint>[drawable]{background:#fff}
+.rq-revoke:focus-visible .rqMetalPaint>[drawable]:after{border-width:2px;opacity:1}
+.rqJudge .rqCrest{grid-column:1;grid-row:1/3;width:3.24em;transition:transform .25s}
+.rq-white .rqCrest{--rq-filter:drop-shadow(0 1px 1px #140929b3) drop-shadow(0 0 .15em #3161af70)}
+.rq-black .rqCrest{--rq-filter:drop-shadow(0 0 .042em #ffd8a1) drop-shadow(0 0 .22em #ff37698c)}
+body.still .battle .rqCrest,body.still .battle .rqGauge:before,body.still .battle .rqRecord:before{
+ filter:none;
+ background:url(../assets/images/queen/regalia.webp) var(--rq-emblem,0 100%) / 200% 200% no-repeat,
+            radial-gradient(closest-side,var(--rq-aura,#f0744c40),transparent)
+}
+body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contrast(1.06)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .battle[data-hero=queen] .rqSprite .rqSword{transition:translate .3s ease-out,filter .22s}
+ body:not(.still) .battle[data-hero=queen]:has(.rq-white:enabled:is(:hover,:focus-visible)) #unit-1 .rqSword.white,
+ body:not(.still) .battle[data-hero=queen]:has(.rq-black:enabled:is(:hover,:focus-visible)) #unit-1 .rqSword.black,
+ body:not(.still) .battle[data-hero=queen]:has(.rq-revoke:enabled:is(:hover,:focus-visible)) #unit-1 .rqSword{
+   translate:0 -5%;filter:drop-shadow(0 0 .09em #fff1dd) drop-shadow(0 0 .57em currentColor) brightness(1.22)
+ }
+}
+.rqBar .rqJudge strong{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;text-shadow:0 .08em .24em var(--rq-shadow)}
+.rqBar .rqJudge small{color:var(--rq-detail)}
+.rqBar .rqJudge b{color:inherit;font-family:Georgia,serif;font-weight:700;letter-spacing:.015em}
+.rqBar .rq-white{
+ --rq-face:linear-gradient(110deg,#b5cbec,#fff8da 33%,#fffdf2 63%,#b9d9f4);
+ --rq-detail:#38446a;--rq-line:#91724cac;--rq-shade:#73609a47;--rq-aura:#fafdffc9;--rq-shadow:#fff;
+ color:#211635
+}
+.rqBar .rq-black{
+ --rq-face:linear-gradient(110deg,#4c092b,#240e23 27%,#100a1b 66%,#440e29);
+ --rq-detail:#ffc7ca;--rq-line:#ffac898f;--rq-shade:#04020bda;--rq-aura:#f8447766;--rq-shadow:#e13961b3;
+ color:#ffefdc
+}
+.rqBar .rq-revoke{
+ --rq-face:linear-gradient(122deg,#790f32,#650b29 56%,#360717);--rq-line:#ffe2a463;
+ --rq-detail:#ffe1c0;--rq-shade:#1c0310;--rq-aura:#ffba5f4a;--rq-shadow:#320415;
+ color:#ffedc5
+}
+/* A separate royal privilege. Its unlock, value and spent state never resize the pair. */
+.rqBar .rq-revoke{
+ width:12.7cqw;min-height:3.91cqw;flex:none;padding:.25em .7em;gap:.16em .52em;
+ grid-template-columns:auto auto auto;grid-template-rows:1fr 1fr;justify-content:center
+}
+.rqBar .rq-revoke strong{
+ font-size:1.27em;letter-spacing:.045em;grid-column:2/-1;grid-row:1;align-self:end
+}
+.rqBar .rq-revoke .rqCrest{width:3.13em}
+.rqBar .rq-revoke small{grid-column:2;grid-row:2;font-size:.86em;align-self:center;justify-self:end}
+.rqBar .rq-revoke b{grid-column:3;grid-row:2;font-size:1.26em;justify-self:start;align-self:center}
+.rqBar .rq-revoke.rqLocked small{grid-column:2/-1;justify-self:center}
+.rqBar .rq-revoke.rqLong{column-gap:.28em}
+.rqBar .rq-revoke.rqLong b{font-size:1.05em}
+.rqBar .rqJudge:disabled{opacity:.71;cursor:default;filter:saturate(.53)}
+.rqBar .rqJudge.rqLocked{opacity:.77;filter:saturate(.44)}
+.rqBar .rqJudge:enabled:hover,.rqBar .rqJudge:focus-visible{filter:brightness(1.17);transform:translateY(-.09em)}
+.rqBar .rqJudge:focus-visible{background:#fff;outline:2px solid #fff}
+.rqBar .rqJudge:focus-visible:after{border-width:2px;opacity:1}
+.rqBar .rqJudge:enabled:hover .rqCrest,.rqBar .rqJudge:focus-visible .rqCrest{transform:translateY(-2%) scale(1.105)}
+.rqBar .rqJudge:enabled:active{transform:translateY(.1em);filter:brightness(1.31)}
+@media (prefers-reduced-motion:no-preference){
+ .rqBar .rqJudge:enabled:hover:after,.rq-revoke:enabled:hover .rqMetalPaint>[drawable]:after{animation:rqShine .63s ease-out both}
+ @keyframes rqShine{to{background-position:calc(100% + 9em) 0}}
+}
+.rqBar .rqRead{display:grid;place-items:center;gap:.42em;padding:.4em;border:0;background:none;color:#ffe1a1;font-weight:600}
+.rqRead small{font-size:.91em;color:#eac898;letter-spacing:.06em}
+.rqBar .rqRead svg{width:1.45em;height:1.45em;margin:0}
+.rqBar .rqRead:hover{color:#fffae2;text-shadow:0 0 .6em #e9914e}
+.battle[data-hero=queen] .prompt:has(.rqBar)>span{display:none}
+.card.rqCard{--rq-frame:#e7c789}
+.rqCard .art:before{content:"";position:absolute;inset:0;pointer-events:none}
+/* The rim clips the lower part of a tile. Fill its visible window with an undistorted cell. */
+:is(.shelves,.catalog,.offers,.phonePreview) .card.rqToneR:not(.bossPower) .art{
+ container-type:size;overflow:hidden
+}
+:is(.shelves,.catalog,.offers,.phonePreview) .card.rqToneR:not(.bossPower) .art:before{
+ background:inherit;inset:0 auto auto 50%;translate:-50% 0;
+ width:max(100cqw,calc(78cqh * var(--rq-ratio,1)));aspect-ratio:var(--rq-ratio,1)
+}
+.rqToneW .art:before{background:linear-gradient(142deg,#fff9c673,transparent 50%,#cfebff8f);box-shadow:inset 0 0 1.2cqw #fffbce}
+.rqToneK .art:before{background:linear-gradient(139deg,#2b103b91,transparent 51%,#76104d77);box-shadow:inset 0 0 1.45cqw #160319}
+.rqToneK .art{filter:saturate(.8) contrast(1.18)}
+.rqToneW .art{filter:saturate(.7) brightness(1.16)}
+.card.rqToneW>small{color:#fff6d0;background:#563c32}
+.card.rqToneK>small{color:#ffe0ec;background:#280e30}
+.rqSeal{position:absolute;right:5%;top:4.1%;z-index:3;width:1.66em;height:1.66em;display:grid;place-items:center;
+ border:1px solid #ffe6af;border-radius:50%;color:#ffe5a5;background:radial-gradient(#77243e,#360f2b);font:700 1.17cqw/1 Georgia,"Yu Mincho",serif;
+ box-shadow:0 .12em .36em #090413b0,inset 0 0 0 .12em #180e1e69;pointer-events:none}
+.rqCard.bossPower .rqSeal{width:2.35em;letter-spacing:-.055em;border-radius:48%}
+.rqToneW .rqSeal{background:#fff5d9;color:#462647;border-color:#f2d692;text-shadow:none}
+.rqToneK .rqSeal{background:#130a21;color:#ffd3eb;border-color:#da709c}
+.rqEmblem{border:1px solid #fbcd7c99}
+@media(max-width:700px){
+ .relicList .relicRow:has([data-relic="starter_queen"]){grid-column:1/-1;align-items:flex-start}
+ .relicList [data-relic="starter_queen"]{width:clamp(36px,11vw,56px)}
+}
+.rqPicker{position:absolute;inset:0;z-index:65;display:grid;place-items:center;background:#04030eaa;backdrop-filter:blur(3px)}
+.rqPicker section{max-width:92%;max-height:90%;background:linear-gradient(140deg,#321527fa,#0f0c1ffa 55%);border-radius:.6em;
+ border:1px solid #c29460;overflow:auto;overscroll-behavior:contain;box-shadow:0 1em 3em #080414aa}
+.rqPicker header{background:#201124f5;position:sticky;display:flex;top:0;z-index:4;gap:1em;justify-content:space-between;align-items:center;
+ height:auto;padding:.75em 1.2em;border-bottom:1px solid #d0a86566;font-size:1.18cqw;color:#f5d7a1}
+.rqPicker h3{margin:0;font-size:1em}
+.rqPicker .list{padding:1.2em;gap:.8em;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.rqPicker .list .card{zoom:1.12;cursor:pointer}
+.rqPicker .card:focus-visible,.rqPicker .card:hover{box-shadow:0 0 1em #e5af60}
+.rqBook{max-width:72ch;margin:auto;line-height:1.75;text-wrap:pretty;overflow-wrap:anywhere}
+.rqBook h4,.rqBook h3,.rqBook p b{color:#f3ce95}
+.rqBook .rqCompare{display:flex;flex-wrap:nowrap;gap:1.3cqw;justify-content:center}
+.rqBook .rqCompare .card{zoom:1.55}
+.partyBattle .rqGauge{left:.3cqw;width:8cqw;font-size:.93cqw}
+.partyBattle .rqRead{display:none}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle[data-hero=queen] .controls .prompt{overflow:visible;max-height:none}
+ .battle[data-hero=queen] .controls .rqBar{font-size:clamp(10px,1.45cqw,13px);gap:.95cqw;min-width:0}
+ .battle[data-hero=queen] .controls .rqBar button{font-size:inherit}
+ .rqBar .rqRead{display:none}
+ .rqBar .rqPair .rqJudge{gap:.45em}
+ .rqBar .rqPair .rqCaption{gap:.25em}
+ .rqBar .rqPair .rqHeadline{gap:.49em;min-height:1.37em}
+ .rqBar .rqPair .rqResult{font-size:.96em;padding-left:.5em}
+ .rqBar .rqPair b{font-size:1.36em}
+ .rqBar .rqPair strong{font-size:1.36em;letter-spacing:.065em}
+ .rqBar .rqPair .rqCrest{width:2.8em}
+ .rqBar .rqPair small{font-size:1em;letter-spacing:0}
+ .rqBar .rqPair svg{display:none}
+ .rqBar .rqPair .rqAmplify .rqResult{font-size:.84em;letter-spacing:0}
+ .rqBar .rqPair :is(.rqLong,.rqAmplify) .rqCrest{display:none}
+ .rqBar .rqPair .rqLong b{font-size:1.09em}
+ .rqBar .rqPair .rqLong .rqHeadline{gap:.25em}
+ .rqBar .rqPair .rqLong .rqResult{padding-left:.27em}
+ .rqBar .rqGem{font-size:.81em}
+ .rqBar .rq-revoke .rqCrest{width:2.65em}
+ .battle[data-hero=queen] .controls .rq-revoke{
+   min-width:0;column-gap:.35em;padding:.2em .56em;min-height:37px;width:11.2em
+ }
+ .rqBar .rq-revoke strong{font-size:1.19em}
+ .rqBar .rq-revoke small{font-size:.94em}
+ .rqBar .rq-revoke b{font-size:1.16em}
+ .rqBar .rq-revoke.rqLong .rqCrest{display:none}
+ @media(min-width:701px) and (orientation:portrait){
+   .battle[data-hero=queen] .controls .prompt:has(.rqBar){flex:1}
+   .rqBar{width:100%}
+   .rqBar .rqDecision{flex:1;height:5.76em;max-width:40em}
+   .rqBar .rqLimit{height:1.6em}
+ }
+ .rqBar .rq-revoke.rqLong{grid-template-columns:0 auto auto}
+ .rqGauge{font-size:clamp(9px,1.25cqw,12px);gap:.3em;padding:.68em .5em;width:10cqw}
+ .rqPicker header{font-size:14px;min-height:40px}
+ .rqPicker .list .card{zoom:1.54}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body:not(.partyBattle) .battle[data-hero=queen] .field{padding-left:6.4cqw;padding-top:14cqw;padding-right:3.7cqw}
+ body:not(.partyBattle) .battle[data-hero=queen] .field .unit.hero{zoom:1.46}
+ .battle[data-hero=queen] .field .rqGauge{top:2%;transform:none;display:flex;align-items:center;font-size:11px;padding:.54em .5em}
+ .rqGauge i{display:none}
+ dialog .rqBook .rqCompare .card{zoom:2.1}
+ dialog .rqBook .rqCompare{gap:2.2vw;padding:1em 0}
+ .rqPicker .list .card{zoom:2.86}
+ .rqPicker .list{gap:3.5vw;padding:4vw 3vw}
+ .battle[data-hero=queen] .enemies:has(.foe:nth-child(2)) .rqStay{top:auto;bottom:-.25em;left:-31%;font-size:9px;padding:.12em .52em;letter-spacing:.04em;line-height:1.2}
+}
+/* The team bar and mobile formation use the same layout as Another Yato. */
+@media(min-width:701px) and (pointer:fine),(min-width:1101px){
+ .partyBattle .battle[data-hero=queen] .rqGauge{top:auto;bottom:.5cqw;left:.5cqw;width:12cqw;transform:none;gap:.29em;padding:.56em .8em}
+ .partyBattle .rqGauge :is(i,small:last-child){display:none}
+ .partyBattle .rqGauge strong{position:absolute;right:.8em;top:.38em;line-height:1.3}
+ .partyBattle .rqGauge em{font-size:1.2em}
+ .partyBattle .rqGauge small{text-align:left}
+ .battle[data-hero=queen] .controls{position:relative;z-index:7}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body.partyBattle .battle[data-hero=queen] .field{padding:42px 3cqw 0 0}
+ .partyBattle .battle[data-hero=queen] .field #unit-1 .sprite{width:min(36cqw,45cqh);height:auto;aspect-ratio:1;flex:none}
+ .partyBattle .battle[data-hero=queen] #unit-1 .intent{display:none}
+ .partyBattle .battle[data-hero=queen] .field .ally .rqSprite{width:min(12cqw,16cqh);aspect-ratio:1}
+ .partyBattle .battle[data-hero=queen] .field .ally .seatLabel{z-index:4}
+}
+@media(max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
+ .battle[data-hero=queen] .field .rqGauge{font-size:10px;gap:.26em}
+ .battle[data-hero=queen] .rqGauge i{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .rqHalo,.rqSprite .rqSword,.rqSprite .rqSword:after{animation:none}
+}
+.rqFX,.rqFX *{box-sizing:border-box;pointer-events:none}
+.rqFX{position:absolute;inset:0;overflow:hidden;z-index:105;isolation:isolate;color:#fff1ce;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+.rqFX canvas,.rqVista{width:100%;height:100%;position:absolute;inset:0}
+.rqWipe{position:absolute;inset:0 -50% 0 0;clip-path:polygon(21.33333% 0,100% 0,100% 100%,0 100%)}
+.rqWipe .rqVista{width:66.666667%}
+.rqVista{background-position:center;background-repeat:no-repeat;background-size:cover}
+.rqLegend,.rqLawTitle{position:absolute;z-index:1;text-shadow:0 .1em .38em #090411,0 0 .46em #11061a}
+.rqLegend{display:grid;gap:.32em;bottom:9%;left:5%;padding:2em 3em 2em 1.2em;background:linear-gradient(98deg,#130b1ebf,transparent);border-left:.16em solid currentColor}
+.rqLegend small,.rqLegend b{font-size:1.38cqw;letter-spacing:.26em}
+.rqLegend strong{font-size:6.2cqw;letter-spacing:.16em;line-height:1.26}
+.rqFX-black .rqLegend{color:#ffdfd0;border-color:#e05889}
+.rqFX-revoke .rqLegend{color:#ffdfaa}
+.rqFX-revoke .rqLegend strong{font-size:5cqw}
+.rqFX-law{background:linear-gradient(#0c081d20,#0a0317ce 40%,#120917da 65%,#0c081d20)}
+.rqBand{position:absolute;top:23%;width:100%;height:47%;overflow:hidden;transform:skewY(-3.7deg);
+ border-block:.15cqw solid #ffc978;box-shadow:0 0 2.6cqw #f98e7759;background:#1e1028}
+.rqBand i{position:absolute;inset:-22% -2%;transform:skewY(3.7deg);background:var(--art-queen-gaze,url(../assets/images/queen/gaze.webp)) center 54% / cover no-repeat}
+.rqBand b{position:absolute;inset:0;border-block:.5cqw double #ffecb27d;background:linear-gradient(90deg,#2e082d1f,transparent 50%,#30062445)}
+.rqLawTitle{top:62%;right:6.5%;display:grid;min-width:35%;text-align:center;transform-origin:top right}
+.rqLawTitle strong{font-size:4.55cqw;letter-spacing:.09em;line-height:1.36;color:#fff7cc;border-bottom:1px solid #f8d489}
+.rqLawTitle small{font-size:1.8cqw;letter-spacing:.45em;font-weight:700;padding:.4em .1em .1em;color:white}
+.rqNotice{position:absolute;left:50%;top:16%;font:700 2.1cqw/1.7 "Yu Mincho",serif;color:#ffe3ad;text-align:center;letter-spacing:.14em;
+ background:linear-gradient(90deg,transparent,#1a0922ef 19% 81%,transparent);padding:.18em 2em;border-block:1px solid #e4b17888;z-index:79;pointer-events:none;white-space:nowrap}
+@media(max-width:700px) and (orientation:portrait){
+ .rqBand{height:32cqw;top:32%}
+ .rqLawTitle{top:calc(32% + 29cqw);right:12%;width:76%}
+ .rqLawTitle strong{font-size:7.9cqw}
+ .rqLawTitle small,.rqLegend small,.rqLegend b{font-size:3.8cqw}
+ .rqLegend strong,.rqFX-revoke .rqLegend strong{font-size:10cqw}
+ .rqVista{background-size:100% auto;background-color:#0c0717}
+ .rqNotice{font-size:4.8cqw}
+}
+.rqToken>span{display:block;width:100%;height:100%;border-radius:inherit}
+.battle[data-hero=queen] .rq-white b{color:#321529}
+.battle[data-hero=queen] .powerRow .rqToken{position:relative;border-color:#e1aa75}
+.battle[data-hero=queen] .powerRow:has(:nth-child(10)){width:155%;left:-27%;gap:.31cqw}
+.battle[data-hero=queen] .rqRead{font-size:.95em}
+@media(max-width:700px) and (orientation:portrait){
+ /* Let the verdicts span the entire first row. Revoke has its own place below. */
+ .battle[data-hero=queen] .controls:has(.rqBar){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:4px 6px;background-color:#140e20}
+ .battle[data-hero=queen] .controls .prompt:has(.rqBar),.battle[data-hero=queen] .controls .rqBar{display:contents}
+ .battle[data-hero=queen] .controls .rqBar{font-size:clamp(10px,3.1vw,14px)}
+ .battle[data-hero=queen] .controls .rqDecision{grid-column:1/-1;grid-row:1;width:100%;height:5.68em;min-height:62px}
+ .rqBar .rqLimit{height:1.64em;font-size:1em;gap:.7em}
+ .rqLimit svg{width:4.4em}
+ .rqBar .rqDivider{display:none}
+ .battle[data-hero=queen] .controls .energy{grid-row:2;grid-column:1}
+ .battle[data-hero=queen] .controls .rq-revoke{grid-row:2;grid-column:2;justify-self:center;width:min(100%,13em);height:100%}
+ .battle[data-hero=queen] .controls [data-do=end]{grid-row:2;grid-column:3}
+ .battle[data-hero=queen] .powerRow:has(:nth-child(8)){width:170%;left:-35%}
+}
+/* Reserve room for all four intents on short portrait displays. */
+@media (max-width:700px) and (orientation:portrait){
+ .battle[data-hero=queen] .hand .rqSeal{font-size:10px;right:1px;top:1px}
+ .battle[data-hero=queen] .hand .rqLaw .rqSeal{font-size:9px}
+ .battle[data-hero=queen] .field .rqGauge{min-height:31px}
+ .battle[data-hero=queen] .rqPicker .card .desc{width:94%;left:3%;overflow-wrap:anywhere}
+ @container (max-height:330px){
+  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)){
+   width:55%!important;justify-content:space-evenly;gap:1px!important
+  }
+  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe{
+   grid-template-columns:33% 67%!important;gap:0;max-height:25%
+  }
+  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .intent{
+   height:auto;min-height:16px;line-height:1;font-size:11px;flex-wrap:nowrap;white-space:nowrap;padding:1px 3px
+  }
+  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .plate{
+   font-size:10px;line-height:1.05;padding:1px 2px
+  }
+  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .plate>div:first-child>*{font-size:10px}
+  main .battle[data-hero=queen] .field .foe .healthRow{margin-block:2px 0}
+  main .battle[data-hero=queen] .field .foe .health{height:4px}
+  main .battle[data-hero=queen] .field .foe .tags{font-size:9px;line-height:1}
+  main .battle[data-hero=queen] .field .foe .tags b{padding:0 2px}
+  main .battle[data-hero=queen] .enemies:has(.foe:nth-child(3)) .rqStay{left:-26%;padding:1px 2px}
+ }
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:740px){
+ main .battle[data-hero=queen] header{gap:3px;font-size:11px}
+ main .battle[data-hero=queen] header button:not(.rxSlot){font-size:11px;min-height:29px;min-width:29px;padding:3px}
+ main .battle[data-hero=queen]:has(header .relicButton) .relicRail{display:none}
+ main .battle[data-hero=queen] .field .rqGauge{padding:4px 5px;top:1%;font-size:10px}
+ body:not(.partyBattle) main .battle[data-hero=queen] .field{padding:36px 2cqw 0 4cqw}
+ main .battle[data-hero=queen] .field #unit-1 .intent{display:none}
+ main .battle[data-hero=queen] .field .unit.hero:not(.ally) .rqSprite{inline-size:min(32cqw,47cqh)}
+ main .battle[data-hero=queen] .controls:has(.rqBar){min-height:77px;gap:3px;padding:3px 5px}
+ main .battle[data-hero=queen] .controls button{min-height:32px}
+ main .battle[data-hero=queen] .controls [data-do=end]{font-size:13px;padding:5px 8px}
+ main .battle[data-hero=queen] .rack .hand.twoRows .card{height:min(20vw,9.5dvh)}
+}
+/* Reward candidates only open a preview. The acquire control belongs to the original card. */
+.offers .card[data-do^="rqOffer:"]:after{
+ content:"白札・黒札を確認　›";position:absolute;inset:calc(100% + .48em) 0 auto;
+ font:700 .87cqw/1.55 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:.05em;
+ text-align:center;color:#ffdfac;border:1px solid #ce9a68ab;border-radius:.22em;
+ background:linear-gradient(115deg,#431427,#211122 55%,#3a0e22);box-shadow:inset 0 0 0 .14em #13091b
+}
+.offers .card[data-do^="rqOffer:"]:is(:hover,:focus-visible):after{border-color:#ffd689;color:#fff6dd}
+dialog:has(.rqReview){width:min(83vw,140dvh,1240px);max-height:94dvh;padding:0 1.65em 1.1em}
+dialog:has(.rqReview)>nav:first-child{padding:.64em 0;margin-bottom:.73em}
+dialog:has(.rqReview)>nav:first-child h3{font-size:1.29em;letter-spacing:.065em}
+.rqBook.rqReview{max-width:none;width:100%;height:auto;font-size:1em;line-height:1.45}
+.rqReviewTop,.rqVersions,.rqPanelTitle,dialog .rqTake{display:flex;align-items:center;justify-content:center}
+.rqReviewTop{gap:1.4em;margin:.5em 0 1.1em}
+.rqReviewTop>span{font-size:.92em;color:#dfcfd4}
+.rqVersions{padding:2px;background:#130914;border:1px solid #966347;border-radius:.4em;flex:none;gap:2px}
+.rqVersions button,.rqTake button{padding:.49em 1.28em;background:#2c1525;color:#ffe4bb;border:1px solid #976145;line-height:1.24;letter-spacing:.045em}
+.rqVersions button{font-size:.92em;border:1px solid transparent;background:none}
+.rqVersions small{display:inline-block;font-size:.79em;letter-spacing:0;padding:.09em .34em;border:1px solid;border-radius:.2em;margin-left:.44em;vertical-align:.07em}
+.rqVersions [aria-pressed=true]{background:linear-gradient(120deg,#f0cca2,#fff3c9 57%,#eac68f);color:#351727;border-color:#ffecb8;text-shadow:0 1px #fff7}
+.rqVersions button:is(:hover,:focus-visible),.rqTake button:is(:hover,:focus-visible){border-color:#ffe7a0;box-shadow:0 0 .65em #dc834852}
+.rqPanels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.34em;align-items:stretch}
+.rqPanel{
+ --ink:#ffe2b4;--line:#c19260;--wash:#4c1824;--title:linear-gradient(109deg,#56132c,#891732,#3e1128);
+ border:1px solid var(--line);padding:.26em;border-radius:.62em;min-width:0;position:relative;
+ background:radial-gradient(ellipse at 50% 27%,var(--wash),transparent 94%),#100b1a;
+ box-shadow:inset 0 0 0 2px #120b18,inset 0 0 0 3px #e9c6993a,0 .35em 1.2em #0a05194d
+}
+.rqPanel.rq-white{--ink:#deefff;--line:#b0c6e1;--wash:#204473;--title:linear-gradient(110deg,#c0d6f8,#fffff4,#c0d6f8)}
+.rqPanel.rq-black{--ink:#ffd0ce;--line:#b97779;--wash:#67182f;--title:linear-gradient(110deg,#4a1127,#160e1f 52%,#470d31)}
+.rqPanelTitle{
+ gap:.46em;font:700 1.18em/1.22 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.07em;
+ color:#fff1d4;border-radius:.32em .32em 0 0;background:var(--title);border-bottom:1px solid var(--line);
+ padding:.12em .56em
+}
+.rqPanel.rq-white .rqPanelTitle{color:#231835}
+.rqPanelTitle .rqCrest{width:1.79em}
+/* Fit the entire atlas cell inside the comparison, independently of the frame. */
+.rqPanelArt{
+ display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;isolation:isolate;
+ border-bottom:1px solid var(--line);
+ background:repeating-linear-gradient(45deg,#f6d59309 0 1px,transparent 1px 7px),linear-gradient(90deg,#0d0715c4,transparent 36% 64%,#0d0715c4),var(--wash)
+}
+.rqPanelArt .art{
+ position:relative;inset:auto;height:auto;width:min(100%,calc(var(--rq-art-limit,32dvh) * var(--rq-ratio,1)));
+ aspect-ratio:var(--rq-ratio,1);clip-path:none;box-shadow:0 0 0 1px var(--line),0 0 1em #090416a6
+}
+.rqPanel[data-face^="XIII"] .art{--rq-ratio:calc(1672 / 941)}
+.rqPanel[data-face^="XIII"] .rqToneR .art{background-size:contain!important;background-position:center!important}
+.rqPanelArt .art:before{content:"";position:absolute;inset:0}
+.rqPanelArt b{
+ position:absolute;top:.35em;left:.35em;display:grid;place-items:center;width:1.68em;height:1.68em;
+ font:700 1.25em/1 Georgia,serif;color:#fff;border:1.5px solid var(--ink);border-radius:50%;
+ background:radial-gradient(ellipse at 36% 0%,var(--wash),#17091e 84%);box-shadow:0 1px 6px #0f081e99
+}
+.rqPanelCopy{padding:.55em .76em .92em;text-align:center}
+.rqPanelCopy small{display:block;font-size:.82em;color:var(--ink);letter-spacing:.06em;line-height:1.34}
+.rqBook .rqPanelCopy h4{font-size:1.26em;line-height:1.27;margin:.12em 0 .28em;color:var(--ink);letter-spacing:.04em}
+.rqPanelCopy p{font-size:1em;line-height:1.52;margin:0;color:#fff6ec;font-weight:600;overflow-wrap:anywhere;line-break:strict}
+.rqPanelCopy u{color:var(--ink);text-underline-offset:.16em;text-decoration-color:var(--line)}
+.rqReviewNote{font-size:.92em;text-align:center;margin:1em 0 .65em;color:#f0d3c6}
+.rqReview .rqGloss{margin:.5em 0 .76em;font-size:.94em}
+.rqReview .rqGloss summary{padding:.32em .7em}
+dialog:has(.rqReview) .rqTake{
+ position:sticky;top:auto;bottom:-1.1em;z-index:7;gap:.85em;padding:.78em 0 1em;
+ background:linear-gradient(120deg,#24101f,#170f20 80%);border-top:1px solid #c790685e;
+ border-bottom:0;margin:0 0 -.96em
+}
+.rqTake .primary{min-width:13em;background:linear-gradient(110deg,#640f29,#a92040,#500b25);border-color:#ffd48b;box-shadow:inset 0 0 0 2px #4b1026,inset 0 0 0 3px #ffd68f55;color:#fff1d0}
+.rqTake .primary:enabled:hover{filter:brightness(1.22)}
+.rqTake .primary:disabled{background:#35232e;color:#e7cabe;border-color:#946a62;box-shadow:none;opacity:1;cursor:not-allowed}
+.market .shelves .poor .rqCard[data-do^="buy:"]{cursor:pointer;filter:saturate(.78)}
+.market .shelves .poor .rqCard[data-do^="buy:"]:is(:hover,:focus-visible){filter:none}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .summary .offers .card[data-do^="rqOffer:"]:after{
+  position:static;display:block;font-size:11px;letter-spacing:.02em;line-height:1.36;
+  color:#ffdfa0;background:none;box-shadow:none;border:none;text-align:left
+ }
+ .summary .offers .card.rqCard.bossPower .desc.dense{font-size:13px;line-height:1.25}
+ .summary .offers .card.rqCard.bossPower strong{font-size:16px}
+ dialog:has(.rqReview){width:96vw;max-width:96vw;padding:0 12px 12px;font-size:14px}
+ dialog:has(.rqReview)>nav:first-child h3{font-size:16px;letter-spacing:.025em}
+ dialog:has(.rqReview)>nav:first-child{margin-bottom:7px;padding:5px 0}
+ .rqReviewTop{margin:0 0 .55em;gap:.8em}
+ .rqVersions button{font-size:13px;min-height:32px}
+ .rqPanels{gap:.7em}
+ .rqPanelCopy{padding:.48em}
+ .rqReview .rqGloss summary{min-height:39px}
+ dialog:has(.rqReview) .rqTake{bottom:-12px;padding:8px 0 10px;margin:0 0 -10px}
+ .rqTake button{white-space:normal;min-height:40px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .rqReviewTop{flex-direction:column;gap:.42em}
+ .rqReviewTop>span{font-size:12px}
+ .rqVersions{width:100%}
+ .rqVersions button{flex:1}
+ .rqPanels{grid-template-columns:1fr;gap:8px}
+ .rqPanel{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto 1fr;padding:4px}
+ .rqPanel .rqPanelTitle{grid-column:1/-1;justify-content:flex-start;font-size:14px;padding:.06em .5em;letter-spacing:.065em}
+ .rqPanelTitle .rqCrest{width:1.58em}
+ .rqPanelArt{--rq-art-limit:13.4dvh;align-self:center;border:0;border-radius:3px}
+ .rqPanelArt b{font-size:14px;top:3px;left:3px}
+ .rqPanelCopy{text-align:left;padding:.36em .4em .36em .7em;align-self:center}
+ .rqBook .rqPanelCopy h4{font-size:16px;margin:.13em 0}
+ .rqPanelCopy p{font-size:14px;line-height:1.35}
+ .rqReviewNote{font-size:12px;margin:.7em 0}
+ dialog .rqTake button{font-size:13px;padding:.46em .78em}
+ .rqTake .primary{min-width:0}
+}
+/* Preserve the entire effect above the action row on small portrait phones. */
+@media(max-width:700px) and (orientation:portrait) and (max-height:750px){
+ dialog:has(.rqReview){max-height:97dvh;padding-inline:8px}
+ dialog:has(.rqReview)>nav:first-child{padding:2px 0;margin-bottom:4px}
+ .rqReviewTop{margin-bottom:5px;gap:.25em}
+ .rqPanels{gap:5px}
+ .rqPanel{grid-template-columns:33% 1fr}
+ .rqPanel .rqPanelTitle{grid-column:1;justify-content:center;font-size:13px;letter-spacing:0;padding:3px 0}
+ .rqPanelTitle .rqCrest{display:none}
+ .rqPanelArt{--rq-art-limit:12dvh;align-self:start}
+ .rqPanelCopy{grid-column:2;grid-row:1/3;padding:.18em .25em .18em .6em}
+ .rqPanelCopy p{font-size:13px}
+ .rqReviewNote{margin:.36em 0}
+ .rqReview .rqGloss{margin:.3em 0}
+ dialog:has(.rqReview) .rqTake{padding-block:5px 7px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ dialog:has(.rqReview){width:min(96vw,970px);max-height:97dvh;padding-inline:10px;font-size:14px}
+ dialog:has(.rqReview)>nav:first-child{padding:2px 0;margin:0 0 4px}
+ dialog:has(.rqReview)>nav:first-child button{min-height:31px;padding:5px 8px}
+ .rqReviewTop{margin-bottom:5px}
+ .rqVersions button{min-height:30px;padding:3px 12px}
+ .rqPanelTitle{font-size:14px}
+ .rqPanelTitle .rqCrest{width:1.45em}
+ .rqPanelArt{--rq-art-limit:15dvh;width:100%;margin:auto}
+ .rqPanelArt b{font-size:13px;left:1px;top:2px}
+ .rqPanelCopy{padding:4px}
+ .rqBook .rqPanelCopy h4{font-size:16px;margin:.06em 0}
+ .rqPanelCopy p{line-height:1.32}
+ .rqReviewNote{font-size:12px;margin:.3em 0}
+ .rqReview .rqGloss{margin:.2em 0}
+ .rqReview .rqGloss summary{min-height:30px;padding:1px 8px}
+ dialog:has(.rqReview) .rqTake{padding:5px 0}
+ .rqTake button{min-height:34px;padding-block:4px}
+ .summary .offers .card.rqCard.bossPower .desc.dense{font-size:12px;line-height:1.18}
+ .summary .offers .card.rqCard.bossPower .desc.dense br{display:none}
+ .summary .offers .card.rqCard.bossPower .desc.dense i:after{content:"。"}
+}
+/* Keep all three faces and the action row readable on landscape phones. */
+@media(max-height:500px) and (min-width:720px) and (min-height:376px) and (orientation:landscape){
+ .rqPanel{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center}
+ .rqPanel .rqPanelTitle{grid-column:1/-1}
+ .rqPanelArt{--rq-art-limit:25dvh;border:0;border-radius:3px}
+ .rqPanelCopy{padding:.45em 0 .4em .5em;text-align:left}
+ .rqBook .rqPanelCopy h4{margin:2px 0;font-size:15px;letter-spacing:0}
+ .rqPanelCopy p{font-size:13px;line-height:1.35}
+}
+@media(max-height:600px) and (max-width:350px) and (orientation:portrait){
+ .rqPanels{gap:3px}
+ .rqPanel{padding:3px}
+ .rqPanelArt{--rq-art-limit:11.8dvh}
+}
+@media(max-height:375px) and (orientation:landscape){
+ .rqPanel{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;grid-template-rows:auto auto auto 1fr;padding:3px}
+ .rqPanelTitle{grid-column:1/-1;margin-bottom:4px;min-height:22px;padding:0 0 0 1em;font-size:13px}
+ .rqPanelArt{grid-column:1;grid-row:2/4;position:static;overflow:visible;isolation:auto;border:0;--rq-art-limit:13dvh}
+ .rqPanelArt b{top:4px;left:5px;font-size:12px}
+ .rqPanelCopy{display:contents}
+ .rqPanelCopy small{font-size:11px;line-height:1.18}
+ .rqBook .rqPanelCopy h4{font-size:14px;line-height:1.19;letter-spacing:0;margin:1px auto 0}
+ .rqPanelCopy p{align-self:start;grid-column:1/-1;font-size:12px;line-height:1.25;margin:3px 0 1px;text-align:center}
+ .rqReviewTop>span,.rqReviewNote{font-size:11px}
+ .rqReviewTop{margin:0 0 4px}
+ .rqReview .rqGloss{margin:2px 0}
+ .rqReview .rqGloss summary{min-height:26px}
+ .rqReviewNote{margin:2px 0}
+ dialog:has(.rqReview) .rqTake{padding:3px 0}
+}
+@media(max-height:340px),(max-width:350px) and (max-height:599px){
+ dialog:has(.rqReview) .rqTake{position:static}
+}
+.rqFace{display:contents}
+.rqWords{display:none}
+@media(max-width:700px) and (orientation:portrait){
+ dialog .rqBook .rqCompare{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:.45em 0}
+ dialog .rqBook .rqFace{display:flex;align-items:center;gap:12px}
+ dialog .rqBook .rqCompare .rqCard{zoom:2.36}
+ .rqWords{display:grid;flex:1;font-size:14px;line-height:1.55}
+ .rqWords small{font-size:12px;color:#eac78f}
+ .rqWords strong{color:#fff0d3;font-size:15px}
+ .rqBook h4{margin:1em 0 .3em}
+}
+/* The loopback two-player server uses a separate bar for the other player. */
+@media(min-width:701px) and (pointer:fine),(min-width:1101px){
+ body:has(.battle[data-hero=queen]) #net.team{
+  top:calc(50dvh - min(23vw,40.8dvh));left:auto;right:max(1vw,50vw - 87dvh);
+  font-size:min(.9vw,1.57dvh);padding:.1em .28em;max-width:min(56vw,99dvh)
+ }
+ body:has(.battle[data-hero=queen]) #net.team .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ body:has(#net.team) main:has(>.battle[data-hero=queen]){height:calc(100dvh - 34px);align-self:end}
+ body:has(.battle[data-hero=queen]) #net.team{inset:0 0 auto;height:34px;padding:1px 4px;box-sizing:border-box;font-size:11px}
+ body:has(.battle[data-hero=queen]) #net.team .note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body:has(.battle[data-hero=queen]) #net.team button{flex:none;padding:.35em}
+ body:has(.battle[data-hero=queen]) #net.team .partner{display:none}
+}
+
+/* Queen's battle and bench */
+.battle[data-hero=queen] header:not(.rqPicker header){
+ background:linear-gradient(180deg,#0d0716f5,#1d0a1dc9);border-color:#d3af776b
+}
+.battle[data-hero=queen] header button:not(.rxSlot,.relicButton,.relicRail),
+.battle[data-hero=queen] .pile{
+ color:#feeace;border-color:#b08c635f;background:linear-gradient(160deg,#2b1727ed,#110e20f0);
+ box-shadow:inset 0 0 0 2px #0b081097,inset 0 0 0 3px #ffdf9421,0 .22em .42em #09051469
+}
+.battle[data-hero=queen] :is(header button:not(.rxSlot),.pile):enabled:hover{border-color:#f7d391;filter:brightness(1.23)}
+.battle[data-hero=queen] .controls{
+ background:radial-gradient(ellipse at 50% -120%,#80304a85,transparent 80%),linear-gradient(90deg,#120c19f7,#2c101cf5 42%,#180d20f2);
+ border-image:linear-gradient(90deg,#89502e,#ffe5a6 25%,#a16938 46%,#fff0c1 72%,#844829) 1;
+ box-shadow:inset 0 3px #110b17,inset 0 4px #f8d18635,inset 0 -3px #110b17,inset 0 -4px #f8d18630
+}
+.battle[data-hero=queen] .controls .energy{font-family:Georgia,serif;text-shadow:0 0 .52em #ff996788}
+.battle[data-hero=queen] .energy small{color:#dabaa4}
+.battle[data-hero=queen] .controls [data-do=end]{
+ background:linear-gradient(106deg,#490b26,#8c1937,#460c26);
+ color:#ffe9c1;border:1px solid #ebbd7c;box-shadow:inset 0 0 0 2px #361022,inset 0 0 0 3px #ffd28b70,0 .2em .8em #05020f;
+ font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:800;letter-spacing:.09em
+}
+.battle[data-hero=queen] .controls [data-do=end]:enabled:hover{filter:brightness(1.24)}
+.battle[data-hero=queen] .rack{
+ background:
+  radial-gradient(ellipse 51% 144% at 50% 120%,#49233c8a,transparent),
+  linear-gradient(180deg,#130a19b0,#100a1aeb),repeating-linear-gradient(45deg,#4112231f 0 1px,transparent 1px 9px)
+}
+.battle[data-hero=queen] .hero .plate{color:#fff1d6;box-shadow:inset 0 0 0 2px #0d0a18,0 .22em .62em #10061a9c}
+.battle[data-hero=queen] .hero .health div{background:linear-gradient(90deg,#972041,#f87078 80%,#ffe0a1)}
+.rqSprite .rqSword.rqInFlight{visibility:hidden;animation-play-state:paused}
+.rqCutTitle{
+ position:absolute;z-index:2;bottom:8%;left:50%;transform:translateX(-50%);padding:.43em 2.25em;
+ white-space:nowrap;color:#fff0ca;font:700 clamp(16px,2.12cqw,42px)/1.36 "Yu Mincho","Hiragino Mincho ProN",serif;
+ letter-spacing:.25em;background:linear-gradient(90deg,transparent,#1f061be0 20%,#100619ec 52%,#210a1ce0 80%,transparent);
+ text-shadow:0 2px 3px #0a030e,0 0 1em #ff8d64;
+ border-block:1px solid;border-image:linear-gradient(90deg,transparent,#e4bb70 25%,#fff2ca,#ce8b62 75%,transparent) 1
+}
+.rqCutTitle:before,.rqCutTitle:after{
+ position:absolute;display:block;top:50%;width:.33em;aspect-ratio:1;content:"";
+ transform:translateY(-50%) rotate(45deg);background:#e6b66c;box-shadow:0 0 .7em #ffe5a8
+}
+.rqCutTitle:before{left:1.17em}.rqCutTitle:after{right:1.34em}
+.rqFX-white .rqCutTitle,.rqFX-silence .rqCutTitle{color:#fff9e4;text-shadow:0 0 .6em #64b6ff}
+.rqWrit{
+ --rq-emblem:100% 100%;position:absolute;z-index:3;pointer-events:auto;
+ --rq-filter:brightness(1.13) drop-shadow(0 0 .05em #ffe49e) drop-shadow(0 .08em .12em #220411);right:0;top:-1%;width:28%;transform:rotate(9deg)
+}
+.card.rqCard:has(.rqWrit){--metal:#efae76;--dark:#6d1a32}
+.card.rqCard:has(.rqWrit) small{background:#531026ee;color:#ffdea0;border-color:#ffc372}
+.rqCard:has(.rqWrit) .gem{top:19%;width:12%;right:2%}
+.rqCard:has(.rqSeal) .gem{top:18%;width:12%;right:2%}
+#termTip.rqTip{
+ background:linear-gradient(131deg,#43142bfa,#170d1cfa 76%);border-color:#e1b274;
+ box-shadow:0 .6em 1.8em #030215ad,inset 3px 0 #c54b63;color:#fff1df
+}
+.rqCard u[data-queen-term]{text-decoration-color:#f9c484d9;text-underline-offset:.12em}
+.rqCard .desc u[data-queen-term]{color:#ffdfa0}
+.rqCard.rqToneW .desc u[data-queen-term]{color:#d9edff}
+.rqCard.rqToneK .desc u[data-queen-term]{color:#ffbed2}
+.rqCard .desc u[data-queen-term]:hover{color:white}
+.phonePreview .rqWrit{pointer-events:none}
+.phonePreview .rqHint{
+ position:absolute;top:0;left:104%;width:108%;font-size:13px;line-height:1.55;
+ color:#fff2dd;padding:.7em .87em;background:linear-gradient(122deg,#2b101bee,#100b1afc);
+ border:1px solid #e2b674;border-radius:.5em;box-shadow:0 6px 22px #07031390;pointer-events:none
+}
+.rqHint b{display:block;font-size:1.08em;color:#f4ce8a;margin-bottom:.25em}
+dialog:has(.rqBook),.rqOpenTerms,.rxSummary nav .rqOpenTerms{
+ background:radial-gradient(ellipse 95% 35% at 20% 0,#5515298c,transparent),linear-gradient(135deg,#24111f,#110b1c 70%);
+ color:#fff1df;border:1px solid #cc9b61;box-shadow:inset 0 0 0 3px #170e1b,inset 0 0 0 4px #c1925754
+}
+dialog:has(.rqBook)>nav h3,.rqGloss summary,.rqBook h3,.rqBook h4,.rqGloss dt{
+ font-family:"Yu Mincho","Hiragino Mincho ProN",serif;color:#ffe2a2;font-weight:700
+}
+dialog:has(.rqBook){padding-top:0;scroll-padding-top:5.5em}
+dialog:has(.rqBook)>nav{
+ position:sticky;top:0;z-index:8;background:linear-gradient(115deg,#311320,#1d101e);
+ border-bottom:1px solid #e6ba7d4a;padding:.85em 0 .6em
+}
+.rqBook .rqRecord{display:block;padding:.78em .9em .78em 4.16em;position:relative;border:1px solid #d7a36055;background:#0f0b17a8;border-radius:.28em}
+.rqRecord:before{content:"";position:absolute;width:2.86em;left:.63em;top:50%;transform:translateY(-50%)}
+.rqBook .rqRecord.rq-white b{color:#d3ecff}
+.rqBook .rqRecord.rq-black b{color:#ffacc6}
+.rqBook .rqRecord.rq-revoke b{color:#ffda92}
+.rqBook h3{font-variant-numeric:tabular-nums;font-size:1.17em;line-height:1.6}
+.rqGloss{margin:.5em 0 1.12em;text-align:left;color:#f8e6db;line-height:1.62;font-weight:500}
+.rqGloss summary{
+ display:flex;align-items:center;gap:.65em;padding:.58em .86em;cursor:pointer;
+ border:1px solid #e8b6728c;background:linear-gradient(115deg,#541830ed,#251124 72%);
+ border-radius:.32em;list-style:none;white-space:nowrap
+}
+.rqGloss summary:hover,.rqGloss summary:focus-visible{border-color:#ffda96;filter:brightness(1.15)}
+.rqGloss summary::-webkit-details-marker{display:none}
+.rqGloss summary:before{content:"";width:1.87em;flex:none}
+.rqGloss summary:after{content:"";width:.54em;height:.54em;transform:rotate(45deg);border-right:2px solid;border-bottom:2px solid;margin:-.24em .36em 0 auto;flex:none}
+.rqGloss[open] summary:after{transform:rotate(-135deg);margin-top:.24em}
+.rqGloss summary small{font:500 .85em/1.4 "Yu Gothic UI","Meiryo",sans-serif;color:#ebd5c7;overflow:hidden;text-overflow:ellipsis}
+.rqGloss dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.45em;margin:.21em .51em .91em}
+.rqGloss dl>div{padding:.72em 0 .87em;border-bottom:1px solid #d3ae6f40}
+.rqGloss dt{font-size:1.12em}
+.rqGloss dd{margin:.23em 0 0;font-size:.96em;overflow-wrap:anywhere}
+@media(max-width:860px){
+ .rqGloss dl{grid-template-columns:1fr}
+ .rqBook .rqRecord{padding-left:3.36em}
+ .rqRecord:before{width:2.25em}
+}
+@media(prefers-reduced-motion:reduce){
+ .rqJudge,.rqCrest,.rqGauge{transition:none!important}
+ .rqBar .rqJudge:enabled:hover,.rqBar .rqJudge:focus-visible,.rqJudge .rqCrest{transform:none!important}
+}
+/* Reserve space for status rows above the rail. Previously the absolute
+   labels were behind the controls whenever a second boss meter was present. */
+@media(min-width:701px) and (pointer:fine),(min-width:1101px){
+ .battle[data-hero=queen] .field .unit:not(.ally)>.plate:has(.tags:not(:empty)){flex:none}
+ .battle[data-hero=queen] .field .unit:not(.ally)>.plate>.tags:not(:empty){
+  position:relative;inset:auto;width:100%;margin-top:.22cqw;line-height:1.14;row-gap:.22cqw
+ }
+ .battle[data-hero=queen] .field .unit:not(.ally)>.intent{flex:none}
+ .battle[data-hero=queen] .field .unit:not(.ally)>.sprite{min-height:0}
+ .battle[data-hero=queen] .field .plate .tags .statusIcon{width:1.94cqw}
+ body:not(.partyBattle) .battle[data-hero=queen] #unit-1 .powerRow{
+  top:auto;bottom:0;left:calc(100% + 5.2cqw);width:9cqw;
+  display:flex;justify-content:flex-start;align-content:flex-end;gap:.6cqw;
+  max-height:20.5cqw;overflow:auto;padding:.5cqw;scrollbar-width:thin;box-sizing:content-box
+ }
+ body:not(.partyBattle) .battle[data-hero=queen] #unit-1 .powerRow .powerToken{width:2.34cqw;flex:none}
+ /* Formations occupy the lane beside the sword. Use the space below
+    the ledger instead, keeping all fourteen emblems clear of the first foe. */
+ body:not(.partyBattle) .battle[data-hero=queen]:has(.foe:nth-child(2)) #unit-1 .powerRow{
+   left:-15.35cqw;width:14.25cqw;gap:.32cqw;justify-content:center;padding:.27cqw;
+   max-height:4.6cqw;align-content:flex-start
+ }
+ body:not(.partyBattle) .battle[data-hero=queen]:has(.foe:nth-child(2)) #unit-1 .powerRow .powerToken{width:1.66cqw}
+ body:not(.partyBattle) .battle[data-hero=queen]:has(.powerRow) .controls{display:flex}
+}
+/* Landscape phones use the field height in place of the desktop aspect ratio. */
+@media(max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 .powerRow{
+   inset:auto auto 0 calc(100% + 4vw);width:10vw;gap:.51vw;justify-content:flex-start
+ }
+ .battle[data-hero=queen] .field .enemies[data-count="1"]{height:100%}
+ .battle[data-hero=queen] .field .enemies[data-count="1"] .unit.foe{width:min(32vw,100%);height:100%;max-width:none}
+ .battle[data-hero=queen] .field .enemies[data-count="1"] .foe>.plate{flex:none;width:min(100%,max(180px,24vw))}
+ .battle[data-hero=queen] .field .enemies[data-count="1"] .foe>.intent{flex:none;max-width:100%;min-height:21px}
+ .battle[data-hero=queen] .field .enemies[data-count="1"] .foe>.sprite{flex:0 1 auto;min-height:0;width:min(16vw,100cqh - 86px)}
+ .battle[data-hero=queen] .field .enemies[data-count="1"] .foe .tags:not(:empty){
+   position:relative;inset:auto;width:100%;margin-top:2px;font-size:10px;line-height:1.1
+ }
+ .battle[data-hero=queen] .field .gaius .posture{font-size:10px}
+ .battle[data-hero=queen] .field #unit-1 .plate>.tags:not(:empty){position:relative;inset:auto;width:100%;margin-top:1px}
+ .battle[data-hero=queen] .field #unit-1 .rqSprite{width:min(16vw,100cqh - 74px)}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .battle[data-hero=queen] .field .gaius .posture{font-size:10px;line-height:1.2}
+ .battle[data-hero=queen] .field .foe.gaius .intent{font-size:10.5px;white-space:nowrap;max-width:110%}
+ .battle[data-hero=queen] .field .foe.gaius .plate{flex:none}
+ .battle[data-hero=queen] .field .foe.gaius .plate>.tags:not(:empty){position:relative;inset:auto;width:100%;margin-top:1px}
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 .tags .statusIcon{width:10px}
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 :is(.statusIcon,.powerToken) i{font-size:7px}
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 .powerRow{
+  left:0;width:100%;gap:2px;top:calc(100% + 14px)
+ }
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 .tags:empty+.powerRow{top:calc(100% + 3px)}
+ body:not(.partyBattle) .battle[data-hero=queen] .field #unit-1 .powerToken{width:clamp(10px,3vw,14px)}
+}
+/* Party powers live in the Queen's plate. Reserve the same rail even after a law is enacted. */
+@media(min-width:701px) and (pointer:fine),(min-width:1101px){
+ .partyBattle .battle[data-hero=queen] .rqGauge:before{display:none}
+ .partyBattle .battle[data-hero=queen]:has(.powerRow) .controls{display:flex}
+ .partyBattle .battle[data-hero=queen] #unit-1 .plate:has(.powerRow){flex:none}
+ .partyBattle .battle[data-hero=queen] #unit-1 .powerRow{
+   position:relative;inset:auto;margin:.31cqw 0 0;width:100%;gap:.25cqw;justify-content:center
+ }
+ .partyBattle .battle[data-hero=queen] #unit-1 .powerToken{width:1.76cqw;flex:none}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle[data-hero=queen] .rqGauge:before{width:2.6em;top:-1.74em}
+ .phonePreview .rqSeal{font-size:14px}
+ .summary .offers .rqSeal{font-size:12px}
+ .rqHint{pointer-events:none}
+ /* A one-row phone hand has room for the accusation above the name. */
+ .battle[data-hero=queen] .hand .rqWrit{--rq-filter:brightness(1.21) contrast(1.06) drop-shadow(0 0 1px #ffda9f) drop-shadow(0 1px 2px #140512)}
+ main .battle[data-hero=queen] .hand .card.rqCard:has(.rqWrit) strong{color:#ffefcd;background:linear-gradient(90deg,#32091a,#751331 50%,#32091a)}
+ main .battle[data-hero=queen] .hand:not(.twoRows) .card.rqCard:has(.rqWrit)>small{
+  display:block;position:absolute;inset:auto 0 19px;z-index:2;pointer-events:none;
+  font:bold 10px/1.26 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:0;text-align:center;
+  background:linear-gradient(90deg,transparent,#4b0619ef 12%,#4b0619ef 88%,transparent);padding:0;
+  border:0;text-shadow:0 1px 2px #2e1017;color:#ffe5a6;max-width:none;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ main .battle[data-hero=queen] .hand .rqCard:has(.rqWrit) small u{text-decoration:none}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .battle[data-hero=queen] .field .rqGauge{justify-content:space-between;gap:.25em;width:96%;left:2%;padding-inline:.6em}
+ .battle[data-hero=queen] .field .rqGauge:before{position:static;width:2.02em;transform:none;flex:none}
+ .battle[data-hero=queen] .field .rqGauge small:last-of-type{
+  display:block;letter-spacing:0;font-size:1em;border:0;border-left:1px solid #cb985e85;padding:.13em 0 .13em .52em
+ }
+ .battle[data-hero=queen] .field .rqGauge small:last-of-type span{display:none}
+ .battle[data-hero=queen] .field .rqGauge small:first-child{letter-spacing:.025em}
+ .battle[data-hero=queen] .field .rqGauge strong{white-space:nowrap}
+ .battle[data-hero=queen] .field .rqGauge>span{white-space:nowrap;gap:.26em}
+ .battle[data-hero=queen] .field .rqGauge em{font-size:1.44em}
+ .battle[data-hero=queen] .field .rqGauge.rqWide:before{display:none}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span{display:grid;justify-items:center;gap:0;line-height:1.05}
+ .battle[data-hero=queen] .field .rqGauge.rqWide{padding-block:3px}
+ .battle[data-hero=queen] .rqCutTitle{bottom:21%}
+ .battle[data-hero=queen] .rqLegend{bottom:23%;padding:1em}
+ .battle[data-hero=queen] .rqLegend small,.battle[data-hero=queen] .rqLegend b{font-size:3.34cqw}
+ .battle[data-hero=queen] .rqLegend strong{font-size:8.5cqw}
+ .battle[data-hero=queen] .hand .rqWrit{width:31%}
+ /* Keep the badge on the left-hand illustration in portrait reward rows. */
+ .summary .offers .card.rqCard .rqWrit{left:24%;right:auto;top:3%;width:11%;max-width:49px}
+ .summary .offers .card.rqCard .rqSeal{left:26%;right:auto;top:5%;font-size:clamp(12px,3.8vw,16px)}
+ .summary .offers .card.rqCard small{max-width:100%;overflow:visible;text-overflow:clip}
+ .battle[data-hero=queen] .hand .rqCard:has(.rqWrit) .gem{top:22%}
+ .summary.rxSummary nav:has(.rqOpenTerms){gap:4px;flex-wrap:wrap}
+ .summary.rxSummary nav:has(.rqOpenTerms) button{font-size:13px;padding:.53em .69em}
+}
+@media(max-width:365px) and (orientation:portrait){
+ .battle[data-hero=queen] .field .rqGauge:before{width:1.7em}
+ .battle[data-hero=queen] .field .rqGauge.rqWide small:first-child{display:none}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span b{font-size:9px}
+}
+@media(max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
+ /* In short landscapes the shared rule sits to the left of the two swords. */
+ .battle[data-hero=queen] .controls .prompt:has(.rqBar){flex:1;min-width:0;width:auto;order:0}
+ .battle[data-hero=queen] .controls .rqBar{flex:1}
+ .rqBar .rqDecision{flex:1;max-width:41em;height:clamp(37px,5.05vw,48px);flex-direction:row;--diag:.82em}
+ .rqBar .rqLimit{
+   flex:0 0 10.1em;flex-direction:column;height:auto;gap:.23em;font-size:.91em;letter-spacing:0;line-height:1.12;
+   margin:0 1px 0 0;padding-inline:.76em;clip-path:polygon(0 var(--rq-corner),var(--rq-corner) 0,100% 0,100% 100%,var(--rq-corner) 100%,0 calc(100% - var(--rq-corner)))
+ }
+ .rqBar .rqLimit svg{display:none}
+ .rqBar .rqLimit em{padding:0;border:0;font-size:1em}
+ .rqBar .rqPair{clip-path:polygon(0 0,calc(100% - var(--rq-corner)) 0,100% var(--rq-corner),100% calc(100% - var(--rq-corner)),calc(100% - var(--rq-corner)) 100%,0 100%)}
+ .rqBar .rqPair .rqCrest{width:2.35em}
+ .rqBar .rqPair small{font-size:.97em}
+ .rqBar .rqDivider{height:2.7em}
+ .battle[data-hero=queen] .field .rqGauge:before{display:none}
+ .battle[data-hero=queen] .field .rqGauge small:last-of-type{display:block;padding-top:.2em}
+ .battle[data-hero=queen] .field .rqGauge small:last-of-type span{display:none}
+ .battle[data-hero=queen] .field .rqGauge{left:.7cqw;width:13.25cqw;min-width:68px;padding:.48em .42em}
+ .battle[data-hero=queen] .field .rqGauge em{font-size:1.32em}
+ .battle[data-hero=queen] .field .rqGauge sub{font-size:.77em}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span{font-size:.86em;letter-spacing:-.04em}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span b{letter-spacing:-.04em}
+ .battle[data-hero=queen] .phonePreview:has(.rqHint){top:12%;width:26%}
+ .battle[data-hero=queen] .rqHint{font-size:12px}
+ /* The rack stops growing at 145px. Do not let tall tablet cards cover the captions. */
+ .battle[data-hero=queen] .rack .hand .card{--w:min(12vw,19dvh,96px)}
+}
+@media(max-width:740px) and (orientation:landscape){
+ main .battle[data-hero=queen] .controls [data-do=end]{font-size:13px;padding:6px 9px;letter-spacing:.01em}
+ main .battle[data-hero=queen] .controls .rqBar{gap:5px}
+ main .battle[data-hero=queen] .controls .rqPair .rqCrest{display:none}
+ main .battle[data-hero=queen] .controls .rqPair small{font-size:1em}
+ body:not(.partyBattle) main .battle[data-hero=queen] .field{padding:0 2cqw 0 17.5cqw}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)){width:68%;gap:.5vw;align-items:center}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .unit.foe{min-width:0;width:100%;max-width:13.3vw;padding-bottom:15px}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .sprite{width:min(12.9cqw,100cqh - 76px)}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .intent{font-size:10px;padding:1px 3px;min-height:19px;line-height:1.03;white-space:nowrap;flex-wrap:nowrap;width:100%}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .plate{padding:1px 3px;font-size:10px;line-height:1.1;width:100%}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .tags{font-size:9px;line-height:1}
+ main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .tags b{padding:1px 2px}
+}
+@media(max-width:620px) and (orientation:landscape){
+ main .battle[data-hero=queen] .controls{gap:4px;padding-inline:4px}
+ main .battle[data-hero=queen] .controls [data-do=end]{padding-inline:6px;font-size:12px;letter-spacing:0}
+ main .battle[data-hero=queen] .controls [data-do=end] svg,
+ .battle[data-hero=queen] .controls .rq-revoke .rqCrest{display:none}
+ main .battle[data-hero=queen] .controls .rq-revoke{
+  grid-template-columns:0 auto auto;column-gap:.22em;width:8.4em;padding-inline:3px
+ }
+ main .battle[data-hero=queen] .controls .rqBar{gap:4px}
+ .battle[data-hero=queen] .controls .rqLimit{flex-basis:9.75em;padding-inline:.4em}
+ .battle[data-hero=queen] .controls .rqDecision{--diag:.67em}
+ .battle[data-hero=queen] .rqPair .rqGem{font-size:.69em}
+ .battle[data-hero=queen] .rqBar .rqPair .rqHeadline{gap:.32em}
+ .battle[data-hero=queen] .rqBar .rqPair .rqResult{padding-left:.3em}
+ .battle[data-hero=queen] .rqPair .rqLong .rqResult{font-size:.8em}
+}
+@media(max-width:520px) and (orientation:landscape){
+ .battle[data-hero=queen] .controls .energy{font-size:16px}
+ .battle[data-hero=queen] .controls .energy small{font-size:10px}
+ main .battle[data-hero=queen] .controls .rq-revoke{width:7.4em}
+ main .battle[data-hero=queen] .controls .rq-revoke .rqCrest,
+ main .battle[data-hero=queen] .controls .rq-revoke svg,
+ main .battle[data-hero=queen] .controls .rqDivider{display:none}
+ .battle[data-hero=queen] .rqBar .rqPair strong{font-size:1.17em}
+ .battle[data-hero=queen] .rqBar .rqPair .rqResult{font-size:.84em}
+ .battle[data-hero=queen] .rqBar .rqPair .rqAmplify .rqResult{font-size:.77em}
+ .battle[data-hero=queen] .controls .rqDecision{flex-direction:column;height:52px}
+ .battle[data-hero=queen] .controls .rqLimit{
+   flex:0 0 15px;flex-direction:row;margin:0 0 1px;gap:.8em;clip-path:none;font-size:1em
+ }
+ .battle[data-hero=queen] .controls .rqLimit em{border-left:1px solid #ac784b;padding-left:.8em}
+}
+@media(max-width:600px) and (orientation:landscape){
+ .battle[data-hero=queen]:has(header .relicButton) .relicRail{display:none}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span{font-size:.81em}
+ .battle[data-hero=queen] .field .rqGauge.rqWide>span b{font-size:.98em}
+}
+
+/* Red Queen • wax seals, the royal court and its ledger */
+.rqStay i,.rqWaxes i:before,.rqWaxes i:after{
+ display:inline-block;aspect-ratio:1;background:url(../assets/images/queen/regalia.webp) 100% 100%/200% 200% no-repeat
+}
+.rqStay i{width:1.48em;margin:-.25em .28em -.25em -.55em;vertical-align:middle;
+ filter:grayscale(1) sepia(.32) brightness(2.15) drop-shadow(0 0 .07em #3c2308)}
+.rqStay{background:linear-gradient(105deg,#e7bc78,#fff7dc 29%,#fff5d9 85%,#efca92)}
+.rqStay.rqSpent{visibility:hidden}
+.rqSprite .rqSword.black:not([data-rank="0"]):after{
+ background:#ffe6d0;box-shadow:0 0 .26em #fff4b0,0 0 calc(.28em + var(--rq-heat)*.24em) .18em #ff124c,0 0 calc(.32em + var(--rq-heat)*.31em) #fa8cb6
+}
+.rqSword[data-rank="1"]{--rq-heat:1}
+.rqSword[data-rank="2"]{--rq-heat:2}
+.rqSword[data-rank="3"]{--rq-heat:3}
+.rqSword[data-rank="4"]{--rq-heat:4}
+.battle .rqFX.rqFX-revoke .rqCutTitle{top:3.1%;bottom:auto;font-size:clamp(14px,1.68cqw,34px)}
+.rqFX-revoke .rqVista{background-color:#100718;background-position:50% 42%}
+.rqArchive{
+ --coin:clamp(26px,3.15cqw,68px);position:absolute;left:50%;bottom:3.3%;z-index:2;text-align:center;
+ width:100%;padding:.18em .5em .42em;white-space:nowrap;opacity:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent 6%,#18061cc9 38%,#190614d4 61%,transparent 94%);
+ text-shadow:0 2px 3px #06010a,0 0 7px #160217;font:700 clamp(12px,1.36cqw,24px)/1.24 "Yu Mincho","Hiragino Mincho ProN",serif
+}
+.rqWaxes,.rqWaxes span,.rqSum{display:flex;align-items:center;justify-content:center}
+.rqWaxes,.rqSum{flex-wrap:wrap}
+.rqWaxes span,.rqSum>*{flex:none}
+.rqWaxes{gap:.76em;margin-bottom:.26em}
+.rqWaxes span{gap:.38em;padding-right:.35em;color:#fff3cc;font-family:Georgia,"Yu Mincho",serif}
+.rqWaxes span+span:before{content:"＋";margin-right:.38em;font-weight:400;color:#daa571}
+.rqWaxes i{position:relative;display:block;width:var(--coin);aspect-ratio:1;transform-style:preserve-3d}
+.rqWaxes i:before,.rqWaxes i:after{content:"";position:absolute;inset:0;backface-visibility:hidden}
+.rqWaxes i:before{filter:grayscale(1) sepia(.24) brightness(2.12) drop-shadow(0 0 .17em #ffe6a3)}
+.rqWaxes i:after{transform:rotateY(180deg);filter:drop-shadow(0 0 .18em #ff3353)}
+.rqSum{gap:1em;color:#ffe3a7;padding:.28em .45em .04em;position:relative}
+.rqSum:before{content:"";position:absolute;top:0;width:52%;height:1px;background:linear-gradient(90deg,transparent,#e6a555,#fff7d2,#e6a555,transparent)}
+.rqSum span{font-size:.91em;letter-spacing:.09em}
+.rqSum strong{font:600 1.19em Georgia,serif}
+.rqSum b{color:#ffe0cb;padding-left:1em;border-left:1px solid #f2d79973;font-size:1.13em}
+.rqSealed .rqSum b{color:#fff8e2;text-shadow:0 0 .48em #f42250,0 1px 2px #2d090a}
+.rqSigned .rqSum b{transform:scale(1.12);color:#fffdeb}
+@media(orientation:portrait){
+ .battle .rqFX.rqFX-revoke .rqVista{background-size:auto 78%;background-position:center 31%;
+  mask-image:linear-gradient(transparent,#000 15%,#000 70%,transparent 95%)}
+ .rqArchive{bottom:6%;--coin:clamp(18px,6.2cqw,42px);font-size:clamp(11px,3.23cqw,23px);background:linear-gradient(90deg,transparent,#16061cd4 22%,#180312d4 78%,transparent)}
+ .rqWaxes,.rqSum{gap:.45em}.rqWaxes{margin-bottom:.66em}
+ .rqSum{padding-top:.58em}.rqSum:before{width:100%}.rqSum b{padding-left:.5em}
+ .rqWaxes span{gap:.2em;padding:0}.rqWaxes span+span:before{margin:0}
+ .battle .rqFX.rqFX-revoke .rqCutTitle{top:4.2%;font-size:4.9cqw}
+}
+
+/* A non-blocking promotion over the battlefield. The counter beneath stays readable. */
+.rqFX-relapse,.rqFX-parry{z-index:96}
+.rqFX-evolve{z-index:100}
+.rqEvolution{
+ position:absolute;left:53%;top:12.6%;z-index:1;min-width:24%;padding:.45em 2.3em .53em;
+ font:700 clamp(14px,1.9cqw,42px)/1.33 "Yu Mincho","Hiragino Mincho ProN",serif;
+ color:#fff2cc;text-shadow:0 0 .48em #ffa05d9c,0 .1em .13em #140b11;text-align:center;
+ background:linear-gradient(90deg,transparent,#1a071beb 13%,#300b23fa 50%,#110b1ceb 87%,transparent);
+ border-block:1px solid;border-image:linear-gradient(90deg,transparent,#bc714a 19%,#fff7bc 52%,#d68d3d 81%,transparent) 1
+}
+.rqEvolution b,.rqEvolution small{display:block;white-space:nowrap;letter-spacing:.15em}
+.rqEvolution b:before,.rqEvolution b:after{content:"◆";display:inline-block;vertical-align:middle;margin:0 .9em;color:#ffd289;font-size:.49em}
+.rqEvolution small{color:#ffdfbf;font-size:.65em;margin-top:.26em;letter-spacing:.11em}
+@media(orientation:portrait){
+ .rqEvolution{top:23%;left:50%;font-size:clamp(16px,4.58cqw,28px);padding:.44em 1.74em}
+ .rqEvolution small{font-size:.72em}
+ .battle[data-hero=queen] .enemies:has(.foe:nth-child(2)) .rqStay i{margin-left:-.38em;width:1.25em}
+}

@@ -17,6 +17,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12">'+button('join','参加する')+'</nav>'+
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
+   yatoUI.bindStyle(el('#partyHero'));
    el('#guest').value=journal.read('pc.party.name','');
  }
  function lobby(){
@@ -24,7 +25,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const {members,code,i,connected}=state;
    main.innerHTML='<section class="partyLobby"><small>PSYCHO CHAIN　 /　 ONLINE</small><h2>メンバー募集中　'+members.length+' / 4</h2>'+
     '<div>招待コード　<code>'+code+'</code>　'+button('copy','コピー')+'</div><div class="seats">'+
-    Array.from({length:4},(_,j)=>{const m=members[j];return '<div>'+(m?'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P　'+m.name+'</b>'+heroes[m.key].name+'<small>'+(!connected[j]?'再接続待ち':j===0?'ホスト':'参加済み')+(j===i?'　／　あなた':'')+'</small>':'空席')+'</div>'}).join('')+
+    Array.from({length:4},(_,j)=>{const m=members[j];return '<div>'+(m?'<span style="'+(m.key==='queen'||m.key==='yato'||m.key==='koga'||m.key==='concert'?selectionPortrait(m.key,true):portrait(m.key))+'"></span><b>'+(j+1)+'P　'+m.name+'</b>'+heroes[m.key].name+'<small>'+(!connected[j]?'再接続待ち':j===0?'ホスト':'参加済み')+(j===i?'　／　あなた':'')+'</small>':'空席')+'</div>'}).join('')+
     '</div><p>進路は多数決。同票ならホスト優先。生存者全員がターンを終えると敵が行動します。</p><nav>'+
     button('pause','中断')+(i?'ホストの開始を待っています':members.length>1&&connected.every(Boolean)?button('start','出撃する','primary'):'仲間の参加を待っています')+'</nav><output id="partyNotice"></output></section>';
  }
@@ -33,10 +34,10 @@ window.addEventListener('DOMContentLoaded',()=>{
    modal((j+1)+'P　'+members[j].name+' ／ '+p.hero.name,
     '<article>招待コード　'+code+'　照準 '+(p.enemies?.[p.target]?.name||'—')+
     (p.alcor?'　'+(p.alcor.fire?'炎':alcorKit.critical(p)?'臨界':'極光剣')+'　侵蝕率 '+p.alcor.invasion+'%':'')+
-    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0)+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
-    '<p>パワー　'+(p.activePowers.map(id=>cards[id].name).join(' ／ ')||'なし')+'</p><p>手札　'+[...p.hand||[],...p.reserve||[]].map(id=>cards[id].name).join(' ／ ')+'</p>'+
+    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+(p.queen?queenUI.status(p):p.concert?concertUI.status(p):p.koga?kogaUI.status(p):p.yato?yatoUI.status(p):'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0))+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
+    '<p>パワー　'+(p.activePowers.map(id=>cards[id].name).join(' ／ ')||'なし')+'</p><p>手札　'+yatoUI.handNames(p)+'</p>'+
     '<nav>'+['よろしく！','攻撃します','待って！','防御します','ありがとう！','準備OK'].map((x,k)=>button('say-'+k,x)).join('')+'</nav>'+
-    (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+cards[id].name)).join(''):'')+
+    (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+(game.yato?game.handCard(k).name:cards[id].name))).join(''):'')+
     '<p>'+room.log.slice(-10).reverse().join('<br>')+'</p></article>');
  }
  const colors=['#72e6ff','#ffad67','#86ef94','#ff91cc'];
@@ -57,11 +58,12 @@ window.addEventListener('DOMContentLoaded',()=>{
      unit.dataset.seat=j;unit.dataset.hero=p.key;unit.dataset.party='member-'+j;
      unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
      unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
-     unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley):'')+
-       (p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+     unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley,p.fullAwakening):'')+
+       (p.queen?queenUI.sprite(p):p.concert?concertUI.sprite(p):p.koga?kogaUI.sprite(p):p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
        '<span class="seatLabel">'+(j+1)+'P</span>'+
        '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
+     unit.style.setProperty('--guest-x',(n+.5)*48/others.length+'%');
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);
    }
@@ -86,6 +88,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  function status(p,j){
    if(!state.connected[j])return '切断';
+   if(p.zen?.vote!=null)return '投票済み';
+   if(p.zen?.step==='climb')return '続行を選択中';
+   if(p.zen?.step==='ready')return '準備完了';
    if(!p.hp)return '戦闘不能';
    if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
    if(state.room.votes[j]!=null)return '投票済み';
@@ -99,7 +104,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const note=document.createElement('div');
    note.className='partyAction';note.dataset.actor=entry.i;
    note.style.cssText='--seat:'+colors[entry.i]+';left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+rect.height*.17)+'px';
-   note.textContent=(entry.i+1)+'P　'+(cards[entry.card]?.name||'カード');
+   note.textContent=(entry.i+1)+'P　'+(entry.side!=null?yatoKit.faces[cards[entry.card].raw||entry.card][entry.side].name:entry.card===concertKit.lastChord.id?concertKit.lastChord.name:cards[entry.card]?.name||(entry.events.some(e=>e[2]==='koga')?'マックスへの命令':'カード'));
    document.querySelector('#effects').append(note);
    if(motion)note.animate([{opacity:0,translate:'-50% 5px'},{opacity:1,translate:'-50% -10px',offset:.18},{opacity:1,translate:'-50% -19px',offset:.78},{opacity:0,translate:'-50% -30px'}],{duration:1050});
    setTimeout(()=>note.remove(),1050);
@@ -112,10 +117,14 @@ window.addEventListener('DOMContentLoaded',()=>{
      if(!actor)return;
      const events=entry.events,player=room.players[entry.i].state;
      const cast=entry.i===i&&capturePower(events);
-     const flight=motion&&throwFX.play(events,selector,entry.card,entry.target,player);
+     const flight=motion&&throwFX.play(events,selector,entry.card,entry.target,player,entry.side,entry.poker);
      finish=Math.max(finish,combat.attack(actor,player,events,flight,entry.card,entry.performer));
      const delay=Math.min(k*70,280);
+     if(flight?.card?.violette)finish=Math.max(finish,delay+(mine.phase==='battle'?flight.card.ms:flight.card.end));
      if(flight)finish=Math.max(finish,flight.impact+delay);
+     if(motion&&player.key==='queen')for(const e of events){
+       if(e[2]==='queen')finish=Math.max(finish,queenFX.duration(e[1],e[3])+delay);
+     }
      if(motion&&events.some(eliasUI.isTrigger))finish=Math.max(finish,eliasUI.triggerDuration(events,flight)+delay);
      if(motion&&events.some(jeffUI.isRevival))finish=Math.max(finish,(flight?.impact||0)+delay+jeffUI.revivalTime+100);
      const active=session;
@@ -198,7 +207,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(!room)return lobby();
    document.body.classList.add('inParty');
    const old=game,mine=Run.restore(room.players[i]);
-   if(old?.phase==='battle'&&mine.violette&&mine.violette.serial>old.violette?.serial)violetteUI.animate(mine.violette);
    const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
    const entries=(room.effects||[]).filter(e=>e.id>seen);
    // Keep later actions queued until both casts have finished.
@@ -224,7 +232,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(old?.phase==='battle'&&old.floor===mine.floor&&entries.length){
      const round=entries.filter(e=>e.events.some(ev=>ev[2]==='enemyAction'));
      const duration=replay(entries.filter(e=>!round.includes(e)),mine);
-     if(round.length&&!motion)combat.quickRound(round.map(e=>({actor:room.players[e.i].state,events:e.events})));
+     if(round.length&&!motion)combat.quickRound(round.map(e=>({actor:room.players[e.i].state,events:e.events})),mine.stage);
      if(round.length&&motion){
        const streams=round.map(e=>({
          events:e.events,actor:room.players[e.i].state,root:el(seat(e.i)),
@@ -242,12 +250,10 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
      if(mine.phase!=='battle'&&motion){
        busy=true;
-       const active=session,poker=entries.find(e=>e.poker)?.poker;
-       const chain=poker&&violetteUI.animate(poker);
+       const active=session;
        const fade=mine.phase==='lost'?380:combat.fadeDuration/effectSpeed();
        if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:fade,delay:duration,fill:'forwards'});
-       setTimeout(async()=>{
-         if(chain)await chain;
+       setTimeout(()=>{
          if(active===session){busy=false;paint()}
        },duration+fade);
        return;
@@ -275,7 +281,8 @@ window.addEventListener('DOMContentLoaded',()=>{
    bar.innerHTML=members.map((m,j)=>{
      const p=room.players[j].state;
      const text=status(p,j);
-     return button('member-'+j,'<span style="'+portrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">♥ '+p.hp+'　'+text+'</output>',i===j?'self':'');
+     const vitals=phoneBattle.mobile.matches&&(game.queen||game.yato||game.koga||game.concert)?'♥'+p.hp+' '+text:'♥ '+p.hp+'　'+text;
+     return button('member-'+j,'<span style="'+(m.key==='queen'||m.key==='yato'||m.key==='koga'||m.key==='concert'?selectionPortrait(m.key,true):portrait(m.key))+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">'+vitals+'</output>',i===j?'self':'');
    }).join('')+'<output id="partyLog"></output>'+button('pause','中断');
    members.forEach((_,j)=>{
      const b=bar.querySelector('[data-party="member-'+j+'"]');
@@ -288,7 +295,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const signal=/^\dP　(?:注目　|よろしく！|攻撃します|待って！|防御します|ありがとう！|準備OK)/.test(last);
    notice(waiting?'一時停止 ／ 再接続待ち':mine.phase!=='battle'||signal||last.startsWith((i+1)+'P　')?last||'全員で進路を投票':'');
    if(mine.phase==='battle'&&(waiting||room.done[i]||!mine.hp)){
-     for(const b of main.querySelectorAll('.hand button,[data-do=end]'))b.disabled=true;
+     for(const b of main.querySelectorAll('.hand button,[data-do=end],.kgAction,.zenUse,.lcChord,.rqJudge'))b.disabled=true;
      main.querySelector('[data-do=end]').textContent=mine.hp?'仲間の行動待ち':'戦闘不能';
    }
  }
@@ -367,7 +374,7 @@ window.addEventListener('DOMContentLoaded',()=>{
      if(current===session){
        pending=false;
        if(deferred){const d=deferred;deferred=null;request(d.op,d.extra)}
-       if(end&&state){const q=end;end=null;if(game?.phase==='battle'&&game.turn===q.turn&&game.floor===q.floor&&!state.room.done[state.i])send('end')}
+       if(end&&state){const q=end;end=null;if(game?.phase==='battle'&&game.turn===q.turn&&game.floor===q.floor&&!state.room.done[state.i])send('end',q.arg)}
        if(queued&&state){queued=false;request('sync')}
        else schedule();
      }
@@ -383,7 +390,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    document.body.classList.remove('inParty');bar.innerHTML='';dialog.close();title();
  }
  function send(op,arg,extra={}){
-   if(pending&&op==='end'){end={floor:game.floor,turn:game.turn};return}
+   if(pending&&op==='end'){end={floor:game.floor,turn:game.turn,arg};return}
    if(!state?.room||!state.connected.every(Boolean))return;
    request('act',{action:{op,arg,...extra,turn:game.turn,floor:game.floor,seq:state.room.seq[state.i]+1}});
  }
@@ -411,7 +418,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    }
    const code=op==='resume'?journal.read('pc.party.code',''):el('#invite').value.trim().toUpperCase();
    notice('接続中…');
-   request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:el('#partyHero').value,code});
+   request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:yatoUI.style(el('#partyHero')),code});
  });
  window.addEventListener('online',()=>{if(state)request('sync')});
  function previewParty(){

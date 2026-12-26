@@ -85,7 +85,7 @@ function createDuet(heroes,cards){
  cards[finale]={id:finale,name:'終楽章・双影共鳴',n:46,actor:3,owner:'kanade',ultimate:true,
    type:'スキル',rarity:'rare',targetMode:'self',cost:2,art:0,desc:'共鳴5消費。全体20×3と二人分の追奏・起爆、または45ブロックと全体脱力2、次ターン15ブロック。'};
  heroes.kanade={name:'鳴瀬 奏＆シオン',kana:'なるせ かなで ＆ シオン',skill:'音響操作＆影の実体化',
-   max:65,color:'#6deedc',hint:'毎ターン最初の交代で1枚引く。独奏で追奏を蓄え、相方の攻撃で解放。共鳴5で合体技を保留。',
+   max:65,color:'#6deedc',hint:'毎ターン最初の交代で8ブロックを得て1枚引く。独奏で追奏を蓄え、相方の攻撃で解放。共鳴5で合体技を保留。',
    initial:[0,0,0,0,1,2,2,2,3,4].map(key),opening:[0,2,1,3,4].map(key),
    tiers,pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,labels:['交代回数','合体技']};
  function finaleCard(form){
@@ -153,7 +153,7 @@ function createDuet(heroes,cards){
    const q=held?null:choices(g,i,a);
    return m?.slot===undefined?!q||q.optional||!q.slots.length:!!q?.slots.includes(m.slot);
  }
- function play(g,c,e,m){
+ function play(g,c,e,m,copy){
    const d=g.duet,n=c.n,a=m?.actor??c.actor,up=!!c.base;
    const {change,relay,immediate,solo}=mode(g,c,a);
    const live=()=>g.enemies.filter(x=>x.hp);
@@ -242,6 +242,7 @@ function createDuet(heroes,cards){
      }
    }
    function select(){
+     if(copy)return;
      const recover=n===21||n===26,pile=recover?g.discard:g.hand;
      const slots=pile.map((_,j)=>j).filter(j=>!(recover||n===32)||(recover?cards[pile[j]]:g.handCard(j)).actor===1-a);
      if(m?.slot===probe)g.duetChoice={slots,ids:pile.slice(),optional:n===32,
@@ -341,7 +342,11 @@ function createDuet(heroes,cards){
    if(g.bossPower==='REQUIEM'&&a<=1&&d.last===a)resonate(1);
    if(change){
      g.stats.switches++;resonate(1);
-     if(!d.used.response&&g.owns('starter_kanade')){d.used.response=true;draw(1);cue('answer')}
+     if(!d.used.response&&g.owns('starter_kanade')){
+       d.used.response=true;
+       g.gainBlock(8,false);
+       draw(1);cue('answer');
+     }
    }
    if(d.res>initialRes)cue('resonance',d.res);
    if(c.actor===3)cue('together');

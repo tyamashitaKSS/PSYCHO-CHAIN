@@ -124,7 +124,48 @@ const seals=(()=>{
    const sheet=row===0&&typeof battleArt!=='undefined'?'starter':'cards-atlas';
    return 'background:url(assets/images/elias/'+sheet+'.webp) '+x+'% '+y+'% / '+900/w*100+'% auto no-repeat'+layer;
  }
+ function queenArt(c){
+   if(c.code==='XIII')return 'background:url(assets/images/queen/revoke.webp) center 40% / cover no-repeat';
+   const basic=c.rarity==='basic'||c.code==='Throne',law=c.law>0;
+   const name=basic?'basic':law?'edicts':c.rarity;
+   const cols=basic?3:law?4:5,rows=basic?2:law?3:4;
+   const at=basic?(c.code==='Throne'?5:c.art):law?c.law-1:0;
+   const x=basic||law?at%cols:'FAHGR'.indexOf(c.code[0]);
+   const y=basic||law?Math.floor(at/cols):(Number(c.code.slice(1))-1)%4;
+   // Each edict/starter cell is square. The two 5×4 sheets differ by one source pixel.
+   const ratio=basic||law?1:(name==='common'?1672:1671)*rows/(941*cols);
+   // A small inset hides the grid seam at noninteger zoom.
+   const axis=(i,n)=>100*(i+.017)/(n-.966);
+   return 'background:url(assets/images/queen/'+name+'.webp) '+axis(x,cols)+'% '+axis(y,rows)+'% / '+
+     (100*cols/.966)+'% '+(100*rows/.966)+'% no-repeat;--rq-ratio:'+ratio;
+ }
  function art(c,thumbnail=false,damage=0){
+   // A variant's origin also identifies its gameplay effects. Only a distinct
+   // source card denotes Amane's alternate art. Keep the current battle face.
+   if(c.raw)c={...c,id:c.raw,origin:c.origin===(c.base||c.raw)?undefined:c.origin};
+   if(c.reijiArt){
+     const folder=typeof battleArt==='undefined'?'web/':'';
+     return 'background:url(assets/images/'+folder+'reiji/'+c.reijiArt+'.webp) '+(c.reijiArt==='awaken'?'50%':'47%')+(thumbnail?' 50% / auto 100%':' 9% / auto 77%')+' no-repeat';
+   }
+   if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
+   if(c.owner==='queen')return queenArt(c);
+   if(c.owner==='concert'){
+     if(c.rarity==='common'||c.rarity==='uncommon'){
+       const file=(typeof battleArt==='undefined'?'web/':'')+'concert/card-'+c.code+'.webp';
+       return 'background:url(assets/images/'+file+') center / cover no-repeat';
+     }
+     const i=c.origin==='lcB01'?57:c.art,slot=i%16,row=Math.floor(slot/4);
+     return panelArt({cols:4,x:slot%4,top:row+.015,bottom:row+.985,height:4},thumbnail,'deck-concert'+(1+Math.floor(i/16))+'.png');
+   }
+   if(c.owner==='koga'){
+     const path=(typeof battleArt==='undefined'?'web/':'')+'koga/card-'+c.art+'.webp';
+     return 'background:url(assets/images/'+path+') center / cover no-repeat';
+   }
+   if(c.owner==='yato'){
+     const image='yato/card-'+c.art+'.webp';
+     const path=(typeof battleArt==='undefined'?'web/':'')+image;
+     return 'background:url(assets/images/'+path+') center / cover no-repeat';
+   }
    const face=c.base||c.id;
    if(!c.bossPower&&eliasCells.has(face))return eliasPanel(face,thumbnail);
    if(c.owner==='violette'&&!c.bossPower){
@@ -189,7 +230,6 @@ const seals=(()=>{
      const i=c.defArt,row=Math.floor(i/4),edges=[0,232,464,697,930,1190];
      return panelArt({cols:4,x:i%4,top:edges[row]+3,bottom:edges[row+1]-3,height:1190},thumbnail,'deck-defense.png');
    }
-   if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
    if(c.origin){
      const i=['barricade','claw','lance','palm','alS-1','alF-1','kn4'].indexOf(c.origin);
      return 'background-image:url(assets/images/deck-amane.png);background-size:400% 200%;background-position:'+i%4*100/3+'% '+(i<4?0:100)+'%';
@@ -301,12 +341,12 @@ const seals=(()=>{
    if(c.panel!=null)return 'background-image:url(assets/images/ascension.png);background-size:300% 200%;background-position:'+c.panel%3*50+'% '+Math.floor(c.panel/3)*100+'%';
    if(c.seal!=null)return 'background-image:url(assets/images/yato-arts.png);background-size:400% 400%;background-position:'+c.seal%4*100/3+'% '+Math.floor(c.seal/4)*100/3+'%';
  }
- function blood(g){
+ function blood(g,footer){
    const n=g.blood,beast=g.beast;
    return `<aside class="bloodSeal${beast?' beast':''}${n===20?' full':''}" data-value="${n}" data-spent="${g.bloodSpent||0}">
      <div data-term="血液" aria-label="血液 ${n} / 20">
      <img src="${battleArt.source('heart.png')}" alt="血液" style="--light:${n===0 ? .44 : n<10 ? .9 : 1.26}"><strong>${n}</strong></div>
-     <footer>${beast?'<b>◈ 獣化中</b>':''}</footer></aside>`;
+     <footer>${footer??(beast?'<b>◈ 獣化中</b>':'')}</footer></aside>`;
  }
  function stanceValue(n){
    return Math.max(0,Math.min(combatRules.stanceLimit,n));
@@ -359,7 +399,7 @@ const seals=(()=>{
  }
  function change(before,g){
    if(!motion)return;
-   if(g.key==='blood'&&before.blood!=null&&+before.blood!==g.blood){
+   if((g.key==='blood'||g.koga)&&before.blood!=null&&+before.blood!==g.blood){
      const delta=g.blood-before.blood,node=main.querySelector('.bloodSeal');
      if(!node)return;
      const label=document.createElement('em');
@@ -556,5 +596,6 @@ const seals=(()=>{
    run(mark,[{scale:0,opacity:0},{scale:point?1.8:1,opacity:1,offset:.18},{scale:'1.4 .02',opacity:0}]).onfinish=()=>mark.remove();
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
-   hasPanel:c=>c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   eliasCell:id=>eliasCells.get(id),
+   hasPanel:c=>c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48:c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

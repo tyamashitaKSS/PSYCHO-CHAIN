@@ -31,20 +31,42 @@ const phoneBattle=(()=>{
    const {card,x,y}=tap;
    tap=null;
    if(!card.isConnected||Math.hypot(e.clientX-x,e.clientY-y)>=castFX.distance)return;
+   if(card.matches('.yaFlip,.kgCard')&&!card.disabled)return;
+   show(card);
+ },true);
+ function show(card){
    const preview=document.createElement('aside');
    preview.className='phonePreview';
    preview.source=card;
    preview.setAttribute('aria-live','polite');
    const copy=card.cloneNode(true);
+   copy.classList.remove('padFocus');
    copy.removeAttribute('disabled');
    copy.style.removeProperty('--tilt');
    copy.style.removeProperty('--lift');
    copy.removeAttribute('data-do');
+   const detail=copy.querySelector('[data-ya-detail]');
+   if(detail)copy.querySelector('.desc').textContent=detail.dataset.hint;
+   const enchantment=copy.querySelector('.enchantBadge');
+   if(enchantment)copy.querySelector('strong').append('【'+enchantment.dataset.status+'】');
    copy.removeAttribute('data-slot');
    copy.tabIndex=-1;
    preview.append(copy);
+   if(copy.classList.contains('rqCard')){
+     // Compact hands show the amount in the label. The enlarged card has room for the type.
+     if(copy.querySelector('.rqWrit')&&card.dataset.do?.startsWith('play:')){
+       const c=game.handCard(Number(card.dataset.do.slice(5)));
+       copy.querySelector('small').innerHTML=terms(queenUI.label(c,copy.classList.contains('retainedCard')),'queen');
+     }
+     const word=copy.querySelector('.desc [data-queen-term],.rqWrit,small [data-queen-term]')?.dataset.term;
+     if(word){
+       const note=document.createElement('div');note.className='rqHint';
+       const name=document.createElement('b');name.textContent=word;
+       note.append(name,queenLexicon.meaning(word));preview.append(note);
+     }
+   }
    card.closest('.battle').append(preview);
- },true);
+ }
  window.addEventListener('resize',()=>{tap=null;close()});
- return {layout,mobile};
+ return {layout,mobile,show,close};
 })();

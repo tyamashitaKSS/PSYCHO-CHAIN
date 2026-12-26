@@ -8,9 +8,12 @@ const throwFX=(()=>{
  const poses=new Image();
  battleArt.register(['chain'],poses,'reiji-slam.png');
  const activeCasts=new Map();
+ // All paths below are fixed artwork, independent of the projectile's pose.
+ const paths=new Map();
  function paint(c,id,cars=1){
    const path=(d,fill,line=ink,w=2)=>{
-     const p=new Path2D(d);
+     let p=paths.get(d);
+     if(!p){p=new Path2D(d);paths.set(d,p)}
      if(fill){c.fillStyle=fill;c.fill(p)}
      if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke(p)}
    };
@@ -191,10 +194,10 @@ const throwFX=(()=>{
    c.restore();
  }
  // Local offsets in the hero sprite's 1280-wide battle coordinates.
- const portals=[[-92,-45],[-38,-97],[-104,39],[43,-94],[100,-35]];
- function gates(n){
+ const portals=[[-92,-45],[-38,-97],[-104,39],[43,-94],[100,-35],[106,42],[52,94],[-46,94]];
+ function gates(n,awake=false){
    return portals.slice(0,n).map(([x,y])=>
-     '<svg class="chainGate" aria-hidden="true" viewBox="-40 -40 80 80" style="left:calc(50% + '+x/12.8+'cqw);top:'+(11.75+y/12.8)+'cqw">'+
+     '<svg class="chainGate'+(awake?' reijiAwake':'')+'" aria-hidden="true" viewBox="-40 -40 80 80" style="left:calc(50% + '+x/12.8+'cqw);top:'+(11.75+y/12.8)+'cqw">'+
      '<circle r="36" fill="#2b085888"/><circle r="32" stroke-dasharray="4 2 1 2" stroke-width="3"/>'+
      '<path d="M0-29 25 14H-25Z M0 29 25-14H-25Z"/><circle r="13"/><path d="M0-11 4 0 0 11-4 0Z" fill="#fff"/></svg>'
    ).join('');
@@ -238,16 +241,47 @@ const throwFX=(()=>{
    }
    c.restore();
  }
+
  // Snapshot the units before a lethal hit removes one or shifts the other.
- function play(events,selector='.hero',cardId,targetIndex,actor=game){
+ function play(events,selector='.hero',cardId,targetIndex,actor=game,side,poker){
+   if(actor?.key==='violette'&&cardId&&typeof violetteTable!=='undefined'){
+     const flight=violetteTable.play(events,selector,cardId,targetIndex,actor,poker);
+     if(flight)return flight;
+   }
+   if(actor?.key==='chain'&&cardId&&typeof reijiStyle!=='undefined'){
+     const flight=reijiStyle.play(events,selector,cardId,targetIndex,actor,paint);
+     if(flight)return flight;
+   }
+   if(actor?.key==='queen'){
+     const timing=queenFX.timing(events);
+     if(timing)return timing;
+   }
+   if(actor?.key==='koga')return kogaFX.flight(events,selector,cardId);
+   if(actor?.key==='concert'&&typeof concertFX!=='undefined'&&
+      (cardId===concertKit.lastChord.id||events.some(e=>e[2]==='concertBeat'&&e[1]===cardId))&&
+     !matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const live=concertFX.play(events,selector,cardId===concertKit.lastChord.id?concertKit.lastChord:cards[cardId],actor);
+     if(live)return live;
+   }
    const bolts=events.filter(ev=>ev[2]==='hit'&&ev[4]==='lightning');
    const directHit=events.some(ev=>ev[0]>=0&&ev[2]==='hit'&&ev[4]!=='lightning');
    // The last weapon may end Megalos before the hand is redrawn.
    const card=cards[cardId];
+   const duet=actor.key==='kanade'&&typeof duetFX!=='undefined'&&
+     !matchMedia('(prefers-reduced-motion: reduce)').matches&&main.querySelector(selector+' .duetPair')&&
+     duetFX.score(card,events,actor);
    const jeffAttack=actor.jeff&&card?.type==='攻撃'&&directHit;
    const mega=jeffAttack&&!!main.querySelector(selector+' .jfSprite.mega');
-   const thunder=actor.jeff&&card?.light&&card.type==='攻撃'&&directHit;
-   const spec=thunder?{id:cardId,thunder:true,mega}:cardFX.get(cardId);
+   const divine=actor.jeff&&jeffStyle.select(card,events,actor,main.querySelector(selector),
+     matchMedia('(prefers-reduced-motion: reduce)').matches);
+   const elias=actor.key==='elias'&&card?.rarity==='rare'&&typeof eliasStyle!=='undefined'&&
+     !matchMedia('(prefers-reduced-motion: reduce)').matches&&eliasStyle.select(card,events);
+   const spec=elias||duet||divine||(actor.key==='blood'?bloodStyle.select(cardFX.get(cardId),actor,events,card):
+     actor.key==='alcor'?alcorStyle.select(card,actor,events,matchMedia('(prefers-reduced-motion: reduce)').matches,
+       main.querySelector(selector+' .alFighter')?.dataset.invasion):
+     actor.key==='ice'?iceStyle.select(cardId,card,events,cardFX.get(cardId),matchMedia('(prefers-reduced-motion: reduce)').matches):
+     actor.key==='eye'?eyeStyle.select(card?.origin||card?.base||cardId,actor,events,cardFX.get(cardId)):
+     yatoStyle.select(cardId,card,actor,directHit,cardFX.get(cardId),side));
    const waves=1+Math.max(0,...events.filter(ev=>ev[2]==='lanceFX').map(ev=>ev[1]));
    const intensity=Math.min(5,waves);
    const volleys=events.filter(ev=>ev[2]==='throw');
@@ -256,12 +290,12 @@ const throwFX=(()=>{
    const piercing=events.some(ev=>ev[2]==='deathPoint');
    const point=el=>{
      const b=el.querySelector('.sprite').getBoundingClientRect();
-     return {x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*(piercing ? .42 : .54)-rect.top)/scale};
+     return {size:b.height/scale,x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*(piercing ? .42 : .54)-rect.top)/scale};
    };
    const from=point(main.querySelector(selector));from.x+=60;
    const units=[...main.querySelectorAll('.foe')].map(el=>({...point(el),i:Number(el.id.slice(4))}));
-   const lanceJobs=[],lances=new Set(),jobs=[],bursts=[],iceJobs=[],strikes=[],bloodJobs=[],delays=new Map();
-   let n=0,impact=events.some(ev=>ev[2]==='eclipse')?855:piercing?yatoFX.thrustHit:0;
+   const lanceJobs=[],lances=new Set(),jobs=[],bursts=[],strikes=[],bloodJobs=[],delays=new Map();
+   let n=0,impact=piercing?yatoFX.thrustHit:0;
    const contact=new Map(),throws=[];
    const total=volleys.reduce((v,[,ids])=>v+(Array.isArray(ids)?ids.length:1),0);
    const spacing=Math.min(115,520/Math.max(1,total-1));
@@ -283,6 +317,7 @@ const throwFX=(()=>{
      if(kind==='hit'&&lanceJobs.length)lances.add(ev);
      if(kind==='bloodFX'){
        if(spec&&label==='rake')continue;
+       if(spec?.bloodArt&&label==='arm')continue;
        const target=units.find(u=>u.i===index);
        if(!target&&index!==-1)continue;
        const job=bloodFX.create(bloodJobs,from,target,label,ev[3]);
@@ -307,15 +342,7 @@ const throwFX=(()=>{
        if(kind==='hit')job.used=(job.used||0)+1;
        continue;
      }
-     if(kind==='iceShot'){
-       const target=units.find(u=>u.i===index);
-       if(!target)continue;
-       const job=iceFX.create(label,ev[3],target,rect,scale,impact,selector);
-       delays.set(ev,job.start);
-       iceJobs.push(job);
-       impact=job.start+job.duration;
-       continue;
-     }
+     if(kind==='iceShot')continue; // Timed with the matching hit by iceStyle.
      if(kind!=='throw'){
        const windup=index>=0&&(kind==='hit'||kind==='ice'||kind==='sfx'&&label==='shatter')?155:0;
        delays.set(ev,contact.get(index)??(impact||windup));continue;
@@ -343,15 +370,19 @@ const throwFX=(()=>{
      }
    }
    const flight={impact,delays,throws,lances,piercing,hits:[],lightningOnly:bolts.length>0&&!directHit};
-   if(jeffAttack&&!card.light){
+
+   if(!divine&&jeffAttack&&!card.light){
      flight.jeffCommand=mega?'mega':'normal';
      flight.jeffTarget=targetIndex;
      flight.impact=230;
      for(const ev of events)if(ev[2]==='hit'&&ev[0]>=0)delays.set(ev,flight.impact);
    }
-   const drawCard=thunder?jeffUI.thunder(spec,events,targetIndex,units,flight,selector,actor,rect):
+   const drawCard=elias?eliasStyle.live(elias,selector,events,units,flight,rect):
+     duet?duetFX.live(duet,selector,units,flight,rect):
+     spec?.alcor?alcorStyle.live(spec,events,targetIndex,units,flight,selector,actor,rect):
+     spec?.ice?iceStyle.live(spec,events,targetIndex,units,flight,selector,actor,rect):
+     spec?.jeff?jeffStyle.live(spec,events,units,flight,selector,rect,from):
      spec&&cardFX.prepare(spec,events,targetIndex,from,units,flight,selector,actor);
-   const drawBolts=bolts.length&&jeffUI.lightning(bolts,units,flight,rect);
    const cast=jobs.find(job=>heavy.has(job.id));
    const owner=game.coop?game.floor:game;
    if(cast)activeCasts.set(selector,cast);
@@ -362,37 +393,67 @@ const throwFX=(()=>{
      if(t>1.25){
        delete sprite.dataset.slam;activeCasts.delete(selector);
      }else if(t>=0&&poses.naturalWidth){
-       sprite.dataset.slam=t<.46?'up':t<.61?'reach':t<.77?'sweep':'down';
+       const next=t<.46?'up':t<.61?'reach':t<.77?'sweep':'down';
+       if(sprite.dataset.slam!==next)sprite.dataset.slam=next;
      }
    }
-   const canvas=document.createElement('canvas');
+   let canvas=document.createElement('canvas');
    if(spec)canvas.dataset.card=spec.id;
-   canvas.width=1280;canvas.height=720;
+   if(spec?.bloodArt)canvas.dataset.blood=spec.bloodArt;
+   let foreground=!!spec?.cutMs||!!(spec?.alcor&&(spec.notice||spec.focus)&&!spec.reduced);
+   const height=elias||duet||spec?.jeff||spec?.form!=null||spec?.eye||spec?.ice||spec?.alcor||spec?.bloodArt?Math.round(rect.height/scale):720;
+   // The ninth cut reads the completed lake twice through rotating clips.
+   // Keep both surfaces on the same backend, as in the ending sequence.
+   const split=actor.key==='yato'&&spec?.form===4;
+   const limit=split?Math.min(.8,Math.sqrt(800000/(1280*height))):duet?Math.min(1,1920/height):1;
+   const resolution=spec?.bloodArt?bloodStyle.canvasScale(rect):
+     battleArt.sizeEffect(canvas,rect,height,limit);
+   // Blood art computes the same scale internally for its overlays.
+   if(spec?.bloodArt){
+     canvas.width=Math.round(1280*resolution);
+     canvas.height=Math.round(resolution*height);
+   }
    canvas.style.cssText='position:fixed;pointer-events:none;z-index:8;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px';
+   // A hovered card or sticky header must not cover the illustration.
+   // Keep the full field in front of the HUD until the art completes.
+   if(foreground)canvas.style.zIndex='89';
    canvas.setAttribute('aria-hidden','true');
    document.querySelector('#effects').prepend(canvas);
-   const c=canvas.getContext('2d'),begin=performance.now();
+   const begin=performance.now();
+   let c=canvas.getContext('2d',split?{willReadFrequently:true}:undefined);
+   if(!c){pose(2);drawCard?.cleanup?.();canvas.remove();return flight}
    function frame(now){
      // The first RAF timestamp can predate this cast if it started mid-frame.
-     const elapsed=Math.max(0,now-begin)*effectSpeed();
-     if(elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
+     const elapsed=Math.max(0,now-(flight.eliasStart??flight.jeffStart??flight.alcorStart??flight.fxStart??begin))*effectSpeed();
+     if(foreground&&(spec.alcor?elapsed>=spec.ms:spec.ice?spec.land==null&&elapsed>=spec.cutMs:
+       spec.rare?elapsed>=spec.beats[0]:!(spec.form>=0||spec.eye||duet)&&elapsed>=spec.cutMs)){canvas.style.zIndex='8';foreground=false}
+     if(elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!canvas.isConnected||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
+     // Browsers can discard a canvas while the tab is out of view. Resume
+     // the same committed animation without replaying its damage or sounds.
+     if(c.isContextLost?.()){
+       const next=canvas.cloneNode(false),ctx=next.getContext('2d',{willReadFrequently:true});
+       if(!ctx){pose(2);drawCard?.cleanup?.();canvas.remove();return}
+       next.fxHeight=canvas.fxHeight;
+       canvas.replaceWith(next);canvas=next;c=ctx;
+     }
      if(cast)pose((elapsed-cast.start)/cast.duration);
-     c.clearRect(0,0,1280,720);
+     c.clearRect(0,0,canvas.width,canvas.height);
+     if(resolution!==1){c.save();c.scale(resolution,resolution)}
      for(const job of lanceJobs){
        drawLance(c,job,elapsed);
      }
      for(const job of bloodJobs)bloodFX.draw(c,job,elapsed);
      for(const job of strikes)yatoFX.draw(c,job,elapsed);
-     for(const job of iceJobs)iceFX.draw(c,job,elapsed);
      for(const job of jobs)draw(c,job,elapsed);
      for(const b of bursts)burst(c,b,elapsed);
+
      if(drawCard)drawCard(c,elapsed);
      else for(const hit of flight.hits)if(!hit.lightning)hitFX.draw(c,hit,units,elapsed);
-     if(drawBolts)drawBolts(c,elapsed);
+     if(resolution!==1)c.restore();
      requestAnimationFrame(frame);
    }
    requestAnimationFrame(frame);
    return flight;
  }
- return {play,gates};
+ return {play,gates,paint};
 })();

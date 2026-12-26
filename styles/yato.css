@@ -1,0 +1,250 @@
+/* 夜刀・アナザー */
+.yaSwitch{position:relative;z-index:1;float:right;display:flex;gap:2px;margin-top:.5em;border:1px solid #886d89;border-radius:2em;padding:3px;background:#100f22}
+.yaSwitch button{border:1px solid transparent;box-shadow:none;padding:.38em .92em;border-radius:2em;background:none;color:#cbc1d8;font-size:.9em}
+.yaSwitch button:is([aria-pressed=true],:focus-visible){border-color:var(--accent);background:#513754;color:#fff4ff}
+.yaSwitch button:hover{color:#ffefc1}
+select[data-yato-style][hidden]{display:none}
+.roster[data-style=yato] .heroDetails p{font-size:1.18cqw}
+
+.heroEyes.yato{
+ display:flex;align-items:center;gap:1.35cqw;box-sizing:border-box;padding-left:6%;color:#fff4e3;
+ font:700 2.45cqw/1 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.2em;text-shadow:0 0 1em var(--glint),0 2px 5px #160b27;
+ background:linear-gradient(90deg,#0b071c 0%,#1f1738eb 19%,#221432a6 37%,transparent 58%),
+ radial-gradient(circle at 68.7% 50%,#fffcda 0%,var(--glint) .5%,transparent 4.2%),var(--portrait) center 33%/100% auto no-repeat;
+}
+.heroEyes.yato svg{width:7.3%;color:var(--glint);filter:drop-shadow(0 0 .6em var(--glint))}
+.heroEyes.yato b{color:var(--glint);font-size:1.78em}
+
+.yaGauge,.yaGauge:hover{
+ position:absolute;top:10.9cqw;left:1.1cqw;width:12.2cqw;z-index:4;display:grid;
+ gap:.3em;grid-template-columns:minmax(0,1fr);place-items:center;background:none;box-shadow:none;border:0;padding:0;
+ color:#ffdf95;font:700 1cqw/1.35 "Yu Mincho",serif;text-shadow:0 1px 4px #080617
+}
+.yaGauge>svg,.yaDial svg{display:block;margin:0;stroke:none;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 2px 4px #080416) drop-shadow(0 0 1px #1f101d)}
+.yaGauge:is(:hover,:focus-visible)>svg,.yaGauge:is(:hover,:focus-visible) .yaDial svg{filter:drop-shadow(0 0 6px #ffdaa980)}
+.yaGauge>.yaDial{position:relative;display:block;aspect-ratio:1;width:100%;pointer-events:none}
+.yaDialPaint>[drawable]>svg{position:absolute;inset:var(--bleed);width:calc(100% - 2 * var(--bleed))}
+.yaGauge:focus-visible{outline:2px solid #ffda90;outline-offset:5px}
+.yaGauge .yaArcs use{stroke-width:.9}
+.yaArcs .empty{stroke:currentColor;stroke-opacity:.35;fill-opacity:.66}
+.yaArcs .lit{stroke:#ffebbe;filter:drop-shadow(0 0 2px currentColor)}
+.yaArcs .future{stroke:#fff4c0;stroke-width:1.5;fill:currentColor;fill-opacity:.59}
+.yaGlyph .yaHalo{fill:currentColor;fill-opacity:.11;stroke:currentColor;stroke-opacity:.45;stroke-width:.95}
+.yaGlyph.opened .yaHalo{fill-opacity:.28;stroke:#fff5c5;stroke-opacity:1;stroke-width:1.35}
+.yaGlyph.opened .yaSign{filter:drop-shadow(0 0 2.5px currentColor)}
+.yaGlyph .yaOrdinal{text-anchor:middle;fill:#ffecae;font:900 15px Georgia,serif}
+.yaPupil{color:#f2c780}
+.yaGauge .ready .yaPupil{filter:drop-shadow(0 0 3px #ff4291)}
+.yaGauge .spent .yaPupil{color:#95819f;opacity:.78}
+.yaSheen{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .yaGauge svg:not(.spent) .yaSheen{animation:yaSheen 4.2s var(--wait) linear infinite}
+ body:not(.still) .yaGauge .ready .yaIris{animation:yaIrisGlow 2.2s ease-in-out infinite alternate}
+}
+@keyframes yaSheen{
+ 0%{opacity:0;transform:rotate(-49deg)}
+ 7%,17%{opacity:.92}
+ 24%,100%{opacity:0;transform:rotate(49deg)}
+}
+@keyframes yaIrisGlow{from{filter:drop-shadow(0 0 1px #e354ae)}to{filter:brightness(1.32) drop-shadow(0 0 4px #ff7cb7)}}
+.yaMemory{
+ display:flex;justify-content:space-around;align-items:center;width:max-content;min-width:100%;gap:.62em;
+ padding:.27em .72em;margin-top:.25em;border-radius:.25em .25em .75em .75em;
+ border:1px solid #c5945b;box-shadow:inset 0 0 0 2px #100b20,0 2px 5px #120a22;
+ background:linear-gradient(135deg,#281835,#0e0d22 48%,#251632);
+ color:#ffe5ad;font:600 .9em/1.25 "Yu Gothic",sans-serif
+}
+.yaMemory span{min-width:0;text-align:center}
+.yaMemory .yaMark{filter:drop-shadow(0 0 2px #ffffff35)}
+.yaMemory span,.yaMarks,.yaSeal{white-space:nowrap}
+.yaMark{display:inline-flex;width:1.4em;height:1.4em;vertical-align:middle;flex:none;align-items:center;justify-content:center;color:var(--sign)}
+.yaMark>svg{display:block;width:100%;height:100%;margin:0;fill:none;stroke:none;flex:none}
+.yaGuide .yaMark,.yaForecast .yaMark{margin:0 .08em;vertical-align:-.32em}
+.yaMemory .yaMark{width:1.34em;height:1.34em;vertical-align:-.33em}
+.yaMarks,.yaSeal{position:absolute;top:1.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.13em;font-size:.95cqw;line-height:1.2;letter-spacing:0;text-shadow:0 1px 2px #000;background:#0d0b22f7;border:1px solid #cbb48bbf;border-radius:.62em;padding:.14em .35em;pointer-events:none}
+.yaMarks .yaMark,.yaSeal .yaMark{filter:drop-shadow(0 0 .18em color-mix(in srgb,var(--sign) 45%,transparent))}
+.yaMarks b{font-size:.81em;font-weight:600;color:#ffe5b5;padding-left:.25em;border-left:1px solid #fff4}
+.yaSeal{color:#ffde83;border-color:#ffe3a7;background:#38142c;font-family:serif;font-weight:800;padding:.2em .37em}
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+ .hand.yaSplitRack{align-items:center}
+ .hand.yaSplitRack>.card.yaFinisher{margin-left:.24cqw;zoom:var(--art-zoom)}
+ .hand.yaSplitRack>.card:not(.yaFinisher)+.yaFinisher{margin-left:.96cqw}
+ .hand.yaSplitRack .card.yaFinisher:not(.chosen):not(:hover) strong{width:100%;padding:0;text-align:center;overflow:visible}
+}
+.card.framed.yaFinisher{--metal:#ffdc81;border-color:var(--metal)}
+.card.framed.yaFinisher strong{font-size:.96cqw;white-space:nowrap;letter-spacing:0}
+.card.framed.yaFinisher.yaArt4{box-shadow:0 0 1em #ffce84,inset 0 0 1em #f0669980}
+.card.framed.yaFinisher.yaArt4 strong{font-size:.89cqw}
+.yaArtShort{display:none}
+.card.framed.yaCard .art,.miniFrame .art[data-owner=yato]{background-position:50% 32%!important;background-size:cover!important}
+/* 映し雪は目元を返し刃の印より下に置く。 */
+.card.framed.yaCard .art[style*="yato/card-79.webp"]{background-position:50% 8%!important}
+.card.framed.yaCard:is(.common,.uncommon) .art{background-position:center top!important;background-size:100% auto!important}
+.card.framed.yaCard.yaLong .desc{line-break:strict;letter-spacing:-.02em}
+.battle[data-hero=yato] #unit-1 .sprite,.ally[data-hero=yato] .sprite{position:relative;width:27.75cqw;margin-left:9.5cqw;pointer-events:none;flex-shrink:0}
+.hero .sprite[data-ya-pose]{background:none!important}
+.hero .sprite[data-ya-pose]::before{
+ content:"";position:absolute;left:-11%;width:120%;height:100%;bottom:0;
+ background:var(--art-finale-yato,url(../assets/images/web/finale/yato.webp)) var(--ya-x,0%) var(--ya-y,0%)/400% auto no-repeat
+}
+.hero .sprite[data-ya-pose=ready]{--ya-x:33.3333%}
+.hero .sprite[data-ya-pose=strike]{--ya-x:100%}
+.hero .sprite[data-ya-cut]{visibility:hidden}
+.hero .sprite[data-ya-pose=guard]::before{display:none}
+.hero .sprite>.yaParry{position:absolute;left:50%;top:50%;height:auto;max-width:none;transform:translate(-50%,-60%);pointer-events:none}
+.hero .sprite[data-ya-pose=hurt]{--ya-x:33.3333%;--ya-y:100%}
+.hero .sprite[data-ya-pose=finish]{--ya-x:100%}
+.yaChoices,.yaCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3em;text-align:center;margin:1em auto}
+.yaChoices section,.yaCompare>div{display:grid;gap:.68em;justify-items:center;align-content:start;color:#ffdfa5;padding:.7em;background:linear-gradient(145deg,#302746,#17142b);border:1px solid #9b7da764;border-radius:1em}
+.yaChoices section:focus-within,.yaChoices section:hover{border-color:#ffdda5}
+.yaChoices section{grid-template-rows:auto 1fr auto}
+.yaChoices .performCard,.yaCompare .card,.yaInspect>.card{zoom:1.68;text-align:center;justify-self:center}
+.yaChoices .performCard{cursor:pointer}
+.yaPick{color:#ffead2;border-color:#c7a375;width:94%;min-height:2.5em}
+.yaForecast{font-size:1em;color:#e4deef;line-height:1.6}
+.yaForecast b{color:#ffe1a2}
+.yaEyes{min-height:3.2em}
+.yaNext{color:#b4a8cf;margin:.35em auto 0;padding-top:.35em;border-top:1px solid #fff2;font-size:.86em}
+.yaChoices+nav{margin:0;font-size:.9em;color:#d8cbe8;gap:.65em}
+.yaGuide{font-size:1em}
+.yaGuide table{width:100%;text-align:center;border-collapse:collapse;background:#171331}
+.yaGuide th,.yaGuide td{border:1px solid #75658888;padding:.5em;line-height:1.4}
+.yaGuide th,.yaGuide b{color:#ffdf9d}
+.yaGuide h4{color:#e5b5ef}
+.yaInspect{text-align:center}
+.yaInspect>.card{margin:1em auto}
+.yaInspect p{max-width:42em;margin:1em auto}
+.partyBattle .yaGauge{top:20.5cqw;left:.5cqw;width:8.4cqw}
+.partyBattle .yaMemory{font-size:.75em;padding-inline:.45em;gap:.35em}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .yaSwitch{font-size:13px}
+ .roster[data-style=yato] .heroDetails p{font-size:12px}
+.battle .hand :is(.yaMarks,.yaSeal){font-size:11px;top:2%;left:auto;right:0;transform:none;gap:0;padding:.1em .16em}
+ .battle .hand .yaMark{width:1.25em;height:1.25em}
+ .battle .hand .yaMarks b{font-size:10px;margin-left:.18em;letter-spacing:-.06em}
+ .phonePreview :is(.yaMarks,.yaSeal),.summary .offers :is(.yaMarks,.yaSeal){font-size:13px}
+ .battle[data-hero=yato] .field{position:relative}
+ .yaGauge,.yaGauge:hover{top:20%;left:1%;width:min(13cqw,56cqh);font-size:11px}
+ .yaGlyph .yaOrdinal{font-size:17px}
+ .yaGlyph.opened .yaSign{filter:none}
+ main .battle .hand .card.yaFinisher strong{font-size:11px;letter-spacing:-.04em}
+ .battle .hand .yaArtFull{display:none}
+ .battle .hand .yaArtShort{display:inline}
+ .yaMemory{flex-direction:column;gap:.08em;padding-inline:.45em;align-items:flex-start;border-radius:.5em}
+ .yaChoices,.yaCompare{gap:.5em;margin:.5em auto}
+ .yaChoices section,.yaCompare>div{padding:.4em .12em;gap:.5em}
+ .yaChoices .performCard,.yaCompare .card,.yaInspect>.card{zoom:2.25}
+ .yaPick,.yaForecast,.yaChoices+nav,.yaGuide{font-size:12px}
+ .yaPick{padding:.5em .25em;white-space:normal}
+ .yaGuide th,.yaGuide td{padding:.4em .12em}
+ .battle .field .unit.hero .sprite[data-ya-pose]::before{background-size:400% auto}
+}
+@media (max-width:365px) and (orientation:portrait){
+ body:not(.partyBattle) .yaGauge>:is(svg,.yaDial){width:min(24cqw,27cqh)}
+}
+@media (max-width:700px) and (orientation:portrait){
+ .battle[data-hero=yato] .field{align-items:center}
+ body:not(.partyBattle) main .battle[data-hero=yato] .field #unit-1 .sprite{inline-size:min(50cqw,67cqh);aspect-ratio:1.5;margin-left:13cqw}
+ .yaGauge,.yaGauge:hover{top:1%;left:2%;display:flex;gap:.65em;width:auto;font-size:12px}
+ .yaGauge>:is(svg,.yaDial){width:min(26cqw,30cqh)}
+ .yaMemory{width:auto;min-width:0;text-align:left}
+ .yaChoices .performCard,.yaCompare .card,.yaInspect>.card{zoom:3.4}
+ .yaChoices+nav{flex-wrap:wrap}
+ .summary .offers :is(.yaMarks,.yaSeal){left:18%;top:7%}
+ .yaEyes{min-height:0}
+}
+@media (orientation:landscape) and (max-width:700px),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
+ body:not(.partyBattle) .battle[data-hero=yato] .field{padding-left:17%}
+ .battle[data-hero=yato] .field #unit-1 .sprite{width:min(25cqw, 150cqh - 90px);aspect-ratio:1.5}
+ .yaChoices .performCard,.yaCompare .card{zoom:1.7}
+ .yaChoices .yaForecast{line-height:1.3}
+}
+
+/* Keep all four seat buttons in the header on phones. Their desktop column
+   otherwise covers the next set of marks and shrinks to a few pixels. */
+.partyBattle .ally[data-hero=yato] .sprite{pointer-events:auto}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ body.partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])){
+   --team-height:42px;grid-template-rows:var(--team-height) minmax(0,1fr);
+ }
+ .partyBattle main:has(>.battle:is([data-hero=yato],[data-hero=queen])){width:100%;height:calc(100dvh - var(--team-height));align-self:start}
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #party{
+   font-size:11px;gap:3px;width:100%;height:var(--team-height);padding:2px;box-sizing:border-box;
+   align-content:center;justify-content:space-between;flex-wrap:wrap
+ }
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #party button{min-height:33px;padding:.2em .35em}
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #party button:has(span){
+   position:static;flex:1 1 0;max-width:124px;margin:0;font-size:11px;line-height:1.24;
+   padding:1px 2px 4px;min-width:0
+ }
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #partyLog{padding:0;font-size:11px}
+ .partyBattle .battle[data-hero=yato] .yaMemory{font-size:11px}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally .seatLabel{font-size:10px}
+}
+@media (max-width:700px) and (orientation:portrait){
+ body.partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])){--team-height:58px}
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #partyLog{flex:0 0 100%;height:15px;line-height:15px;order:2;text-align:center}
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) #party button:has(span) span{display:none}
+ .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen])) .partyVitals{display:block;font:600 10px/1.35 Arial,sans-serif;letter-spacing:-.02em;word-spacing:-.12em}
+ .partyBattle .battle[data-hero=yato] .yaGauge{width:auto;top:1%;left:2%;font-size:12px}
+ .partyBattle .battle[data-hero=yato] .yaGauge>:is(svg,.yaDial){width:min(21cqw,24cqh);flex:none}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) #unit-1{
+   left:4%;top:50%;transform:translateY(-50%);width:42cqw;height:auto;min-height:0;justify-content:center
+ }
+ .partyBattle .battle[data-hero=yato] #unit-1 .sprite{
+   width:min(49cqw,62cqh);height:auto;aspect-ratio:1.5;margin-left:13cqw;flex:none
+ }
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .hero::before{display:none}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally{
+   left:var(--guest-x)!important;top:auto!important;bottom:1%;transform:translateX(-50%)!important;
+   height:min(20cqw,22cqh);width:15cqw;justify-content:end
+ }
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally .sprite{width:min(15cqw,18cqh);height:auto;aspect-ratio:1}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally[data-hero=yato] .sprite{width:min(20cqw,26cqh);aspect-ratio:1.5;margin-left:6cqw}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally .seatLabel{left:auto;right:2%;top:-3%;padding:0 .2em}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .foe{width:42cqw;height:auto;min-height:0;max-height:100%;justify-content:center}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .foe .sprite{width:min(38cqw,54cqh);height:auto;aspect-ratio:1;flex:none}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .enemies:has(.foe:nth-child(2)) .foe{
+   display:grid;grid-template-columns:38% 62%;grid-template-rows:auto auto;align-content:center;
+   width:100%;height:auto;flex:0 1 auto;gap:2px 0
+ }
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .enemies:has(.foe:nth-child(2)) .sprite{
+   grid-area:1/1/3/2;width:min(100%,21cqh);justify-self:center
+ }
+}
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
+ .partyBattle .battle[data-hero=yato] .yaGauge{width:auto;left:1%;top:3%;display:grid}
+ .partyBattle .battle[data-hero=yato] .yaGauge>:is(svg,.yaDial){width:min(10cqw,65cqh)}
+ .partyBattle .battle[data-hero=yato] .yaMemory{min-width:0;flex-direction:column;gap:0}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) #unit-1{top:0;left:27%}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .ally{height:75%}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .field .ally:nth-child(3 of .ally){top:min(6cqw,32cqh)!important}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .relicRail{left:44%;max-width:10cqw;top:46px}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .ally[data-hero=yato] .sprite{width:min(23cqw,102cqh);aspect-ratio:1.5}
+ .partyBattle .battle:is([data-hero=yato],[data-hero=queen]) .hero::before{display:none}
+}
+
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ /* The short hand has room for the attribute; the full type remains
+    in the enlarged touch preview and in the accessible card name. */
+ main .battle .hand .card.yaCard{container-type:inline-size}
+ main .battle .rack .hand .card.yaCard small[data-ya-attribute]{
+   display:block;position:absolute;inset:auto 0 18px auto;font-size:0;line-height:0;padding:0 2px;
+   max-width:100%;border:0;text-align:center;border-radius:3px;background:#0a081aea;white-space:nowrap
+ }
+ .battle .hand .card.yaCard small[data-ya-attribute]::after{content:attr(data-ya-attribute);font:700 10px/13px "Yu Gothic",sans-serif}
+ @container (max-width:69px){
+   .battle .hand :is(.yaMarks,.yaSeal){font-size:10px}
+   .battle .hand .yaMark{width:min(17cqw,12px);height:min(17cqw,12px)}
+   .battle .hand .yaMarks b{font-size:0;border:0;padding:0;margin:0}
+   .battle .hand .yaMarks b:after{content:"↺";font:700 11px/1 sans-serif}
+ }
+ @container (max-width:55px){
+   .battle .hand :is(.yaMarks,.yaSeal){top:16px;font-size:9px;left:50%;right:auto;transform:translateX(-50%);padding:.12em .18em}
+   .battle .hand .yaMark{width:min(24cqw,12px);height:min(24cqw,12px)}
+   .battle .hand .yaSeal:has(.yaMark:nth-child(3)){font-size:0;border-radius:5px;padding:1px}
+ }
+}
+.yaShift{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.yaShift button{height:auto;min-height:66px;white-space:normal;padding:10px 14px;line-height:1.6}
+.yaShift small{opacity:.92}

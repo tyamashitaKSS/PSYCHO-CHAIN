@@ -1,0 +1,174 @@
+/* The game remains 16:9. Only reserve hint space when a pad is in use. */
+.padOn{--pad-height:clamp(28px,4.6dvh,44px);--pad-ring:#86fff1}
+body.padOn,body.padOn *{cursor:none!important}
+.padOn .pointerOnly,body:not(.padOn) .padOnly{display:none!important}
+body.padOn:not(.padNotes){padding-bottom:var(--pad-height)}
+body.padOn:not(.padNotes) main{width:min(100vw,calc((100dvh - var(--pad-height))*16/9))}
+body.padNotes{padding-bottom:calc(4rem + var(--pad-height))}
+body.padOn #net:not(.team){bottom:calc(var(--pad-height) + .3em)}
+body.padOn.inParty main{width:min(100vw,calc((100dvh - var(--pad-height))* .94 * 16/9))}
+#padBar{
+ position:fixed;inset:auto 0 0;height:var(--pad-height);z-index:2147483646;
+ display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,26px);
+ padding:0 1vw;color:#eceaff;background:linear-gradient(100deg,#09091a,#17132f 50%,#09091a);
+ border-top:1px solid #a48fe04d;box-shadow:0 -3px 15px #04021678;
+ font:700 clamp(11px,min(1.16vw,1.83dvh),17px)/1.2 "Yu Gothic UI",Meiryo,sans-serif;
+ letter-spacing:.035em;pointer-events:none;white-space:nowrap;user-select:none;
+}
+#padBar:before{content:"";position:absolute;left:0;top:-3px;height:3px;width:var(--hold,0%);background:#ffe09a;box-shadow:0 0 9px #ffbd4d}
+#padBar span{display:inline-flex;align-items:center;gap:.45em}
+#padBar kbd{
+ box-sizing:border-box;border-radius:1em;min-width:1.6em;height:1.6em;
+ display:inline-grid;place-content:center;padding:0 .35em;
+ color:#a5fff7;background:#143440;border:1px solid #71ebde;box-shadow:0 2px 0 #08665f;
+ font:800 1em/1 system-ui,sans-serif;letter-spacing:.02em
+}
+#padBar .padOk{background:#313055;border-color:#dbccff;box-shadow:0 2px 0 #60518d;color:#fbf8ff}
+#padBar .padBack{background:#44203a;border-color:#ff98ac;box-shadow:0 2px 0 #8c3454;color:#ffcad6}
+#padBar .padEnd{background:#412e1a;border-color:#ffdd94;box-shadow:0 2px 0 #805518;color:#ffeca5}
+.padOn .padFocus:not(.castSource){
+ outline:clamp(2px,.22vw,4px) solid var(--pad-ring)!important;outline-offset:2px;
+ box-shadow:0 0 0 2px #061026,0 0 0 6px #093047bd,0 0 1em #46ffe577!important;
+ scroll-margin:8px;
+}
+.padOn .padFocus:disabled:not(.stop){outline-style:dashed!important;outline-color:#e6d7ff!important}
+.padOn .padFocus:focus-visible{border-color:#ecfff9}
+.padOn .padFocus:is(.card,.stop,.goodsItem,.giftItem,.rxSlot){z-index:15!important}
+.padOn:not(.aiming) .rack .hand .card.padFocus{
+ transform:translateY(-.74cqw) scale(1.09)!important;opacity:1;transition:transform 100ms ease-out;
+}
+.padOn:not(.aiming) .rack .hand.picking .card.padFocus{transform:translateY(-.72cqw) scale(1.045)!important}
+.padOn .rack .hand .card.padFocus strong{width:auto!important;overflow:visible!important}
+.padOn:not(.aiming) .rack .hand .card:not(.padFocus):hover{transform:translateY(var(--lift)) rotate(var(--tilt));z-index:auto}
+.padOn:not(.aiming) .padFocus:is(.hero,.foe){outline:none!important;box-shadow:none!important}
+.padOn .padFocus.unit :is(.plate,.allyVitals){outline:3px solid var(--pad-ring);outline-offset:2px}
+.padOn .padFocus:is(.start,.conversation,.readOpening){outline-offset:-3px}
+.padOn .padFocus.readOpening .aliceDialogue{border-color:var(--pad-ring)}
+.padOn .padFocus.stop{opacity:1!important;filter:none!important}
+.padOn .padFocus[data-ink],.padOn .padFocus.tool{outline-offset:0}
+.padOn .padFocus.card[aria-pressed=true]{border-color:#ffb566!important}
+.padOn .padFocus.card[aria-pressed=true]:after{filter:brightness(1.15)}
+.padOn .padFocus:where(.card,.giftItem,.destination,.stop,.primary){border-color:#ecfffb}
+.padOn .padFocus.rxSlot{position:relative}
+.padOn .padFocus[data-do=end]{outline-color:#ffdb89!important}
+.padOn .padFocus:where(.map-title button,.goodsItem,.destination){color:#fff}
+.padOn .padFocus.inkSheet{pointer-events:none}
+.padOn .padFocus:where(.heroIcons button){border-color:var(--pad-ring)}
+.padOn .padFocus:where(.heroIcons button) span:first-child{filter:brightness(1.1)}
+.padOn dialog:not(.finaleScene,.defeatScene){max-height:calc(100dvh - 2 * var(--pad-height))}
+dialog.padPanel{
+ box-sizing:border-box;width:min(92vw,610px);max-height:90dvh;overflow:auto;
+ border:1px solid #8171b6;border-radius:14px;padding:clamp(14px,2.3vw,28px);
+ background:linear-gradient(135deg,#201d40,#100e23 72%);color:#fcfbff;
+ font:600 clamp(13px,min(1.25vw,2.2dvh),17px)/1.55 "Yu Gothic UI",Meiryo,sans-serif;
+ box-shadow:0 16px 60px #000a
+}
+dialog.padPanel::backdrop{background:#050514c9;backdrop-filter:blur(4px)}
+.padPanel nav,.padEntry,.padEdit,.padPages,.padVial{display:flex;align-items:center;gap:.55em;flex-wrap:wrap}
+.padPanel nav,.padEntry{justify-content:space-between;margin-bottom:.8em}
+.padPanel h3{margin:0;font-size:1.25em}
+.padPanel button,.padVial button{padding:.45em .8em;min-height:2.25em}
+.padPanel .padDismiss{font:700 1.2em/1 sans-serif;padding:.25em;min-height:1.8em;width:1.8em}
+dialog:has(.padPotions){
+ width:min(92vw,730px);padding:clamp(14px,2vw,26px);
+ font-size:clamp(13px,min(1.24vw,2.25dvh),17px)
+}
+.padPotions{display:grid;gap:.7em;margin:1em 0}
+.padBottle{
+ display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;
+ gap:.85em;padding:.85em;border-radius:.7em;border:1px solid #574982;background:#211d3c
+}
+.padBottle:has(.padFocus){border-color:#83d8df;background:#272449}
+.padBottle .rxFlask{width:2.8em;height:3.4em;filter:drop-shadow(0 0 .35em currentColor)}
+.padBottle strong{font-size:1.12em}
+.padBottle p,.padBottle small{font-size:.9em;line-height:1.5;margin:.22em 0 0;color:#d2d0eb}
+.padBottle small{color:#ffdb99}
+.padBottle button{padding:.68em .85em}
+.padBottle [data-potion-use]:enabled{color:#bcfff1;border-color:#399b98;background:#143b47}
+.padBottle [data-potion-drop]:enabled,#rxDrop{color:#ffc3cc;border-color:#ac637c;background:#3e233b}
+@media(max-width:580px){
+ .padBottle{grid-template-columns:auto 1fr 1fr;gap:.7em}
+ .padBottle div{grid-column:2/-1}
+ .padBottle .rxFlask{grid-row:1/3}
+}
+.padPanel dl{display:grid;grid-template-columns:auto 1fr;gap:.65em 1.45em;margin:1em 0}
+.padPanel dt{font-weight:800;color:#94fff1}
+.padPanel dd{margin:0;color:#eeebff}
+.padPanel p{font-size:.9em;color:#c8c4e4;margin:.65em 0}
+.padPanel [aria-pressed=true]{border-color:#c4a6ff;background:#42337c}
+dialog.padConfig,dialog.padCapture{width:min(94vw,760px);padding:clamp(12px,2.2vw,24px)}
+.padConfig[open],.padCapture[open]{display:flex;flex-direction:column}
+.padConfig .padProfiles,.padConfigActions{display:flex;gap:.65em;align-items:center}
+.padProfiles button{flex:1}
+.padConfigActions [data-reset-pad]{margin-right:auto}
+.padConfigActions .primary{min-width:5.5em}
+.padConfig .padBindings,.padCapture .padButtonGrid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.58em;
+ padding:.55em;overflow:auto;min-height:5em;overscroll-behavior:contain
+}
+.padBindings button,.padButtonGrid button{
+ display:flex;align-items:center;justify-content:space-between;gap:.5em;
+ text-align:left;border:1px solid #625989;background:#262141;line-height:1.3
+}
+.padConfig kbd,.padCapture kbd{
+ display:inline-grid;place-items:center;min-width:2.15em;min-height:1.8em;padding:.26em .48em;
+ border:1px solid #73e1dd;border-radius:.5em;color:#bafff7;background:#163747;
+ font:800 .94em/1 system-ui,sans-serif;flex:none
+}
+.padConfig .padModified{background:#352e51;border-color:#ffcc85}
+.padConfig .padModified kbd{color:#ffe3a5;background:#4d3627;border-color:#ffcc85}
+.padConfig .padFeedback,[data-pad-status]{color:#a5fff7}
+.padCapture .padButtonGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.padCapture .padButtonGrid button{flex-direction:column;justify-content:center;text-align:center;font-size:.94em}
+.padCapture nav:last-child{margin:.7em 0 0}
+@media(max-width:620px){
+ .padConfig .padBindings{grid-template-columns:1fr}
+ .padConfigActions,.padConfig .padProfiles{gap:.45em}
+ .padConfigActions .primary{min-width:4em}
+ .padCapture .padButtonGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:500px){
+ .padConfig nav,.padCapture nav,.padPanel:is(.padConfig,.padCapture) p{margin:0 0 .35em}
+ .padConfig .padBindings,.padCapture .padButtonGrid{max-height:38dvh}
+}
+.padList{display:grid;gap:.6em;padding:.3em}
+.padList button{text-align:left}
+.padEntry{padding:.55em .85em;border:1px solid #746ba1;background:#08071b;border-radius:.45em}
+.padEntry output{font-size:1.4em;letter-spacing:.08em;font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere}
+.padEntry .padReplace{color:#101025;background:#b1e9fa}
+.padEntry small{color:#cfc5f0;margin-left:auto}
+.padLetters{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:.6em;margin:1em 0}
+.padLetters button{font-size:1.08em;padding:.42em .1em}
+.padEdit .primary{margin-left:auto}
+.padError{color:#ffc797;font-size:.87em;min-height:1.4em;margin-top:.6em}
+.padPicture img{max-width:100%;height:auto}
+.padPicture{width:fit-content!important}
+.padOn .padFocus:where(a,summary){border-radius:3px}
+@media(max-width:1020px){
+ #padBar .padAux{display:none}
+}
+@media(max-width:850px),(max-height:480px){
+ #padBar{gap:1.3vw;font-size:clamp(9px,1.45vw,12px)}
+ .padPanel .padLetters{gap:.45em}
+ .padPanel button{padding:.36em .45em}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ body.padOn:not(.padNotes) main{max-height:calc(100dvh - var(--pad-height))}
+ body.padOn:not(.padNotes) main:has(>.battle,>.market,>.encounter .conversation){width:100vw}
+ .padOn.aiming .castLayer .castGhost{visibility:hidden}
+ .padOn.aiming .padFocus.castSource{opacity:1!important;outline:3px solid var(--pad-ring);outline-offset:2px}
+ .padOn.aiming .castHint{width:max-content;text-align:center}
+ .padOn:not(.aiming) .battle .rack .hand .card.padFocus{transform:none!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body.padOn:not(.padNotes) main{width:100vw}
+ .padOn{--pad-height:50px}
+ #padBar{flex-wrap:wrap;gap:2px 12px;font-size:10px}
+ .padPanel .padLetters{gap:5px}
+ .padPanel .padLetters button{font-size:12px;padding:0}
+ .padPanel dl{gap:.6em}
+}
+@media(max-width:359px) and (orientation:portrait){
+ .padOn{--pad-height:60px}
+ #padBar{column-gap:9px}
+}

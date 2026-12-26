@@ -92,7 +92,7 @@ function createViolette(heroes,cards){
  card(77,'クラブのA','♣A','G','技',0,'8ブロック。','kx');
  card(78,'スペードのK','♠K','G','攻',0,'4ダメージ。','kx');
  heroes.violette={name:'銀城 菫',kana:'ぎんじょう すみれ',skill:'ポーカー＆トリック',color:'#c8aaff',max:60,
-   hint:'札の数字とスートでポーカーの役を揃え、敵全体を攻撃。トリックで手札や記録を書き換える。',
+   hint:'札の数字とスートで役を揃え、敵全体を攻撃。トリックで手札や記録を書き換える。戦闘開始時に敏捷−3。',
    initial:[0,0,0,1,1,1,2,3,54,55].map(i=>'vt'+i),opening:['vt0','vt54','vt1','vt55','vt3'],
    tiers,pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,labels:['記録枚数','役発動']};
  const names='ワンペア ツーペア スリーカード ストレート フラッシュ フルハウス フォーカード ストレートフラッシュ ロイヤルストレートフラッシュ ファイブカード フラッシュハウス フラッシュファイブ'.split(' ');
@@ -246,7 +246,7 @@ function createViolette(heroes,cards){
  }
  // Older saves stored the pending repeat as a boolean.
  const repeatCount=v=>v.repeats??(v.double?2:1);
- function record(g,x,{trial=false,fromShadow=false,forceKings=false}={}){
+ function record(g,x,{trial=false,fromShadow=false,forceKings=false,show}={}){
    const v=g.violette;
    // The forced faces apply only to this evaluation. Keep each Joker's color.
    v.record=forceKings?v.record.concat(x).map(card=>({...card,s:'♠',r:13})):resolveWilds(v,x);
@@ -262,8 +262,12 @@ function createViolette(heroes,cards){
      delete v.repeats;
      delete v.double;
      v.lastHand=v.record.map(a=>(a.joker?(a.joker==='red'?'赤':'黒')+'JK ':'')+face(a));
+     // One play can finish a five-card hand and start another. Preserve each
+     // reveal, even if an earlier hit defeated the last target.
+     show?.hands.push({at:v.fx.length,faces:v.lastHand});
      for(const i of list)for(let j=0;j<times;j++){
        const n=damage(i,v);
+       show?.starts.push(g.events.length);
        v.fx.push({i,n});v.serial++;g.stats.poker++;all(g,n);
      }
      v.noticeBonus=0;
@@ -283,8 +287,8 @@ function createViolette(heroes,cards){
    // Five or more copies replenish a full hand on every pair indefinitely.
    const loop=fromShadow&&v.shadow>=5;
    const shadows=!loop&&list.includes(0)?v.shadow||0:0;
-   for(let j=0;j<sevens;j++)record(g,{r:x.r,s:x.s},{trial});
-   for(let j=0;j<shadows;j++)record(g,{r:x.r,s:x.s},{trial,fromShadow:true});
+   for(let j=0;j<sevens;j++)record(g,{r:x.r,s:x.s},{trial,show});
+   for(let j=0;j<shadows;j++)record(g,{r:x.r,s:x.s},{trial,fromShadow:true,show});
  }
  function finish(g,c,token){
    const v=g.violette,n=c.vId,u=Number(!!c.base);
@@ -296,9 +300,10 @@ function createViolette(heroes,cards){
    const extra=c.vRank?v.sleight||0:0;
    if(extra)delete v.sleight;
    const count=1+extra+Number(n===32||n===44)+(c.type==='攻撃'?v.crown||0:0);
-   for(let j=0;j<count;j++)record(g,token,{forceKings:n===47});
+   const show={fx:v.fx,hands:[],starts:[]};
+   for(let j=0;j<count;j++)record(g,token,{forceKings:n===47,show});
    if(!v.fx.length)return;
-   g.events.push([-1,'violetteChain','sfx',v.fx.length]);
+   g.events.push([-1,'violetteChain','sfx',v.fx.length,show]);
    if(n===6)g.gainBlock(7);
    if(n===12)debuff(g,'down',1+u);
    if(n===42){

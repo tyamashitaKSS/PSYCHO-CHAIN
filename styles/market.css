@@ -1,0 +1,425 @@
+/* Reizei's salon. The wall and the velvet table use different regions of
+   the same painting so the table edge always lines up with the cards. */
+.market{
+ --salon:var(--art-reizei-salon,url(../assets/images/web/reizei-salon.webp));
+ --mincho:"Yu Mincho","Hiragino Mincho ProN","MS PMincho",serif;
+ --gilt:#f8d596;--edge:#d6a56780;--ink:#181215;
+ --rule:linear-gradient(90deg,transparent,#c59153 20%,#ffdfa0 50%,#c59153 80%,transparent);
+ color:#fff2dc;background:#160f11;isolation:isolate;overflow:auto;
+ scrollbar-color:#aa7748 var(--ink);scrollbar-width:thin;
+}
+.market header{
+ height:4.35cqw;padding-inline:1.25cqw;gap:.8cqw;white-space:nowrap;
+ font-size:1.05cqw;background:linear-gradient(#221919,#120f12);
+ border-bottom:1px solid var(--edge);box-shadow:0 .35cqw 1cqw #0f05098c;
+}
+.market header strong{font-size:1.05em}
+.market .life{color:#ff9d9a}
+.market header .gold{font-size:1.19em;color:#ffda86;padding-inline:.7em;border-inline:1px solid #c3924c66}
+.market header .gold svg,.market .cardPrice svg{
+ width:1.15em;height:1.15em;margin-right:.32em;vertical-align:-.22em;
+ stroke:#fee19e;fill:#98601c;stroke-width:1.7;filter:drop-shadow(0 1px 1px #160b07)
+}
+.market header button:not(.rxSlot){
+ background:linear-gradient(#3828298c,#1914187a);color:#eddcc5;border:1px solid #c699665e;border-radius:.25em;
+}
+.market header button:not(.rxSlot) svg{stroke-width:1.65;color:var(--gilt)}
+.market header button:not(.rxSlot):is(:hover,:focus-visible){background:#503329;border-color:var(--gilt);box-shadow:none}
+.market .rxRack{gap:.3cqw}
+.market .rxRack .rxSlot{background:#100d12;border-radius:.3em;height:2.9cqw;width:2.55cqw}
+.market .rxRack .rxSlot.empty{color:#dec19378}
+.market header .line{min-width:0}
+.market header:has(.supplyBadge,.awakeBadge,.rxSlot:nth-child(6)){font-size:.93cqw;gap:.45cqw}
+.market header:has(.rxSlot:nth-child(7)) .rxRack{display:grid;grid-template-columns:repeat(5,auto);gap:1px}
+.market header:has(.rxSlot:nth-child(7)) .rxSlot{width:2cqw;height:1.9cqw}
+.market header:has(.rxSlot:nth-child(7)) .rxFlask{width:1.7cqw;height:1.8cqw}
+
+/* The transparent portrait also serves as the drop target for 賄賂. */
+.salon{
+ display:grid;grid-template-columns:30.5% minmax(0,1fr);height:20.85cqw;
+ background:linear-gradient(90deg,#0d080a1a 25%,#11090a55 45%,#11090a77 75%,#10090b42),
+   var(--salon) 50% 14% / 100% 221% no-repeat;
+}
+.vendor{
+ position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+ min-height:0;padding:0 1.2cqw .9cqw 2.15cqw;
+ background:linear-gradient(transparent 45%,#110a0c41 56%,#130c0ed9 81%,#140c10f2),
+   var(--art-reizei,url(../assets/images/web/reizei.webp)) 47% 3% / 22.3cqw auto no-repeat;
+ mask-image:linear-gradient(90deg,black 88%,transparent);
+}
+.vendor button{
+ display:flex;align-items:center;width:89%;gap:.7em;padding:.45em 0;
+ border:0;border-radius:0;color:var(--gilt);background:none;
+ text-shadow:0 2px 4px #0c0302,0 0 .4em #1b0b08;
+}
+.vendor button::after{content:"";position:absolute;inset:0 0 27%;z-index:1}
+.vendor button:is(:hover,:focus-visible){background:none;color:#fff5dc;box-shadow:none;text-shadow:0 0 .6em #e8a14e}
+.vendor small{font-size:.88em;letter-spacing:.14em}
+.vendor strong{font:700 1.61cqw/1.25 var(--mincho);letter-spacing:.09em;color:#ffefd0}
+.vendor span{margin-left:auto;font-size:.88em}
+.vendor svg{margin:0 0 0 .22em;transition:transform .2s}
+.vendor button:hover svg{transform:translateX(.2em)}
+.vendor p{
+ margin:0;padding:.48em .3em 0 0;background:var(--rule) left top / 91% 1px no-repeat;
+ font:600 1.1cqw/1.57 var(--mincho);letter-spacing:.025em;text-shadow:0 1px 3px #000;
+}
+.store{
+ min-width:0;display:flex;flex-direction:column;padding:0 1.8cqw 1.35cqw .75cqw;
+}
+.store h2{
+ margin:0;flex:1;display:flex;align-items:center;justify-content:center;
+ gap:.53em;color:#ffe7ad;letter-spacing:.22em;font:700 2.27cqw/1.1 var(--mincho);
+ text-shadow:0 2px 4px #140805,0 0 10px #150805,0 0 .75em #100809;
+}
+.store h2::before,.store h2::after{
+ content:"";width:14cqw;height:2.6cqw;background:url(../assets/images/salon-filigree.svg) center / contain no-repeat;
+ filter:drop-shadow(0 2px 2px #120703);
+}
+.store h2::after{transform:scaleX(-1);margin-left:-.22em}
+.displayCase{
+ position:relative;display:grid;gap:0;padding:.48cqw .6cqw;
+ background:linear-gradient(110deg,#29191aec,#140f13f5 48%,#24191bf5);
+ border:1px solid #dab178;outline:1px solid #c18d536b;outline-offset:-.32cqw;
+ box-shadow:0 4px 18px #0e0407ae,inset 0 0 1.7cqw #09070a;
+}
+.displayCase::before,.displayCase::after{
+ content:"";position:absolute;pointer-events:none;inset:-1px;
+ background:linear-gradient(135deg,#ffe3a3 0 .46cqw,transparent .48cqw) 0 0,
+   linear-gradient(-135deg,#ffe3a3 0 .46cqw,transparent .48cqw) 100% 0;
+ background-repeat:no-repeat;background-size:1cqw 1cqw;
+}
+.displayCase::after{transform:rotate(180deg)}
+.goods{display:grid;grid-template-columns:7.12cqw repeat(3,minmax(0,1fr));position:relative}
+.goods+.goods::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--rule);opacity:.7}
+.goods h3{
+ margin:0;align-self:center;text-align:center;color:var(--gilt);
+ font:700 1.1cqw/1.3 var(--mincho);letter-spacing:.1em;
+}
+.goods h3 svg{display:block;margin:0 auto .36em;width:1.87em;height:1.87em;stroke-width:1.4;stroke-linejoin:round}
+.goodsItem{
+ --tier:#e0d7cc;min-width:0;min-height:6.05cqw;position:relative;
+ display:flex;align-items:center;gap:.68cqw;padding:.42cqw .82cqw;
+ background:transparent;border:0;border-radius:0;color:#fff5e4;text-align:left;
+}
+.goodsItem::before{
+ content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;
+ background:linear-gradient(transparent,#c49966aa 26% 74%,transparent)
+}
+.goodsItem.uncommon{--tier:#92d8fc}
+.goodsItem.rare{--tier:#ffd472}
+.goodsItem .relicIcon,.goodsItem img.rxFlask{
+ flex:none;width:3.5cqw;height:3.5cqw;pointer-events:none;transition:transform .22s;
+}
+.goodsItem .relicIcon{border-radius:.42em;box-shadow:0 .16em .46em #0009,0 0 0 1px color-mix(in srgb,var(--tier) 55%,transparent)}
+.goodsItem img.rxFlask{filter:drop-shadow(0 3px 2px #080309) drop-shadow(0 0 .5em #dfaa5d38)}
+.goodsItem .product{display:grid;flex:1;min-width:0;gap:.19em;line-height:1.32}
+.goodsItem small{font-size:.83em;color:var(--tier);letter-spacing:.06em}
+.goodsItem small::before{content:"";display:inline-block;width:.52em;height:.52em;transform:rotate(45deg);background:currentColor;margin:0 .52em .11em .14em}
+.goodsItem strong{white-space:normal;overflow-wrap:anywhere;font-size:1.08cqw}
+.goodsItem b,.market nav button b{color:#ffdb88;font:700 1.36cqw/1 Cambria,"Times New Roman","Yu Gothic UI",serif;font-variant-numeric:tabular-nums}
+.goodsItem.shortGold b{color:#fb9a8e}
+.goodsItem:is(:hover,:focus-visible):enabled{
+ background:linear-gradient(110deg,#e2b07126,#8f644325);box-shadow:inset 0 -2px var(--tier);
+}
+.goodsItem:is(:hover,:focus-visible):enabled :is(.rxFlask,.relicIcon){transform:translateY(-3%) scale(1.1)}
+.market .goodsItem:disabled,.soldVial{opacity:.72;color:#cebaa4}
+.goodsItem:disabled b,.soldVial{color:#d9c4ac;font:600 .95cqw/1.3 "Yu Gothic UI",sans-serif}
+.goodsItem:disabled .relicIcon{filter:grayscale(.84)}
+.soldVial{justify-content:center;gap:0}
+.emptyShelf{grid-column:2/-1;text-align:center;line-height:6cqw}
+
+/* Keep all seven illustrations at their full shop size. */
+main:has(>.market)+dialog .catalog:has([data-do^="offerUpgrades:"]){overflow-x:clip}
+.shopTable{
+ min-height:31.05cqw;
+ background:linear-gradient(#10090b05,#0c03082e 72%,#0d040858),
+   var(--salon) center bottom / 100% 237% no-repeat;
+}
+.market .shelves{
+ display:flex;align-items:start;justify-content:space-evenly;
+ overflow-x:clip;
+ gap:.5cqw;padding:1.94cqw 1.25cqw .85cqw;text-align:center;
+}
+.market .shelves .card{zoom:1.14;box-shadow:0 .3em .65em #0e0106bd,inset 0 0 .6em #040511}
+.market .shelves .poor .card{cursor:zoom-in;filter:saturate(.83)}
+.market .shelves .sold .card{opacity:.51;filter:grayscale(.78)}
+.market .cardPrice{
+ display:flex;align-items:center;justify-content:center;position:relative;
+ width:84%;min-height:2.8cqw;margin:.6cqw auto 0;padding:.26em;
+ color:#ffdf91;font:700 1.43cqw/1 Cambria,"Times New Roman","Yu Gothic UI",serif;
+ background:linear-gradient(#422720,#201316 80%);border:1px solid #cd975e;border-radius:.18em;
+ box-shadow:0 .19em .34em #100408ad,inset 0 0 0 2px #160e12,inset 0 0 0 3px #c490533d;
+}
+.market .cardPrice::before,.market .cardPrice::after{
+ content:"";width:.24em;height:.24em;background:#f8cf87;transform:rotate(45deg);
+ position:absolute;left:.64em;opacity:.65;
+}
+.market .cardPrice::after{left:auto;right:.64em}
+.market .poor .cardPrice:disabled{opacity:1;background:#201216ec;border-color:#995b4c;color:#ff9b8d}
+.market .poor .cardPrice svg{stroke:#fdafa0;fill:#7a4037}
+.market .sold .cardPrice:disabled{opacity:.8;color:#d6c4ac;font:600 1.05cqw/1 "Yu Gothic UI",sans-serif}
+.market nav{
+ display:flex;gap:.85cqw;align-items:center;margin:0 2.8cqw;padding-top:.98cqw;
+}
+.market nav [role=status]{
+ flex:1;color:#f1ddbf;text-align:center;font-size:1.04cqw;text-shadow:0 2px 4px #080205;
+}
+.market nav [role=status].receipt{color:#ffdd8b}
+.market nav button{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:3.42cqw;border:1px solid #d2a369;border-radius:.22em;
+ padding:.45em 1.25em;letter-spacing:.04em;color:#ffe4b0;
+ background:linear-gradient(#3c2724,#1d1215);box-shadow:0 .22em .48em #160a0cb0,inset 0 0 0 2px #150d13;
+}
+.market nav button svg{color:#efc07b;stroke-width:1.65}
+.market nav button b{padding-left:.75em;margin-left:.75em;border-left:1px solid #cb9e6166}
+.market nav .primary{
+ min-width:17.4cqw;letter-spacing:.1em;font-size:1.18cqw;
+ background:linear-gradient(110deg,#c5904d,#ffe5a8 36%,#eac07d 78%,#cc9044);color:#2b1510;
+ border-color:#ffe3a4;box-shadow:inset 0 0 0 2px #74442a,inset 0 0 0 3px #ffeec191,0 .2em .55em #190508de;
+}
+.market nav .primary svg{color:inherit;stroke-width:2}
+.market nav button:enabled:is(:hover,:focus-visible),
+.market .shelves>div:has(.card:hover) .cardPrice:enabled,.market .cardPrice:enabled:is(:hover,:focus-visible){
+ border-color:#ffe3a8;filter:brightness(1.24);box-shadow:0 0 .95em #e6984766,inset 0 0 0 2px #815437;
+}
+@media (hover:hover) and (pointer:fine){
+ .market .shelves .card:is(:hover,:focus-visible){
+  z-index:6;transform-origin:center bottom;transform:scale(1.29);
+  box-shadow:0 .82em 1.7em #060410ce,0 0 .9em #efb65e88;filter:none;
+ }
+ .market .shelves>div:first-child .card{transform-origin:left bottom}
+ .market .shelves>div:last-child .card{transform-origin:right bottom}
+}
+@media (prefers-reduced-motion:reduce){
+ .market *{transition:none!important}
+}
+
+/* Use the same materials in the item details shown outside <main>. */
+body:has(main>.market) #termTip{
+ background:linear-gradient(115deg,#33211c,#160f13 90%);border:1px solid #d7a567;
+ border-radius:.25em;box-shadow:0 .5em 1.4em #10050dcc,inset 0 0 0 3px #130d10,inset 0 0 0 4px #a57c494c;
+ color:#ffeed9;
+}
+body:has(main>.market) #termTip strong{color:#ffdc9b}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase,[data-do^="pay:"]){
+ background:radial-gradient(ellipse at center top,#402921,#1b1216 75%);border:1px solid #e4bd76;
+ color:#fff1dd;border-radius:.36em;box-shadow:0 .7em 3em #080307b8,inset 0 0 0 4px #190d10,inset 0 0 0 5px #c294525c;
+}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial){width:min(94vw,43em)}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) h3{
+ font-family:"Yu Mincho",serif;letter-spacing:.09em;color:#ffe4b2;
+}
+main:has(>.market)+dialog :is(.detailRelic,.detailVial){
+ background:linear-gradient(100deg,#100b0fbf,#3e211f73);border-color:#cda0676b;
+ padding:1.3em;border-radius:.3em;margin:1.5em 0;line-height:1.65;
+}
+.detailVial .rxFlask{width:13cqw;height:13cqw}
+main:has(>.market)+dialog .relicCopy span{color:#f9eadb;margin-top:.4em}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.card){
+ color:#ffe2ba;background:#281a1d;border-color:#906c4e;
+}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:is(.primary,[data-rx=buy]):enabled{
+ color:#321a10;background:linear-gradient(120deg,#ffe3aa,#d8a360);border-color:#f8d499;box-shadow:none;
+}
+main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.card):enabled:is(:hover,:focus-visible){
+ border-color:#ffe3aa;filter:brightness(1.2);box-shadow:0 0 .7em #d1a36288;
+}
+
+/* Small and touch screens: retain the full-size controls and allow vertical
+   scrolling. Never scale down a full desktop dialog to fit a phone. */
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+ .market{font-size:13px;scroll-padding-block:6px 72px}
+ main .market header,main .market header:has(.rxRack,.supplyBadge,.awakeBadge){
+  height:auto;min-height:38px;padding:4px 6px;gap:4px;font-size:12px;
+  flex-wrap:wrap;justify-content:space-evenly;
+ }
+ main .market header button:not(.rxSlot){padding:5px 6px;min-height:32px}
+ .market header .gold{font-size:14px;padding:0 .5em}
+ main .market header .rxRack{gap:2px}
+ main .market header .rxRack .rxSlot{width:30px;height:30px}
+ main .market header .rxRack .rxSlot.empty{width:21px;height:26px}
+ main .market header .rxRack .rxFlask{width:26px;height:26px}
+ main .market header:has(.rxSlot:nth-child(7)) .rxRack{display:flex;flex-wrap:wrap;justify-content:center}
+ .market .goodsItem b,.market nav button b{font-size:15px}
+ .market .goodsItem:disabled b,.market .soldVial,.market .sold .cardPrice:disabled{font-size:12px}
+ .market .cardPrice{width:95%;font-size:16px;min-height:34px;margin-top:5px}
+ .market nav{
+  position:sticky;bottom:0;z-index:8;gap:6px;margin:0;min-height:48px;
+  background:linear-gradient(#271a18fa,#120e11);padding:5px 8px max(5px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--edge);justify-content:space-between;
+ }
+ .market nav button,.market nav .primary{font-size:13px;min-height:38px;padding:5px 10px;letter-spacing:0}
+ .market nav [role=status]{font-size:12px}
+ .market nav button b{margin-left:.5em;padding-left:.5em}
+ .market .rxPending{position:fixed;inset:0;z-index:20;overflow:auto}
+ .market .rxPending>div{max-width:96vw;padding:12px}
+ .market .rxPending [data-rx=accept]{min-width:0;flex:1}
+ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase){padding:16px}
+ main:has(>.market)+dialog :is(.detailRelic,.detailVial){padding:10px;gap:10px}
+ main:has(>.market)+dialog :is(.detailRelic,.detailVial) .relicCopy small{display:block;margin:.25em 0}
+ main:has(>.market)+dialog:has(.detailRelic,.detailVial) nav:last-child{margin-bottom:0}
+}
+@media (orientation:portrait) and (max-width:700px), (orientation:portrait) and (pointer:coarse) and (max-width:1100px){
+ .market header .line{flex-basis:100%;height:0;margin-top:-4px}
+ .market header .line+b{font-size:11px;white-space:normal;text-align:center}
+ main .market header button:not(.rxSlot){padding:4px}
+ .market header button:not(.tool) svg{display:none}
+ .market header button.tool{min-width:31px}
+ .market header button.tool svg{margin:0}
+ .salon{
+  grid-template-columns:36% 1fr;grid-template-rows:minmax(135px,35cqw) auto;height:auto;
+  background:linear-gradient(90deg,transparent 12%,#130910e8 44%,#130910b8 100%) center top / 100% 100%,
+    var(--salon) 22% top / auto 180% no-repeat;
+ }
+ .vendor{
+  grid-area:1/1/2/-1;mask-image:none;justify-content:center;padding:39px 2% 3px 36%;
+  background:linear-gradient(transparent 84%,#160e12),var(--art-reizei,url(../assets/images/web/reizei.webp)) left -3cqw top / 40cqw auto no-repeat;
+ }
+ .vendor button{width:100%;gap:6px;font-size:12px}
+ .vendor button::after{inset:0 63% 0 0}
+ .vendor strong{font-size:clamp(15px,4.1cqw,23px);letter-spacing:.05em}
+ .vendor p{font-size:clamp(11px,3.15cqw,17px);line-height:1.48;letter-spacing:0;padding-right:0}
+ .store{display:contents}
+ .store h2{grid-area:1/2;align-self:start;margin-top:14px;position:relative;gap:.25em;font-size:clamp(19px,5.2cqw,30px);letter-spacing:.1em}
+ .store h2::before,.store h2::after{width:12cqw;height:17px}
+ .displayCase{grid-area:2/1/3/-1;grid-auto-flow:column;grid-auto-columns:1fr;align-items:start;padding:4px;outline-offset:-4px}
+ .goods{grid-template-columns:minmax(0,1fr)}
+ .goods+.goods::before{inset:0 auto 0 0;width:1px;height:auto;background:linear-gradient(transparent,#c49966aa 14% 86%,transparent)}
+ .goods h3{font-size:14px;line-height:30px;background:var(--rule) bottom center / 100% 1px no-repeat}
+ .goods h3 svg{width:18px;height:18px;display:inline;vertical-align:middle;margin:0 4px 2px 0}
+ .goodsItem{
+  display:grid;grid-template-columns:clamp(30px,8.6cqw,44px) 1fr auto;
+  grid-template-rows:auto auto;align-content:center;min-height:clamp(52px,13.25cqw,66px);
+  column-gap:5px;row-gap:2px;padding:4px 2cqw;
+ }
+ .goodsItem+.goodsItem{border-top:1px solid #cca56f35}
+ .goodsItem::before{display:none}
+ .goodsItem .product{display:contents}
+ .goodsItem .relicIcon,.goodsItem img.rxFlask{width:100%;height:auto;aspect-ratio:1;grid-area:1/1/-1/2}
+ .goodsItem strong{grid-area:2/2/-1/-1;line-height:1.25;font-size:clamp(12px,3.32cqw,16px)}
+ .goodsItem small{grid-area:1/2;font-size:clamp(10px,2.5cqw,13px);letter-spacing:0}
+ .goodsItem small::before{display:none}
+ .goodsItem b{grid-area:1/3;font-size:14px}
+ .goodsItem.soldVial,.emptyShelf{display:flex;align-items:center;justify-content:center;grid-column:1}
+ .shopTable{background-size:cover,auto 237%;background-position:center,center bottom}
+ .market .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 3cqw;padding:20px 3cqw 16px}
+ .market .shelves .card{zoom:3.84;margin:auto}
+ .market .shelves>div:nth-child(odd) .card{transform-origin:left bottom}
+ .market .shelves>div:nth-child(even) .card{transform-origin:right bottom}
+ .market .cardPrice{min-height:39px;width:94%;font-size:18px}
+ .market nav{gap:4px;padding-inline:6px}
+ .market nav button,.market nav .primary{padding:6px;font-size:clamp(12px,3.15cqw,15px);min-height:42px;flex:1 0 auto}
+ .market nav button svg{margin-right:4px}
+ .market nav .primary svg{margin:0 0 0 4px}
+ .market nav [role=status]:not(.receipt){display:none}
+ .market nav .receipt{
+  position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  padding:7px 15px;border-radius:.4em .4em 0 0;background:#1d1315eb;
+  white-space:nowrap;border:1px solid var(--edge);pointer-events:none;
+  animation:salonNote .25s 2s forwards;
+ }
+}
+@keyframes salonNote{to{opacity:0}}
+@media (max-width:370px) and (orientation:portrait){
+ main .market header button:not(.rxSlot){padding:3px;font-size:11px}
+ .market header .line+b{max-width:5.6em}
+ .market header button.tool{min-width:26px}
+ .market nav button svg{display:none}
+ .market nav button b{font-size:13px}
+ .market .goodsItem{padding-inline:4px;column-gap:3px}
+ .market .goodsItem b{font-size:13px}
+ .market .goodsItem:disabled b{font-size:10px}
+ .vendor small{display:none}
+}
+@media (orientation:portrait) and (min-width:560px) and (max-width:700px),
+       (orientation:portrait) and (min-width:560px) and (pointer:coarse) and (max-width:1100px){
+ .market .shelves{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 2cqw}
+ .market .shelves .card{zoom:2.55}
+ .market .shelves>div:nth-child(3n+1) .card{transform-origin:left bottom}
+ .market .shelves>div:nth-child(3n+2) .card{transform-origin:center bottom}
+ .market .shelves>div:nth-child(3n) .card{transform-origin:right bottom}
+}
+@media (orientation:landscape) and (max-width:700px), (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ .market{display:flex;flex-direction:column}
+ .market header,.market .shopTable{flex:none}
+ .salon{height:auto;min-height:max(21cqw,161px);flex:1 0 auto;grid-template-columns:28% minmax(0,1fr);background-size:cover,100% max(200%,43cqw)}
+ .vendor{padding:0 1.2cqw 7px;mask-image:linear-gradient(90deg,black 93%,transparent);background-size:cover,min(27cqw,49dvh) auto;background-position:center,center 3%}
+ .vendor strong{font-size:clamp(14px,1.75cqw,18px)}
+ .vendor button{width:100%;padding:4px 0;gap:5px;font-size:12px}
+ .vendor p{font-size:clamp(11px,1.29cqw,14px);letter-spacing:0}
+ .store{padding:0 1% 8px;justify-content:center}
+ .store h2{font-size:clamp(17px,2.25cqw,24px);min-height:39px;max-height:7cqw}
+ .displayCase{padding:4px;outline-offset:-3px}
+ .goods{grid-template-columns:8cqw repeat(3,minmax(0,1fr))}
+ .goods h3,.goodsItem small{font-size:clamp(10px,1.23cqw,12px)}
+ .goods h3 svg{width:1.6em;height:1.6em}
+ .goodsItem{display:grid;grid-template-columns:3.8cqw 1fr auto;grid-template-rows:auto auto;min-height:clamp(52px,9dvh,8cqw);align-content:center;gap:1px 4px;padding:4px .85cqw}
+ .goodsItem .product{display:contents}
+ .goodsItem :is(.relicIcon,img.rxFlask){grid-area:1/1/3/2;width:3.8cqw;height:3.8cqw}
+ .goodsItem strong{grid-area:2/2/3/4;font-size:clamp(11px,1.5cqw,15px)}
+ .goodsItem b{grid-area:1/3}
+ .goodsItem small{letter-spacing:0}
+ .goodsItem.soldVial{display:flex}
+ .market .shelves{padding-bottom:9px}
+ .market nav{position:relative;padding-inline:2cqw}
+ .market nav [role=status]{font-size:11px}
+}
+@media (orientation:landscape) and (max-width:760px){
+ main .market header button:not(.rxSlot){font-size:11px;padding:4px}
+ .market header button:not(.tool) svg,.vendor small,.goodsItem small::before{display:none}
+ main .market header .rxRack .rxSlot.empty{width:17px}
+ .market .goodsItem{column-gap:2px;padding-inline:3px}
+ .market .goodsItem b{font-size:12px}
+ .goods h3{font-size:9px;letter-spacing:0}
+ .market .cardPrice::before,.market .cardPrice::after{display:none}
+ .vendor p{font-size:10.5px}
+ .vendor p br{display:none}
+ .market nav button,.market nav .primary{padding-inline:6px;font-size:12px}
+ .market nav [role=status]:not(.receipt){display:none}
+}
+@media (orientation:landscape) and (max-width:635px){
+ .market header .line{flex-basis:100%;height:0;margin-top:-4px}
+ .market .vendor span{font-size:10px}
+ .market .goodsItem:disabled b{font-size:10px}
+ .market .cardPrice{font-size:14px}
+}
+
+/* Keep price and available gold visible without looking behind the dialog. */
+.marketPayment{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7em;
+}
+.marketPayment>div{
+ display:flex;align-items:center;justify-content:center;gap:.65em;width:100%;
+ border-bottom:1px solid #c9a57561;padding-bottom:.85em;color:#ecddc6;
+}
+.marketPayment>div span{height:1em;border-left:1px solid #d9b8827a;margin-inline:.45em}
+.marketPayment b{font:700 1.22em Cambria,serif;color:#ffdb88;white-space:nowrap}
+.marketPayment button{flex:1;min-height:3em}
+.marketPayment button:disabled{
+ color:#ffb49e!important;box-shadow:none;cursor:default;white-space:normal;
+ text-wrap:balance;line-break:strict;letter-spacing:0;min-width:min(100%,14em);
+}
+dialog:has(.marketPayment) .purchase{padding:.8em 0;gap:2em}
+dialog:has(.marketPayment) .purchase .marketPayment{flex-direction:column}
+dialog:has(.marketPayment) .purchase .marketPayment button{width:100%}
+dialog:has(.marketPayment) .card.framed:is(.rare,.uncommon)::before{inset:.16cqw;border-width:.13cqw}
+dialog:has(.marketPayment) .card.framed .desc,.market .shelves .card.framed .desc{text-wrap:balance}
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+ dialog:has(.purchase>.card+.marketPayment){width:min(50vw,89dvh)}
+ dialog:has(.marketPayment) .purchase>.card{zoom:3.15}
+}
+@media (orientation:portrait) and (max-width:700px),(orientation:portrait) and (pointer:coarse) and (max-width:1100px){
+ dialog:has(.marketPayment){max-width:min(96vw,480px)}
+ dialog:has(.marketPayment) .purchase{flex-direction:column;padding:6px 0 0;gap:16px}
+ dialog:has(.marketPayment) .purchase>.card{zoom:5.55}
+ dialog:has(.marketPayment) .purchase .marketPayment{flex-direction:row;width:100%;gap:6px}
+ dialog:has(.marketPayment) .marketPayment button{font-size:13px;padding:6px;min-height:40px}
+ dialog:has(.marketPayment) .marketPayment button:disabled{flex-basis:100%;width:100%}
+ .marketPayment>div{font-size:13px;gap:6px;padding-bottom:8px}
+}
+@media (orientation:landscape) and (max-width:700px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ dialog:has(.marketPayment) .purchase{padding:0;gap:1em}
+ dialog:has(.marketPayment) .purchase>.card{zoom:1.7}
+ dialog:has(.marketPayment) .purchase .marketPayment{font-size:13px}
+}

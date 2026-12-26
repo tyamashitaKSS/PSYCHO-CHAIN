@@ -1,5 +1,33 @@
 .routeViewport{display:contents}
 
+/* Keep awakening choices readable while the 16:9 cut-in retains its full title. */
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+  main:has(>.encounter>.awakeningPanel){width:100%;height:100dvh;aspect-ratio:auto}
+  .awakeningPanel{overflow:auto}
+  .awakeningPanel .giftItem{height:auto;min-height:40cqw}
+  .awakeningPanel .giftItem>span,
+  .awakeningPanel .giftItem>span:only-of-type{font-size:max(11px,1.35cqw);line-height:1.35}
+  @media (orientation:landscape){
+    .awakeningPanel .giftRow{margin:1cqw 2%}
+    .awakeningPanel .giftItem{grid-template-rows:17cqw 4cqw repeat(var(--effect-rows,3),auto) 4cqw;min-height:calc(100dvh - 11cqw);padding-bottom:.7cqw}
+    .awakeningPanel .giftItem>span{padding-block:.25cqw}
+  }
+  @media (orientation:portrait){
+    .awakeningPanel header{position:relative;height:auto;flex-wrap:wrap;gap:5px;font-size:12px;padding:5px}
+    .awakeningPanel header strong{font-size:14px}
+    .awakeningPanel header button{padding:6px;min-height:36px}
+    .encounter .awakeningPanel h2{font-size:24px}
+    .awakeningPanel p{font-size:13px}
+    .awakeningPanel .giftRow{grid-template-columns:1fr;gap:12px;margin:14px 3%}
+    .awakeningPanel .giftItem{grid-template-columns:50% 1fr;grid-template-rows:auto auto;gap:6px;padding:6px;border-radius:10px}
+    .awakeningPanel .giftArt{grid-row:1/3;aspect-ratio:16/9;align-self:center;border-radius:6px}
+    .awakeningPanel .giftItem b{font-size:clamp(16px,4.5vw,22px)}
+    .awakeningPanel .giftItem strong{grid-area:2/2;align-self:center;min-height:38px;font-size:15px;margin-inline:4px}
+    .awakeningPanel .giftItem>span,
+    .awakeningPanel .giftItem>span:only-of-type{grid-area:auto/1/auto/-1;font-size:14px;padding:5px 2px 1px}
+  }
+}
+
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
   main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary){
     width:100%;height:100dvh;aspect-ratio:auto
@@ -131,8 +159,7 @@
   body:not(.partyBattle) .battle .enemies{width:57cqw}
   body:not(.partyBattle) .battle .field:has([data-count="1"]) .unit{zoom:1.85}
   body:not(.partyBattle) .battle .enemies[data-count="3"] .unit{zoom:1.1}
-  .battle .relicRail{position:static;flex:none;max-width:96%;margin:3px auto;padding:3px 5px 6px;gap:5px}
-  .battle .relicRail .relicIcon{width:24px}
+  .battle .relicRail{position:static;flex:none;max-width:96%;margin:3px auto;--relic-size:24px;--relic-gap:5px;--rail-top:3px;--rail-bottom:6px;padding-inline:5px}
   .battle .relicRail i{width:13px;font-size:10px;line-height:12px;bottom:-4px;right:-3px}
   body:not(.partyBattle) .battle[data-hero=kanade] .field{
     display:grid;grid-template-columns:10cqw 32cqw 1fr;padding:0 1cqw;gap:1cqw
@@ -182,7 +209,6 @@
   main header .rxRack .rxSlot.empty{width:18px;height:25px}
   .rxSlot img.rxFlask{width:28px;height:30px}
   .rxRack .rxSlot sup{font-size:9px}
-  body:not(.rxDragging) .rxRack .rxSlot::after{width:150px;font-size:13px}
   .rxBin,.rxMessage,.rxSeats{font-size:14px}
   .castLayer .castHint{font-size:13px;left:50%!important;max-width:92vw;white-space:normal}
   .rxCast img.rxGhost{width:32px;height:34px}
@@ -199,6 +225,12 @@
   .battle .hand .jfArsenal .card{outline:2px solid var(--accent);outline-offset:-2px}
   .battle .hand .jfArsenal .card strong{color:var(--accent)}
   .battle .hand .card{--tilt:0deg!important;--lift:0px!important;transition:none}
+  .battle .rack .hand .card[aria-pressed="true"]{outline-width:2px;z-index:6}
+  .battle .rack .hand .card[aria-pressed="true"]::after{
+    top:26%;font:800 11px/1.5 sans-serif;padding:0 3px;border-radius:4px;max-width:100%;white-space:normal
+  }
+  .battle .controls .prompt:has(.choiceCount){gap:5px;font-size:12px;line-height:1.25;max-height:none}
+  .battle .controls .prompt .choiceCount{display:block;white-space:nowrap;font-size:11px}
   main .battle .rack .hand .card{transform:none!important}
   .battle .field .unit .intent{
     font-size:clamp(12px,1.8vw,16px);height:auto;min-height:21px;
@@ -245,20 +277,6 @@
   .rxRows button{min-height:38px}
   .summary .offers{transform:none;gap:10px;margin:3px auto;width:100%;flex-wrap:wrap}
   .summary .offers .card{width:min(29%,185px);height:auto}
-  .market{overflow:auto;font-size:13px}
-  .market header{height:auto;min-height:36px;flex-wrap:wrap}
-  .market .relicShelf .relicRow{padding:4px 6px;min-height:42px;gap:6px}
-  .market .rxShop button{min-height:31px;padding:2px;gap:4px}
-  .market .rxShop .rxFlask{width:24px;height:24px}
-  .market .store{padding:4px 0;margin:0 1% 0 20%}
-  .market .vendor{width:19%;top:40px;padding:6px}
-  .market .vendor button{flex-wrap:wrap}
-  .market .vendor p{font-size:12px}
-  .market .store-head{height:auto;min-height:25px}
-  .market .store-head h2{font-size:17px}
-  .market .shelves{margin:7px auto}
-  .market .shelves>div>button:last-child{font-size:12px;padding:3px;margin-top:3px}
-  .market nav button{padding:5px 8px;min-height:34px}
   .encounter .conversation{font-size:clamp(14px,2vw,18px);height:auto;min-height:22%;line-height:1.5;padding:16px 18px 24px}
   .encounter .conversation span{bottom:4px;font-size:12px}
   .awakeningCut>i{inset:0;margin:auto;width:min(100vw,177.7778dvh);max-width:100%;height:auto;aspect-ratio:16/9;background-size:100% 100%}
@@ -309,7 +327,8 @@
   .battle .controls:has(.jfBar) .prompt{order:1;flex-basis:100%}
   .battle .controls .prompt{order:0;width:auto;flex:1;max-height:38px}
   .battle .prompt .jfBar{font-size:11px}
-  .battle .prompt>span:not(.jfBar){display:none}
+  .battle .prompt>span:not(.jfBar,.choiceCount){display:none}
+  .battle .controls .prompt:has(.choiceCount){order:1;flex:1 0 100%;justify-content:center}
   .battle .pile{min-height:32px;padding:3px}
   .phonePreview{top:22%;width:45%}
   dialog .list>.card{zoom:2.35}
@@ -321,18 +340,6 @@
   .summary .offers .card{width:95%;min-height:clamp(98px,17dvh,146px);padding:7px 6px 7px 36%;justify-content:center}
   .summary .offers .card .art{position:absolute;left:1%;width:34%;top:50%;translate:0 -50%}
   .summary .offers .card :is(strong,.desc,small){text-align:left}
-  .market .vendor{position:relative;inset:auto;width:100%;padding:6px 12px;background-position:0 16%}
-  .market .vendor strong{font-size:16px}
-  .market .vendor button{width:100%;background:#100a15ab}
-  .market .vendor p{margin:0}
-  .market .store{margin:0 3%}
-  .market .shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-  .market .shelves .card{zoom:2.25!important}
-  .market .relicShelf{display:grid;grid-template-columns:1fr;gap:4px}
-  .market .rxShop button{font-size:11px}
-  .market .rxShop b{font-size:12px}
-  .market .rxShop{flex-wrap:wrap}
-  .market nav{gap:4px;flex-wrap:wrap}
   .encounter:has(.conversation){background-position:60% center}
   .duetCut:before{width:100vw}
   body:not(.partyBattle) .battle[data-hero=kanade] .field{grid-template-columns:9% 37% 52%}
@@ -349,16 +356,6 @@
 @media (orientation:landscape) and (max-width:700px),
        (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
   .battle .field{padding:0 5%;align-items:center}
-  .market .relicCopy{line-height:1.22}
-  .market .relicShelf .relicRow{font-size:12px}
-  .market .relicIcon{width:30px}
-  .market .shelves .card{zoom:1!important;width:10.4vw;height:clamp(69px,100dvh - 236px,14.6vw)}
-  .market .shelves .card :is(small,.desc){display:none}
-  .market .shelves .card .art{height:95%;max-height:10vw}
-  .market .shelves .card strong{inset:auto 0 0;background:#0b0b22e8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .market .shelves .card .rim{display:none}
-  .market .shelves .card .cost{width:20px;height:20px;font:bold 14px/17px Arial}
-  .market .rxShop{margin:3px 0}
   .battle .field .enemies[data-count]{width:60%;gap:1vw;align-items:center}
   .battle .field .unit:is(.hero,.foe){width:18cqw;height:100%;justify-content:center}
   .battle .field .unit .sprite{width:min(16cqw,100cqh - 60px);height:auto;aspect-ratio:1;flex:none}

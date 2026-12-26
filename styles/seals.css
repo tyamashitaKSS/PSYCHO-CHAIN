@@ -8,8 +8,8 @@
 .battle[data-hero=eye]:has(.yin i:nth-of-type(5).lit){--moon:#9e61ff77}
 .battle[data-ready=true] #unit-1 .sprite:not([data-frame]){filter:drop-shadow(0 0 .45cqw #ffd575) drop-shadow(0 0 .65cqw #7646df)}
 .battle[data-ready=true] #unit-1:before{content:"";position:absolute;top:1cqw;width:21cqw;height:21cqw;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center / contain no-repeat;opacity:.42}
-.portrait[style*="yato-fixed"]{background-size:144% auto!important;background-position:34% 49%!important}
-#party span[style*="yato-fixed"],.seats span[style*="yato-fixed"],.partner[style*="yato-fixed"]{background-size:405% auto!important;background-position:46% 4%!important}
+.portrait[style*="eye-guard"]{background-size:144% auto!important;background-position:39% 38%!important}
+#party span[style*="eye-guard"],.seats span[style*="eye-guard"],.partner[style*="eye-guard"]{background-size:405% auto!important;background-position:46% 2%!important}
 .bloodSeal,.taiji{position:absolute;top:11cqw;left:1.7cqw;width:13cqw;text-align:center;text-shadow:0 .12cqw .3cqw #080617,0 0 .6cqw black;z-index:4}
 .bloodSeal{top:13cqw}
 .bloodSeal>div{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#110515ee,transparent 72%)}
@@ -53,23 +53,21 @@
 .hand .card.charged,.card.ultimate{border-color:#ffe49f;box-shadow:0 0 1cqw #ffce6488}
 .card.ultimate{--lift:0cqw;--tilt:0deg;background:linear-gradient(135deg,#5f401a,#080714 60%,#442561)}
 .dealing .hand{pointer-events:none}
-.eclipseFX{position:absolute;inset:0;pointer-events:none;z-index:7;background:#05031188;animation:ultimate calc(1.5s / var(--speed)) both}
-.eclipseFX i{position:absolute;left:33%;top:2%;width:34%;aspect-ratio:1;background:var(--art-yato-dragons,url(../assets/images/web/yato-dragons.webp)) center/contain;animation:dragon calc(1.5s / var(--speed)) both}
-.eclipseFX i:first-child{clip-path:inset(0 50% 0 0);--angle:-160deg;--dir:-42%}
-.eclipseFX i:nth-child(2){clip-path:inset(0 0 0 50%);--angle:160deg;--dir:42%}
-.eclipseFX strong{position:absolute;top:62%;left:0;width:100%;text-align:center;font:bold 3.1cqw serif;letter-spacing:.7em;color:#ffdf95;text-shadow:0 0 1cqw black}
-.eclipseFX b{position:absolute;top:32%;left:4%;width:92%;height:.4cqw;background:white;rotate:16deg;box-shadow:0 0 1cqw .6cqw #ae62ff;animation:crossCut calc(1.5s / var(--speed)) both}
-.eclipseFX b+b{rotate:-16deg;box-shadow:0 0 1cqw .6cqw gold}
-@keyframes crossCut{0%,49%{scale:0 1}59%{scale:1 1}75%,100%{opacity:0}}
-@keyframes ultimate{0%,100%{opacity:0}18%,70%{opacity:1}}
-@keyframes dragon{from{rotate:var(--angle);scale:.35}50%{rotate:0deg;scale:1;opacity:1}to{translate:var(--dir);scale:1.24;opacity:0}}
+/* One live sprite is painted by the sword canvas during attacks. */
+.battle[data-hero=eye] #unit-1 .sprite[data-eye-pose],.ally[data-hero=eye] .sprite[data-eye-pose]{
+ background-image:none!important;filter:none!important
+}
+.battle[data-hero=eye] #unit-1 .sprite[data-eye-pose]::before,.ally[data-hero=eye] .sprite[data-eye-pose]::before{content:none!important}
+.battle[data-special=moonGuard]{--seal-color:#c196ff}
+.battle[data-special=sunStrike]{--seal-color:#ffba43}
+.battle[data-special=eclipse]{--seal-color:#ffdd83}
+.battle[data-hero=eye]:is([data-special=moonGuard],[data-special=sunStrike],[data-special=eclipse]) .wheel .core{
+ color:#fff8d7;text-shadow:0 0 .42cqw var(--seal-color),0 0 1.2cqw var(--seal-color)
+}
+.hand .ultimate:is(.moonGuard,.sunStrike,.eclipse){border-color:var(--seal-color,#ffde87);box-shadow:0 0 .57cqw var(--seal-color,#ffcf81),inset 0 0 .53cqw #ffdb744c}
 
 .battle[data-special=moonGuard] #unit-1 .sprite,.ultimate.moonGuard{filter:drop-shadow(0 0 .7cqw #9954ff)}
 .battle[data-special=sunStrike] #unit-1 .sprite,.ultimate.sunStrike{filter:drop-shadow(0 0 .7cqw #ffc54a)}
-.eclipseFX.moonGuard i,.eclipseFX.sunStrike i{background-image:var(--art-ascension,url(../assets/images/web/ascension.webp));background-size:300% 200%;background-position:0 0;mask-image:radial-gradient(closest-side,#000 58%,transparent)}
-.eclipseFX.sunStrike i{background-position:50% 0}
-.eclipseFX.moonGuard b{background:#b59bff;box-shadow:0 0 1cqw .6cqw #ac5dff}
-.eclipseFX.moonGuard strong{color:#e5d1ff}
 
 /* 魔眼 */
 .battle[data-hero=eye] .foe .intent{position:relative;z-index:2;white-space:nowrap}

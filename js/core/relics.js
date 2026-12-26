@@ -130,15 +130,20 @@ relics.umbrella.desc='1ターン目に10ブロックを得る。';
 ].forEach(([id,name,desc,rarity],glyph)=>{
  relics[id]={id,name,desc,rarity,glyph,pharmacy:true,price:{common:85,uncommon:130,rare:180}[rarity]};
 });
+relics.yatoMirror={id:'yatoMirror',name:'双面の手鏡',owner:'yato',price:100,rarity:'uncommon',glyph:'鏡',
+ desc:'各戦闘で初めて返し刃を持つ剣技を使ったとき、1枚引く。'};
 // Starter relics are granted directly, outside the reward and shop pools.
 for(const [owner,name,desc,glyph] of [
  ['chain','周辺探索','毎ターン開始時、瓦礫を1枚生成する。','鎖'],
  ['blood','超再生','戦闘に勝利するとHPを11回復する。','血'],
  ['ice','時間固定','戦闘開始時に氷弾を1枚生成する。','氷'],
+ ['queen','女王の勅令','毎ターン開始時、次に冤罪札で付与する罪が2倍になる（第2層以降は3倍）。敵1体の行動ごとに罪＋1。毎ターン白で赦すか黒で断罪する。ソロの白は形態順に2・2・20ブロック。前のターンも白なら1・1・20。協力プレイでは常に8・12・20。罪3で執行猶予。第三形態と恩赦撤回は第1層で罪15、第2層以降で罪35。','法'],
+ ['yato','残心','最後の剣技の印をすべて次の自ターンに得る。奥義は生成できるが、魔眼は開かない。','心'],
  ['eye','魔眼','戦闘開始時に陰と陽を1ずつ得て、敵全体の死線を1本ずつ切断済みにする。','眼'],
- ['kanade','呼応','毎ターン最初の交代で1枚引く。','響'],
+ ['kanade','呼応','毎ターン最初の交代で8ブロックを得て、1枚引く。','響'],
+ ['concert','二本のサイリウム','戦闘開始時に敏捷−2。攻撃に3以上を払い、ターン内の最高額を更新すると支払額の1.5倍を回復（切り捨て）。合いの手は影の護り、選曲、声援の順。影の護りは毎ターン2回まで。クレッシェンド5回でそのターンのみ3回目を解禁。','♫'],
  ['elias','死者の手記','毎ターン開始時に山札から3枚捨てる。毎ターン1回、捨て札から蘇生できる。蘇生したカードは使用後に廃棄する。捨て札からカードを使用するたび、または埋葬が発動するたび、ミラの筋力を3上げる。','糸'],
- ['violette','怪盗の予告状','戦闘開始時、初手＋2枚、エネルギー＋2。','♠'],
+ ['violette','怪盗の予告状','戦闘開始時、敏捷−3。初手＋2枚、エネルギー＋2。','♠'],
  ['alcor','火種','毎ターン最初の炎技で1枚引く。','炎']
 ]){
  const id='starter_'+owner;
@@ -158,8 +163,34 @@ for(const [id,name,desc,art] of [
  relics[id]={id,name,desc,art,price:100,rarity:prize?'rare':'uncommon',...(prize?{source:'八神'}:{}),...(id==='jReturn'?{}:{owner:'jeff'})};
 }
 const kuonSkills={
+ queen:[
+  ['沈黙命令','執行猶予中の敵の行動を却下','その行動で加わる罪の100倍のダメージを敵全員に与える'],
+  ['連座極刑','通常戦・強敵戦では罪6、ボス戦では罪12から、《断罪》の威力が生きている敵の数×25倍になる'],
+  ['女王の翻意','第三形態で《恩赦撤回》を毎ターン1回使える','記録の合計の100倍の威力で撤回する']
+ ],
+ concert:[
+  ['客席の星空','影の護りで得るブロック＋2'],
+  ['届いた声','声援による次の攻撃の強化量＋2'],
+  ['待ちきれない開演','前奏を使うと追加でエネルギー＋2、1枚引く']
+ ],
+ koga:[
+  ['王の采配','毎ターン合計2回、命令を無料で追加・変更','各コンボの戦闘中初成立でエネルギー＋2、2枚引く'],
+  ['二つの心臓','カード本体の血液補充が2倍','終了時の血液が維持費何回分かを数え、その回数だけ今ターンの全コンボを再現','支払いは1回分'],
+  ['紅月の咆哮','開幕から威力2倍で暴走、HPが半分以下になると3倍','毎ターン各首の初回効果は3回発動']
+ ],
+ yato:[
+  ['三景開眼','第一開眼は第二の効果','第二開眼は第三の効果','第三開眼でさらに5ブロック'],
+  ['一意専心','毎ターン剣技で最初に2個に達した印を1個追加','同属性の奥義を初めて使うと1枚引く','各ターン1回'],
+  ['鏡花水月','毎ターン最初の返し刃で選ばなかった技を','次のターンだけコストを1下げて手札に加える','追加した技に返し刃は付かない']
+ ],
  elias:[['六本目の指','ミラの初期筋力＋5'],['交霊会','毎ターン蘇生回数＋1'],['補強縫合','ミラの筋力が上がるたびに5ブロック']],
- violette:[['秘密の切り札','戦闘開始時、レッドジョーカーを1枚生成'],['常勝の手口','すべての役のダメージ＋2'],['二重底','毎ターン開始時、追加で1枚引く']],
+ violette:[
+   ['秘密の切り札','戦闘開始時、レッドジョーカーを1枚手札に加える',
+    '0コスト・エセリアル。記録のたびに最適な札に変化',
+    '新たな役1種類ごとに、記録中のレッドジョーカー1枚につき1枚引き、エネルギー＋1'],
+   ['常勝の手口','すべての役のダメージ＋2'],
+   ['二重底','毎ターン開始時、追加で1枚引く']
+ ],
  jeff:[
  ['雷神の心臓','帯電を合計2得るたび、消費せずにライトニング10を2回。《残響雷》による帯電は対象外。毎ターン初回は2回とも敵全体に命中。'],
  ['神々の共演','錬成枠＋2。初手に1種選んで追加。毎ターン1回、錬成した神器の使用時効果を無料で発動。'],
@@ -318,7 +349,10 @@ const awakeningArt={elias:39,violette:36,jeff:33,chain:15,blood:18,ice:21,eye:24
 for(const [owner,options] of Object.entries(kuonSkills)){
  options.forEach(([name,...effects],i)=>{
    const sheet=owner+i,id='kuon_'+sheet;
-   relics[id]={id,name,desc:effects.join('。')+'。',owner,encounterArt:awakeningArt[owner]+i,source:'八神',sheet,...(owner==='elias'?{illustration:'elias.png'}:{}),...(owner==='violette'?{illustration:'violette-right.png'}:{}),...(owner==='jeff'?{illustration:'jeff/'+['01-zeus','02-hera','03-athena'][i]+'.png'}:{}),rarity:'rare'};
+   const art=owner==='queen'?{illustration:'queen/'+['white','black','revoke'][i]+'.webp'}:
+     owner==='concert'?{illustration:'kanade-another-live.png'}:
+     owner==='yato'||owner==='koga'?{illustration:'web/awakening/'+sheet+'.webp'}:{encounterArt:awakeningArt[owner]+i,sheet};
+   relics[id]={id,name,desc:effects.join('。')+'。',owner,...art,source:'八神',rarity:'rare'};
  });
 }
 for(const [id,name,desc] of [

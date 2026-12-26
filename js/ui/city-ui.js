@@ -18,24 +18,32 @@ const cityIcons={
  boss:'M2 5l6 6 4-8 4 8 6-6-3 12H5zM6 21h12',
  map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
  check:'M4 12l5 5L20 6',
+ vial:'M8 3h8v3H8zM10 6v4a7 7 0 1 0 4 0V6M5 15q4-2 7 0t7 0M9 17l1 1',
+ improve:'M13 21H4V3h12v7M8 7h4M8 11h3M18 21V11m-5 5 5-5 5 5',
+ snip:'M5 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7 7l14 14M7 17 21 3',
  coin:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 7l4 5-4 5-4-5z'
 };
-function cityHeader(g){
+function cityHeader(g,onMap=g.phase==='map'){
  return `<header><strong style="color:${g.hero.color}">${g.hero.name}</strong>
  <b class="life">♥　${g.hp} / ${g.max}</b><b class="gold">${icon('coin')}${g.gold} G</b>
  <span class="line"></span><b>${g.sector?'第'+g.sector+'面　':''}地点　${g.floor} / ${g.floorCount}</b>
- ${g.phase==='map'?'':btn('peek',icon('map')+'マップ')}
+ ${onMap?'':btn('peek',icon('map')+'マップ')}
  ${journey.badges(g)}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
 }
 function nodeName(node){
+ if(node.type==='shop')return '冷泉の個室';
  if(node.type==='rest'&&game?.sector>1)return game.sector===2?'減圧室':'修復カプセル';
  if(node.stage!==null)return encounters[node.stage].name;
- return {rest:'屋上の隠れ家',shop:'冷泉の個室',treasure:'封印された宝箱',event:'未知の遭遇'}[node.type];
+ return {rest:'屋上の隠れ家',treasure:'封印された宝箱',event:'未知の遭遇'}[node.type];
 }
 function routeChart(g,preview=false){
  // Both chart views use the same endpoints so map ink stays aligned.
  const first=g.map[0].floor,last=g.map.at(-1).floor;
- const x=n=>2.45+(96.05-2.45)*(n.floor-first)/(last-first);
+ const doubleBoss=g.bossStages(g.map.at(-1).stage).length===2;
+ // Leave a longer final segment for two side-by-side portraits.
+ const x=n=>doubleBoss
+   ?(n.floor===last?92:2.45+(81-2.45)*(n.floor-first)/(last-first-1))
+   :2.45+(96.05-2.45)*(n.floor-first)/(last-first);
  const can=new Set(g.options),visited=new Set(g.path);
  const future=new Set(g.options);
  const lines=[],nodes=[];
@@ -53,10 +61,12 @@ function routeChart(g,preview=false){
      }else lines.push('<line class="'+cls+'"'+target+' x1="'+x(n)+'%" y1="'+n.y+'%" x2="'+x(next)+'%" y2="'+next.y+'%"/>');
    }
    const [label,symbol,color]=routeTypes[n.type];
-   const cls='stop '+n.type+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
-   const desc=n.floor+'　'+label+'　'+nodeName(n)+(n.stage!==null?'　／　'+encounters[n.stage].rule:'');
+   const bosses=n.type==='boss'?g.bossStages(n.stage):[];
+   const cls='stop '+n.type+(bosses.length===2?' doubleBoss':'')+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
+   const desc=n.floor+'　'+label+'　'+nodeName(n)+(n.stage!==null?'　／　'+encounters[n.stage].rule:'')+
+     (bosses.length===2?'　→　第2戦　'+encounters[bosses[1]].name+'　／　'+encounters[bosses[1]].rule:'');
    const mark=n.type==='boss'
-     ?'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(n.stage,null,false,null,true)+'"></span></span>'+icon('boss')
+     ?bosses.map(id=>'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(id,null,false,null,true)+'"></span></span>').join('')+icon('boss')
      :icon(done&&!here?'check':symbol);
    nodes.push(btn(!preview&&active?'visit:'+n.id:'',mark+
      (here?'<small>現在地</small>':active?'<small>'+(g.floor?label:'ルート '+(n.lane+1))+'</small>':''),cls,
@@ -100,7 +110,7 @@ function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
 }
 function sectorName(g){return ['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
-function cityMap(g){
+function cityMap(g,host=main){
  const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase!=='map');
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
@@ -108,13 +118,18 @@ function cityMap(g){
    const bonus=n.type==='event'&&g.compact?'　戦闘 '+g.eventRisk+'％'+(g.eventShops?'　ショップ '+g.eventShopChance(n)+'％':''):g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
    return btn('visit:'+id,icon(symbol)+'<span><b>'+label+'　'+nodeName(n)+'</b><small>'+desc+bonus+'</small></span>'+icon('arrow'),'destination','style="--tone:'+color+'"');
  }).join('');
- main.innerHTML=`<section class="city">${cityHeader(g)}
- <div class="map-title"><h2>${sectorName(g)}</h2>${btn('foe:'+g.map.at(-1).stage,icon('boss')+(g.sector<3?'エリアボス　':'最終ボス　')+encounters[g.map.at(-1).stage].name,'bossIntel')}${legend()}</div>
+ host.innerHTML=`<section class="city">${cityHeader(g,true)}
+ <div class="map-title"><h2>${sectorName(g)}</h2>${g.bossStages(g.map.at(-1).stage).map((id,i,ids)=>btn('foe:'+id,icon('boss')+(ids.length===2?'第'+(i+1)+'戦　':g.sector<3?'エリアボス　':'最終ボス　')+encounters[id].name,'bossIntel')).join('')}${legend()}</div>
  ${routeChart(g)}
+ ${seaUI.mapNote(g)}
  <div class="directions"><div><b>${waiting?(g.sector>1?'仲間の準備を待っています':'仲間が贈り物を選択中'):g.floor?'次の行き先を選択':'出発地点を選択'}</b>
  ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回　次のイベント戦闘率 '+g.eventRisk+'％</span>':''}<span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
- routeInk.mount(main,g);
+ routeInk.mount(host,g);
+ if(host!==main){
+   if(g.vials)vialUI.rack(g,host.querySelector('header'));
+   return;
+ }
  if(g.sector>1&&!g.floor&&main.dataset.arrived!==String(g.sector)){
    main.dataset.arrived=g.sector;
    const banner=document.createElement('div');
@@ -138,12 +153,104 @@ const incidentTiles={
  '記憶を持ち帰る':12,'記録を復元する':13,'機密記録を復元する':14,'部品を回収する':15,
  '見送る':2,'換金する':8
 };
-function roomChoice(cmd,label,desc,locked){
+function roomChoice(cmd,label,desc,locked,thumb){
  const i=incidentTiles[label];
  const art=label==='封印を解く'?journey.choiceArt('gifts',2):i==null?'':`<i class="incidentArt" style="background-position:${1+i%4*98/3}% ${1+Math.floor(i/4)*98/3}%"></i>`;
- return btn(cmd,art+'<strong>'+label+'</strong><span>'+terms(desc)+'</span>'+icon('arrow'),'decision',locked?'disabled':'');
+ return btn(cmd,(thumb??art)+'<strong>'+label+'</strong><span>'+terms(desc)+'</span>'+icon('arrow'),'decision',locked?'disabled':'');
+}
+function citySwapRoom(g){
+ const respond=i=>window.online?.duo?online.command('respond',i):cityCommand(g,'respond',i);
+ return {kind:'swap',name:'次元の抜け穴',slots:g.hand.map((_,i)=>i),min:0,max:2,
+   onToggle:i=>{if(g.citySwap.includes(i)||g.citySwap.length<2)respond(i)},
+   onPick:()=>respond(g.hand.length)};
+}
+// Four columns in each sheet. The last two relic cells are the play ticket and gold.
+function cityAtlas(sheet,index){
+ return 'background-image:url(assets/images/events/s1-'+sheet+'.webp);background-size:400% 400%;background-position:'+
+   index%4*100/3+'% '+Math.floor(index/4)*100/3+'%;background-repeat:no-repeat';
+}
+function cityThumb(style){
+ return '<i class="cityThumb" aria-hidden="true" style="'+style+'"></i>';
+}
+function cityCardThumb(id){
+ return cardThumbnail(cards[id],'cityThumb');
+}
+function cityChoiceArt(g,c){
+ const {op,data}=c;
+ const item=key=>cityThumb(cityAtlas('relics',relics['s1_'+key].art));
+ const action=i=>cityThumb(cityAtlas('choices',i));
+ if(op==='get')return item(data);
+ if(op==='lottery')return item('tab');
+ if(op==='card')return cityCardThumb(data);
+ if(op==='apply'){
+   if(c.preview)return cityCardThumb(c.preview);
+   const [kind,slot]=data,id=g.deck[slot];
+   if(kind==='fold')return cityCardThumb({攻撃:'s1wing',スキル:'s1fold',パワー:'s1wish'}[cards[id].type]);
+   return cityCardThumb(id);
+ }
+ if(op==='open'){
+   const loot=g.city.loot[data];
+   if(loot.card)return cityCardThumb(loot.card);
+   if(loot.relic)return '<i class="cityThumb" aria-hidden="true">'+relicIcon(loot.relic)+'</i>';
+ }
+ if(op==='crane')return cityThumb(cityAtlas('relics',14));
+ if(op==='cash'&&!g.city.wins)return action(15);
+ if(op==='gold'||op==='cash'||op==='open')return cityThumb(cityAtlas('relics',15));
+ if(op==='fight'&&data==='radio')return item('encore');
+ if(op==='fight'&&data==='boxer')return item('belt');
+ const tile={coupon:0,soda:1,forge:2,grow:3,offer:4,fold:5,heal:6,blood:7,
+   erase:8,store:9,fight:10,route:11,light:12,double:13,mass:14,leave:15,back:15};
+ const index=tile[op==='pick'?data:op];
+ return index==null?'':action(index);
+}
+function cityPanel(g,n,title,story,options){
+ const art='<img alt="" fetchpriority="high" src="assets/images/'+battleArt.eventPicture(1,g.phase==='event'?g.city:{n})+'">';
+ main.innerHTML='<section class="venue event firstCity">'+cityHeader(g)+'<div class="scene"><div class="scene-art">'+art+'</div><div class="story">'+
+   '<small>封鎖市街地　／　'+String(n).padStart(2,'0')+'　　HP '+g.hp+' / '+g.max+'　　'+g.gold+' G</small><h2>'+title+'</h2><p>'+story+'</p>'+options+'</div></div></section>';
+}
+function cityIncident(g){
+ const s=g.city;
+ if(s.playing)return playCrane(g);
+ const vote=s.vote!=null;
+ const choices=g.choices.map((c,i)=>roomChoice('respond:'+i,(s.vote===i?'✓ ':'')+c.label,c.desc,vote||!g.allowed(c),cityChoiceArt(g,c))).join('');
+ cityPanel(g,s.n,s.title,s.story+(vote?'　投票済み。ほかの参加者を待っています。':''),choices);
+}
+function playCrane(g){
+ const s=g.city;
+ const prizes=[[22,76,34,32],[54,49,24,25],[83,22,18,19]];
+ const labels=[...s.prizes.map(k=>cards[k].name),'身代わりぬいぐるみ'];
+ const field='<div class="prizeGrid">'+prizes.map(([x,y,w,h],i)=>
+   '<div class="prize" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">'+
+   (i===2?cityThumb(cityAtlas('relics',relics.s1_bear.art)):cityCardThumb(s.prizes[i]))+'<span>'+labels[i]+'</span></div>').join('')+
+   '<div class="grip"><i>⊕</i></div></div><button class="craneStop primary">横を止める</button>';
+ cityPanel(g,7,'残り一回','照準の中心を景品の枠内で止めよう。挑戦 '+s.attempt+' / 2',field);
+ const line=main.querySelector('.grip'),dot=line.firstChild,button=main.querySelector('.craneStop');
+ let x=4,y=50,depth=false,start=performance.now(),frame;
+ function move(t){
+   if(!line.isConnected)return;
+   const u=1-Math.abs(1-Math.max(0,t-start)/2000%2);
+   if(depth)y=94-u*88;else x=4+92*u;
+   line.style.left=x+'%';dot.style.top=y+'%';frame=requestAnimationFrame(move);
+ }
+ move(start);
+ button.onclick=()=>{
+   if(!depth){depth=true;start=performance.now();button.textContent='奥行きを止める';return}
+   cancelAnimationFrame(frame);
+   const hit=prizes.findIndex(([a,b,w,h])=>Math.abs(x-a)<=w/2&&Math.abs(y-b)<=h/2);
+   button.disabled=true;button.textContent=hit<0?'空振り！':labels[hit]+' を獲得！';
+   dot.classList.add('grab');
+   if(hit>=0)main.querySelectorAll('.prize')[hit].classList.add('caught');
+   setTimeout(()=>{
+     if(!button.isConnected)return;
+     const arg=hit<0?3:hit;
+     if(window.online?.duo)online.command('respond',arg);else cityCommand(g,'respond',arg);
+   },650);
+ };
 }
 function cityRoom(g){
+ if(g.phase==='event'&&g.zen)return zenUI.room(g);
+ if(g.phase==='event'&&g.sea)return seaUI.room(g);
+ if(g.phase==='event'&&g.city)return cityIncident(g);
  if(g.phase==='map')return cityMap(g);
  if(g.phase==='shop')return market(g);
  if(g.phase==='rest'){
@@ -205,32 +312,61 @@ function reizeiLine(g){
  return lastReizei.line;
 }
 function market(g){
+ const scrollTop=main.querySelector(':scope > .market')?.scrollTop;
+ const hint=g.stock.some(s=>!s.sold&&cards[s.id].owner==='queen')?
+   '専用札を選ぶと白札・黒札を確認できます':'商品を選んで詳細を確認';
  main.innerHTML=`<section class="market">${cityHeader(g)}
+ <div class="salon">
  <aside class="vendor">
  ${btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
  <p>「${reizeiLine(g)}」</p>
  </aside>
  <div class="store">
- <div class="store-head"><h2>${nodeName(g.node)}</h2>
- <span role="status">${g.note||'商品を選んで購入　／　削除は1回'}</span></div>
- <div class="relicShelf">${g.relicStock.map(id=>{
-   const r=relics[id],sold=g.owns(id);
-   return btn('offerRelic:'+id,relicInfo(id)+'<b class="gold">'+(sold?'購入済み':g.marketPrice(r.price)+' G')+'</b>',
-     'relicRow',sold?'disabled':'');
- }).join('')||'異常物品は完売しました'}</div>
- ${g.vials?vialUI.shelf(g):''}<div class="shelves">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
- ${tile(s.id,s.sold||s.price>g.gold?'':'buy:'+i)}
- ${btn('buy:'+i,s.sold?'売り切れ':icon('coin')+s.price+' G','',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
- <nav>
- ${g.stock.some(s=>!s.sold)?btn('offerUpgrades','強化後'):''}
- ${btn('purge',g.removed?'削除済み':'カード削除　'+g.removalCost+' G','',g.removed||g.gold<g.removalCost||g.deck.length<=5?'disabled':'')}
- ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav></div></section>`;
+ <h2>${nodeName(g.node)}</h2>
+ <div class="displayCase">
+ <div class="goods relicShelf"><h3>${icon('relic')}異常物品</h3>${g.relicStock.map(id=>{
+   const r=relics[id],sold=g.owns(id),price=g.relicPrice(id);
+   return btn('offerRelic:'+id,relicIcon(id)+'<span class="product"><small>'+rarityName(id)+'</small><strong>'+r.name+'</strong></span><b>'+(sold?'購入済み':price+' G')+'</b>',
+     'goodsItem '+r.rarity+(!sold&&price>g.gold?' shortGold':''),'data-relic="'+id+'" data-hint="" '+(sold?'disabled':''));
+ }).join('')||'<span class="emptyShelf">異常物品は完売しました</span>'}</div>
+ ${g.vials?vialUI.shelf(g):''}
+ </div></div></div>
+ <div class="shopTable">
+ <div class="shelves" role="group" aria-label="販売カード">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
+ ${tile(s.id,s.sold?'':'buy:'+i)}
+ ${btn('buy:'+i,s.sold?'購入済み':icon('coin')+s.price+' G','cardPrice',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
+ <nav aria-label="ショップ操作">
+ ${g.stock.some(s=>!s.sold)?btn('offerUpgrades',icon('improve')+'強化後'):''}
+ ${btn('purge',icon('snip')+(g.removed?'削除済み':'カード削除 <b>'+g.removalCost+' G</b>'),'',(g.removed||g.gold<g.removalCost||g.deck.length<=5?'disabled ':'')+'title="カード削除は1回まで"')}
+ <span role="status" class="${g.note?'receipt':''}">${g.note||hint}</span>
+ ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav>
+ </div></section>`;
+ // Keep the same part of the counter in view after a purchase or co-op redraw.
+ if(scrollTop)main.firstElementChild.scrollTop=scrollTop;
+}
+function upgradeToggle(){
+ return '<label class="upgradeToggle"><input type="checkbox">強化済み確認</label>';
+}
+function bindUpgradeToggle(g,renderCard,{preview,scroll,afterRender}={}){
+ const toggle=dialog.querySelector('.upgradeToggle input'),list=dialog.querySelector('.list');
+ const draw=top=>{
+   // Only the face changes. Commands and selections keep their original deck slots.
+   list.innerHTML=g.deck.map((id,i)=>renderCard(toggle.checked?(cards[id].upgrade||id):id,i)).join('');
+   afterRender?.();
+   list.scrollTop=top;
+ };
+ toggle.checked=preview==='true';
+ toggle.onchange=()=>draw(list.scrollTop);
+ draw(Number(scroll)||0);
 }
 function upgradeList(g){
- const options=g.deck.map((id,i)=>g.canUpgrade(i)?tile(id,'upgradePreview:'+i):'').join('');
+ const previous=dialog.open?dialog.querySelector('.upgrade-actions [data-do=upgradeList]')?.dataset:undefined;
+ const option=(id,i)=>g.canUpgrade(i)?tile(id,'upgradePreview:'+i):'';
  modal('強化するカードを1枚選択',
-   '<p>未強化のカードのみ表示しています。選択すると強化前後を比較できます。</p>'+
-   '<div class="list catalog">'+options+'</div>');
+   '<p>強化できるカードだけを表示しています。選択すると強化前後を比較できます。</p>'+
+   '<div class="list catalog"></div>'+
+   '<nav class="upgradeBar">'+upgradeToggle()+'</nav>');
+ bindUpgradeToggle(g,option,previous);
 }
 function cardComparison(before,after,left,right){
  if(cards[before].pair)return alcorCompare(right==='現在（強化済み）'?after:before);
@@ -239,22 +375,26 @@ function cardComparison(before,after,left,right){
 }
 function showDeck(g,selectedIndex){
  const list=g.deck.map((id,i)=>tile(id,'deckCard:'+i)).join('');
+ const hint=g.deck.some(id=>cards[id].owner==='queen')?
+   'カードを選ぶと強化前後の性能を比較できます。専用札は白札・黒札の効果も確認できます。':
+   'カードを選ぶと、強化前後の性能を比較できます。';
  modal('デッキ　'+g.deck.length+' 枚',list?
-   '<p>カードを選ぶと、強化前後の性能を比較できます。</p><div class="list catalog">'+list+'</div>':
-   '<p>カードはありません</p>');
+   '<p>'+hint+'</p><div class="list catalog">'+list+'</div>':'<p>カードはありません</p>');
  if(Number.isInteger(selectedIndex))dialog.querySelector('[data-do="deckCard:'+selectedIndex+'"]')?.focus();
 }
 function upgradeComparison(c){
  return c.upgrade?cardComparison(c.id,c.upgrade,'現在','強化後'):
-   c.base?cardComparison(c.base,c.id,'通常版','現在（強化済み）'):
+   c.base?cardComparison(cardBaseId(c),c.id,'通常版','現在（強化済み）'):
    '<div class="purchase">'+tile(c.id)+'<p>このカードは強化できません。</p></div>';
 }
 function showOfferUpgrades(g,index){
  const ids=g.phase==='shop'?g.stock.filter(s=>!s.sold).map(s=>s.id):g.offers;
  const c=cards[ids[index]];
  if(c){
+   const back=btn('offerUpgrades','‹ 一覧に戻る');
+   if(c.owner==='queen')return queenUI.review('性能比較',c.id,g.phase==='shop'?'購入時':'獲得時',back,c.upgrade||c.id);
    const preview=c.pair?alcorCompare(c.upgrade||c.id):upgradeComparison(c);
-   return modal('性能比較　／　'+c.name,preview+btn('offerUpgrades','‹ 一覧に戻る'));
+   return modal('性能比較　／　'+c.name,preview+back);
  }
  const list=ids.map((id,i)=>{
    const card=cards[id];
@@ -267,39 +407,57 @@ function showOfferUpgrades(g,index){
 function showDeckCard(g,i){
  const c=cards[g.deck[i]];
  if(!c)return;
- modal('デッキ　／　'+c.name,upgradeComparison(c)+
-   '<nav class="upgrade-actions">'+btn('deck:'+i,'‹ デッキに戻る')+'</nav>');
+ const back=btn('deck:'+i,'‹ デッキに戻る');
+ if(c.owner==='queen')return queenUI.review('デッキ',c.id,'所持中',back);
+ modal('デッキ　／　'+c.name,upgradeComparison(c)+'<nav class="upgrade-actions">'+back+'</nav>');
 }
 function upgradePreview(g,i){
  if(!g.canUpgrade(i))return;
  const c=cards[g.deck[i]],next=cards[c.upgrade];
+ const preview=dialog.querySelector('.upgradeToggle input')?.checked;
+ const scroll=dialog.querySelector('.list')?.scrollTop||0;
+ const back=btn('upgradeList','選び直す','','data-preview="'+preview+'" data-scroll="'+scroll+'"');
  const change=c.cost!==next.cost?'消費エネルギー　'+c.cost+' → '+next.cost:'効果強化　／　'+next.desc;
  modal('カード強化　／　'+c.name,
    cardComparison(c.id,next.id,'強化前','強化後')+
    '<p class="change">'+terms(change)+'</p><p class="upgrade-note">この1枚だけを強化します。再強化はできません。</p>'+
-   '<nav class="upgrade-actions">'+btn('upgradeList','選び直す')+btn('upgrade:'+i,'強化を確定','primary')+'</nav>');
+   '<nav class="upgrade-actions">'+back+btn('upgrade:'+i,'強化を確定','primary')+'</nav>');
 }
 function showEventCard(g,previousSize){
  if(g.phase!=='map'||g.deck.length!==previousSize+1)return;
+ const prize=main.querySelector('.incReceipt');
  modal('カードを獲得しました','<div class="purchase">'+tile(g.deck.at(-1))+
    btn('close','マップへ戻る','primary')+'</div>');
+ if(prize){
+   // Keep costs and any simultaneous relic visible beside the existing card.
+   const detail=prize.cloneNode(true);
+   prize.remove();
+   if(detail.querySelector('.incDelta,.relicIcon')){
+     detail.className='incCardResult';
+     dialog.querySelector('.purchase').before(detail);
+   }
+   dialog.querySelector('.purchase').classList.add('incPrize');
+ }
+}
+function marketPayment(g,cost,confirm){
+ return '<div class="marketPayment"><div>所持金 <b>'+g.gold+' G</b><span></span>価格 <b>'+cost+' G</b></div>'+
+   confirm+btn('close','キャンセル')+'</div>';
 }
 function cityCommand(g,cmd,arg){
  switch(cmd){
  case 'reizei':
    if(g.phase==='shop')modal('冷泉 規義（れいぜい・のりよし）',
     '<p>有名経済紙のエリート記者。財界人の懐に入り込み、情報を集めている。</p>'+
-    '<p>その裏の顔は、正義にも悪にも与さない野良能力者。アドヴェントス事件以降、どちらの組織にも属さない立場を活かし、互いの動向を探る両陣営をつなぐ情報屋として活動している。</p>');
+    '<p>その裏の顔は、正義にも悪にも与さない野良能力者。どちらの組織にも属さない立場を活かし、互いの動向を探る両陣営をつなぐ情報屋として活動している。</p>');
    return;
  case 'upgradeList':if(g.phase==='rest')upgradeList(g);return;
  case 'upgradePreview':upgradePreview(g,+arg);return;
  case 'upgrade':if(g.upgrade(+arg))dialog.close();break;
  case 'offerRelic':{
-   const r=relics[arg];
    if(g.phase!=='shop'||!g.relicStock.includes(arg)||g.owns(arg))return;
-   modal('異常物品の購入','<div class="relicRow detailRelic">'+relicInfo(arg)+'</div><nav>'+
-    btn('payRelic:'+arg,g.gold<g.marketPrice(r.price)?'所持金不足（あと '+(g.marketPrice(r.price)-g.gold)+' G）':g.marketPrice(r.price)+' G で購入','primary',g.gold<g.marketPrice(r.price)?'disabled':'')+
-    btn('close','キャンセル')+'</nav>');return;
+   const cost=g.relicPrice(arg);
+   const pay=btn('payRelic:'+arg,g.gold<cost?'所持金不足（あと '+(cost-g.gold)+' G）':cost+' G で購入','primary',g.gold<cost?'disabled':'');
+   modal('異常物品の購入','<div class="relicRow detailRelic">'+relicInfo(arg)+'</div>'+marketPayment(g,cost,pay));return;
  }
  case 'payRelic':dialog.close();g.buyRelic(arg);break;
  case 'visit':g.visit(+arg);break;
@@ -313,13 +471,19 @@ function cityCommand(g,cmd,arg){
  case 'leave':g.leave();break;
  case 'peek':modal('攻略マップ　／　地点 '+g.floor,legend()+routeChart(g,true));routeInk.mount(dialog,g);return;
  case 'buy':{
+   if(g.phase!=='shop')return;
    const item=g.stock[+arg];
-   if(!item||item.sold||item.price>g.gold)return;
-   modal('カード購入', '<div class="purchase">'+(cards[item.id].pair?alcorCompare(item.id):tile(item.id))+btn('pay:'+arg,item.price+' G で購入','primary')+btn('close','キャンセル')+'</div>');return;
+   if(!item||item.sold)return;
+   const missing=item.price-g.gold;
+   const price=missing>0?item.price+' G（あと '+missing+' G 必要）':item.price+' G で購入';
+   const pay=btn('pay:'+arg,price,'primary',missing>0?'disabled':'');
+   if(cards[item.id].owner==='queen')return queenUI.review('カード購入',item.id,'購入時',btn('close','キャンセル')+pay);
+   const card=cards[item.id].pair?alcorCompare(item.id):tile(item.id);
+   modal('カード購入','<div class="purchase">'+card+marketPayment(g,item.price,pay)+'</div>');return;
  }
  case 'pay':dialog.close();g.buy(+arg);break;
  case 'purge':modal('削除するカードを選択　／　'+g.removalCost+' G'+(g.priority!=null?'（指定カードを削除すると初手指定も解除）':''),'<div class="list catalog">'+g.deck.map((id,i)=>id==='ascentCurse'?'':tile(id,'confirmRemove:'+i)).join('')+'</div>');return;
- case 'confirmRemove':modal(g.priority===+arg?'初手指定を解除して削除しますか？':'このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+btn('remove:'+arg,g.removalCost+' G で削除','primary')+btn('close','キャンセル')+'</div>');return;
+ case 'confirmRemove':modal(g.priority===+arg?'初手指定を解除して削除しますか？':'このランのデッキから削除しますか？','<div class="purchase">'+tile(g.deck[+arg])+marketPayment(g,g.removalCost,btn('remove:'+arg,g.removalCost+' G で削除','primary'))+'</div>');return;
  case 'remove':dialog.close();g.remove(+arg);break;
  default:return;
  }

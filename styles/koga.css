@@ -1,0 +1,474 @@
+/* 鬼灯 紅牙 ─ 群れの王 */
+.battle[data-hero=koga]{--kg:#ff9993;--kgLight:#ffe7b5}
+.battle[data-hero=koga][data-rage]{--kg:#ffb151}
+.battle[data-hero=koga] .hero .kgSprite{width:24cqw;height:22cqw;margin-top:-3.5cqw;flex:none;filter:drop-shadow(0 0 .55cqw #ff596833) drop-shadow(0 .36cqw .15cqw #050219aa)}
+.battle[data-hero=koga][data-rage] .hero .kgSprite{filter:drop-shadow(0 -.1cqw .38cqw #ff601e88) drop-shadow(0 .3cqw .3cqw #1a0603)}
+.battle[data-hero=koga] .hero .plate>div:first-child{font-size:1.01cqw}
+.card.kgCard .art,.miniFrame .art[data-owner=koga]{background-position:50% 0!important;background-size:100% auto!important}
+/* The rim shows the upper 75% of the layer. Position square artwork inside the visible window. */
+.card.kgCard.basic.attack .art,.card.kgCard.basic .art[style*="koga/card-6.webp"]{box-sizing:border-box;padding-bottom:22%;background-origin:content-box!important;background-size:cover!important}
+.card.kgCard.basic .art[style*="koga/card-0.webp"]{background-position:50% 98%!important}
+.card.kgCard.basic .art[style*="koga/card-2.webp"]{background-position:50% 77%!important}
+.card.kgCard.basic .art[style*="koga/card-4.webp"]{background-position:50% 43%!important}
+.card.kgCard.basic .art[style*="koga/card-6.webp"]{background-position:50% 22%!important}
+.card.kgLuxury .art{background-position:50% 33%!important;background-size:cover!important}
+.card.framed.kgLuxury{--stone:#ff4d4a;--trim:#ffda75;border-color:#ffdb81;box-shadow:0 0 .88cqw #ff9e4144,inset 0 0 .58cqw #ff9c4d55}
+.card.framed.kgLuxury::before{opacity:.98;border:1px solid #ffc96c;border-radius:inherit;box-shadow:inset 0 0 6px #ffd97e44}
+.card.framed.kgCard .desc{line-break:strict;overflow-wrap:anywhere}
+.card.framed.kgCard .desc.dense{letter-spacing:-.025em;font-size:.835cqw;line-height:1.21}
+.card.framed.kgCard .desc i{font-weight:700}
+.kgEffect{color:#ffdfa9;font-weight:700}
+.kgEffect u{color:inherit}
+.card.kgCard .desc:has(.kgEffect){text-wrap:pretty}
+.kgBadge,.kgQueue{display:inline-flex;align-items:center;justify-content:center;gap:.23em}
+.kgBadge{position:absolute;z-index:2;top:1.6%;left:50%;translate:-50% 0;color:#fff;white-space:nowrap;padding:.15em .32em;border-radius:1em;border:1px solid #d6bc8999;background:#0d071bf2;font-size:.84cqw;line-height:1;box-shadow:0 1px 4px #160f14aa;pointer-events:none}
+.kgCard.basic .kgBadge{left:19.5%;translate:0}
+.kgBadge em,.kgQueue em{color:#bbaa9e;font-style:normal;font-weight:700;line-height:1}
+.kgMark{--ink:#ebddec;--tint:#312738;display:inline-flex;align-items:center;vertical-align:middle;justify-content:center;gap:.23em;font:800 1em/1 "Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);text-shadow:0 1px 2px #100c13;white-space:nowrap}
+.kgMark::before{content:"";display:block;flex:none;width:1.36em;aspect-ratio:1;border-radius:50%;background:var(--gem-art) center / cover;box-shadow:0 0 0 1px #ffe1a453,0 .12em .3em #05020baa}
+.kgMark[data-kg=""]{--gem-art:url(../assets/images/web/koga/order-3.webp);color:#bfaec1}
+.kgMark[data-kg=攻]{--ink:#ffa297;--tint:#822830;--gem-art:url(../assets/images/web/koga/order-0.webp)}
+.kgMark[data-kg=追]{--ink:#a2f1ff;--tint:#145370;--gem-art:url(../assets/images/web/koga/order-1.webp)}
+.kgMark[data-kg=強]{--ink:#ffda8c;--tint:#8c541f;--gem-art:url(../assets/images/web/koga/order-2.webp)}
+.kgMark[data-kg=選]::before{display:none}
+.kgMark[data-kg=選]{color:#ffdfab;padding:.18em .28em}
+.kgQueue .kgMark{position:relative;width:2.48em;height:2.48em;font-size:1em}
+.kgQueue .kgMark::before{width:100%;box-shadow:0 0 0 1px #f8c27c56,0 .12em .28em #080410,inset 0 0 .2em #ffffff46}
+.kgQueue .kgMark[data-kg=""]::before{opacity:.72}
+.kgQueue .kgMark b{position:absolute;right:-.2em;bottom:-.17em;display:grid;place-items:center;padding:.12em .16em;border-radius:.3em;color:var(--ink);background:#110c19f5;font-size:.8em;line-height:1;border:1px solid var(--tint)}
+.kgQueue .kgMark[data-kg=""] b{display:none}
+.kgGhost::before{outline:1px dashed var(--ink);outline-offset:2px;filter:brightness(1.22);box-shadow:0 0 .8em var(--tint)}
+.battle[data-hero=koga] .bloodSeal footer{align-items:center;gap:.04em;margin-top:.13em;font-size:1.04cqw;background:linear-gradient(90deg,#100819ab,#180d1df5 25% 75%,#100819ab);border-block:1px solid #b456695c;border-radius:0;padding:.18em .08em;letter-spacing:normal}
+.bloodSeal footer .kgFee,.bloodSeal footer .kgFee>span{height:auto;background:none;flex:none}
+.kgFee{display:flex;align-items:center;justify-content:center;gap:.38em;white-space:nowrap;color:#ffe3d0}
+.kgFee>span{color:#dfbac3;border-right:1px solid #ca9e946b;line-height:1;padding-right:.48em}
+.bloodSeal .kgFee b{font:800 1.26em/1.3 Georgia,serif;color:#ffd4a9}
+.bloodSeal .kgFee.kgLow b,.bloodSeal .kgDeficit{color:#ff8c85}
+.bloodSeal .kgDeficit{flex-basis:100%;white-space:nowrap;font-weight:800;font-size:.94em}
+.battle[data-hero=koga][data-rage] .bloodSeal img{filter:drop-shadow(0 0 .55cqw crimson) drop-shadow(0 0 .35cqw #ff672b)}
+.battle[data-hero=koga] .prompt:has(.kgConsole){min-width:0;flex:1;justify-content:center;overflow:visible}
+.aiming .battle[data-hero=koga] .prompt:has(.kgConsole){visibility:visible}
+.kgConsole{display:flex;align-items:center;justify-content:center;gap:.42cqw;font-size:1.07cqw}
+.kgConsole button{font-size:inherit;line-height:1.28;border:1px solid #bb79708a;background:linear-gradient(150deg,#271622ef,#140e21ef);color:#fff0d9;min-height:3.75cqw}
+.kgConsole button:hover:not(:disabled),.kgConsole button:focus-visible{border-color:var(--kg);background:#472137;box-shadow:0 0 .75em #ff847b3b}
+.kgConsole button:disabled{cursor:default;opacity:.56}
+.kgConsole .kgAction{padding:.3em .64em}
+.kgConsole small{display:block;color:#f5cdbb;font-size:.82em;font-weight:600}
+.kgConsole .kgGauge{display:flex;align-items:center;justify-content:center;gap:1.05em;isolation:isolate;position:relative;overflow:hidden;padding:.21em 1.4em .21em .25em;border-radius:.48em;border:1px solid #c99077b3;background:linear-gradient(108deg,#331628f2,#160f24 56%,#341d26);box-shadow:inset 0 0 .3em #ffcfa322,0 .18em .45em #04021588}
+.kgGauge::after{content:'';position:absolute;right:.63em;top:50%;width:.39em;aspect-ratio:1;border-top:1.5px solid #ffcd91;border-right:1.5px solid #ffcd91;transform:translateY(-50%) rotate(45deg)}
+.kgMax{display:block;width:7.85em;height:3.17em;object-fit:cover;object-position:center 48%;border-radius:.36em;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.kgGauge span{font-size:inherit}
+.kgGauge b{display:block;color:#fff0df}
+.kgGauge .kgState{margin-left:-1.03em}
+.kgGauge .kgState b{color:var(--kg)}
+.kgGauge .kgCount{border-left:1px solid #f8ca8d56;padding-left:1.03em}
+.kgGauge .kgCount b,.kgReady .kgCount small{color:var(--kgLight)}
+.kgGauge .kgCount b{font:800 1.22em/1.04 Georgia,serif;font-variant-numeric:tabular-nums}
+.kgGauge .kgCount b small{display:inline;font-size:.73em}
+.kgConsole .kgQueue{font-size:1em;gap:.4em}
+.kgWarn{color:#ff967a;font-weight:800}
+.kgLethal{color:#ff6877;font-weight:900}
+.kgReady,.kgWin{color:#ffdf81;text-shadow:0 0 .82em #ffa62783}
+.kgConsole .kgReady{border-color:#ffdf81}
+.kgConsole:is([data-actions="3"],[data-actions="4"]){font-size:.92cqw}
+.kgConsole:is([data-actions="3"],[data-actions="4"]) .kgGauge{gap:.66cqw}
+/* The live region reads the changes in order. The visible numbers stay with
+   each HP bar so no floating text panel covers a second target. */
+.kgForecast{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;pointer-events:none}
+.kgOutcome{
+ --kgEdge:#fc9180;--kgShade:#421929;
+ position:absolute;z-index:6;bottom:calc(100% + .46em);left:50%;translate:-50% 0;
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.18em .78em;
+ width:max-content;max-width:100%;padding:.36em .79em .39em;
+ font:700 clamp(11px,1cqw,22px)/1.24 "Yu Gothic UI","Meiryo",sans-serif;
+ font-variant-numeric:tabular-nums;text-shadow:0 .08em .18em #070411;
+ color:#ffccc1;pointer-events:none;border-block:1px solid color-mix(in srgb,var(--kgEdge) 74%,transparent);
+ border-radius:.24em;background:linear-gradient(110deg,var(--kgShade),#130e20 65%);
+ box-shadow:0 .28em .7em #08041599,inset 0 .05em .55em #edb37f11
+}
+.hero .kgOutcome{--kgEdge:#99dfff;--kgShade:#152f4a}
+.kgOutcome::after{
+ content:"";position:absolute;width:.42em;height:.42em;background:#170f20;
+ bottom:0;left:50%;translate:-50% 54%;rotate:45deg;border-right:1px solid var(--kgEdge);border-bottom:1px solid var(--kgEdge)
+}
+.kgOutcome .kgStat{display:inline-flex;align-items:center;white-space:nowrap;gap:.22em}
+.kgOutcome .kgStat b{font:800 1.22em/1.14 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:-.02em;color:#fff}
+.kgOutcome .kgStat svg{width:1.23em;height:1.23em;margin:0;flex:none}
+.kgStat-hit svg{color:#ff938d}
+.kgOutcome .kgStat-hit b{font-size:1.44em;color:#fff7ec}
+.kgStat-guard{color:#95e1ff}
+.kgStat-life,.kgStat-blood{color:#ffadae}
+.kgStat-extra{color:#dec7ff}
+.kgStat-wound,.kgStat-win{color:#ffd58b}
+.kgStat-finish{color:#fff1ce;font-weight:900;letter-spacing:.05em}
+.kgOutcome:has(.kgStat-finish){--kgEdge:#ffac7e;--kgShade:#802435;background:linear-gradient(110deg,var(--kgShade),#300f23)}
+.kgOutcome:has(.kgStat-win){--kgEdge:#ffd991;--kgShade:#69401c;font-size:1.24em;letter-spacing:.1em}
+.kgOutcome .kgStat-case{flex-basis:100%;justify-content:center;color:#f2d8af;font-size:.89em}
+.foe .health .kgLoss{background:repeating-linear-gradient(120deg,#ffdec199 0 3px,#681631aa 3px 6px);border-left:1px solid #fff4be}
+.battle[data-hero=koga]:has(.kgForecast[data-chain]) .hand .kgCard .desc [data-term]{pointer-events:none;text-decoration:none}
+body:has(.kgForecast[data-chain]):has(.hand .kgCard:hover)>#termTip{display:none}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.still,.aiming) .kgOutcome{animation:kgPreviewIn .13s ease-out}
+}
+@keyframes kgPreviewIn{from{opacity:0;transform:translateY(.24em)}to{opacity:1;transform:translateY(0)}}
+@media (min-width:701px) and (pointer:fine){
+ .battle[data-hero=koga] .hand .card.kgCard:hover:not(:disabled){transform:translateY(-.16cqw) scale(1.035)}
+}
+.kgPredict{color:#fff2c9}
+.kgChain{display:flex;align-items:center;gap:.6em;color:#ffcb89;font-weight:800;margin:.36em 0;line-height:1.32}
+.kgThumbs{display:inline-flex;flex:none}
+.kgThumbs img{display:block;object-fit:cover;aspect-ratio:1.45;width:3.75em;border-radius:.28em;border:1px solid #e9bf8677}
+.kgThumbs img+img{margin-left:-.52em}
+@media(max-width:700px){.kgThumbs img{width:2.65em;aspect-ratio:1}}
+.kgHits{color:#ffaba6}
+.kgEnd{border-top:1px solid #c785783d;margin-top:.28em;padding-top:.26em}
+.kgHeads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.72em}
+.kgHeads>div{border-radius:.5em;background:linear-gradient(transparent 8%,#100919ee 75%),var(--art) center 40%/cover;padding:5em .78em .66em;box-shadow:inset 0 0 0 1px #dcad8061;color:#ffe4b1}
+.kgHeads small{display:block;color:#ead4cb;font-size:.85em;text-shadow:0 1px 4px #150915}
+.kgHeads strong{display:block;color:white;margin-top:.2em}
+/* Illustrated combo index. The same nine scenes also identify predicted techniques. */
+dialog:has(.kgBook){padding:1.32em 1.65em 1.08em;max-height:94dvh;border:1px solid #b7846e;background:radial-gradient(ellipse at top left,#391822aa,transparent 54%),linear-gradient(135deg,#191326,#0d0b19 72%);box-shadow:inset 0 0 0 4px #1c1422,inset 0 0 0 5px #b17b5238,0 1em 5em #04020cf5}
+dialog:has(.kgBook)>nav{margin-bottom:.62em}
+dialog:has(.kgBook)>nav h3{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.1em;color:#ffe2b5}
+dialog:has(.kgBook)>nav::after{content:"";height:1px;background:linear-gradient(90deg,#e1a36799,#bd77631a);flex:1;margin:0 1.2em}
+dialog:has(.kgBook)>nav .tool{order:1}
+.kgOverview{display:flex;align-items:center;gap:1em;color:#e8d2c3;border-block:1px solid #cd97754d;background:linear-gradient(90deg,#140a16cc,#39212a6b);padding:.52em .86em;line-height:1.22}
+.kgOverview>div{display:flex;align-items:center;gap:1em}
+.kgOverview>b{margin-left:auto;color:#ffda99;letter-spacing:.05em;white-space:nowrap}
+.kgOverview .kgQueue{font-size:.88em;gap:.38em}
+.kgOverview .kgQueue .kgMark{height:2.35em;width:2.35em}
+.kgSpread{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1.42em;align-items:start;margin:1em 0 .8em}
+.kgMatrix{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:.42em;font-variant-numeric:tabular-nums;text-align:center;line-height:1.35}
+.kgMatrix th,.kgMatrix td{padding:0}
+.kgMatrix th{font-size:1em;color:#f1dfcf}
+.kgMatrix thead th{padding:0 0 .32em}
+.kgMatrix th:first-child{width:20%}
+.kgMatrix thead th:first-child{font-size:.84em;color:#ccb5ae}
+.kgMatrix tbody th{text-align:left;padding-left:.65em;background:linear-gradient(90deg,#80504436,transparent);border-left:2px solid #d69369a6;font-size:1.02em;white-space:nowrap}
+.kgMatrix small{display:block;color:#d4bcba;font-size:.82em;margin-top:.33em}
+.kgMatrix .kgMark::before,.kgStep .kgMark::before,.kgOptions .kgMark::before{width:1.58em}
+.kgMatrix .kgMark{gap:.48em}
+.kgMatrix .kgTech{position:relative;display:block;width:100%;aspect-ratio:1.73;overflow:hidden;isolation:isolate;background:#190e1d;border:1px solid #c5a19066;border-radius:.45em;padding:0;color:#fff;box-shadow:0 .18em .44em #05021b66}
+.kgTech img,.kgIllustration img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.kgTech img{object-position:50% 35%;transition:scale .18s,filter .18s}
+.kgTech::after,.kgIllustration::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080714fc,#10091c9e 24%,transparent 57%)}
+.kgTech strong{position:absolute;bottom:.14em;left:0;width:100%;text-align:center;font:800 1.33em/1.22 "Yu Gothic UI",sans-serif;color:white;text-shadow:0 .08em .1em #000,0 0 .4em black}
+.kgTech i{position:absolute;display:grid;place-items:center;right:.27em;top:.27em;min-width:1.35em;aspect-ratio:1;border-radius:50%;font:900 1em/1 "Yu Gothic UI",sans-serif;background:#ffdb84;color:#2d100d;box-shadow:0 0 0 1px #442315,0 0 .38em #12050a}
+.kgMatrix .kgKnown .kgTech{border-color:#edb969}
+.kgMatrix .kgNext .kgTech{border-color:#7aebc5}
+.kgNext .kgTech i{background:#88f4d2}
+.kgMatrix .kgReachable .kgTech{box-shadow:0 0 0 1px #86f0f6,0 0 .7em #3ed9e467;border-color:#98fbff}
+.kgMatrix button.kgTech:is(:hover,:focus-visible,[aria-pressed="true"]){outline:2px solid #ffe4ac;outline-offset:2px;box-shadow:0 0 1em #f4b67252}
+.kgMatrix button.kgTech:is(:hover,:focus-visible,[aria-pressed="true"]) img{scale:1.075;filter:brightness(1.14)}
+.kgMatrix .kgReachable button.kgTech[aria-pressed="true"]{border-color:#76f7ff;box-shadow:0 0 0 1px #76f7ff}
+.kgLegend{display:flex;flex-wrap:wrap;gap:.45em 1.2em;color:#f4cd8b;font-size:.86em;padding:.35em .4em}
+.kgLegend span:last-child{margin-left:auto;color:#d8c5ca}
+.kgLegend .kgReachHint{color:#93f5ff}
+.kgFocus{align-self:stretch;overflow:hidden;border:1px solid #d9a67766;border-radius:.55em;background:linear-gradient(145deg,#341e28,#181323 82%);line-height:1.42}
+.kgIllustration{position:relative;isolation:isolate;width:100%;aspect-ratio:1.91}
+.kgIllustration img{object-position:center 32%}
+.kgIllustration b{position:absolute;inset:auto .74em .38em;font:800 1.38em/1.3 "Yu Mincho","Hiragino Mincho ProN",serif;text-shadow:0 1px 4px #080410;letter-spacing:.04em;color:#fff5e6}
+.kgExplanation{padding:.68em 1em;font-size:.93em;color:#ecd9d6}
+.kgExplanation strong{display:block;text-wrap:balance;font-size:1.05em;color:#ffdda3;margin-bottom:.25em}
+.kgExplanation h4{margin:.55em 0 .38em;border-top:1px solid #aa727450;padding-top:.58em;font-size:.95em}
+.kgExplanation small{display:block;margin-top:.56em;color:#d4b4ab}
+.kgRoute{display:flex;align-items:center;gap:.26em .43em;flex-wrap:wrap}
+.kgRoute em{font-style:normal;color:#cfa8ac}
+.kgRules{border-top:1px solid #d28c6859;padding:.65em .22em .32em;color:#e7d6d2}
+.kgRules summary{color:#ffd197;cursor:pointer;font-weight:700}
+.kgThisTurn{text-align:right;color:#c0afc7;font-size:.88em}
+.kgResult .kgMatrix{border-spacing:.26em;font-size:.91em}
+.kgResult .kgTech{aspect-ratio:auto;height:3.24em}
+.kgResult .kgTech strong{font-size:1.12em}
+.kgResult .kgTech img{object-position:center 30%}
+.kgResult .kgMatrix th:first-child{width:23%}
+@container (max-width:760px){
+ .kgSpread{grid-template-columns:minmax(0,1fr);gap:.65em}
+ .kgFocus{display:grid;grid-template-columns:36% minmax(0,1fr)}
+ .kgIllustration{aspect-ratio:auto}
+ .kgIllustration b{font-size:1.05em;inset:auto .48em .47em;line-height:1.26}
+ .kgExplanation{padding:.64em .8em}
+ .kgExplanation h4{margin:.38em 0;padding-top:.32em}
+ .kgMatrix .kgTech{aspect-ratio:1.84}
+}
+@container (max-width:520px){
+ .kgOverview{gap:.5em;padding:.5em;font-size:12px}
+ .kgOverview>div{gap:.52em}
+ .kgOverview .kgQueue{font-size:11px}
+ .kgSpread{margin:.62em 0}
+ .kgMatrix .kgTech{aspect-ratio:1.14}
+ .kgMatrix .kgMark{gap:.24em}
+ .kgMatrix .kgMark::before{width:1.28em}
+ .kgMatrix .kgTech strong{font-size:1.05em}
+ .kgMatrix th:first-child{width:22%}
+ .kgMatrix thead th:first-child{font-size:.86em}
+ .kgMatrix tbody th{padding-left:.36em;font-size:.94em;white-space:normal}
+ .kgMatrix small{margin-top:.1em;font-size:.91em}
+ .kgLegend{font-size:11px;gap:.26em .68em}
+ .kgExplanation{font-size:12px}
+ .kgFocus{grid-template-columns:32% minmax(0,1fr)}
+ .kgIllustration b{font-size:.98em;text-wrap:balance}
+ .kgExplanation strong{font-size:1.04em}
+ .kgExplanation small{font-size:11px}
+ .kgResult .kgMatrix .kgTech{height:3.3em;aspect-ratio:auto}
+ .kgResult .kgMatrix .kgMark::before{display:none}
+ .kgResult .kgMatrix{font-size:11px}
+}
+.kgGuide,.kgChoose{font-size:clamp(13px,1.16cqw + 3px,22px);line-height:1.5}
+.kgChoose{display:flex;align-items:flex-start;gap:2.2em;justify-content:center}
+.kgChoose>div:first-child{padding:1.5em 0 0}
+.kgChoose .card{zoom:2.05;cursor:default}
+.kgChoose article{flex:1;min-width:0}
+.kgChoose :is(p,h3,h4){margin:.58em 0}
+.kgSummary img{display:none}
+.kgSummary h3{color:#ffdaae}
+.kgStep .kgMark{margin-right:.4em}
+.kgStep+.kgStep{margin-top:.42em}
+.kgStep{display:flex;align-items:center;gap:.4em}
+.kgStep>span{font-weight:800;color:#ffdfad}
+.kgMark>b{color:inherit}
+.kgStep{margin:.3em 0;color:#ffeaca}
+.kgOptions{display:flex;flex-wrap:wrap;gap:.48em;margin:.66em 0}
+.kgOptions button{padding:.56em .8em}
+.kgOptions [aria-pressed=true]{background:#532636;color:#ffdfb2;border-color:#ffab8a}
+.kgOptions button:disabled{opacity:.46;cursor:default}
+.kgResult{line-height:1.55;margin:.75em 0;border-left:.22em solid #c1715f;background:#231b31;border-radius:.28em;padding:.75em 1em;height:auto}
+.kgResult summary{cursor:pointer}
+.kgRange{display:block;margin-top:1em;font-weight:bold;color:#ffce9a}
+.kgRange input{display:block;accent-color:#ff6c78;width:100%;margin:.68em 0}
+.kgDetail button[data-do^=catalog]{margin-left:.6em}
+.kgChoose nav,.kgGuide nav{height:auto;flex-wrap:wrap;gap:.5em}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle[data-hero=koga] .hero .kgSprite{height:auto;aspect-ratio:12/11;flex:0 1 auto;margin-top:0}
+ .battle[data-hero=koga] .hero .plate>div:first-child{font-size:10px}
+ .battle[data-hero=koga] .controls:has(.kgConsole) .prompt{min-height:36px;max-height:none;overflow:visible;order:0;flex:1}
+ .kgConsole,.kgConsole:is([data-actions="3"],[data-actions="4"]){font-size:11px;gap:3px;width:100%;flex-wrap:wrap}
+ .kgConsole .kgGauge{gap:.78em;padding:2px 1.32em 2px 2px}
+ .kgConsole .kgAction{padding:.3em .58em}
+ .kgConsole .kgQueue{font-size:11px;gap:3px}
+ .kgConsole .kgCount,.kgConsole .kgState{font-size:11px}
+ .kgConsole .kgMax{width:6.3em;height:3.05em}
+ .kgConsole .kgState{margin-left:-.68em}
+ .kgConsole .kgCount{padding-left:.65em}
+ .kgConsole .kgCount>small,.kgConsole .kgState small{font-size:10px}
+ .kgConsole[data-actions="4"] .kgMax{display:none}
+ .kgConsole[data-actions="4"] .kgGauge{padding-left:1.25em}
+ .battle[data-hero=koga] .field{position:relative}
+ .battle[data-hero=koga] .bloodSeal{top:3%;left:2.5%;width:clamp(92px,29cqw,156px)}
+ .battle[data-hero=koga] .bloodSeal img{width:clamp(35px,11cqw,61px);height:auto}
+ .battle[data-hero=koga] .bloodSeal strong{font-size:clamp(24px,7cqw,39px)}
+ .battle[data-hero=koga] .bloodSeal em{font-size:15px}
+ .battle[data-hero=koga] .bloodSeal footer{font-size:clamp(10px,2.75cqw,14px)}
+ .battle[data-hero=koga] .kgFee>span{padding-right:.34em}
+ .battle[data-hero=koga] .kgFee{gap:.32em}
+ .kgConsole button{min-height:34px}
+ .kgOutcome{font-size:11px;gap:.14em .48em;padding:.28em .43em;bottom:calc(100% + 5px)}
+ .kgOutcome .kgStat b{font-size:1.08em}
+ .kgOutcome .kgStat-hit b{font-size:1.22em}
+ .kgOutcome .kgStat svg{display:none}
+ dialog:has(.catalog) .filters:not(.catalogCharacters){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:5px}
+ dialog:has(.catalog) .filters button{min-width:0;padding:.48em .18em;font-size:12px;line-height:1.3;overflow-wrap:anywhere;min-height:38px}
+ dialog:has(.catalog) .catalogCharacters{grid-template-columns:repeat(4,minmax(0,1fr))}
+ dialog:has(.catalog) nav:first-child{min-width:0;white-space:normal}
+ .battle .hand .kgBadge{font-size:10px;top:2%;left:auto;right:1%;translate:0;gap:1px;padding:1px 3px}
+ .battle .hand .kgBadge .kgMark::before{width:1.18em}
+ .battle .hand .kgBadge:has(em){top:20px}
+ /* Phone hands have room for a single additional effect line above the title. */
+ main .battle .rack .hand .card.kgCard{container-type:inline-size}
+ main .battle .rack .hand .card.kgCard .desc:has(.kgEffect){
+   display:block;font-size:0;line-height:0;inset:auto 0 19px;pointer-events:none;padding:0;
+   white-space:nowrap;overflow:hidden;background:#120b19db;text-align:center
+ }
+ main .battle .rack .hand .card.kgCard .desc:has(.kgEffect)>:not(.kgEffect),
+ main .battle .rack .hand .card.kgCard .kgEffect>*{display:none}
+ main .battle .rack .hand .kgEffect::after{
+   content:attr(data-brief);display:block;font:800 clamp(8px,14cqw,12px)/1.27 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:-.04em
+ }
+ @container (max-width:62px){
+   .battle .rack .hand .kgBadge{font-size:9px;padding:1px 2px}
+   .battle .rack .hand .kgBadge:has(em) .kgMark::before{display:none}
+   .battle .rack .hand .kgBadge:has(em){top:2%}
+ }
+ .kgOptions{font-size:13px}
+ .kgChoose,.kgGuide,.kgDetail{font-size:14px}
+ .kgChoose>div:first-child,.kgDetail>.card{display:none}
+ .detail.kgDetail article{width:100%;min-width:0}
+ .kgSummary{display:flex;gap:12px;align-items:flex-start;margin:8px 0 14px}
+ .kgSummary h3{margin:0 0 .45em}
+ .kgSummary div{min-width:0}
+ .kgSummary img{display:block;width:min(30%,118px);aspect-ratio:4/5;object-fit:cover;object-position:50% 12%;border:1px solid #ca8265;border-radius:7px;box-shadow:0 2px 6px #080217}
+ .kgSummary p{margin:.5em 0}
+ .kgDetail button[data-do^=catalog]{margin:.45em 0 0 .28em}
+ .kgGuide .kgHeads{grid-template-columns:1fr;font-size:13px}
+ .kgHeads>div{padding:1em;background-position:center,center 42%}
+ .kgMatrix{font-size:12px;border-spacing:4px}
+ dialog:has(.kgBook){padding:12px 10px}
+ .kgGuide .kgLegend{padding-inline:3px}
+ .kgOptions button{font-size:13px;min-height:38px}
+ .kgGuide :is(button,p),.kgChoose :is(button,p){font-size:14px}
+ .summary .offers .kgBadge,.phonePreview .kgBadge{font-size:11px}
+ dialog .kgBadge{font-size:.81cqw}
+ dialog .kgBadge:has(em){font-size:.76cqw}
+ dialog .kgBadge .kgMark::before{box-shadow:0 0 0 .06em #ffd48855}
+}
+@container (max-width:330px){
+ .kgOverview>div>b{display:none}
+ .kgOverview{gap:.38em;padding:.38em;font-size:11px}
+ .kgOverview .kgQueue{font-size:10px}
+ .kgOverview>span{text-wrap:balance}
+ .kgMatrix tbody th{font-size:11px}
+ .kgMatrix small{font-size:9.5px;letter-spacing:-.04em}
+ .kgBook .kgIllustration b{font-size:12px}
+ .kgBook .kgLegend>span:last-child{display:none}
+ .kgMatrix thead th:first-child{line-height:1.22}
+}
+@media (orientation:landscape) and (max-height:500px){
+ dialog:has(.kgBook){width:97vw;max-width:97vw;padding:1.5vh 1.6vw}
+ dialog:has(.kgBook)>nav{margin-bottom:.25em;min-height:0;height:auto}
+ dialog:has(.kgBook)>nav .tool{min-height:30px;height:30px;width:34px}
+ .kgGuide.kgBook{font-size:clamp(11px,1.56vw,14px)}
+ .kgBook .kgOverview{font-size:1em;gap:.65em;padding:.23em .62em}
+ .kgBook .kgOverview .kgQueue{font-size:.78em}
+ .kgBook .kgSpread{grid-template-columns:minmax(0,1.94fr) minmax(0,1fr);gap:.7em;margin:.25em 0}
+ .kgBook .kgMatrix{font-size:1em;border-spacing:.33em}
+ .kgBook .kgMatrix .kgTech{aspect-ratio:auto;height:15.2dvh;min-height:44px;font-size:1em}
+ .kgBook .kgMatrix thead th{padding:0}
+ .kgBook .kgMatrix th:first-child{width:21%}
+ .kgBook .kgMatrix tbody th{padding-left:.3em;white-space:normal}
+ .kgBook .kgTech strong{font-size:1.19em}
+ .kgBook .kgLegend{padding:.16em;gap:.1em .55em;font-size:.92em}
+ .kgBook .kgFocus{display:block}
+ .kgBook .kgIllustration{height:17dvh;aspect-ratio:auto}
+ .kgBook .kgIllustration b{font-size:1.1em}
+ .kgBook .kgExplanation{font-size:1em;padding:.33em .55em;line-height:1.33}
+ .kgBook .kgExplanation h4{margin:.24em 0;padding-top:.28em}
+ .kgBook .kgExplanation small{margin-top:.2em}
+ .kgBook .kgRoute{gap:.24em}
+ .kgBook .kgRules{padding:.29em}
+}
+@media (orientation:portrait) and (max-width:700px){
+ .battle[data-hero=koga] .controls:has(.kgConsole) .prompt{order:1;flex:0 0 100%}
+ .kgConsole .kgGauge{width:100%;justify-content:space-evenly}
+ .kgConsole .kgAction{flex:1}
+ .battle .enemies:has(.foe:nth-child(2)) .kgOutcome{
+   left:auto;right:calc(100% + .18em);bottom:0;translate:0 0;
+   max-width:65%;font-size:10px;padding:.18em .23em;line-height:1.12;gap:.12em
+ }
+ .battle .enemies:has(.foe:nth-child(2)) .kgOutcome::after{display:none}
+ .battle .enemies:has(.foe:nth-child(2)) .kgStat-hit{gap:.08em}
+ .battle .enemies:has(.foe:nth-child(2)) .kgStat-hit b{font-size:1.12em}
+ .battle[data-hero=koga] .prompt:has(.kgConsole){width:100%}
+ .battle .hand .kgBadge{font-size:9px}
+ dialog .list:has(.kgCard)>.card.kgCard{zoom:3.38}
+ dialog .list:has(.kgCard){gap:16px 12px}
+ .battle .hand .kgBadge:has(em){top:16px}
+ .summary .offers .kgBadge{top:1%;left:17%}
+}
+@media (orientation:portrait) and (pointer:coarse) and (min-width:701px) and (max-width:1100px){
+ body:not(.partyBattle) .battle[data-hero=koga] .field .hero .plate,
+ body:not(.partyBattle) .battle[data-hero=koga] .field .enemies[data-count="1"] .plate{min-width:clamp(154px,21vw,210px)}
+ body:not(.partyBattle) .battle[data-hero=koga] .field .hero .kgSprite{min-width:22vw}
+ body:not(.partyBattle) .battle[data-hero=koga] .field .enemies[data-count="1"] .sprite{min-height:17vw;min-width:17vw}
+}
+@media (orientation:landscape) and (max-width:700px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ .battle[data-hero=koga] .bloodSeal{top:52%;left:.7%;width:11cqw;translate:0 -50%}
+ .battle[data-hero=koga] .bloodSeal img{width:5.6cqw}
+ .battle[data-hero=koga] .bloodSeal strong{font-size:3.6cqw}
+ .battle[data-hero=koga] .bloodSeal footer{font-size:clamp(10px,1.33cqw,13px)}
+ .battle[data-hero=koga] .kgFee{flex-wrap:wrap;column-gap:.28em;row-gap:0}
+ .battle[data-hero=koga] .kgFee>span{padding:0;flex-basis:100%;border:0;line-height:1.25}
+ .battle[data-hero=koga] .kgDeficit{white-space:normal;line-height:1.25;text-wrap:balance}
+ body:not(.partyBattle) .battle[data-hero=koga] .field{padding-left:14%}
+}
+body:not(:has(.battle)) .kgRibbon,body.still .kgRibbon{display:none}
+.kgRibbon{position:fixed;pointer-events:none;z-index:74;display:flex;align-items:end;justify-content:flex-end;
+ background:#190816 center 14% / cover no-repeat;transform:skewY(-2deg);border-block:2px solid #ffe6af;
+ box-shadow:inset 0 -1em 1.2em #15081677,0 0 15px var(--light);isolation:isolate}
+.kgRibbon b{display:block;letter-spacing:.09em;font:900 clamp(18px,2.4vw,40px)/1.4 serif;padding:.1em 7% .1em 2em;
+ color:#fff6d9;text-shadow:0 2px 3px #18000a,0 0 14px var(--light);background:linear-gradient(110deg,transparent 1%,#16091cef 16%,#18020bfc)}
+.kgComboCut b{font:italic 900 clamp(16px,2.55vw,44px)/1.2 "Arial Black",Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;
+ padding:.1em 6% .13em 1.9em;text-shadow:0 2px 3px #17020f,0 0 .45em var(--light)}
+.kgComboCut b em{font-size:1.35em;line-height:.94;color:#ffda80;text-shadow:0 2px #6d260b,0 0 .42em var(--light)}
+/* 1 — command, 2 — crossing slashes, 3 — all three heads and their king. */
+.kgComboCut{overflow:hidden;contain:paint}
+.kgComboCut b{position:relative;z-index:3}
+.kgComboCut span{position:absolute;display:block;inset:0;pointer-events:none}
+.kgComboCut .kgSweep{z-index:2;background:linear-gradient(110deg,transparent 34%,#ffd5a019 43%,#fff4d8 48%,#ffdb8e55 48.4%,transparent 53%);mix-blend-mode:screen}
+.kgComboCut[data-rank="2"]{border-block-color:var(--light);background-color:#170914;transform:skewY(1.7deg)}
+.kgComboCut :is(.kgLead,.kgChase,.kgKing,.kgFace){background-repeat:no-repeat;background-size:cover}
+.kgComboCut .kgLead{background-position:20% 18%;background-size:max(112%,650px) auto;clip-path:polygon(0 0,49% 0,41% 100%,0 100%)}
+.kgComboCut .kgChase{background-position:77% 20%;clip-path:polygon(49% 0,100% 0,100% 100%,41% 100%)}
+.kgComboCut .kgSplit{inset:0 auto 0 0;width:9%;margin-left:-4.5%;background:linear-gradient(#fff9ce,var(--light) 37%,white 62%,var(--light));
+ clip-path:polygon(91% 0,100% 0,9% 100%,0 100%);mix-blend-mode:screen}
+.kgComboCut[data-rank="2"] b{border-top:1px solid var(--light);clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
+.kgComboCut[data-rank="3"]{border-block:2px solid #ffdf8a;background-color:#1c040c;transform:skewY(-2.6deg)}
+.kgComboCut .kgKing{top:55%;background-position:34% 0%}
+.kgComboCut .kgTrio{bottom:38%;overflow:hidden;background:linear-gradient(90deg,#ff632c,#fff4be,#ff632c);
+ clip-path:polygon(0 0,100% 0,100% 87%,0 100%)}
+.kgComboCut .kgMuzzle{bottom:2%;background-color:#210819}
+.kgComboCut .kgMuzzleLeft{clip-path:polygon(0 0,33% 0,39% 100%,0 100%)}
+.kgComboCut .kgMuzzleCenter{clip-path:polygon(33% 0,67% 0,61% 100%,39% 100%)}
+.kgComboCut .kgMuzzleRight{clip-path:polygon(67% 0,100% 0,100% 100%,61% 100%)}
+.kgComboCut .kgFace{background-position:var(--eyes) 20%;transform-origin:var(--eyes) 22%}
+.kgComboCut .kgMuzzleLeft{--eyes:24%}
+.kgComboCut .kgMuzzleCenter{--eyes:50%}
+.kgComboCut .kgMuzzleRight{--eyes:76%}
+.kgComboCut .kgGlint{inset:10% auto auto calc(var(--eyes) - 12%);width:24%;height:25%;mix-blend-mode:screen;
+ background:radial-gradient(ellipse,#fffbdc 1%,#ffb732ca 7%,#ff3f2077 24%,transparent 67%)}
+.kgComboCut .kgRift{inset:0 auto 0 32.6%;width:6.9%;clip-path:polygon(0 0,9% 0,100% 100%,91% 100%);transform-origin:top;
+ background:linear-gradient(0deg,#ff4a1b,#fffde3 35% 70%,#ffb942)}
+.kgComboCut .kgRiftRight{left:60.5%;transform:scaleX(-1)}
+.kgComboCut .kgTrio::after{content:"";position:absolute;inset:0 0 0 0;background:linear-gradient(90deg,#f74615,#ffefad 26%,#fff6cd 72%,#fa6d19);
+ clip-path:polygon(0 97%,100% 84%,100% 87%,0 100%)}
+.kgComboCut[data-rank="3"] b{font-size:clamp(16px,2.91vw,51px);padding:.04em 5% .08em 2.1em;
+ background:linear-gradient(110deg,transparent 1%,#420a17ed 15%,#150312f7 55%,#501409fc);
+ clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);border-block:2px solid #ffce72;
+ color:#fff9e4;text-shadow:0 2px 1px #8a240c,0 0 .25em #ff8438a6}
+.kgComboCut[data-rank="3"] b em{font-size:1.5em;color:#ffdf74;text-shadow:0 2px 0 #b64110,0 0 .28em #ff6529}
+.kgFullCut .kgKing{background-position:29% 0;right:-10%}
+.kgFullCut .kgComplete{inset:61% 67% 0 1.5%;display:flex;gap:.45%;align-items:center;transform:skewX(-11deg)}
+.kgFullCut .kgMedal{position:relative;inset:auto;height:auto;max-height:88%;aspect-ratio:1;flex:1;min-width:0;background:center/cover no-repeat;border:1px solid #ffdb7b;box-shadow:0 0 .5em #e18c35}
+.kgFullCut[data-rank="3"] b em{font-size:1.17em}
+@media(max-width:550px){
+ .kgFullCut .kgKing{right:-3%;background-position:21% 0}
+ .kgFullCut .kgComplete{right:65%;inset-block:62% 4%;gap:0}
+ .kgFullCut .kgMedal{aspect-ratio:3/4;box-shadow:0 0 .25em #e18c35}
+}
+@media (max-height:490px) and (orientation:landscape){
+ .kgComboCut[data-rank="3"] b{font-size:clamp(14px,4.5vh,22px)}
+ .kgComboCut[data-rank="3"]{transform:skewY(-1.25deg)}
+}
+#effects .fx.kgTotal{font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffe998;font-size:clamp(15px,1.9vw,35px);padding:.2em .52em;background:linear-gradient(100deg,transparent,#1a081ae8 15% 85%,transparent);border-block:1px solid #ffcf7577}
+.kgSignals{position:fixed;z-index:75;display:flex;gap:.23em;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 2px 4px #0a0414a1);font-size:clamp(11px,1.07vw,19px)}
+.kgSignals b{display:flex;align-items:center;gap:.24em;padding:.11em .48em;line-height:1.46;background:linear-gradient(110deg,#311931,#160e23);border:1px solid currentColor;border-radius:.34em;white-space:nowrap}
+.kgSignals svg{width:1.06em;height:1.06em}
+@media (max-width:600px){
+ .kgSignals{font-size:10px}
+ .kgSignals b{gap:.12em;padding:.1em .24em}
+}
+@media (min-width:701px) and (pointer:fine){
+ body:has(.battle[data-hero=koga]) #net.team{top:calc(50vh - min(19.7vw,35vh));width:min(16vw,28vh);font-size:min(1vw,1.78vh);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+ body:has(.battle[data-hero=koga]) #net.team button{min-width:0;white-space:normal;font-size:inherit;line-height:1.3}
+ body:has(.battle[data-hero=koga]) #net.team [data-net=partner]{font-size:.93em;padding-inline:.23em;text-wrap:balance}
+ body:has(#net.team) .battle[data-hero=koga] .bloodSeal{top:19.5cqw;left:2cqw;transform:scale(.85);transform-origin:top center}
+ body:has(.battle[data-hero=koga]) #net.team .note{grid-column:1/-1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+ body:has(.battle[data-hero=koga]) #net.team [data-net=leave]{grid-column:1/-1}
+ .partyBattle .battle[data-hero=koga] .controls:has(.kgAction:nth-child(5)){grid-template-columns:35cqw minmax(0,1fr) auto}
+}
+.partyBattle .field .ally .kgSprite{width:20cqw;height:19.5cqw;flex:none;margin-top:-1.9cqw}
+@media (orientation:portrait) and (max-width:700px){
+ body:has(.battle[data-hero=koga]) #net.team{top:calc(9% + 57px);left:1%;width:98%;font-size:11px;min-height:36px}
+ body:has(#net.team) .battle[data-hero=koga] .bloodSeal{top:calc(3% + 46px)}
+ body:has(.battle[data-hero=koga]) #net.team .note{font-size:11px;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ body:has(.battle[data-hero=koga]) #net.team button{font-size:11px;padding:4px}
+}
+@media (orientation:portrait) and (max-height:680px){
+ .battle[data-hero=koga] .bloodSeal{top:1%;left:1.5%;display:flex;align-items:center;width:auto}
+ .battle[data-hero=koga] .bloodSeal img{width:32px}
+ .battle[data-hero=koga] .bloodSeal footer{margin:0 0 0 4px;width:94px;font-size:10px}
+ body:has(#net.team) .battle[data-hero=koga] .bloodSeal{top:auto;bottom:1%}
+}
+@media (prefers-reduced-motion:reduce){
+ .kgSprite{animation:none!important}
+ .kgRibbon,.kgSignals{display:none}
+}

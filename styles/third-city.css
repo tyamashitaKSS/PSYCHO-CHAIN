@@ -1,0 +1,252 @@
+/* 天頂管理区画 */
+main .zenRoom{background:linear-gradient(115deg,#100d23b0,#14203fc9),var(--world) center/cover}
+.zenRoom .seaScene{background:radial-gradient(ellipse at 96% 0,#27375b,transparent 62%),#0d1124;border-color:#d0b47987}
+.zenRoom .seaScene article,.zenRoom .seaOptions{scrollbar-color:#9b88b5 transparent}
+.zenRoom .seaArt{background:#141828}
+.zenRoom .seaArt:after{background:linear-gradient(90deg,transparent 85%,#10072271),linear-gradient(0deg,#0f091c77,transparent 20%)}
+.zenRoom .seaArt:before{content:"";position:absolute;z-index:1;inset:.7cqw;border:1px solid #fce5ad60;pointer-events:none}
+.zenRoom .seaCaption{color:#ffdc9c}
+.zenRoom .seaCaption:after{background:linear-gradient(90deg,#ceb27b87,transparent)}
+.zenRoom .seaScene p{white-space:pre-line;color:#dbe1f9}
+.zenRoom .seaChoice{border-color:#868bc878;background:linear-gradient(112deg,#242f4d,#151b32)}
+.zenRoom .seaChoice small{color:#ced6f6;white-space:pre-line;line-height:1.44;overflow-wrap:anywhere}
+.zenRoom .seaChoice strong{letter-spacing:.03em}
+.zenRoom .seaChoice strong em{font:normal .9em monospace;color:#beb5ed}
+.zenRoom .seaChoice>svg{color:#daba84}
+.zenRoom .seaChoice .seaSign{color:#f5dcaf;background:radial-gradient(circle at top,#4b4972,#1a1d35);box-shadow:0 0 0 1px #e7d1ff36 inset}
+.zenRoom .seaChoice.fight{background:linear-gradient(112deg,#532d42,#28182a);border-color:#ffaf8359}
+.zenRoom .seaChoice:enabled:is(:hover,:focus-visible),.zenRoom .seaChoice.chosen,.zenRoom .commit:enabled{
+ background:linear-gradient(112deg,#51415a,#25223b);border-color:#f3d197;box-shadow:inset 0 0 1em #ffc27b21}
+.zenRoom .seaChoice.chosen strong,.zenRoom .seaChoice.chosen>svg,.zenRoom .commit:enabled strong{color:#ffe3a4}
+.zenRoom .seaChoice.reserved{opacity:.72}
+.zenRoom .seaChoice.reserved small{color:#ffce92}
+.zenInfo{color:#f9db98;border-left:2px solid #f0c893;padding:.4em .72em;font-size:1.04cqw;background:#332e42}
+.zenOrder{font:700 1.2em/1.5 Georgia,serif}
+.zenRoom .seaOptions.compact .seaChoice{position:relative;padding-right:1.05cqw}
+.zenRoom .compact .zenOrder{position:absolute;right:.5em;top:.26em}
+.zenBar{display:flex;flex:none;gap:.6em;justify-content:space-between}
+.zenRoom .zenBar button{min-height:3.8cqw}
+.zenRoom .zenBar .back{grid-template-columns:auto 1fr;width:auto}
+.zenRoom .zenBar .seaSign{width:2.3cqw;height:2.3cqw}
+.zenRoom .zenBar .commit{flex:1}
+.zenRoom .zenBar .finish{max-width:55%}
+.zenRoom[data-step=result] .result{min-height:4cqw}
+.zenRoom .zenOption small:empty{display:none}
+.zenRelic.relicIcon.emblem{--grade:#edc267;border-color:#e5c68f}
+.zenHud{width:max-content;max-width:21%;left:43.5%;z-index:8}
+.battle .field .unit.zenEnemy .intent{width:max-content;max-width:24cqw;white-space:normal;line-height:1.15;text-align:center}
+.seaHud:not(.zenHud)+.zenHud{top:8.15cqw}
+.zenHud .zenUse{pointer-events:auto;display:inline-flex;align-items:center;gap:.45em;padding:.24em .72em .24em .32em;
+ font-size:inherit;background:#201a34f2;border:1px solid #d3af70;border-radius:.6em;line-height:1.4;color:#ffe3b4}
+.zenHud .zenUse:not(:has(.zenRelic)){padding:.38em .75em}
+.zenHud .zenUse:hover{border-color:#ffe29f;background:#58445a}
+.zenHud .zenRelic{width:1.72em;aspect-ratio:1;pointer-events:none;border-radius:.32em}
+.battle .unit.zenEnemy .sprite{position:relative;filter:drop-shadow(0 0 .6cqw #fbdb96aa)}
+.zenReflection{position:absolute;left:29%;top:16%;height:64%;width:42%;border-radius:50%;transform:scaleX(-1);opacity:.68;
+ filter:grayscale(.3) contrast(1.45) hue-rotate(-20deg) drop-shadow(0 0 5px #eefaff);mask-image:radial-gradient(ellipse,#000 43%,transparent 72%)}
+.zenFoe{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:start;gap:1.3em;max-width:65em}
+.zenFoe aside>div{aspect-ratio:1;width:92%;max-height:38vh;object-fit:contain}
+.zenFoe aside b,.zenFoe h4{font-size:1.12em;color:#ffdc97;margin:.7em 0;overflow-wrap:anywhere}
+.zenFoe aside p,.zenFoe article p{font-size:.92em;line-height:1.6}
+.zenFoe ol{list-style:none;padding:0;display:grid;gap:.42em}
+.zenFoe li{display:flex;flex-wrap:wrap;align-items:center;gap:.55em;padding:.7em .85em;background:#191d36;border-left:2px solid #657299}
+.zenFoe .current{background:#372b40;border-color:#ffdb91;color:#ffdb91}
+.zenFoe li small{color:#b7dfff;margin-left:auto}
+.zenFoe li i{display:block;aspect-ratio:1;width:2.7em;border-radius:.42em}
+.zenGraft{display:grid;gap:.65em;justify-items:center;font-size:.9em}
+.zenGraft b{color:#ffe9bb}
+/* Star chart and beacon */
+.zenMini{display:grid;grid-template-columns:minmax(0,32cqw) minmax(0,1fr);align-items:center;gap:1.65cqw;flex:none}
+.zenPanel{display:flex;flex-direction:column;gap:1.4cqw;justify-content:center;font-size:1.23cqw}
+.zenPanel b{font-size:1.37em}
+.zenPanel output{font-size:1.2em;line-height:1.65;color:#d8edff;font-weight:700;font-variant-numeric:tabular-nums}
+.zenMini .zenPanel small{font-size:.92em;line-height:1.9}
+.zenTimer{background:#ffffff1f;height:.3em}
+.zenTimer i{display:block;background:#ffdb95;width:100%;height:100%;transform-origin:left}
+.zenRoom .zenGo{color:#21162e;background:linear-gradient(#ffe8b6,#e7b46c);border-color:#fff1bf;border-radius:.45em;
+ font-weight:700;font-size:1em;padding:.72em .7em;text-align:center}
+.zenRoom .zenGo:enabled:hover{background:#fff0c3;color:#000}
+.zenSky,.zenMirrors{display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);position:relative;aspect-ratio:1;background:
+ radial-gradient(ellipse at 64% 100%,#334c7977,transparent 80%),linear-gradient(130deg,#07132a,#18223b);
+ border:1px solid #8997c56e;border-radius:3%;padding:2.6%;gap:2%}
+.zenSky{width:89%;justify-self:center}
+.zenSky button,.zenMirrors button{display:grid;place-items:center;min-width:0;min-height:0;box-sizing:border-box;
+ width:100%;height:100%;padding:0;margin:0;border-radius:13%;background:#a4c2ff0d;border:1px solid #bbcefb42;
+ color:#bacfff42;line-height:1;touch-action:manipulation}
+.zenRoom .zenMini :is(.zenSky,.zenMirrors) button:disabled{opacity:1}
+.zenSky button svg,.zenMark svg,.zenSource svg{width:54%;height:auto;aspect-ratio:1;fill:currentColor;stroke:none;margin:0}
+.zenSky button[data-state=dim] svg{width:21%}
+.zenSky button:enabled:is(:hover,:focus-visible){background:#96b7ec28;border-color:#b8c6ec}
+.zenSky button:is([data-state=show],[data-state=hit]){background:#f9c97926;color:#ffe2a0;border-color:#f9d185}
+.zenSky button[data-state=show] svg,.zenSky button[data-state=hit] svg,.zenMark[data-lit=true] svg{filter:drop-shadow(0 0 6px #ffb44b)}
+.zenSky button:is([data-state=pick],[data-state=lost]){background:#779de928;color:#a2d6ff;border-color:#9ecfff}
+.zenSky button[data-state=wrong]{color:#ffa29d;background:#e638391c;border-color:#e79086}
+.zenLight{width:100%;padding:0 9.25%;box-sizing:border-box}
+.zenMirrors{padding:0;gap:0;background:linear-gradient(#9fb6ff28 1px,transparent 1px) 0 0/20% 20%,
+ linear-gradient(90deg,#9fb6ff28 1px,transparent 1px) 0 0/20% 20%,radial-gradient(ellipse at 60% 94%,#354673,#09132c);
+ --sky:#142644;--spark:#fff5cc;color:#a9bcdf}
+.zenMirrors button{border:none;background:transparent;color:#91bbe9;box-shadow:none;z-index:1}
+.zenMirrors button:enabled:is(:hover,:focus-visible){background:#9dc3ff1c}
+.zenMirrors button svg,.zenTower svg{display:block;width:100%;height:100%;stroke:none;stroke-width:initial;fill:none;margin:0;transition:transform .15s}
+.zenMirrors button[data-lit=true],.zenMirrors[data-on=true] .zenTower{color:#ffcd6e}
+.zenMirrors button[data-down="1"] svg{transform:rotate(90deg)}
+.zenMark{display:grid;place-items:center;color:#f9c86f;z-index:3;pointer-events:none}
+.zenMark svg{fill:#101830;stroke:currentColor;stroke-width:1.7}
+.zenMark[data-lit=true] svg{fill:#ffd77d;stroke:#fff3be}
+.zenSource,.zenTower{position:absolute;display:grid;place-items:center;width:15%;aspect-ratio:1;transform:translateY(-50%)}
+.zenSource{right:101%;color:#ffeab2;filter:drop-shadow(0 0 7px #ffac1e)}
+.zenSource svg{width:85%}
+.zenTower{left:101%}
+.zenMirrors[data-on=true] .zenTower{filter:drop-shadow(0 0 9px #ffc556)}
+.zenRay{position:absolute;z-index:2;inset:0;overflow:visible;width:100%;height:100%;margin:0;pointer-events:none;
+ stroke-linejoin:round;fill:none;stroke-linecap:round}
+.zenRay polyline:first-child{stroke:#ffa61f;stroke-width:7;filter:drop-shadow(0 0 7px #ffad31)}
+.zenRay polyline+polyline{stroke:#fff5cf;stroke-width:3}
+.zenPips{display:flex;gap:.27em}
+.zenPips i{height:.33em;flex:1;background:#384774}
+.zenPips i.on{background:#f5cd84}
+/* Final dance. The judge and the falling notes share the same 625 ms beat. */
+#zenith-solo{--paper:#131a2b;--quiet:#bbcbe9;--lead:#ffda97;--onlead:#112147;--slot:#232e48;
+ --sky:#07142c;--space:#102956;--fog:#3262a6;--lit:#ffe8a3;--ice:#d2ecff;--frost:#8bc5ff;
+ --yes:#86ffd6;--no:#ffb3bd;--success:#84ffd5;--failure:#ffafba;--size:clamp(43px,11cqw,68px);
+ container-type:inline-size;flex:none;display:grid;gap:.65em;font-size:clamp(12px,1.04cqw,18px)}
+#zenith-solo .stage{height:clamp(215px,46cqw,355px);position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 110%,var(--fog),transparent 53%),linear-gradient(180deg,var(--sky),var(--space));color:var(--ice);overflow:hidden;user-select:none;-webkit-user-select:none}
+#zenith-solo .stage::before{content:"";position:absolute;inset:0;background:linear-gradient(65deg,transparent 59%,color-mix(in srgb,var(--frost) 7%,transparent) 63%,transparent 75%),linear-gradient(-65deg,transparent 59%,color-mix(in srgb,var(--frost) 7%,transparent) 63%,transparent 75%)}
+#zenith-solo .lights,#zenith-solo .lights i{position:absolute;pointer-events:none}
+#zenith-solo .lights{inset:0}
+#zenith-solo .lights i{border-radius:50%;background:var(--ice)}
+#zenith-solo .floor{position:absolute;bottom:-7%;left:-30%;width:160%;height:35%;border-radius:50%;border:1px solid color-mix(in srgb,var(--ice) 42%,transparent);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--frost) 40%,transparent),var(--space) 62%);box-shadow:0 -3px 21px color-mix(in srgb,var(--frost) 17%,transparent)}
+#zenith-solo .ballet{position:absolute;inset:5% 32% 31%;pointer-events:none}
+#zenith-solo .ballet svg{position:absolute;inset:0;display:block;height:100%;width:100%;overflow:visible}
+#zenith-solo .ballet .body{fill:var(--ice);filter:drop-shadow(0 0 5px var(--fog))}
+#zenith-solo .ballet .chiffon{fill:var(--frost);fill-opacity:.36;stroke:var(--ice);stroke-width:1}
+#zenith-solo .ballet .lace{stroke:var(--ice);stroke-width:1;fill:none;opacity:.72}
+#zenith-solo .ballet .dust{fill:var(--lit);opacity:.96}
+#zenith-solo .pulse{position:absolute;left:50%;bottom:34%;width:1px;height:1px;background:var(--ice);border-radius:50%;box-shadow:0 0 24px 12px var(--frost),0 0 44px 27px var(--fog)}
+#zenith-solo button{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#zenith-solo .lane{padding:0;margin:0;position:absolute;top:0;bottom:0;width:50%;appearance:none;background:none;color:var(--ice);border:none;opacity:1;-webkit-text-fill-color:currentColor}
+#zenith-solo .left{left:0;--pos:44%}
+#zenith-solo .right{right:0;--pos:56%}
+#zenith-solo .lane:focus-visible{outline:2px solid var(--ice);outline-offset:-4px}
+#zenith-solo .track{position:absolute;top:0;bottom:55px;width:calc(var(--size) + 15px);left:var(--pos);transform:translateX(-50%);background:linear-gradient(0deg,color-mix(in srgb,var(--frost) 16%,transparent),color-mix(in srgb,var(--frost) 3%,transparent));border-inline:1px solid color-mix(in srgb,var(--frost) 19%,transparent);mask-image:linear-gradient(transparent,black 22%,black 95%,transparent)}
+#zenith-solo .track::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed color-mix(in srgb,var(--frost) 32%,transparent)}
+#zenith-solo .goal,#zenith-solo .note{display:grid;place-items:center;width:var(--size);height:var(--size);position:absolute;left:var(--pos);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#zenith-solo .goal{top:calc(100% - 68px);border:2px solid var(--ice);background:color-mix(in srgb,var(--sky) 64%,transparent);box-shadow:0 0 12px var(--fog),inset 0 0 10px var(--fog);font:400 26px/1 sans-serif}
+#zenith-solo .goal::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dashed var(--frost);opacity:.75}
+#zenith-solo .label{position:absolute;left:var(--pos);transform:translateX(-50%);bottom:5px;font-size:14px;font-weight:700;letter-spacing:.1em}
+#zenith-solo .note{color:var(--lit);border:3px solid currentColor;background:radial-gradient(circle,color-mix(in srgb,var(--lit) 35%,var(--space)),color-mix(in srgb,var(--sky) 76%,transparent) 70%);box-shadow:0 0 13px color-mix(in srgb,var(--lit) 52%,transparent),inset 0 0 9px color-mix(in srgb,var(--lit) 30%,transparent);will-change:top}
+#zenith-solo .note::before{content:"";width:64%;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%)}
+#zenith-solo .note[hidden]{display:none}
+#zenith-solo .lane.due .goal{box-shadow:0 0 18px var(--lit);border-color:var(--lit)}
+#zenith-solo .lane.due .goal::before{inset:-10px;border:2px solid var(--lit)}
+#zenith-solo .lane[data-hit=ok] .goal{color:var(--yes);border-color:var(--yes);box-shadow:0 0 22px var(--yes)}
+#zenith-solo .lane[data-hit=ng] .goal{color:var(--no);border-color:var(--no)}
+#zenith-solo .readout{position:absolute;bottom:45px;left:50%;transform:translateX(-50%);width:36%;pointer-events:none;text-align:center;line-height:1.45}
+#zenith-solo .msg{display:inline-block;color:var(--ice);font-size:clamp(15px,3.9cqw,21px);font-weight:700;letter-spacing:.035em;text-shadow:0 2px 6px var(--sky)}
+#zenith-solo .msg[data-mark=ok]{color:var(--yes)}
+#zenith-solo .msg[data-mark=ng]{color:var(--no)}
+#zenith-solo .beat{font-size:12px}
+#zenith-solo .bar{display:grid;gap:.6em}
+#zenith-solo .steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1cqw,7px)}
+#zenith-solo .steps span{display:grid;place-items:center;border-radius:7px;background:var(--slot);height:31px;font:700 17px/1 sans-serif;color:var(--quiet)}
+#zenith-solo .steps span[data-status=next]{color:var(--onlead);background:var(--lead)}
+#zenith-solo .steps span[data-status=ok]{color:var(--success);background:color-mix(in srgb,var(--success) 11%,var(--paper))}
+#zenith-solo .steps span[data-status=ng]{font-size:15px;color:var(--failure);background:color-mix(in srgb,var(--failure) 10%,var(--paper))}
+#zenith-solo .stage{border-radius:.8em;border:1px solid #7f8cbf88}
+#zenith-solo .lane{height:100%;border-radius:0;box-shadow:none;min-width:0;min-height:0;touch-action:none}
+#zenith-solo .lane:enabled:hover{box-shadow:inset 0 0 2em #608fff33}
+#zenith-solo .zenSound{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+#zenith-solo .zenSound small{font-size:.92em;margin-right:auto}
+#zenith-solo .zenSound button{padding:.6em .86em}
+#zenith-solo .zenSound .zenGo{font-weight:700}
+#zenith-solo .zenSound .switch[aria-pressed=true]{color:var(--lit);border-color:var(--lit)}
+#zenith-solo .stage .ballet svg{margin:0;stroke:none}
+#zenith-solo .steps span{height:1.75em;font-size:clamp(13px,2.8cqw,18px)}
+@media (max-width:1050px) and (pointer:fine){
+ .zenRoom[data-step=dance] .seaScene{grid-template-columns:27% 1fr}
+ #zenith-solo .stage{height:22cqw;min-height:180px;max-height:230px}
+}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ /* Keep the room inside the mobile area below the party's voting strip. */
+ body.inParty:has(main>.zenRoom){grid-template-rows:38px minmax(0,1fr)}
+ body.inParty main:has(>.zenRoom){height:100%;width:100%}
+ body.inParty:has(.zenRoom) #party{width:99vw;font-size:11px;gap:4px}
+ body.inParty:has(.zenRoom) #party button:has(span){width:auto;min-width:0;flex:1;max-width:170px;height:35px;padding:2px 5px;white-space:nowrap}
+ body.inParty:has(.zenRoom) #party button b{white-space:nowrap}
+ .zenInfo{font-size:12px}
+ .zenRoom .zenBar{position:sticky;bottom:0;background:#10172bfa;padding:6px 0;z-index:4;flex-wrap:wrap}
+ .zenRoom .zenBar .seaChoice{min-height:44px}
+ .zenRoom .zenBar .back{grid-template-columns:auto 1fr}
+ .zenRoom .zenBar .seaSign{height:28px;width:28px}
+ .zenRoom .zenBar .back small,.zenRoom .zenBar .back>svg{display:none}
+ .zenRoom .seaOptions.compact .seaChoice{padding-right:25px}
+ .zenRoom .seaOptions.compact .zenOrder{right:5px}
+ .zenMini{grid-template-columns:minmax(0,62%) minmax(0,1fr);gap:12px}
+ .zenPanel{font-size:13px;gap:10px}
+ .zenPanel b{font-size:16px}
+ .zenSky{width:100%}
+ .zenRoom .zenGo{min-height:42px}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo){grid-template-columns:24% 1fr}
+ .zenHud{max-width:40%;left:38%;top:54px}
+ .battle .field .unit.zenEnemy .intent{font-size:clamp(11px,1.42vw,14px);max-width:25vw}
+ .seaHud:not(.zenHud)+.zenHud{top:82px}
+ .zenFoe{font-size:13px}
+ .zenFoe li small{margin-left:0}
+ .zenHud .zenUse{min-height:30px}
+ #zenith-solo .zenSound{gap:6px}
+ #zenith-solo .stage{height:clamp(190px,36cqw,285px)}
+}
+@media (max-width:600px) and (orientation:portrait){
+ body.inParty:has(.zenRoom) #party button span,body.inParty:has(.zenRoom) #partyLog{display:none}
+ body.inParty:has(.zenRoom) #party{font-size:10px;gap:2px}
+ .zenMini{display:flex;flex-direction:column;gap:8px}
+ .zenSky{max-width:300px}
+ .zenLight{max-width:368px}
+ .zenPanel{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:100%;text-align:center}
+ .zenTimer,.zenPips{grid-column:1/-1;grid-row:2}
+ .zenPanel output{font-size:14px}
+ .zenPanel output br{display:none}
+ .zenMini .zenPanel small{font-size:12px;line-height:1.4}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) .seaArt{height:82px}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) .seaCaption{display:none}
+ .zenRoom .zenBar .commit{grid-template-columns:1fr auto}
+ .zenBar:has(.back) .commit .seaSign{display:none}
+ .zenHud,.seaHud:not(.zenHud)+.zenHud{left:50%;top:131px;max-width:97%}
+ .battle .field .unit.zenEnemy .intent{max-width:45vw;font-size:12px}
+ .seaHud:not(.zenHud)+.zenHud{top:152px}
+ .zenFoe{grid-template-columns:1fr;gap:3px}
+ .zenFoe aside>div{float:left;width:30%;margin-right:10px}
+ #zenith-solo .stage{height:254px}
+ #zenith-solo .zenSound small{width:100%;order:4}
+ #zenith-solo .zenSound .zenGo{margin-left:auto}
+}
+/* Leave the entire playable area in view on short landscape screens. */
+@media (orientation:landscape) and (max-height:510px) and (max-width:1100px){
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo){margin-top:5px;width:98%;grid-template-columns:22% 1fr}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) article{padding:6px 10px;gap:4px}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) .seaCaption{display:none}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) h2{font-size:17px}
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo) p{font-size:12px;line-height:1.3;margin:0}
+ .zenRoom .zenMini{grid-template-columns:minmax(0,60%) minmax(0,1fr);gap:14px}
+ .zenRoom .zenSky{width:min(94%,calc(100dvh - 137px));min-width:185px}
+ .zenRoom .zenLight{width:min(100%,calc(123dvh - 166px));min-width:230px;justify-self:center}
+ #zenith-solo{gap:4px;--size:49px}
+ #zenith-solo .stage{height:clamp(158px,calc(100dvh - 200px),275px)}
+ #zenith-solo .zenSound button{min-height:33px;padding:.36em .75em}
+ #zenith-solo .zenSound small{font-size:11px}
+ #zenith-solo .steps span{height:21px;font-size:13px}
+ .zenRoom[data-step=result] .seaScene:has(.zenMini) .seaArt{min-height:235px}
+ .zenRoom[data-step=result] .zenMini{grid-template-columns:minmax(0,49%) 1fr}
+ .zenRoom[data-step=result] .zenSky{width:min(94%,calc(100dvh - 194px))}
+ .zenRoom[data-step=result] .zenLight{width:min(100%,calc(123dvh - 240px))}
+ .zenRoom[data-step=result] .result{min-height:39px;padding:3px 6px}
+ .zenRoom .zenPanel output{font-size:14px}
+ .zenRoom .zenPanel{gap:5px}
+ .zenHud{max-width:29%;left:39.5%;justify-content:center}
+ .zenHud .zenUse{font-size:10px}
+ .battle .field .unit.zenEnemy .intent{position:relative;max-width:28vw;font-size:clamp(11px,1.4vw,13px);padding:2px .55em}
+}
+@media (max-width:720px) and (orientation:landscape){
+ .zenRoom .seaScene:has(.zenMini,#zenith-solo){grid-template-columns:15% 1fr}
+ #zenith-solo .zenSound small{display:none}
+}

@@ -1,7 +1,7 @@
 'use strict';
 // Draw in the battle canvas so contact marks share the projectile's clock.
 const hitFX=(()=>{
- const accents={alcor:'#ff932e',chain:'#c0a0fc',blood:'#d58b93',ice:'#72e1fc',eye:'#ffce75'};
+ const accents={concert:'#68efff',alcor:'#ff932e',chain:'#c0a0fc',blood:'#d58b93',koga:'#ff755b',ice:'#72e1fc',eye:'#ffce75',yato:'#ffaace'};
  const tau=Math.PI*2;
  // One entry per combatant. Auxiliary wings and devices retain normal recoil.
  const eliteColors={
@@ -12,16 +12,21 @@ const hitFX=(()=>{
    44:['#ff315c'],45:['#52caff'],46:['#ff315c'],
    47:['#ff315c'],48:['#ffcd62'],49:['#ff801e']
  };
- function add(unit,hero,amount,delay,index,flight,lightning=false){
-   const sprite=unit.querySelector('.sprite'),r=sprite.getBoundingClientRect();
-   const cut=hero==='eye',sign=index%2?-1:1;
+ function add(unit,hero,amount,delay,index,flight,lightning=false,rect){
+   const blade=flight.card?.alcor&&flight.card.attack&&!flight.card.fire;
+   const cut=hero==='eye'||hero==='yato'||hero==='queen'||!!blade,sign=index%2?-1:1;
    const power=Math.min(1,amount/24);
    const i=Number(unit.id.slice(4)),seal=i===0&&bossSeals[game.stage];
    const eliteColor=eliteColors[game.stage]?.[i];
-   const color=flight.piercing?'#ff1343':accents[hero]||'#fff2ce';
+   const color=flight.piercing?'#ff1343':blade?'#63eaff':accents[hero]||'#fff2ce';
+   if((flight.card?.alcor||flight.card?.jeff)&&flight.card.reduced||flight.card?.violette&&flight.card.compact){
+     flight.hits.push({i,delay});
+     return;
+   }
+   const sprite=unit.querySelector('.sprite');
    if(seal)bossRecoil(sprite,power,sign,delay,seal[2]);
    else if(eliteColor)eliteRecoil(sprite,power,sign,delay,eliteColor);
-   else recoilSprite(sprite,r.width,power,cut,sign,delay,flight.piercing,color);
+   else recoilSprite(sprite,(rect?rect(sprite):sprite.getBoundingClientRect()).width,power,cut,sign,delay,flight.piercing,color);
    flight.hits.push({i,delay,cut,sign,power,lightning,piercing:flight.piercing,color,eliteColor,sealColor:seal?.[2]});
    flight.impact=Math.max(flight.impact,delay);
  }
@@ -344,7 +349,7 @@ function enemyAttackFX(stage,slot,hits,sprite,streams,group,cast){
    c.restore();
  }
  function frame(now){
-   c.clearRect(0,0,canvas.width,canvas.height);
+   c.clearRect(0,0,1280,canvas.fxHeight);
    if(!motion||!sprite.isConnected)pulses.length=0;
    for(let i=pulses.length-1;i>=0;i--){
      const {start,h,lead}=pulses[i],age=Math.max(0,(now-start)*speed);
@@ -360,11 +365,12 @@ function enemyAttackFX(stage,slot,hits,sprite,streams,group,cast){
    if(!motion||!sprite.isConnected)return;
    if(!canvas){
      canvas=document.createElement('canvas');
-     canvas.width=1280;canvas.height=Math.ceil(box.height*scale);
+     const ratio=battleArt.sizeEffect(canvas,box,Math.ceil(box.height*scale));
      canvas.className='gaiusCanvas eliteAttack';
      canvas.setAttribute('aria-hidden','true');
      Object.assign(canvas.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
      c=canvas.getContext('2d');
+     c.scale(ratio,ratio);
      document.querySelector('#effects').append(canvas);
      requestAnimationFrame(frame);
    }
@@ -383,10 +389,12 @@ function gaiusFX(step,str){
  const [x,y]=center(boss);
  const targets=[...main.querySelectorAll('.hero .sprite')].map(center);
  const canvas=document.createElement('canvas');
- canvas.width=1280;canvas.height=720;canvas.className='gaiusCanvas';
+ const ratio=battleArt.sizeEffect(canvas,rect,720);
+ canvas.className='gaiusCanvas';
  Object.assign(canvas.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
  document.querySelector('#effects').append(canvas);
  const c=canvas.getContext('2d'),start=performance.now(),speed=effectSpeed();
+ c.scale(ratio,ratio);
  const poses=['translateX(-22%) scale(1.08)','translateX(-12%) rotate(-9deg)','rotate(24deg) translateY(-6%)','scale(1.12)'];
  boss.animate([{transform:'none'},{offset:.35,transform:poses[step],filter:'brightness(1.55)'},{offset:.58,transform:step===2?'translateX(-15%) rotate(-19deg)':poses[step]},{transform:'none'}],{duration:560/speed});
  if(step===2)main.animate([{translate:'0 0'},{translate:'-5px 7px'},{translate:'4px -5px'},{translate:'0 3px'},{translate:'0 0'}],{delay:245/speed,duration:230/speed});

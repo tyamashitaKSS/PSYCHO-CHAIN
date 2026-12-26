@@ -25,6 +25,10 @@ dialog .chart .stop.boss{width:7.6cqw}
 .city .chart .stop.boss.available{width:7.4cqw;border-color:#fff;box-shadow:0 0 0 .27cqw #ef295a,0 0 0 .42cqw #fff,0 0 2cqw #ff385e}
 .city .chart .stop.boss.available:is(:hover,:focus-visible){filter:brightness(1.26)}
 .stop.boss .bossPortrait{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at center,#ad3557,#230e2b 78%)}
+:is(.city,dialog) .chart button.stop.boss.doubleBoss{width:14%;aspect-ratio:2/1}
+.stop.boss.doubleBoss .bossPortrait{right:50%}
+.stop.boss.doubleBoss .bossPortrait+.bossPortrait{left:50%;right:0;border-left:1px solid var(--tone)}
+.stop.boss.doubleBoss>svg{left:41%;width:18%}
 .stop.boss .foeArt{display:block;position:absolute;width:114%;height:114%;left:-7%;top:-3%;filter:drop-shadow(0 0 .18cqw #ffcf99)}
 .stop.boss>svg{position:absolute;left:32%;top:-26%;width:36%;height:36%;filter:drop-shadow(0 1px 2px #170615);fill:#70203d;stroke:#ffe292}
 .stop.boss .votes{bottom:130%}
@@ -56,6 +60,20 @@ body:has(.encounter .conversation:enabled){cursor:pointer}
 .giftItem{min-width:0;overflow:hidden;white-space:normal}
 .giftItem:is(:hover,:focus-visible){transform:translateY(-.5cqw)}
 .giftArt{background-size:136% auto;background-position:center top}
+/* Crop the brush titles out of the choices without cropping the full cut-in. */
+.giftArt:is([data-awakening^=elias],[data-awakening^=violette],[data-awakening^=jeff],
+  [data-awakening^=yato],[data-awakening^=concert],[data-awakening^=queen]){background-size:auto 148%}
+.giftArt:is([data-awakening=yato0],[data-awakening=queen0]){background-position:90% top}
+.giftArt:is([data-awakening=concert0],[data-awakening=concert2]){background-position:78% top}
+.giftArt[data-awakening=concert2]{background-size:auto 136%}
+.giftArt[data-awakening=queen2]{background-size:auto 138%}
+/* A wider crop keeps all three heads and both hearts in view. Fade the corner with the lettering. */
+.giftArt[data-awakening^=koga]{background-size:auto 130%}
+.giftArt[data-awakening=koga0]{background-position:36% top}
+.giftArt[data-awakening=koga1]{background-position:65% top}
+.giftArt[data-awakening^=koga]:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(16deg,#080613 15%,transparent 24%)}
+.giftArt[data-awakening=elias0]{background-position:40% top}
+.giftArt[data-awakening=jeff1]{background-size:auto 134%}
 .giftItem strong{font-size:1.6cqw;letter-spacing:.12em}
 
 .supplyList .card.marked{outline:.3em solid #7effed;box-shadow:0 0 1em cyan}
@@ -65,7 +83,7 @@ main:has(.awakeningCut){position:relative}
 .awakeningSource{position:absolute;inset:0;animation:commitFlash var(--duration) both}
 .awakeningSource .chosen{border-color:white;box-shadow:0 0 3cqw var(--glow);filter:brightness(1.6)}
 @keyframes commitFlash{0%,5%{opacity:1}12%,100%{opacity:0}}
-.awakeningCut>i{position:absolute;inset:0;background:var(--image) center/cover no-repeat;animation:cutArt var(--duration) both}
+.awakeningCut>i{position:absolute;inset:0;margin:auto;width:min(100cqw,177.7778dvh);height:min(56.25cqw,100dvh);background:var(--image) center/cover no-repeat;animation:cutArt var(--duration) both}
 .awakeningCut>i:first-of-type{clip-path:polygon(0 56%,48% 70%,54% 100%,100% 100%,100% 0,0 0)}
 .awakeningCut>i:nth-of-type(2){clip-path:polygon(0 55%,49% 69%,50% 77%,0 77%);animation-name:cutLabel}
 .awakeningCut>i:last-child{clip-path:polygon(0 76.8%,51% 76.8%,55% 100%,0 100%);animation-name:cutTitle}
@@ -143,9 +161,11 @@ main:has(.awakeningCut){position:relative}
 .amane .giftRow .giftItem b{font-size:2.03cqw}
 .amane .giftRow .giftItem>span{font-size:1.35cqw}
 .amane .giftRow .giftItem strong{margin-inline:1cqw}
-.kuon .giftRow .giftItem{grid-template-rows:17cqw 5.2cqw repeat(3,1fr) 4cqw}
-.kuon .giftRow .giftItem>span{font-size:1.2cqw;border-top:1px solid #ffe9ba33;padding-top:.3cqw;margin-inline:.6cqw}
-.kuon .giftRow .giftItem b{font-size:2.05cqw}
+.awakeningPanel .giftItem{grid-template-rows:17cqw 5.2cqw repeat(var(--effect-rows,3),1fr) 4cqw}
+.awakeningPanel .giftItem:has(>span:nth-of-type(2):last-of-type){--effect-rows:2}
+.awakeningPanel .giftItem>span{font-size:1.2cqw;border-top:1px solid #ffe9ba33;padding-top:.3cqw;margin-inline:.6cqw}
+.awakeningPanel .giftItem>span:only-of-type{grid-row:span 3;font-size:1.4cqw}
+.awakeningPanel .giftItem b{font-size:2.05cqw}
 .aliceGifts .giftRow{margin:2cqw 0 0;gap:1.25cqw}
 .aliceGifts .giftItem{height:42cqw;grid-template-rows:16.5cqw 6.4cqw 1fr 4cqw}
 .aliceGifts .giftItem b{font-size:1.78cqw;letter-spacing:.02em;line-height:1.25;text-wrap:balance}

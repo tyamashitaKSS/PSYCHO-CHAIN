@@ -2,15 +2,17 @@
 @media(max-width:760px),(max-height:500px){.battle[data-hero=violette] #unit-1 .sprite{scale:1.09}}
 .battle[data-hero=violette] .controls{display:flex!important;gap:.45cqw}
 .battle[data-hero=violette] .prompt{flex:1;min-width:0;justify-content:center;visibility:visible}
-.vtChain{position:fixed;pointer-events:none;z-index:9999;background:#1b0d33ee;color:white;font-weight:bold;border:1px solid #c8aaff;padding:.3em .6em;border-radius:8px}
-.vtChain{top:31%;left:50%;translate:-50% 0;font-size:1.6vw;white-space:nowrap}
-.vtChain.final:after{content:"";position:absolute;inset:48% -12%;background:white;box-shadow:0 0 10px 3px #b376ff;transform:rotate(-7deg);animation:vtCut .26s both}
-@keyframes vtCut{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 100%)}}
-.vtFan{position:absolute;bottom:115%;left:50%;translate:-50%;display:flex;font-size:.7em}
-.vtFan b{background:#fff7ff;color:#371d58;border:2px solid #c298fa;padding:.6em .3em;border-radius:.22em;transform-origin:50% 135%;box-shadow:0 3px 8px #12082566}
-.vtChain:is([data-tier="3"],[data-tier="4"]){padding-top:6em;text-align:center;min-width:11em;background:var(--art-violette-battle-finale,url(../assets/images/web/violette/battle/finale.webp)) center 5% / auto 76% no-repeat,radial-gradient(ellipse at center,#724995,#210b40 80%)}
-.vtChain[data-tier="4"]{box-shadow:0 0 60px #ffd166;color:white;border:2px solid #ffd166}
-.vtChain.final{font-size:2.3vw;color:#fff0ae;box-shadow:0 0 28px #c18bff}
+
+.sprite[data-vt-cast]{visibility:hidden}
+#effects .fx.vtDamage{
+  font:900 clamp(18px,2.7vw,48px)/1 Georgia,serif;color:#fff1bd;
+  paint-order:stroke fill;-webkit-text-stroke:.11em #371239;animation-duration:.41s
+}
+#effects .fx.vtPaid{z-index:90;color:#ffdb74;font-size:clamp(15px,2vw,33px);animation-duration:.29s}
+@media(prefers-reduced-motion:reduce){
+  #effects .fx.vtDamage{animation-name:vtQuiet}
+}
+@keyframes vtQuiet{from,to{transform:translate(-50%,-50%)}from{opacity:1}to{opacity:0}}
 .battle[data-hero=violette] .prompt:has(.vtPanel){overflow:visible;max-height:none}
 .vtPanel,.vtSlots,.vtGrid,.vtLine{display:flex;align-items:center;justify-content:center;gap:.4em}
 .vtPanel{position:relative;font-size:clamp(11px,1.05cqw,19px)}
@@ -41,7 +43,6 @@
  .vtRank{font-size:12px;top:21%}
  .vtGuide summary{font-size:12px}
  .vtPanel button{font-size:12px}
- .vtChain,.vtChain.final{font-size:4vw}
 }
 .battle[data-hero=violette] .controls:has(.vtInline){position:relative;overflow:visible;z-index:40}
 .vtInline{

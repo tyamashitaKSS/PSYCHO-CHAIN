@@ -13,30 +13,30 @@ function createAlcor(heroes,cards){
  [2,1,'光穿',12,16,10,'焼穿',15,20,10],
  [3,1,'双閃',5,7,15,'双炎',6,8,12],
  [4,1,'静寂の刃',8,11,0,'狐火',8,11,5],
- [5,2,'過負荷斬撃',20,27,35,'紅蓮撃',25,33,30],
- [6,1,'円月光',6,9,12,'火炎波',8,11,10],
- [7,2,'光刃乱舞',4,5,25,'火炎旋風',5,7,20],
- [8,1,'受け流し',-7,-10,5,'火流し',-9,-12,8],
+ [5,2,'過負荷斬撃',32,40,35,'紅蓮撃',30,38,30],
+ [6,1,'円月光',11,14,12,'火炎波',12,15,10],
+ [7,2,'光刃乱舞',6,8,25,'火炎旋風',5,7,20],
+ [8,1,'受け流し',-15,-18,5,'火流し',-17,-20,8],
  [9,1,'光膜',-8,-11,3,'陽炎',-10,-14,5],
- [10,2,'極光障壁',-16,-22,25,'紅蓮障壁',-20,-26,25],
+ [10,2,'極光障壁',-26,-32,25,'紅蓮障壁',-30,-36,25],
  [11,1,'刺突',12,16,18,'炎の衣',-13,-17,12],
- [16,1,'縫い止め',9,12,3,'残火',7,10,3],
+ [16,1,'縫い止め',17,21,3,'残火',16,20,3],
  [17,2,'断光',20,26,12,'焼断',28,35,18],
  [18,1,'返し刃',8,12,-15,'逆巻く火',10,14,5],
- [19,1,'閃光弾',7,10,30,'散華',9,12,30],
- [20,2,'三日月',7,9,18,'火の粉',3,4,10],
- [21,1,'薄明',-8,-11,0,'灯明',-8,-12,3],
- [22,1,'緊急遮断',-9,-13,50,'排熱壁',-12,-16,50],
+ [19,1,'閃光弾',16,20,30,'散華',17,21,30],
+ [20,2,'三日月',9,12,18,'火の粉',3,4,10],
+ [21,1,'薄明',-13,-16,0,'灯明',-14,-18,3],
+ [22,1,'緊急遮断',-20,-24,50,'排熱壁',-23,-27,50],
  [23,1,'死角',11,15,5,'灰の幕',-6,-8,10],
- [24,1,'反射膜',-8,-11,20,'火走り',10,14,8],
+ [24,1,'反射膜',-17,-21,20,'火走り',18,22,8],
  [31,2,'絶影',24,30,10,'白焔',36,44,5],
  [32,2,'光輪',14,18,0,'火砕流',18,22,25],
  [33,2,'光の残像',-18,-24,-10,'不知火',-20,-26,8],
  [34,1,'封光',-12,-16,50,'紅蓮抜刀',18,24,50],
  [35,1,'影縫い',10,14,5,'火渡り',0,0,3],
  // Alcor wields one sword. Multi-hit attacks are successive swings of that blade.
- [42,1,'光刃循環',4,6,0,'火輪返し',6,8,15],
- [44,1,'臨界連刃',4,5,5,'焔返し',5,7,25]
+ [42,1,'光刃循環',7,9,0,'火輪返し',9,11,15],
+ [44,1,'臨界連刃',8,10,5,'焔返し',9,11,25]
  ];
  function register(n,fire,u,name,cost,desc,data){
    const base=key(n,fire),id=base+(u?'+':''),rarity=n<=0?'basic':n<=15||n===41||n===42?'common':n<=30||n===43||n===44?'uncommon':'rare';
@@ -46,14 +46,14 @@ function createAlcor(heroes,cards){
  }
  for(const [n,cost,s,a,b,h,f,x,y,cool] of pairs)for(const fire of [false,true])for(const u of [0,1]){
    const value=fire?(u?y:x):(u?b:a),delta=fire?-cool:h;
-   const crit=fire?0:({[-2]:u?22:16,1:u?12:8,9:u?16:12,17:u?40:32,21:u?18:14,23:u?22:16}[n]||0);
+   const crit=fire?0:({[-2]:u?22:16,1:u?12:8,9:u?16:12,17:u?50:40,21:u?24:19,23:u?22:16}[n]||0);
    const area=[6,7,19,32].includes(n)||fire&&n===24;
    const hits=n===42||n===44?(fire?(n===42?1:3):2):n===3?2:n===7||n===20&&!fire?3:1;
    const extra=(fire?{42:(5+2*u)+'ブロック',16:'弱体'+(1+u),18:'1枚捨てて1枚引く',20:'手札の灰燼＋2回',21:'1枚引く',
      23:'＋手札の灰燼×'+(2+u)+'。1枚引く',32:'＋手札の灰燼×'+(2+u),33:'最大'+(2+u)+'枚捨て、同数引く',
      34:'手札の極光剣−1コスト（今ターン）',35:(2+u)+'枚引く。次の炎技−1コスト（今ターン）'}:
-     {42:'臨界で'+(6+3*u)+'ブロック',44:'臨界で計4回',16:'臨界で弱体'+(2+u),18:'臨界で1枚引く',24:'1枚引く',31:'臨界で2回',32:'臨界で追加全体'+(8+2*u),33:'臨界で次ターンも'+(12+4*u)+'ブロック',35:'脱力'+(2+u)})[n]||
-     (crit?'臨界で'+crit:[4,8].includes(n)?'1枚引く':n===19?(fire?'全体に弱体1':'全体に脱力1'):'');
+     {42:'臨界で'+(6+3*u)+'ブロック',44:'臨界で計4回',16:'臨界で弱体'+(2+u),18:'臨界で1枚引く',24:'2枚引く',31:'臨界で2回',32:'臨界で追加全体'+(8+2*u),33:'臨界で次ターンも'+(12+4*u)+'ブロック',35:'脱力'+(2+u)})[n]||
+     (crit?'臨界で'+crit:n===8?'2枚引く':n===4?'1枚引く':n===19?(fire?'全体に弱体2':'全体に脱力2'):'');
    const desc=(area?'全体':'')+(value<0?-value+'ブロック':value?value+'ダメージ':'')+(hits>1?'×'+hits:'')+
      (extra?(value?'。':'')+extra:'')+(n===9?'。捨て札の1枚を山札の上へ':'')+'。侵蝕率'+(delta>=0?'＋':'')+delta+'%';
    register(n,fire,u,fire?f:s,cost,desc,{fire,value,crit,delta,hits,critical:extra.includes('臨界'),
@@ -63,14 +63,14 @@ function createAlcor(heroes,cards){
  for(const u of [0,1])for(const [n,name,cost,desc,pick] of [
    [12,'精密制御',0,'侵蝕率−15%。1枚引く。'+(u?'4ブロック。':'')],
    [13,'瞬身',1,(5+3*u)+'ブロック。2枚引いて1枚捨てる。','dash'],
-   [14,'限界制御',1,(7+3*u)+'ブロック。臨界なら次の剣技のコスト−1（持ち越し）。'],
+   [14,'限界制御',1,(13+3*u)+'ブロック。臨界なら次の剣技のコスト−1（持ち越し）。'],
    [15,'灰の外套',1,(7+2*u)+'＋手札の灰燼×'+(3+u)+'ブロック。'],
    [25,'出力固定',0,'今ターン侵蝕率の上限99%。'+(1+u)+'枚引く。'],
    [26,'灰拾い',0,'捨て札の灰燼を最大'+(2+u)+'枚回収。1枚につき5ブロック。'],
    [27,'燃料転化',0,'手札1枚を廃棄。エネルギー＋1。'+(1+u)+'枚引く。','fuel'],
    [28,'点火準備',1-u,'山札の剣技・炎技か、山札・捨て札・廃棄札の極光剣を手札へ。今ターンそのコスト−1。','ignite'],
-   [29,'燻り',1,'5ブロック。カードを1枚廃棄するたびに'+(2+u)+'ブロック。'],
-   [30,'余炎',1,'カードを1枚廃棄するたびに全体'+(6+3*u)+'ダメージ。'],
+   [29,'燻り',1,(u?18:14)+'ブロック。カードを1枚廃棄するたびに'+(u?6:5)+'ブロック。'],
+   [30,'余炎',1,'カードを1枚廃棄するたびに敵全体'+(u?15:12)+'ダメージ。'],
    [36,'灰葬',0,'手札を好きな枚数廃棄。1枚につき全体'+(10+4*u)+'ダメージ。自身を廃棄。','bury'],
    [37,'極光制御',1-u,'臨界時の侵蝕率の上昇を10軽減（最低0）。'],
    [38,'炎心',2,'炎技ごとに'+(4+2*u)+'ブロック。'],
@@ -79,7 +79,7 @@ function createAlcor(heroes,cards){
  ])register(n,false,u,name,cost,desc,{pick,type:n===29||n===30||n>=37?'パワー':'スキル',exile:[25,28,36].includes(n)});
  for(const u of [0,1]){
    register(41,false,u,'臨界起動',0,'侵蝕率＋'+(20+10*u)+'%。臨界または炎技なら代わりに'+(1+u)+'枚引く。',{});
-   register(43,false,u,'出力増幅',1,'筋力＋'+(1+u)+'。臨界なら代わりに＋'+(3+u)+'。1枚引く。廃棄。',{exile:true});
+   register(43,false,u,'出力増幅',1,'筋力＋'+(2+u)+'。臨界なら代わりに＋'+(5+u)+'。2枚引く。廃棄。',{exile:true});
    register(45,false,u,'永久臨界',2-u,'2枚引く。臨界時、剣技による侵蝕率の上昇を5軽減（最低0）。自ターン終了時に臨界なら、次ターンにエネルギー＋1、追加で1枚引く。',{type:'パワー'});
    register(46,false,u,'超臨界',1,'筋力＋'+(2+u)+'。自ターン終了時に臨界ならさらに筋力＋'+(2+u)+'。',{type:'パワー'});
  }
@@ -157,7 +157,7 @@ function createAlcor(heroes,cards){
      return false;
    }
 
-   a.fire=!a.fire;const bonus=g.defensePower('相転移障壁',14,20);if(bonus)g.gainBlock(bonus);
+   a.fire=!a.fire;const bonus=g.defensePower('相転移障壁',22,28);if(bonus)g.gainBlock(bonus);
    for(const pile of [g.hand,g.draw,g.discard,g.prepared])for(let i=0;i<pile.length;i++)pile[i]=form(g,pile[i]);
    if(a.fire&&g.awake==='alcor1'&&!a.accelerated){
      a.accelerated=true;g.energy+=2;g.take(2,'card');
@@ -278,10 +278,11 @@ function createAlcor(heroes,cards){
          if(c.target)g.hurt(e,v+g.strength,false,'attack',true);
          else all(g,v+g.strength,true);
        }
-       if(n===19)for(const enemy of g.enemies)if(enemy.hp)g.debuff(enemy,c.fire?'weak':'down',1);
+       if(n===19)for(const enemy of g.enemies)if(enemy.hp)g.debuff(enemy,c.fire?'weak':'down',2);
        if(n===16&&(hot||c.fire))g.debuff(e,'weak',(hot?2:1)+u);
        if(n===35&&!c.fire)g.debuff(e,'down',2+u);
-       if([4,8].includes(n)||n===18&&hot||n===24&&!c.fire||c.fire&&[21,23].includes(n))draw(1);
+       if(n===8||n===24&&!c.fire)draw(2);
+       else if(n===4||n===18&&hot||c.fire&&[21,23].includes(n))draw(1);
        if(hot&&n===32)all(g,boosted(g,8+2*u)+g.strength,true);
        if(hot&&n===33)g.nextShield+=g.blockGain(12+4*u);
        if(c.fire&&n===35){draw(2+u);a.fireOff++}
@@ -310,20 +311,20 @@ function createAlcor(heroes,cards){
    }
    switch(n){
      case 41:if(a.fire||critical(g))draw(1+u);else change(g,20+10*u);break;
-     case 43:g.strength+=(critical(g)?3:1)+u;draw(1);break;
+     case 43:g.strength+=(critical(g)?5:2)+u;draw(2);break;
      case 45:draw(2);break;
      case 46:g.strength+=2+u;g.events.push([-1,'筋力＋'+(2+u),'strength']);break;
-     case 81:g.gainBlock(6+3*u+Math.floor(a.invasion/10));break;
+     case 81:g.gainBlock(c.tune.block+Math.floor(a.invasion/10));break;
      case 82:g.gainBlock(5+3*u);change(g,-10);break;
      case 12: change(g,invasionDelta(g,c));draw(1);if(u)g.gainBlock(4);break;
      case 13:g.gainBlock(5+3*u);break;
-     case 14:g.gainBlock(7+3*u);if(critical(g))a.bladeOff++;break;
+     case 14:g.gainBlock(13+3*u);if(critical(g))a.bladeOff++;break;
      case 39:a.doubles++;(a.reps??=[]).push(1+u);break;
      case 15:g.gainBlock(7+2*u+count(g)*(3+u));break;
      case 25:a.lock=true;change(g,30);draw(2+u);break;
-     case 26:g.gainBlock(7+2*u+(2+u)*[...g.draw,...g.discard,...g.gone].filter(k=>k===ash).length);break;
+     case 26:g.gainBlock(10+2*u+(3+u)*[...g.draw,...g.discard,...g.gone].filter(k=>k===ash).length);break;
      case 27:g.energy++;draw(1+u);break;
-     case 29:g.gainBlock(6+2*u);break;
+     case 29:g.gainBlock(u?18:14);break;
      case 36:
        for(const slot of selected)all(g,7+2*u);
        break;
@@ -338,7 +339,7 @@ function createAlcor(heroes,cards){
    exhausted(g,start){
      const total=g.gone.length-start;
      if(total<=0)return;
-     const shield=power(g,29,3,4),damage=power(g,30,7,9);
+     const shield=power(g,29,5,6),damage=power(g,30,12,15);
      for(let i=0;i<total;i++){
        if(shield)g.gainBlock(shield);
        all(g,damage);

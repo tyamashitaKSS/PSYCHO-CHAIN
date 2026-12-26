@@ -6,7 +6,7 @@ const routeTypes={
  fight:['通常戦闘','sword','#bfc7ff','カード3択と 18 G'],
  elite:['強敵','elite','#ff8385','異常物品・レアを含む3択・75 G'],
  rest:['休憩所','rest','#6cf6cf','HP回復・最大HP強化・カード強化'],
- shop:['ショップ','shop','#ffd077','異常物品・カード購入・削除'],
+ shop:['ショップ','shop','#ffd077','異常物品・ポーション・カード購入・削除'],
  treasure:['異常物品','chest','#ffe274','宝箱から異常物品を1つ獲得'],
  event:['イベント','event','#dc9bff','街で起こる異変に対処'],
  boss:['ボス','boss','#ff4c86','都市中枢を支配する異能を撃破']
@@ -42,7 +42,7 @@ const cityPlans=[
 const isStop=type=>type==='shop'||type==='rest';
 // A lane's weight is the number of distinct prefixes reaching it.
 // Splitting adds that weight to the final path count. Merging preserves it.
-function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes){
+function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes,eliteRate){
  const boss=longRoutes?15:compact?13:16;
  const random=n=>Math.floor(shuffle.random()*n);
  let weights=Array(count).fill(1),paths=count;
@@ -103,14 +103,14 @@ function campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,e
    rows.push(types);
  }
  if(longRoutes){
-   if(!placeCampaignRooms(rows,links,shuffle,moreElites))return null;
+   if(!placeCampaignRooms(rows,links,shuffle,moreElites,eliteRate))return null;
  }else if(balancedRoutes&&!balanceRooms(rows,links,shuffle,eventShops,lateRests,moreElites))return null;
  return {rows,links};
 }
 // A shared node counts once in the map budget, but towards every path using it.
 // Keep complete paths (including prefixes of merges) so even the easiest route
 // has three normal encounters, an elite and at most two optional rests.
-function placeCampaignRooms(rows,links,shuffle,moreElites){
+function placeCampaignRooms(rows,links,shuffle,moreElites,eliteRate){
  // A shop on an unmerged lane keeps an alternative open to the first elites.
  const shopLane=shuffle(links[2].filter(from=>from.length===1))[0][0];
  rows[2][shopLane]='shop';
@@ -128,7 +128,7 @@ function placeCampaignRooms(rows,links,shuffle,moreElites){
  // The per-route minimum takes priority over the ordinary fight budget,
  // particularly at A1+, while the elite fraction is fixed per map.
  const budget={fight:Math.round(seats*(moreElites ? .20 : .325))-rows[0].length,
-   elite:Math.round(seats*(moreElites ? .33 : .20)),rest:Math.round(seats*.15)-1};
+   elite:Math.round(seats*(eliteRate ?? (moreElites ? .33 : .20))),rest:Math.round(seats*.15)-1};
  const typeOf=s=>s.row[s.lane];
  function place(s,type){
    s.row[s.lane]=type;
@@ -250,7 +250,7 @@ function validPaths({rows,links},uniqueRoutes,limitEvents){
  if(limitEvents&&routes.some(route=>route.includes('/event/event/event')))return false;
  return !uniqueRoutes||new Set(routes).size===routes.length;
 }
-function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false,balancedRoutes=false,eventShops=false,lateRests=false,moreElites=false,limitEvents=false,longRoutes=false){
+function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,uniqueRoutes=false,balancedRoutes=false,eventShops=false,lateRests=false,moreElites=false,limitEvents=false,longRoutes=false,eliteRate){
  let plan=null;
  if(sparse){
    // Keep the chosen map size when retrying a layout with invalid paths.
@@ -260,7 +260,7 @@ function generateCity(shuffle,legacyReplay,sector=1,sparse=false,compact=false,u
        count=4+Math.floor(shuffle.random()*2);
        target=6+Math.floor(shuffle.random()*3);
      }
-     plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes);
+     plan=campaignPlan(shuffle,compact,count,target,uniqueRoutes,balancedRoutes,eventShops,lateRests,moreElites,longRoutes,eliteRate);
    }while(!plan||(uniqueRoutes||limitEvents)&&!validPaths(plan,uniqueRoutes,limitEvents));
  }
  const map=[];
@@ -320,8 +320,18 @@ class CityRoute{
    this.gold=55;this.boost=0;this.victories=0;this.elites=0;this.note='';
  }
  enterSector(sector,shuffle){
+   if(this.newRoutes&&!this.oldCity&&!this.oldSea){
+     if(sector===2&&this.sector!==2){
+       this.preSeaVisits=this.eventVisits||0;this.eventVisits=0;
+     }else if(sector===3&&this.sector===2){
+       this.eventVisits=this.oldZen?(this.eventVisits||0)+(this.preSeaVisits||0):0;
+       delete this.preSeaVisits;delete this.seaFree;delete this.seaFlexible;
+     }
+   }
    this.sector=sector;delete this.ink;
-   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes,this.balancedRoutes,this.eventShops,this.lateRests,this.ascent>=1,this.limitEvents,this.longRoutes);
+   // Older saves and replays retain their original map allocation.
+   const eliteRate=this.scaledElites ? [0.15,0.20,0.20,0.25,0.25][this.ascent] ?? 0.33 : undefined;
+   this.map=generateCity(shuffle,false,sector,this.newRoutes,this.compact,this.uniqueRoutes,this.balancedRoutes,this.eventShops,this.lateRests,this.ascent>=1,this.limitEvents,this.longRoutes,eliteRate);
    this.path=[];
  }
  get floorCount(){return this.map.at(-1).floor}
@@ -331,11 +341,20 @@ class CityRoute{
  }
  get node(){return this.map[this.path.at(-1)]}
  get floor(){return this.node?.floor||0}
- get options(){return this.node?this.node.next:this.map.filter(n=>n.floor===1).map(n=>n.id)}
- get elite(){return this.node?.type==='elite'}
+ get zenRoute(){return this.sector===3&&this.newRoutes&&!this.oldCity&&!this.oldSea&&!this.oldZen}
+ get zenCanMove(){return this.zenRoute&&this.zenFree>0&&this.floor>=6&&this.floor<this.floorCount&&(this.zenRouteRank>1||this.floor===6)}
+ get seaRoute(){return this.sector===2&&this.newRoutes&&!this.oldCity&&!this.oldSea}
+ get seaCanMove(){return this.seaRoute&&this.seaFree>0&&this.floor>=6&&this.floor<12&&(this.seaFlexible||this.floor===6)}
+ get options(){
+   if(this.zenCanMove||this.seaCanMove||this.cityFree&&this.floor===6&&this.sector===1)return this.map.filter(n=>n.floor===this.floor+1).map(n=>n.id);
+   return this.node?this.node.next:this.map.filter(n=>n.floor===1).map(n=>n.id);
+ }
+ get elite(){if(this.zenShadow||this.zen?.fighting||this.sea?.fighting)return true;if(this.city?.fighting)return this.stage!==0;return this.node?.type==='elite'}
  get first(){return this.floor===1&&!(this.sector>1)}
  owns(id){return this.relics.includes(id)}
  get dropName(){return relicCatalog[this.drop]?.name}
+ cityPrice(price){return this.cityCoupon?Math.ceil(price/2):price}
+ useCoupon(){if(this.cityCoupon){delete this.cityCoupon;for(const c of this.stock)c.price=c.fullPrice??c.price}}
  marketPrice(price){return this.owns('rx_coupon')?Math.round(price*.8):price}
  get giftRelicName(){return relicCatalog[this.giftRelic]?.name}
  rollAliceRelic(){
@@ -344,10 +363,28 @@ class CityRoute{
  bossRelic(){
    return this.randomOrder(Object.keys(relicCatalog).filter(id=>relicCatalog[id].boss&&!this.owns(id)))[0];
  }
- availableRelics(){
-   const eligible=Object.values(relicCatalog).filter(r=>!r.starter&&(!r.pharmacy||this.vials)&&!r.boss&&!r.source&&(this.seriesRelics||r.seriesArt==null)&&(this.compact||r.atlas==null)&&(!r.owner||r.owner===this.key)&&!this.owns(r.id));
+ relicPrice(id){
+   const price=relicCatalog[id]?.price;
+   if(!Number.isFinite(price))return Infinity;
+   return this.cityPrice(this.marketPrice(this.oldMarket?price:Math.round(price*1.5)));
+ }
+ shopRelics(){
+   if(this.oldMarket)return this.availableRelics().slice(0,2);
+   const pool=this.availableRelics(false);
+   const tiers=['common','uncommon','rare'];
+   const stock=[];
+   for(const tier of tiers){
+     const i=pool.findIndex(id=>relicCatalog[id].rarity===tier);
+     if(i>=0)stock.push(...pool.splice(i,1));
+   }
+   // Keep the shelves filled even if one rarity is already collected.
+   return stock.concat(pool.slice(0,3-stock.length))
+     .sort((a,b)=>tiers.indexOf(relicCatalog[a].rarity)-tiers.indexOf(relicCatalog[b].rarity));
+ }
+ availableRelics(weighted=true){
+   const eligible=Object.values(relicCatalog).filter(r=>!r.starter&&(!r.pharmacy||this.vials)&&!r.boss&&!r.source&&(this.seriesRelics||r.seriesArt==null)&&(this.compact||r.atlas==null)&&(!r.owner||r.owner===this.key||this.key==='koga'&&r.id==='badge')&&!this.owns(r.id));
    const ids=this.randomOrder(eligible.map(r=>r.id));
-   if(!this.compact)return ids;
+   if(!this.compact||!weighted)return ids;
    // Weighted draws without replacement. Only the first two are offered.
    for(let i=0;i<Math.min(2,ids.length);i++){
      const roll=this.randomOrder.random();
@@ -362,7 +399,7 @@ class CityRoute{
  }
  acquire(id){
    const r=relicCatalog[id];
-   if(!r||r.starter||r.pharmacy&&!this.vials||this.owns(id)||(r.owner&&r.owner!==this.key))return false;
+   if(!r||r.starter||r.pharmacy&&!this.vials||this.owns(id)||(r.owner&&r.owner!==this.key&&!(this.key==='koga'&&r.id==='badge')))return false;
    if(r.source&&!(r.source==='アリス'&&this.phase==='alice'&&this.gifts?.includes('relic')&&id===this.giftRelic))return false;
    this.relics.push(id);
    if(r.pharmacy)this.vialAcquire(id);
@@ -378,12 +415,12 @@ class CityRoute{
  }
  buyRelic(id){
    if(this.phase!=='shop'||!this.relicStock.includes(id))return false;
-   const r=relicCatalog[id];
-   const cost=this.marketPrice(r.price);
+   const cost=this.relicPrice(id);
    if(this.gold<cost||!this.acquire(id))return false;
-   this.gold-=cost;
+   this.seaSpent(cost);
+   this.gold-=cost;this.useCoupon();
    this.shopAction='purchase';
-   this.note='「'+r.name+'」を入手';
+   this.note='「'+relicCatalog[id].name+'」を入手';
    return true;
  }
  eventShopChance(node){
@@ -393,7 +430,10 @@ class CityRoute{
  visit(id){
    if(this.phase!=='map'||this.vials?.pending.length||!this.options.includes(id))return false;
    const shopChance=this.eventShopChance(this.map[id]);
-   this.path.push(id);this.note='';
+   delete this.seaAward;
+   if(this.zenCanMove&&(this.zenRouteRank===1||this.zenRouteRank===2&&!this.node.next.includes(id)))this.zenFree--;
+   if(this.seaCanMove&&(!this.seaFlexible||!this.node.next.includes(id)))this.seaFree--;
+   this.path.push(id);delete this.cityFree;this.note='';
    if(this.node.type==='event'&&this.compact){
      const fight=this.node.riskRoll<this.eventRisk;
      this.eventVisits=(this.eventVisits||0)+1;
@@ -404,6 +444,11 @@ class CityRoute{
      // The top 20 rolls never overlap the 0–50% ambush chance.
      if(this.node.riskRoll>=100-shopChance)this.node.type='shop';
    }
+   if(this.sector===1&&this.newRoutes&&!this.oldCity&&this.node.type==='event'){
+     this.cityStart();return true;
+   }
+   if(this.seaRoute&&this.node.type==='event'){this.seaStart();return true}
+   if(this.zenRoute&&this.node.type==='event'){this.zenStart();return true}
    if(this.vials&&this.node.type==='event'){
      const option=(this.seed+Math.imul(31,id)+this.sector*17)>>>0;
      const places=typeof module!=='undefined'?require('./pharmacy.js').places:pharmacy.places;
@@ -426,10 +471,11 @@ class CityRoute{
    else if(type==='shop'){
      this.phase='shop';this.removed=false;
      this.shopAction='enter';
-     this.relicStock=this.availableRelics().slice(0,2);
+     this.relicStock=this.shopRelics();
      const tiers=['common','common','uncommon','uncommon','rare'];
      if(!this.legacyReplay)tiers.push('sharedUncommon','sharedRare');
      this.stock=this.pickCards(tiers).map((id,i)=>({id,price:this.marketPrice([35,35,65,65,115,80,140][i]),sold:false}));
+     if(this.cityCoupon)for(const item of this.stock){item.fullPrice=item.price;item.price=this.cityPrice(item.price)}
      if(this.vials)this.vialShop();
    }else if(type==='event'){
      this.phase='event';
@@ -446,7 +492,12 @@ class CityRoute{
    return true;
  }
  finishRoom(note){
+   if(this.phase==='shop')delete this.cityCoupon;
    this.note=note;this.phase='map';
+   if(this.sector===1&&this.newRoutes&&!this.oldCity&&this.floor===6&&!this.cityMet){this.cityMet=true;this.cityStart(12)}
+   if(this.seaRoute&&this.floor===6&&!this.seaMet){this.seaMet=true;this.seaStart(11)}
+   if(this.zenRoute&&this.floor===6&&!this.zenMet){this.zenMet=true;this.zenStart(11)}
+   if(this.seaVaultReward&&!this.sea&&!this.zen)this.seaVault();
  }
  completeRest(action,note){
    if(this.supply==='repair'&&!this.restUsed&&
@@ -466,9 +517,12 @@ class CityRoute{
    }
  }
  allowed(change){
-   return !!change&&this.gold+(change.gold||0)>=0&&this.hp+(change.hp||0)>0;
+   return !!change&&!change.locked&&this.gold+(change.gold||0)>=0&&this.hp+(change.hp||0)>0;
  }
  respond(i){
+   if(this.phase==='event'&&this.zen)return this.zenRespond(i);
+   if(this.phase==='event'&&this.sea)return this.seaRespond(i);
+   if(this.citySwap||this.phase==='event'&&this.city)return this.cityRespond(i);
    if(this.phase!=='event')return;
    const choice=this.choices[i];
    if(!this.allowed(choice)||choice.trade)return false;
@@ -488,12 +542,15 @@ class CityRoute{
    if(this.phase!=='shop')return;
    const item=this.stock[i];
    if(!item||item.sold||this.gold<item.price)return;
-   this.gold-=item.price;item.sold=true;this.deck.push(item.id);
+   this.seaSpent(item.price);
+   this.gold-=item.price;this.useCoupon();item.sold=true;this.deck.push(item.id);
    this.shopAction='purchase';
    this.note='カードをデッキに追加しました';
  }
  remove(i){
    if(this.phase!=='shop'||this.removed||this.gold<this.removalCost||this.deck[i]==='ascentCurse'||!this.deck[i]||this.deck.length<=5)return;
+   this.beforeZenRemove?.(i);
+   this.seaSpent(this.removalCost);
    this.gold-=this.removalCost;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
    this.shopAction='remove';
  }

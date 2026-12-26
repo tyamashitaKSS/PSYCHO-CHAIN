@@ -142,7 +142,7 @@ function createAilments(cards){
  const piles=['hand','draw','discard'];
  const copies=(g,id)=>piles.reduce((n,k)=>n+g[k].filter(x=>x===id).length,0);
  function inflict(g,r){
-   if(!g.hp||!r)return;
+   if(!g.hp||!r||g.queen&&g.queenBlockStatus())return;
    const {id,pile,count}=r;
    if(id==='dexPenalty'){
      g.dexPenalty=count;
@@ -208,10 +208,10 @@ function createAilments(cards){
    return g.foe?.guilty?.bomb??15;
  }
  function endDamage(g){
-   return (g.foe?.eden?g.incomingDamage(g.sunsetCount(g.hand)*g.sunsetPower()):0)+g.incomingDamage(g.hand.filter(id=>id==='burn').length*3)+g.incomingDamage(g.hand.includes('timeBomb')&&g.fuse===1&&!g.bombStoppedByBind?.()?bombDamage(g):0);
+   return (g.foe?.eden?g.incomingDamage(g.sunsetCount(g.hand)*g.sunsetPower()):0)+g.incomingDamage(g.hand.filter(id=>(id==='burn'||id==='s1burn')).length*3)+g.incomingDamage(g.hand.includes('timeBomb')&&g.fuse===1&&!g.bombStoppedByBind?.()?bombDamage(g):0);
  }
  function end(g){
-   const burns=g.hand.filter(id=>id==='burn').length;
+   const burns=g.hand.filter(id=>id==='burn'||id==='s1burn').length;
    if(burns)damage(g,3*burns);
    if(g.foe.eden&&g.hand.includes('sunset'))damage(g,g.sunsetCount(g.hand)*g.sunsetPower());
    for(const id of g.hand)if(id==='infection'&&copies(g,id)<5)g.discardCard(id);

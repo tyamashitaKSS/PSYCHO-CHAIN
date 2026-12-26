@@ -23,24 +23,22 @@ const violetteUI=(()=>{
    const sleight=v.sleight?'<strong title="次の数字付きカードを追加記録">早業＋'+v.sleight+'</strong>':'';
    return '<div class="vtPanel">'+sleight+notice+(times>1?'<strong>×'+times+'</strong>':'')+'<div class="vtSlots">'+strip(v.record)+'</div><button data-vt="guide">役一覧</button><output aria-live="polite"></output></div>';
  }
+ function handChoice(g){
+   const q=g.violette.pending[0];
+   if(q.kind!=='keep'&&!q.signature)return;
+   const slots=g.handKeys.flatMap((key,i)=>!q.signature||q.keys.includes(key)?[i]:[]);
+   return {kind:q.signature?'signature':'retain',name:q.signature?'贋作師の署名':'隠しポケット',
+     slots,min:1,max:1,onPick:([i])=>respond(q,q.signature?value(g,cards[g.hand[i]],g.handKeys[i]).r:g.handKeys[i])};
+ }
  function pending(g){
    const q=g.violette?.pending[0];if(!q)return '';
    let rows,title;
    if(q.kind==='search'){
      title='コンセンサス　山札からあと'+q.count+'枚選択';
      rows=g.draw.map((id,i)=>[i,label(cards[id])]);
-   }else if(q.kind==='keep'){
-     title='隠しポケット　保留する札を選択';
-     rows=handFX.ordered(g).map(({id,key},i)=>[key,(i+1)+'　'+label(cards[id])]);
    }else if(q.kind==='suit'){
      title='紋章の偽造　手札に付けるスートを選択';
      rows=q.choices.map(i=>[i,suits[i]+' '+['スペード','ハート','ダイヤ','クラブ'][i]]);
-   }else if(q.signature){
-     title='贋作師の署名　数字をコピーする札を選択';
-     rows=handFX.ordered(g).filter(({key})=>q.keys.includes(key)).map(({id,key})=>{
-       const x=value(g,cards[id],key);
-       return [x.r,face(x)+' '+cards[id].name];
-     });
    }else return ''; // Drawn cards use the in-battle rank picker.
    return '<section class="vtPending"><div><h3>'+title+'</h3><div class="vtGrid">'+rows.map(([k,l])=>'<button data-vpickkey="'+k+'">'+l+'</button>').join('')+'</div></div></section>';
  }
@@ -195,30 +193,5 @@ const violetteUI=(()=>{
  });
  for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>clearTimeout(timer));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&game?.violette)preview(null)});
- function animate({fx,lastHand}){
-   if(!motion||!fx.length)return;
-   const speed=effectSpeed();
-   return Promise.all(fx.map(({i,n},j)=>new Promise(resolve=>{
-     const last=j===fx.length-1;
-     const tier=!last?0:i===8||i===11?4:i>=7?3:i>=3?2:1;
-     setTimeout(()=>{
-       const el=document.createElement('div');
-       el.className='vtChain'+(last?' final':'');
-       el.textContent=(j+1)+' CHAIN　'+names[i]+'　−'+n;
-       el.dataset.tier=tier;
-       if(tier>=2){
-         const fan=document.createElement('div');fan.className='vtFan';
-         lastHand.forEach((label,k)=>{
-           const item=document.createElement('b');item.textContent=label;
-           item.style.rotate=(k-(lastHand.length-1)/2)*12+'deg';fan.append(item);
-         });
-         el.append(fan);
-       }
-       document.body.append(el);
-       const animation=el.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,offset:.78},{opacity:0,transform:'translateY(-16px)'}],{duration:[240,300,600,1200,2000][tier]/speed});
-       animation.onfinish=animation.oncancel=()=>{el.remove();resolve()};
-     },j*240/speed);
-   })));
- }
- return {panel,pending,bindRanks,badge,choose,preview,animate};
+ return {panel,handChoice,pending,bindRanks,badge,choose,preview};
 })();

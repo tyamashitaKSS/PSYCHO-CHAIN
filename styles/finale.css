@@ -20,12 +20,13 @@ dialog.finaleScene {
 }
 .finaleScene::backdrop{background:#020109;backdrop-filter:none}
 .finaleScene canvas {position:absolute;inset:0;width:100%;height:100%}
+.finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) canvas {object-fit:contain}
 .finaleScene::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 7cqw #030318aa;
   background:linear-gradient(#04031666,transparent 18%,transparent 75%,#04031688);
 }
-.finaleCut,.finaleText,.finaleMove,.finaleHits {display:none;position:absolute;z-index:1}
+.finaleCut,.finaleText,.finaleMove,.finaleHits,.finaleArt {display:none;position:absolute;z-index:1}
 .finaleScene:is([data-phase=greeting],[data-phase=question],[data-phase=reply]) :is(.finaleCut,.finaleText) {display:block}
 .finaleCut {
   top:17%;left:0;width:100%;height:44.2%;
@@ -60,6 +61,24 @@ dialog.finaleScene {
 .finaleHits small {grid-column:span 2;color:#fff3dc;letter-spacing:.12em}
 .finaleHits strong {color:#fff;font:italic 700 3.9cqw/1 Georgia,serif}
 .finaleHits span {font:700 1.5cqw Georgia,serif;color:var(--gold)}
+.finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) .finaleHits {
+  padding:.48em 1.45em .58em .9em;border-left:2px solid var(--seal,#9fe7ff);
+  background:linear-gradient(90deg,#09051ae6,rgba(15,8,29,.7) 68%,transparent);
+}
+.finaleScene[data-hero=concert] .finaleHits[data-stroke="7"] strong{color:#fffad8;text-shadow:0 0 .4em #ffaf31}
+.finaleScene .finaleLive i{background-size:200% auto;background-position:0 13%;border-color:#60dcff}
+.finaleScene[data-hero=koga] .finaleHits{--seal:#ffba54}
+.finaleScene[data-hero=koga] .finaleHits[data-stroke="18"] strong{color:#ffe89c;text-shadow:0 0 .34em #ff773f}
+.finaleScene .finaleKoga i{background-position:center 18%;background-size:cover;border-color:#ffc067}
+.finaleScene .finaleKoga strong{font:italic 900 min(8.5cqw,5.6cqh)/1.42 "Arial Black",Arial,sans-serif;color:#ffe59a;letter-spacing:.018em;text-shadow:0 0 .43em #ec4a14}
+.finaleScene[data-hero=eye] .finaleHits {--seal:#ff6474}
+.finaleScene[data-hero=eye] .finaleHits strong {color:#fff5d7;text-shadow:0 0 .35em #ff3157,0 2px 5px #16020a}
+.finaleScene[data-hero=eye] .finaleHits span {color:#ffb3a0}
+.finaleHits:is([data-stroke="4"],[data-stroke="5"],[data-stroke="6"]) {--seal:#ffda81}
+.finaleHits:is([data-stroke="7"],[data-stroke="8"]) {--seal:#ff96c9}
+.finaleHits[data-stroke="9"] {--seal:#fff3bb}
+.finaleHits[data-stroke="9"] strong {color:#fff6ce;text-shadow:0 0 .33em #ffbd47,0 2px 5px #10051c}
+.finaleHits[data-stroke="9"] span {color:#fff3cb;text-shadow:0 0 .45em #f65d94}
 .finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {
   display:block;left:50%;top:15%;transform:translate(-50%,-50%);
   font:800 2.9cqw var(--serif);text-indent:.28em;letter-spacing:.28em;
@@ -141,8 +160,56 @@ dialog.finaleScene {
   .finaleScene .finaleText p {text-wrap:balance}
   .finaleScene .finaleText b {font-size:min(4.5cqw,3.8cqh)}
   .finaleScene[data-phase=assault] .finaleHits:not([hidden]) {top:10%;left:5%;font-size:min(4cqw,3.4cqh)}
+  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] canvas {width:100%;mask-image:none}
   .finaleScene .finaleHits strong {font-size:min(9cqw,6.7cqh)}
   .finaleScene .finaleHits span {font-size:min(4cqw,3.4cqh)}
   .finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {top:14%;font-size:6cqw}
   .clearEpilogue .epilogue strong {font-size:min(10cqw,8cqh)}
 }
+/* Frame the uncropped lake with Yato's eyes and the name of the final art.
+   All three panels share the same 16:9 blade path, even on a tall phone. */
+@container (aspect-ratio < 4/5) {
+  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+    top:calc(46% + 28.125cqw + 18cqh);left:50%;transform:translateX(-50%);
+    width:max-content;border:0;border-block:1px solid var(--seal,#9fe7ff);
+    background:linear-gradient(90deg,transparent,#0a0724c9 24% 76%,transparent);
+    padding:.72em 1.65em;text-align:center;
+  }
+  .finaleScene[data-phase=assault] .finaleHits:not([hidden]) + .finaleArt {
+    display:block;inset:0;text-align:center;pointer-events:none;
+    color:#fff1d6;font-family:var(--serif);text-shadow:0 0 .62em #fd92bb88,0 2px 3px #03011e;
+  }
+  .finaleArt i {
+    position:absolute;left:0;right:0;bottom:calc(54% + 28.125cqw + 1cqh);height:min(16cqh,30cqw);
+    background-size:210% auto;background-position:64% 10%;border-block:1px solid #ffdb8b;
+    box-shadow:0 -1px 18px #ea81e54a;
+  }
+  .finaleArt.finalePoint i {
+    background-position:94% 34%;background-size:232% auto;
+    border-color:#fe766f;box-shadow:0 0 20px #ea164b7d;
+  }
+  .finaleArt.finalePoint strong {text-shadow:0 0 .54em #ff264b96,0 2px 3px #160319}
+  .finaleArt b {
+    display:block;margin-top:calc(49cqh + 28.125cqw);
+    font-size:min(4.3cqw,2.8cqh);letter-spacing:.4em;text-indent:.4em;color:#ffda93;
+  }
+  .finaleArt b::before,.finaleArt b::after {
+    content:"";display:inline-block;width:15cqw;vertical-align:middle;
+    height:1px;margin:0 .75em;background:linear-gradient(90deg,transparent,#ffdd99);
+  }
+  .finaleArt b::after {transform:scaleX(-1)}
+  .finaleArt strong {
+    display:block;letter-spacing:.12em;text-indent:.12em;
+    font-size:min(10.5cqw,6.5cqh);line-height:1.5;
+  }
+}
+@container (3/5 <= aspect-ratio < 4/5) {
+  .finaleArt b {margin-top:calc(47.5cqh + 28.125cqw);font-size:2.25cqh}
+  .finaleArt strong {font-size:5.9cqh;line-height:1.3}
+  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+    top:calc(60.5cqh + 28.125cqw);padding:.5em 1.4em;font-size:2.8cqh;
+  }
+}
+
+.finaleScene .finaleQueen i{background-size:cover;background-position:center 54%;border-color:#f0c886}
+.finaleScene .finaleQueen strong{color:#ffe2ad;text-shadow:0 .12em .35em #961e55,0 .05em 2px #25081b}

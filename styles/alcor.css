@@ -12,6 +12,31 @@
 .hand .card.alOldFace{position:absolute;margin:0;pointer-events:none}
 .hero .sprite.alFighter{scale:1.14;transform-origin:50% 100%;background:none;position:relative;aspect-ratio:1;width:auto;max-height:18.5cqw}
 .hero.ally .sprite.alFighter{scale:1.08}
+.alFighter[data-al-cast]>span{visibility:hidden}
+.fx.alContact{font-variant-numeric:tabular-nums;animation-duration:.62s;line-height:1.12}
+.fx.alContact.hit{margin-top:-.85em;animation-name:alStrikeNumber}
+@keyframes alStrikeNumber{
+ 0%{opacity:0;transform:translate(-50%,5%) scale(.72)}
+ 9%{opacity:1;transform:translate(-50%,-36%) scale(1.18)}
+ 26%{opacity:1;transform:translate(-50%,-57%)}
+ 57%{opacity:1}
+ 100%{opacity:0;transform:translate(-50%,-133%)}
+}
+.fx.alContact.hit.alHot{color:#ffe594}
+.fx.alContact.hit.alCold{color:#ddfcff}
+.fx.alContact:is(.weak,.down){margin-top:1.35em;font-size:clamp(14px,1.52vw,24px)}
+.ashFusion.alForging .fusionTitle{top:65%;padding:.5cqw 0 .64cqw;
+ background:linear-gradient(90deg,transparent 15%,#090717ed 36%,#0b0817f5 64%,transparent 85%);
+ text-shadow:0 1px 4px #080415,0 0 .8cqw #ff732871}
+.ashFusion.alForging .fusionTitle:before,.ashFusion.alForging .fusionTitle:after{content:"";position:absolute;
+ inset:0 25% auto;height:1px;background:linear-gradient(90deg,transparent,#ffca79,transparent)}
+.ashFusion.alForging .fusionTitle:after{top:auto;bottom:0}
+@media (max-aspect-ratio:4/5){
+ .ashFusion.alForging .fusionTitle{top:56%;padding:2cqw 0;gap:.9cqw;background:linear-gradient(90deg,transparent,#090717f2 15% 85%,transparent)}
+ .ashFusion.alForging .fusionTitle b{font-size:5cqw}
+ .ashFusion.alForging .fusionTitle span{font-size:3.5cqw}
+ .ashFusion.alForging .fusionTitle:before,.ashFusion.alForging .fusionTitle:after{inset-inline:4%}
+}
 .hand .card.alCard.ashForming:disabled{filter:sepia(.4) brightness(1.25);z-index:6}
 .ashEmbers{pointer-events:none;position:absolute;z-index:8;inset:100% 0 auto;height:.32cqw;
  background:linear-gradient(90deg,transparent,#ff9134 8%,#fff6b6 50%,#ff9134 92%,transparent);
@@ -65,6 +90,7 @@
 .alGauge.fire{--dial:#ff852f}
 .alGauge.critical{--dial:#ffcb56}
 .alGauge.maxed{--dial:#ff5026;box-shadow:0 0 1.1cqw #ff4818,0 0 .3cqw #ffd352 inset}
+.battle .alGauge>.alGauge.alPrevious{position:absolute;inset:0;width:100%;z-index:1;pointer-events:none}
 .alGauge svg{stroke:none;display:block;width:100%;height:100%;overflow:visible;margin:0}
 .alGauge text{font:bold 15px Arial,sans-serif;text-anchor:middle;dominant-baseline:central}
 .alRev{stroke:var(--dial);filter:drop-shadow(0 0 4px var(--dial))}

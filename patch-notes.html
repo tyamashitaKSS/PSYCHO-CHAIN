@@ -2,7 +2,12 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>銀城 菫とエリアス参戦・アセンション（ベータ版）｜ PSYCHO CHAIN パッチノート</title>
+<title>4組のアナザースタイル登場 ｜ PSYCHO CHAIN パッチノート</title>
+<link rel="stylesheet" href="styles/gamepad.css?v=pad2">
+<script src="js/ui/pad-input.js?v=pad2" defer></script>
+<script src="js/ui/pad-panel.js?v=pad2" defer></script>
+<script src="js/ui/pad-navigation.js?v=pad2" defer></script>
+<script src="js/ui/gamepad.js?v=pad2" defer></script>
 <style>
 body{margin:auto;max-width:44rem;padding:2rem 6vw 4rem;background:#110f21;color:#edeafa;font:1rem/1.9 system-ui,sans-serif}
 a,strong{color:#81f2df}header{background:linear-gradient(90deg,#110f21 25%,transparent 95%),url(assets/images/kanade.png) right 35%/55% auto no-repeat;padding:4rem 0 2rem}
@@ -77,9 +82,76 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .release .levels dd{display:block;line-height:1.75}
 .release .levels dd b{color:#edeafa}
 .release a:focus-visible,.release a:hover{color:#ffd88a}
+.release .sections a:first-child{grid-column:span 2}
+.stylesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1.25rem}
+.release .stylesGrid figure{margin:0}
+.stylesGrid figcaption{margin:.5rem 0 0;line-height:1.75}
+.stylesGrid figcaption strong{display:block;margin:0 0 .2rem;font-size:1.08rem}
+.stylesGrid figcaption small{display:block;letter-spacing:.04em}
+@media(max-width:36rem){.stylesGrid{grid-template-columns:1fr}}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
-<article class="release" id="update-20261224">
+<article class="release" id="update-20261226">
+<header class="balance"><small>封鎖都市 ／ パッチノート</small>
+<h1>4組のアナザースタイル登場<span>夜刀・紅牙・刹那・奏＆シオン</span></h1>
+<time datetime="2026-12-26">2026年12月26日</time></header>
+<nav class="jump sections" aria-label="12月26日の更新内容">
+<a href="#another-1226">アナザースタイル追加</a><a href="#effects-1226">演出強化</a>
+<a href="#balance-1226">キャラクターの調整</a><a href="#fixes-1226">不具合修正</a><a href="#other-1226">その他</a>
+</nav>
+
+<h2 id="another-1226">アナザースタイル追加</h2>
+<p>4組にアナザースタイル（ベータ版）を追加しました。キャラクター選択で<strong>「通常」から「アナザー」に切り替えて「決定」</strong>を押すと、専用の初期デッキで出発できます。協力プレイでも参加者ごとにスタイルを選べます。</p>
+<div class="stylesGrid">
+<figure><img width="768" height="432" src="assets/images/web/small/select-yato.webp" alt="太刀を構える月城 夜刀">
+<figcaption><small>月城 夜刀</small><strong>雪月花と魔眼</strong>雪で守り、月で札を引き、花で初撃を強化。毎ターン、後から開く魔眼ほど強くなります。同じ印を3個、または雪・月・花を1個ずつ集めると、0コストの奥義を使えます。</figcaption></figure>
+<figure><img width="768" height="432" src="assets/images/web/small/select-koga.webp" alt="鬼灯 紅牙と三つ首の猟犬マックス">
+<figcaption><small>鬼灯 紅牙</small><strong>群れの王</strong>三つ首の猟犬マックスに「攻」「追」「強」の命令を出し、3つそろえてコンボを発動。最後の命令は次のコンボに残ります。HPが半分以下になるとマックスが暴走し、維持に必要な血液も増えます。</figcaption></figure>
+<figure><img width="900" height="507" src="assets/images/web/small/queen/select.webp" alt="赤の女王となった氷室 刹那" loading="lazy">
+<figcaption><small>氷室 刹那</small><strong>赤の女王</strong>敵が行動するたびに「罪」が増え、双剣が進化します。白の「赦し」でブロックを得るか、黒の「断罪」で敵全体を攻撃するか。判決に合わせて手札の効果も変わります。</figcaption></figure>
+<figure><img width="896" height="505" src="assets/images/web/small/kanade-another-live.webp" alt="カナデのソロライブを応援するシオン" loading="lazy">
+<figcaption><small>鳴瀬 奏＆シオン</small><strong>クレッシェンド</strong>カナデの演奏にシオンが合いの手を入れます。攻撃に3以上のエネルギーを払い、そのターンの最高額を更新するとエネルギーが回復。「前奏」で手札に残した曲を、次は「本奏」で締めましょう。</figcaption></figure>
+</div>
+
+<h2 id="effects-1226">演出強化</h2>
+<ul>
+<li>刹那の氷弾は成長や合成に合わせて見た目と音が変わります。夜刀の必殺技や零司の投擲にも専用の動きと効果音を加えました。</li>
+<li>奏の鍵盤とシオンのギターが、攻撃や追奏の命中に合わせて鳴ります。菫は成立した役と札を順に披露し、エリアスはレアカード全14種で異なる演出が入ります。</li>
+<li>ジェフと久遠の一騎打ちや各面のボス戦で、技ごとの構え、着弾、連撃の演出を強化しました。新スタイルには専用の覚醒イラストやエンディングも追加しました。</li>
+</ul>
+
+<h2 id="balance-1226">キャラクターの調整</h2>
+<p>通常スタイルの主な変更です。矢印は変更前から変更後、括弧内は強化後の数値を示します。</p>
+<ul>
+<li><strong>黒羽 零司</strong>　レアカード「完全覚醒」「都市墜落」を追加。「コンテナ」の投擲威力は26→36、「天鎖崩落」の鎖槍1本の威力は3→5（5→7）に上がりました。</li>
+<li><strong>鬼灯 紅牙</strong>　「双爪」の1撃あたりのダメージが5→8（7→10）に。獣化中は10→13（12→15）になります。</li>
+<li><strong>氷室 刹那</strong>　「極低温」の氷弾の成長は2→3段階（3→4段階）、ブロックは6→12（8→14）に。「氷晶採取」でも4ブロックを得られます。</li>
+<li><strong>月城 夜刀</strong>　「残心」のブロックを4→9（6→11）に引き上げました。0コストで1枚引く効果はそのままです。</li>
+<li><strong>アルコル</strong>　「過負荷斬撃」のダメージは20→32（27→40）に。「反射膜」は8→17（11→21）ブロックを得て、引く枚数も1枚から2枚に増えます。</li>
+<li><strong>鳴瀬 奏＆シオン</strong>　「呼応」で毎ターン最初に交代したとき、1枚引くのに加えて8ブロックを得ます。</li>
+<li><strong>銀城 菫</strong>　「怪盗の予告状」に戦闘開始時の敏捷−3を追加。初手の手札＋2枚とエネルギー＋2は変わりません。</li>
+<li><strong>エリアス</strong>　「死化粧」のブロックは使用時に15→24（19→30）、埋葬時に8→12（10→15）に上がりました。埋葬時には引き続き1枚引けます。</li>
+</ul>
+
+<h2 id="fixes-1226">不具合修正</h2>
+<ul>
+<li>連続攻撃の途中でHPが0になったとき、残りの攻撃や追撃で蘇生薬などを重ねて消費する問題を修正しました。敵1体の行動が終わってから蘇生します。</li>
+<li>GENESIS戦でジェフの「蒼天の宣告」がターン終了時に妨害装置を破壊した場合、協力プレイの仲間を含め、保留したカードの封印が正しく解けるようになりました。</li>
+<li>菫が1枚のカードで複数の役を続けて完成させたとき、先にそろった札の表示が抜ける問題を修正しました。</li>
+</ul>
+
+<h2 id="other-1226">その他</h2>
+<ul>
+<li>全3面に固有のイベントを追加しました。「地下闘技場」での連戦や「沈没船の競売」に挑戦できます。白フードの男との出会いでは、以前の選択が次の面の会話や報酬に影響します。</li>
+<li>イベントでカードに特殊な効果を付ける「エンチャント」が登場。1枚につき1個までで、上書きはできません。</li>
+<li>冷泉のショップで異常物品の販売枠を2つから3つに増やし、基本価格を従来の1.5倍に変更しました。ポーションの基本価格はコモン50G、アンコモン100G、レア150Gです。</li>
+<li>新しいソロランではアセンションに応じて強敵の割合が上がります。通常戦闘・強敵・イベント・休憩所のうち、A0で約15％、A1～2で約20％、A3～4で約25％、A5以上で約33％です。</li>
+<li>敵図鑑でボスの形態ごとの行動と攻略のヒントを、戦闘報酬やショップの「強化後」でカードの強化前後を確認できます。</li>
+<li>ゲームパッドに対応しました。接続後にボタンを押すと操作案内が表示されます。「設定」→「キーコンフィグ」でボタンの割り当てを変更できます。</li>
+</ul>
+<nav class="jump" aria-label="12月26日の記事から移動"><a href="index.html">ゲームを始める</a><a href="#update-20261226">記事の先頭へ</a><a href="#update-20261224">前回の更新へ ↓</a></nav>
+</article>
+<article class="release archive" id="update-20261224">
 <header class="balance"><small>封鎖都市 ／ パッチノート</small>
 <h1>銀城 菫とエリアス参戦<span>アセンション（ベータ版）開放</span></h1>
 <time datetime="2026-12-24">2026年12月24日</time></header>

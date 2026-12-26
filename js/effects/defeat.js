@@ -37,6 +37,42 @@ const defeatFX=(()=>{
      '……時計の音が、こんなに大きい。',
      '雪が地面に着くまで、そばにいて。'
    ],
+   koga:[
+     'マックス、おいで。……今日はここまでだ。',
+     '三つとも、そんな顔すんなって。',
+     'ああ、聞こえてる。……いい子だ。',
+     '次は俺が、お前を背負う番だな。',
+     '悪いな。もう、指笛も鳴らせねえや。',
+     '顔、舐めんなって……くすぐってえ。',
+     'もういい。左も右も、牙をしまえ。',
+     '血が足りねえな。……もう少し、ここにいろ。',
+     '待てだ、マックス。……仇なんか、いらねえ。',
+     '帰ろうぜ。いつもの道でよ。'
+   ],
+   queen:[
+     '……誰が、勝っていいと言ったの。',
+     '判決は……まだ、読み終えていないわ。',
+     'その剣に、触れないで。',
+     '……よくも、私の前で。',
+     '顔を上げる許可は……出していない。',
+     '静粛に。……少し、休むわ。',
+     '白まで……私に背くのね。',
+     'その一撃、記録しておきなさい。',
+     '今のは……何の罪にしようかしら。',
+     '私が目を閉じたら……閉廷よ。'
+   ],
+   yato:[
+     '……散る花の先までは、見えなんだ。',
+     '雪が、音を消したか。足音を聞き逃した。',
+     '今の太刀筋……覚えておこう。',
+     'あと一手。いや、そこまで読まれていたか。',
+     '月はまだ高い。少しだけ、休ませてくれ。',
+     'この眼に映ったのは……叶わぬ方の明日か。',
+     'すまぬ。約束の場所には、遅れそうだ。',
+     '柄を握る力が……もう残っておらぬ。',
+     '返しの一太刀が、届かぬとはな。',
+     '……次は、私が先を取る。'
+   ],
    eye:[
      '……もう、死線が見えない。',
      '一寸、踏み込みが浅かった。',
@@ -72,6 +108,18 @@ const defeatFX=(()=>{
      '十二柱も、今の一撃には驚いただろう！',
      '参ったよ。次の勝負は、いつにする？',
      '惜しいな。まだ君の底が見えない。'
+   ],
+   concert:[
+     ['ごめん。指が、もう……','今日は私が、手を引く番だね。'],
+     ['……前奏だけで終わっちゃった。','続きは、いちばん前で待ってる。'],
+     ['音が遠いな。','私の声、ここまで届いてる？'],
+     ['シオン、腕は大丈夫？','上がんない。ちょっと、はしゃぎすぎた。'],
+     ['鍵盤、ひとつ割れちゃった。','その音だけ私が歌うから。'],
+     ['今日はここまで、かな。','うん。でもアンコールは取っといて。'],
+     ['暗いね、客席。','待って。今、明かりつける。'],
+     ['さっき、笑ってた？','うん。奏がすっごく楽しそうだったから。'],
+     ['音、外しちゃった。','次も同じとこ、聴きに来るよ。'],
+     ['最後まで、ありがとう。','まだいるよ。片付け、一緒にしよ。']
    ],
    kanade:[
      ['シオン……返事、してよ。', '……聴こえてるよ、奏。'],
@@ -126,14 +174,22 @@ const defeatFX=(()=>{
  }
  const sheets=new Map();
  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function preload(key){
-   if(lines[key]&&!reduced())return sheet(key);
+ function preload(key,clear=false){
+   if(lines[key]&&!reduced())return sheet(key,clear);
  }
- function sheet(key){
+ function sheet(key,clear=false){
+   // Kanade and Shion share their collapse sequence with the third-sector clear.
+   if(key==='queen'&&clear)key='queenWin';
+   if(key==='yato'&&clear)key='yatoWin';
+   if(key==='koga'&&clear)key='kogaWin';
    if(!sheets.has(key)){
      const image=new Image();
      image.decoding='async';
-     image.src='assets/images/defeat/'+key+'.webp';
+     image.src=key==='queen'||key==='queenWin'?'assets/images/queen/'+(clear?'victory':'defeat')+'.webp':
+       key==='concert'?'assets/images/web/concert/defeat.webp?v=liveHands1':
+       key==='koga'||key==='kogaWin'?'assets/images/web/koga/'+(clear?'victory':'defeat')+'.webp':
+       key==='yatoWin'?'assets/images/web/yato/victory.webp':'assets/images/defeat/'+key+'.webp';
+     // Defeat always uses the same sequence of three close-ups, including Another Yato.
      image.decode?.().catch(()=>{});
      sheets.set(key,image);
    }
@@ -162,7 +218,54 @@ const defeatFX=(()=>{
    light?.scale(1/6,1/6);
    return light;
  }
- const effectEnd={blood:.86,eye:.98,alcor:1.21,jeff:1.13};
+ const effectEnd={queen:2.6,concert:3.18,blood:.86,yato:1.08,eye:.98,alcor:1.21,jeff:1.13};
+ // Keep the rain, the palm hitting the puddle and the last line on one clock.
+ const handDown=.56,rest=1.38;
+ function packWeather(c,t,clear){
+   const fade=1-clamp((t-2.24)/1.04);
+   if(!fade)return;
+   c.save();c.globalCompositeOperation='lighter';
+   if(clear){
+     // Backlit dust over the still of the pack at sunset.
+     for(let i=0;i<32;i++){
+       const q=(i*.297+t*.34)%1;
+       c.globalAlpha=.73*fade*Math.sin(q*Math.PI)**2;
+       const x=(i*197)%764-27+21*Math.sin(3*q+i),y=709-(i*97)%630-q*134;
+       c.fillStyle=i%4?'#ffb473':'#fff8d0';
+       c.beginPath();c.ellipse(x,y,1+i%3,2+i%5,.61,0,tau);c.fill();
+     }
+   }else{
+     // A distant curtain and shorter foreground streaks slow as Max moves in.
+     const quiet=clamp((t-rest)/.84),age=t-handDown;
+     c.strokeStyle='#a7d9ff';
+     for(let i=0;i<82;i++){
+       const fast=i%4===0;
+       const q=(i*.713+t*(fast?1.94:1.27))%1;
+       const x=(i*137)%750+34-89*q,y=q*835-66;
+       c.globalAlpha=(fast ? .43 : .24)*fade*(1-.66*quiet)*Math.sin(q*Math.PI);
+       stroke(c,[[x,y],[x-(fast?6:3),y+(fast?60:27)]],fast?1.8:1);
+     }
+     if(age>=0&&t<rest){
+       // Two ripples and a fan of droplets start at the gloved fingertips.
+       const impact=clamp(age/.82);
+       for(let j=0;j<2;j++){
+         const u=clamp(impact*1.2-j*.2);
+         c.globalAlpha=.94*Math.sin(Math.PI*Math.sqrt(u));
+         c.lineWidth=3-2*u;c.strokeStyle=j?'#ff9389':'#c2e4ff';
+         c.beginPath();c.ellipse(313,687,32+307*u,4+41*u,0,0,tau);c.stroke();
+       }
+       for(let i=0;i<30;i++){
+         const u=clamp(age/(.31+(i*7%11)*.04));
+         if(u>=1)continue;
+         const x=313+(i%2?1:-1)*(72+i*67%279)*u;
+         const y=685-4*u*(1-u)*(24+i*47%112);
+         c.fillStyle=i%3?'#9acaff':'#ffe9e1';c.globalAlpha=.97*(1-u*u);
+         c.beginPath();c.ellipse(x,y,1.5,2+i%5,(i%2?1:-1)*(u-.5)*3,0,tau);c.fill();
+       }
+     }
+   }
+   c.restore();
+ }
  // All choreography uses seconds on the same clock as the three cel changes.
  function signature(c,key,t,color){
    const split=clamp((t-.34)/1.38),fall=split*split;
@@ -211,6 +314,22 @@ const defeatFX=(()=>{
      c.lineWidth=6;c.stroke();
      if(t<.85)stroke(c,[[-75,181],[0,0],[104,242]],3);
      break;
+    case 'queen':{
+      // The gilded ring breaks on impact, dropping shards of the Queen's seal.
+      const f=clamp(t/2.6);
+      c.save();
+      for(let i=0;i<35;i++){
+       const u=(i*17%37)/37,w=(i*31%23)/23,age=clamp(f*1.35-w*.39);
+       c.save();c.translate(u*810-40+54*Math.sin(age*6+i),-55+820*age*age);
+       c.rotate(i+age*9);c.globalAlpha=.8*(1-f);
+       c.fillStyle=i%3?'#e44270':'#ffdb93';
+       c.beginPath();c.moveTo(-9,0);c.quadraticCurveTo(1,-11,12,-3);
+       c.quadraticCurveTo(5,10,-9,0);c.fill();c.restore();
+      }
+      c.restore();
+      break;
+    }
+    case 'yato':
     case 'eye':
      for(let i=0;i<3;i++){
        const u=clamp((t-.18*i)/.62);
@@ -242,6 +361,27 @@ const defeatFX=(()=>{
        c.lineWidth=2+i%2;c.stroke();
      }
      break;
+    case 'concert':{
+     // The two signals go quiet as Shion catches Kanade.
+     const drop=clamp((t-.21)/1.31),quiet=1-clamp((t-.38)/1.57);
+     c.globalAlpha=.82*quiet;
+     for(let j=-17;j<=17;j++){
+       const u=(j+17)/34,x=360+j*21;
+       const h=7+48*quiet*Math.abs(Math.sin(u*30-t*11)*Math.cos(t*5-j*.3));
+       c.save();c.translate(x,550+drop*drop*(104+5*(j*j%29)));
+       c.rotate(drop*Math.sin(j*7));c.fillStyle=j<0?'#4ce4ff':'#ff77d8';
+       c.fillRect(-5,-h,9,h);c.restore();
+     }
+     for(let side=0;side<2;side++){
+       c.strokeStyle=side?'#ff6fec':'#65edff';c.beginPath();
+       for(let n=0;n<=150;n++){
+         const x=n*4.8,amp=quiet*(16+58*Math.sin(x/123)**2);
+         c.lineTo(x,508+amp*Math.sin(n*.37+side*3+t*14)*Math.cos(n*.09+t*5));
+       }
+       c.lineWidth=2.5;c.stroke();
+     }
+     break;
+    }
     case 'kanade':
      for(const side of [-1,1]){
        c.fillStyle=side<0?'#32dfff':'#ff45ec';
@@ -289,14 +429,19 @@ const defeatFX=(()=>{
 
  function draw(c,image,key,t,color,light){
    const size=image.naturalHeight;
-   const frame=t<.42?0:t<1.08?1:2;
-   const recoil=1-clamp(t/.33);
+   const pack=key==='koga',clear=image.naturalWidth===size;
+   const frame=pack?(t<handDown?0:t<rest?1:2):(t<.42?0:t<1.08?1:2);
+   const recoil=pack&&clear?0:1-clamp(t/.33);
+   const impact=pack&&!clear&&t>=handDown?Math.sin((t-handDown)*32)*(1-clamp((t-handDown)/.34))**2:0;
    const zoom=1.02+.075*recoil+.045*clamp(t/3.3);
    c.save();
-   c.translate(360+5*recoil*Math.sin(t*88),360+4*recoil*Math.cos(t*63));
+   c.translate(360+5*recoil*Math.sin(t*88),360+11*impact+4*recoil*Math.cos(t*63));
    // Only Sumire faces left in the solo source art. Keep the duet as drawn.
    c.scale(key==='violette'?-zoom:zoom,zoom);
-   c.drawImage(image,size*frame+4,4,size-8,size-8,-360,-360,720,720);
+   if((key==='queen'||key==='yato'||key==='koga')&&image.naturalWidth===size){
+     // The victory illustration is a single square.
+     c.drawImage(image,-360,-360,720,720);
+   }else c.drawImage(image,size*frame+4,4,size-8,size-8,-360,-360,720,720);
    c.restore();
    c.save();
    c.fillStyle=color;
@@ -304,6 +449,7 @@ const defeatFX=(()=>{
    c.fillStyle='#060317';
    c.globalAlpha=.25*clamp((t-1.1)/1.6);c.fillRect(0,0,720,720);
    c.restore();
+   if(pack)return packWeather(c,t,clear);
    if(t>=(effectEnd[key]??2.55))return;
    if(light){
      light.clearRect(0,0,720,720);
@@ -318,7 +464,7 @@ const defeatFX=(()=>{
  // canvas, heading and dialogue. A skip or reduced motion draws the final pose directly.
  const lossLines=new WeakMap();
  function makeStage(g,clear,line){
-   const {key,hero}=g,duet=key==='kanade';
+   const {key,hero}=g,duet=key==='kanade'||key==='concert';
    const stage=document.createElement('div');
    stage.className='defeatStage';
    stage.innerHTML='<div class="sky"></div><canvas width="720" height="720" aria-hidden="true"></canvas>'+
@@ -339,8 +485,31 @@ const defeatFX=(()=>{
    return stage;
  }
  function accent(g){return g.key==='jeff'?'#71bbff':g.hero.color}
- function finalPose(summary,stage,g){
-   const image=sheet(g.key),canvas=stage.querySelector('canvas');
+ // A portrait is independent of the result screen and owns no animation clock.
+ // Keep the same face, timing and lettering when a scene is viewed out of order.
+ function portrait(g,clear,line,stage=makeStage(g,clear,line)){
+   const image=sheet(g.key,clear),color=accent(g);
+   const canvas=stage.querySelector('canvas');
+   const c=canvas.getContext('2d',{willReadFrequently:true});
+   if(!c)return;
+   const light=g.key==='koga'?null:lightLayer(),title=stage.querySelector('.epilogue');
+   const name=title.querySelector('b'),quote=title.querySelector('p'),reply=title.querySelector('.reply');
+   function reveal(t){
+     const opacity=clear?clamp(t/.2):1;
+     if(canvas.style.opacity!==String(opacity))canvas.style.opacity=opacity;
+     const enter=clamp((t-.28)/.46);
+     title.style.opacity=enter;
+     title.style.translate=(-2*(1-enter)**3)+'cqw 0';
+     name.style.opacity=clamp((t-.74)/.36);
+     const lineAt=reply ? .8 : g.key==='koga'&&!clear?rest:1.02;
+     quote.style.opacity=clamp((t-lineAt)/.4);
+     if(reply)reply.style.opacity=clamp((t-1.65)/.4);
+   }
+   return {stage,image,canvas,title,name,quote,reply,duration:reply?4.35:3.6,
+     paint:t=>draw(c,image,g.key,t,color,light),reveal};
+ }
+ function finalPose(summary,stage,g,clear){
+   const image=sheet(g.key,clear),canvas=stage.querySelector('canvas');
    const paint=()=>{
      if(stage.parentNode!==summary||!image.naturalHeight)return;
      const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -361,15 +530,23 @@ const defeatFX=(()=>{
    summary.querySelector('h2').remove();
    summary.prepend(stage);
    // The duel covers the result. Only paint the still if it is actually shown.
-   const showPose=()=>finalPose(summary,stage,g);
+   const showPose=()=>finalPose(summary,stage,g,clearLine!==null);
    if(!deferPose)showPose();
    return showPose;
  }
 
+ // Match the recoil and changes of pose at .42 and 1.08 s. The closing
+ // illustration uses a single frame, so only the final glint remains.
+ function audioCues(key,clear=false){
+   if(key!=='queen')return [];
+   return clear?[{at:0,id:'rqHush',rate:.83},{at:1.02,id:'rqWrit',rate:.76}]:
+     [{at:0,id:'rqThrone',rate:.87},{at:.40,id:'rqFracture',rate:.80},
+      {at:1.05,id:'rqFall',rate:.91},{at:1.87,id:'rqHush',rate:.75}];
+ }
  function play(g,speed,clearLine=null){
    const clear=clearLine!==null;
    const {key,hero}=g;
-   const image=preload(key);
+   const image=preload(key,clear);
    if(!image||document.querySelector('.defeatScene'))return;
    const scene=document.createElement('dialog');
    scene.className='defeatScene';
@@ -381,26 +558,25 @@ const defeatFX=(()=>{
    scene.style.setProperty('--accent',color);
    const summary=main.querySelector('.characterResult');
    const stage=summary?.querySelector('.defeatStage')??makeStage(g,clear,clearLine??nextLine(key));
-   const canvas=stage.querySelector('canvas');
-   const c=canvas.getContext('2d',{willReadFrequently:true});
-   if(!c)return;
-   const light=lightLayer();
+   const pose=portrait(g,clear,null,stage);
+   if(!pose)return;
+   const {canvas,title,name,quote,reply,duration}=pose;
    scene.innerHTML='<button type="button">スキップ　»</button><div class="elapsed"></div>';
    scene.prepend(stage);
-   const title=stage.querySelector('.epilogue'),bar=scene.querySelector('.elapsed');
-   const name=title.querySelector('b'),quote=title.querySelector('p'),reply=title.querySelector('.reply');
-   const duration=reply?4.35:3.6;
+   const bar=scene.querySelector('.elapsed');
    document.body.append(scene);
+   const cues=audioCues(key,clear),stops=[];
    let request,start,lastPaint=-Infinity,settled=false;
    canvas.oncontextrestored=()=>{settled=false;lastPaint=-Infinity};
    function close(finished=false){
      cancelAnimationFrame(request);
+     for(const stop of stops)stop();
      const before=finished===true&&summary?.isConnected?title.getBoundingClientRect():null;
      if(summary?.isConnected&&stage.parentNode===scene){
        canvas.style.removeProperty('opacity');
        for(const el of [title,name,quote,reply])el?.removeAttribute('style');
        summary.prepend(stage);
-       finalPose(summary,stage,g);
+       finalPose(summary,stage,g,clear);
        summary.classList.add('resultReady');
      }
      scene.close();scene.remove();
@@ -439,18 +615,18 @@ const defeatFX=(()=>{
      start??=now;
      const t=(now-start)*speed/1000;
      if(t>=duration)return close(true);
+     while(cues.length&&cues[0].at<=t){
+       const cue=cues.shift();
+       if(typeof gameAudio==='undefined'||(t-cue.at)/speed>.22)continue;
+       const stop=gameAudio.play(cue.id,cue.rate);
+       if(typeof stop==='function')stops.push(stop);
+     }
      if(!settled&&now-lastPaint>=1000/60-1){
-       draw(c,image,key,t,color,light);
+       pose.paint(t);
        lastPaint=now;
        settled=t>=3.3;
      }
-     if(canvas.style.opacity!=='1')canvas.style.opacity=clear?clamp(t/.2):1;
-     const enter=clamp((t-.28)/.46);
-     title.style.opacity=enter;
-     title.style.translate=(-2*(1-enter)**3)+'cqw 0';
-     name.style.opacity=clamp((t-.74)/.36);
-     quote.style.opacity=clamp((t-(reply ? .8 : 1.02))/.4);
-     if(reply)reply.style.opacity=clamp((t-1.65)/.4);
+     pose.reveal(t);
      bar.style.transform='scaleX('+t/duration+')';
      if(!summary){
        scene.style.opacity=clamp((duration-t)/.42);
@@ -461,5 +637,5 @@ const defeatFX=(()=>{
    request=requestAnimationFrame(tick);
    return true;
  }
- return {play,preload,result};
+ return {play,preload,result,portrait,audioCues,quotes:key=>lines[key].map(line=>Array.isArray(line)?line.slice():line)};
 })();

@@ -12,22 +12,22 @@ function createElias(heroes,cards){
  ['漏れ出す怨念','全1','敵全体に5|7ダメージ。埋葬でも敵全体に5|7ダメージ'],
  ['怨念の集積','攻1','山札から3枚捨てる。捨て札枚数×3|5ダメージ\nフラッシュバック1'],
  ['怨霊の行進','力1','捨て札からカードを使うたび、ミラが敵全体にダメージ','捨て札からカードを使うたび、ミラが敵全体に2回ダメージ'],
- ['死者の守護','力1','捨て札からカードを使うたび、5|7ブロック'],
+ ['死者の守護','力1','捨て札からカードを使うたび、9|11ブロック'],
  ['終わらない葬列','力21','捨て札からカードを使うたび、山札から2枚捨てる'],
  ['死霊王の契約','力2','捨て札からカードを使うたび、敵全体に3|5ダメージ'],
  ['交霊術','技0','このターンの蘇生回数＋1|2'],
  ['死神の大鎌','攻3','36|40ダメージ。フラッシュバック1'],
- ['禁忌の防壁','技1','14|18ブロック。山札に魂を2枚加える'],
- ['魂の縫合','技1','7|10ブロック。捨て札を1枚まで廃棄し、コスト分だけミラの筋力を上げる'],
+ ['禁忌の防壁','技1','20|24ブロック。山札に魂を2枚加える'],
+ ['魂の縫合','技1','13|16ブロック。捨て札を1枚まで廃棄し、コスト分だけミラの筋力を上げる'],
  ['操り糸','指1','ミラが指定した敵1体を2|3回攻撃する'],
  ['冥界の扉','技10','このターン蘇生回数＋1。次に捨て札から使う2枚はこのターン0コスト'],
  ['最後の舞踏会','技1','ミラが敵全体を1|2回攻撃する。山札に魂を2枚加える'],
  ['霊脈','力10','毎ターン初めて捨て札からカードを使ったとき1枚引く'],
  ['霊の爪','攻1','7|10ダメージ。捨て札から使うと2回攻撃'],
- ['白磁の棺','技2','19|23ブロック。山札に魂を3枚生成。山札から3枚捨てる。'],
+ ['白磁の棺','技2','24|29ブロック。山札に魂を3枚生成。山札から3枚捨てる。'],
  ['納棺','技10','山札から好きな1枚を捨て、5ブロック'],
  ['残り火','攻0','4|6ダメージ。フラッシュバック0'],
- ['死化粧','技2','15|19ブロック。埋葬で1枚引く。埋葬で8|10ブロック'],
+ ['死化粧','技2','24|30ブロック。埋葬で1枚引く。埋葬で12|15ブロック'],
  ['幽霊の盾','技1','7|10ブロック。フラッシュバック1'],
  ['弔鐘','全2','敵全体に10|14ダメージ。このターン捨て札からカードを使っていれば全体に弱体1'],
  ['墓場の囁き','技1','このターン蘇生回数＋1|2。埋葬で2枚引く。'],
@@ -48,9 +48,9 @@ function createElias(heroes,cards){
  ['鎮魂の鐘','攻1','10|15ダメージ。埋葬で敵全体に脱力1|2'],
  ['禁忌の研究','力2','このターンを含め毎ターンの蘇生回数＋1|2'],
  ['墓標の一撃','攻2','12|18＋捨て札の枚数×2ダメージ'],
- ['夜警','技1','8|11ブロック。フラッシュバック1'],
+ ['夜警','技1','12|15ブロック。フラッシュバック1'],
  ['深夜の葬列','技1','山札から5枚捨てる。この効果で捨てた1枚につき3|4ブロック。'],
- ['永遠の愛','力1','ミラが攻撃するたびに5|8ブロックを得る'],
+ ['永遠の愛','力1','ミラが攻撃するたびに7|10ブロックを得る'],
  ['命の縫い目','力21','ターン開始時、捨て札と山札の魂1枚を自動で廃棄し、ミラの筋力＋6|8'],
  ['黄泉からの魂','力3','捨て札にある間、状態異常カードが捨て札に置かれるたびミラの筋力＋3|5。このカードを使用しても効果は発動しない。'],
  ['霊気集め','技1','エネルギーを2|3得る。フラッシュバック0'],
@@ -96,16 +96,23 @@ function createElias(heroes,cards){
  function fresh(g){
   g.elias={strength:g.awake==='elias0'?10:5,rev:1,totalUses:0};
  }
- function boost(g,n,{burial=false}={}){
+ function boost(g,n,{burial=false,source}={}){
+  // Carry the source on the existing gain. Status cards can trigger several
+  // copies in one discard batch, even after control has passed to Elias.
+  const gain=who=>{
+   const event=[-1,who+' 筋力＋'+n,'strength'];
+   if(source)event.push({el:source,gain:n,who});
+   g.events.push(event);
+  };
   if(!n)return;
   if(g.elias.severed){
    g.strength+=n;
-   g.events.push([-1,'エリアス 筋力＋'+n,'strength']);
+   gain('エリアス');
    return;
   }
   g.elias.strength+=n;
   if(g.awake==='elias2')g.gainBlock(5,false);
-  g.events.push([-1,'ミラ 筋力＋'+n,'strength']);
+  gain('ミラ');
   // Each burial has its own timed power cue.
   if(!burial)g.events.push([-1,'power','sfx']);
  }
@@ -120,7 +127,7 @@ function createElias(heroes,cards){
  }
  function discard(g,id){
   g.discard.push(id);
-  if(cards[id].type==='状態異常')for(const key of g.discard)if(cards[key].el===50)boost(g,cards[key].base?5:3);
+  if(cards[id].type==='状態異常')for(const key of g.discard)if(cards[key].el===50)boost(g,cards[key].base?5:3,{source:50});
  }
  function begin(g){
   const a=g.elias;
@@ -137,7 +144,7 @@ function createElias(heroes,cards){
     if(k<0)break;
     g.exhaust(takeDraw(g,k));
    }
-   boost(g,cards[id].base?8:6);
+   boost(g,cards[id].base?8:6,{source:49});
   }
  }
  function bury(g,id){
@@ -148,7 +155,7 @@ function createElias(heroes,cards){
   g.events.push(ev);
   boost(g,reuseGain(g),{burial:true});
   if(c.el===1)g.gainBlock(u?5:3,false);
-  if(c.el===25)g.gainBlock(u?10:8,false);
+  if(c.el===25)g.gainBlock(u?15:12,false);
   if(c.el===7){
    notes.push('敵全体に'+(u?7:5)+'ダメージ');
    for(const e of living(g))g.hurt(e,u?7:5,false,'effect');
@@ -226,13 +233,14 @@ function createElias(heroes,cards){
  function strike(g,mode='extra',target){
   const a=g.elias,targets=mode==='all'?living(g):[target||randomEnemy(g)];
   if(!g.hp||!targets[0]?.hp)return;
-  const amount=a.strength*(a.multiplier||1);
+  const resonance=a.multiplier,amount=a.strength*(resonance||1);
   a.multiplier=0;g.stats.miraAttacks++;
   const start=g.events.length,block=g.block;
   const info={mode,amount,stage:miraStage(a.strength),notes:[],hits:[]},ev=[-1,'ミラ','doll',info,0,0];
+  if(resonance)info.resonance=resonance;
   g.events.push(ev);
   for(const e of targets)g.hurt(e,amount);
-  for(const id of powers(g,48))g.gainBlock(cards[id].base?8:5,false);
+  for(const id of powers(g,48))g.gainBlock(cards[id].base?10:7,false);
   for(const [i,,kind,damage] of g.events.slice(start+1))
    if(i>=0&&kind==='hit'&&typeof damage==='number')info.hits.push([i,damage]);
   ev[4]=g.events.length-start-1;ev[5]=g.block-block;
@@ -273,29 +281,32 @@ function createElias(heroes,cards){
   switch(n){
    case 0:hit(v(6,9));break;
    case 1:block(v(5,8));break;
-   case 2:feed(g,takeMaterials(g,sel));break;
+   case 2:if(!copy)feed(g,takeMaterials(g,sel));break;
    case 3:hit(v(18,23));addSoul(g,v(2,3));break;
    case 4:mill(g,2);block(v(4,6));break;
    case 5:hit(v(8,12));mill(g,2);break;
    case 6:{
-    const j=sel[0]>i?sel[0]-1:sel[0];
-    g.handKeys.splice(j,1);g.discounts.splice(j,1);
-    discard(g,g.hand.splice(j,1)[0]);draw(v(2,3));break;
+    if(!copy){
+     const j=sel[0]>i?sel[0]-1:sel[0];
+     g.handKeys.splice(j,1);g.discounts.splice(j,1);
+     discard(g,g.hand.splice(j,1)[0]);
+    }
+    draw(v(2,3));break;
    }
    case 7:all(v(5,7));break;
    case 8:mill(g,3);hit(v(3,5)*g.discard.length);break;
    case 13:a.rev+=v(1,2);break;
    case 14:hit(v(36,40));break;
-   case 15:block(v(14,18));addSoul(g,2);break;
-   case 16:block(v(7,10));feed(g,takeMaterials(g,sel));break;
+   case 15:block(v(20,24));addSoul(g,2);break;
+   case 16:block(v(13,16));if(!copy)feed(g,takeMaterials(g,sel));break;
    case 17:for(let j=0;j<v(2,3);j++)strike(g,'extra',e);break;
    case 18:a.rev++;a.free+=2;break;
    case 19:for(let j=0;j<v(1,2);j++)strike(g,'all');addSoul(g,2);break;
    case 21:hit(v(7,10));if(g.elPlay)hit(v(7,10));break;
-   case 22:block(v(19,23));addSoul(g,3);mill(g,3);break;
-   case 23:drawToDiscard(g,sel[0]);block(5);break;
+   case 22:block(v(24,29));addSoul(g,3);mill(g,3);break;
+   case 23:if(!copy)drawToDiscard(g,sel[0]);block(5);break;
    case 24:hit(v(4,6));break;
-   case 25:block(v(15,19));break;
+   case 25:block(v(24,30));break;
    case 26:block(v(7,10));break;
    case 27:all(v(10,14));if(a.uses)for(const t of living(g))g.debuff(t,'weak',1);break;
    case 28:a.rev+=v(1,2);break;
@@ -321,7 +332,7 @@ function createElias(heroes,cards){
    case 43:hit(v(10,15));break;
    case 44:a.rev+=v(1,2);break;
    case 45:hit(v(12,18)+2*g.discard.length);break;
-   case 46:block(v(8,11));break;
+   case 46:block(v(12,15));break;
    case 47:block(mill(g,5)*v(3,4));break;
    case 51:g.energy+=v(2,3);break;
    case 52:g.energy+=v(3,4);addSoul(g,3);break;
@@ -380,7 +391,7 @@ function createElias(heroes,cards){
    const c=cards[id],u=!!c.base;
    switch(c.el){
     case 9:for(let j=0;j<(u?2:1);j++)strike(g,'all');break;
-    case 10:g.gainBlock(u?7:5,false);break;
+    case 10:g.gainBlock(u?11:9,false);break;
     case 11:mill(g,2);break;
     case 12:for(const e of living(g))g.hurt(e,u?5:3,false,'effect');break;
     case 20:if(g.elias.uses===1)g.take(1,'card');break;

@@ -1,5 +1,11 @@
 'use strict';
+const cityKit=typeof module!=='undefined'?require('./first-city.js'):firstCity;
 const cards = {};
+Object.setPrototypeOf(cards,new Proxy(Object.prototype,{get(obj,key){
+  if(typeof key==='string'&&key.startsWith('kgUsed:'))return kogaKit.spentCard(key);
+  if(typeof key==='string'&&key.includes('~'))return cityKit.resolve(cards,key);
+  return obj[key];
+}}));
 function card(id,name,cost,art,desc,target=false,exile=false){
   const type=target||['big','quake','jail'].includes(id)?'攻撃':'スキル';
   cards[id]={id,name,cost,art,desc,target,exile,type,rarity:'normal'};
@@ -12,7 +18,7 @@ card('car','車両徴収',1,4,'自動車を 1 枚生成');
 card('barricade','即席防壁',1,12,'6ブロック付与。物体1枚を廃棄し、攻撃力分のブロック。物体のコスト不要');
 const initial=['hit','hit','hit','guard','guard','barricade','bind','bind','quake','car'];
 card('sign','標識引き抜き',0,6,'道路標識を 1 枚生成',false,true);
-card('pole','電柱引き抜き',0,7,'電柱を1枚生成。5ブロックを得る。');
+card('pole','電柱引き抜き',0,7,'電柱を1枚生成。10ブロックを得る。');
 card('box','重量物徴収',1,8,'コンテナを 1 枚生成');
 card('big','大地震',2,15,'全体に 10 ダメージ。瓦礫を 3 枚生成');
 card('lift','再浮遊',1,5,'直近の廃棄物体を最大 3 枚回収');
@@ -49,7 +55,7 @@ object('rock','瓦礫',0,5,4);
 object('road','道路標識',1,6,9,'投擲時に拘束 2');
 object('wire','電柱',1,7,8,'投擲は全体攻撃');
 object('auto','自動車',1,4,15,'投擲・防壁後に瓦礫 2 枚');
-object('cargo','コンテナ',2,8,26);
+object('cargo','コンテナ',2,8,36);
 
 const heroes={
  chain:{name:'黒羽 零司',kana:'くろば れいじ',skill:'サイコキネシス＆鎖',max:75,color:'#be91ff',hint:'毎ターン瓦礫を生成。物体投擲と拘束を操る。鎖槍は同じターンに撃つほど連射数が増える。',initial,rares,pool,opening:['barricade','car','bind'],labels:['物体使用数','最大拘束数']},
@@ -174,10 +180,11 @@ const areaOps=new Set('exposeAll moonGuard eclipse all bloodAll lowerAll bindAll
 singleOps.add('fang');
 areaOps.add('funeral');
 areaOps.add('moonSweep');
+areaOps.add('cityFall');
 clawCards.add('blood_紅蓮乱爪');
 clawCards.add('blood_血牙');
 for(const c of Object.values(cards)){
-  const id=c.base||c.id;
+  const id=c.base||c.raw||c.id;
   if(c.needsObject)c.targetMode='material';
   else if(id==='leap')c.targetMode='history';
   else if(c.actions)c.targetMode=c.actions.some(([op])=>singleOps.has(op))?'single':
@@ -218,6 +225,10 @@ const jeffKit=(typeof module!=='undefined'?require('./jeff.js'):createJeff)(hero
 const violetteKit=(typeof module!=='undefined'?require('./violette.js'):createViolette)(heroes,cards);
 const eliasKit=(typeof module!=='undefined'?require('./elias.js'):createElias)(heroes,cards);
 const bossPowers={
+  queen:['XIII','第一条から第十二条までの','勅令をすべて制定する。'],
+  concert:['FORTISSIMO','クレッシェンドのたびに','3ブロックを得る。','次の攻撃＋3。'],
+  koga:['CERBERUS','攻撃・追撃・強撃の必殺技を','毎ターン各1枚生成する。','締めると同列の3技を放つ。'],
+  yato:['ETERNAL_BLOOM','次のターンから毎ターン、','残心の先頭の印に対応する','同属性奥義を1枚生成。'],
   elias:['NECROMANCY','毎ターンの','蘇生回数＋2。','蘇生するカードのコストは0'],
   violette:['TRICKSTER','毎ターン開始時、','《早業》を1枚','生成する。'],
   jeff:['OLYMPUS','毎ターン開始時に','未錬成の神器を優先して','3枚錬成する。'],
@@ -239,7 +250,12 @@ for(const [owner,[name,...lines]] of Object.entries(bossPowers)){
 }
 (typeof module!=='undefined'?require('./catalog.js'):expandPools).applyBalance(heroes,cards);
 // Event-only variants keep targeting and hero mechanics outside ordinary card pools.
-const amaneBases={elias:"el0",violette:'vt0',jeff:'jf0',chain:'barricade',blood:'claw',ice:'lance',eye:'palm',alcor:'alS-1',kanade:'kn4'};
+const yatoKit=(typeof module!=='undefined'?require('./yato.js'):createYato)(heroes,cards,cityKit);
+const kogaKit=(typeof module!=='undefined'?require('./koga.js'):createKoga)(heroes,cards);
+const concertKit=(typeof module!=='undefined'?require('./concert.js'):createConcert)(heroes,cards);
+const queenKit=(typeof module!=='undefined'?require('./queen.js'):createQueen)(heroes,cards,
+  typeof module!=='undefined'?require('./queen-cards.js'):queenCards);
+const amaneBases={queen:'rqB01',concert:'lcB01',koga:'kgB01',yato:'yaSplit',elias:"el0",violette:'vt0',jeff:'jf0',chain:'barricade',blood:'claw',ice:'lance',eye:'palm',alcor:'alS-1',kanade:'kn4'};
 function amaneCard(source,name,build){
   for(const plus of [false,true]){
     const original=cards[source+(plus?'+':'')],root='amane_'+source,id=root+(plus?'+':'');
@@ -253,6 +269,10 @@ function amaneCard(source,name,build){
     cards[id]=c;
   }
 }
+amaneCard('lcB01','銀盤の重低音',u=>{
+  const score={hit:u?14:10,draw:1};
+  return {cost:3,score,desc:concertKit.describe(score)};
+});
 amaneCard('el0','銀の骨針',u=>({cost:0,desc:(u?9:6)+'ダメージ。フラッシュバック0',echoCost:0}));
 
 amaneCard('vt0','銀の予告',u=>({desc:(u?10:7)+'ダメージ。《早業》を1枚生成。'}));
@@ -320,7 +340,43 @@ function shuffle(items,random){
   return a;
 }
 const routeRules=typeof module!=='undefined'?require('./route.js'):{CityRoute};
+cityKit.install(cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters);
+const seaKit=(typeof module!=='undefined'?require('./second-city.js'):createSecondCity)(
+  cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters,cityKit,
+  typeof module!=='undefined'?require('./sea-games.js'):seaGames);
+const seaCombat=(typeof module!=='undefined'?require('./sea-combat.js'):createSeaCombat)(cards,cityKit,seaKit);
+const zenKit=(typeof module!=='undefined'?require('./third-city.js'):createThirdCity)(
+  cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters,cityKit,
+  typeof module!=='undefined'?require('./zenith-games.js'):zenithGames,sharedTiers);
+const zenCombat=(typeof module!=='undefined'?require('./zenith-combat.js'):createZenithCombat)(
+  cards,enemyRules.encounters,cityKit,zenKit,enemyRules);
+const zenMirror=(typeof module!=='undefined'?require('./zenith-mirror.js'):createZenithMirror)(
+  cards,enemyRules,{kogaKit,yatoKit,eliasKit,queenKit});
 class Run extends routeRules.CityRoute {
+  zenOrder(){return seededOrder({state:(this.seed^Math.imul(1+(this.zenSeen?.length||0),0x31a95c7))>>>0})}
+  zenStart(n){return zenKit.start(this,n)}
+  zenRespond(i){return zenKit.respond(this,i)}
+  zenAction(a){return this.phase==='battle'?zenCombat.active(this,a):zenKit.mini(this,a)}
+  zenClimb(up){return zenCombat.climb([this],up)}
+  zenSettle(){return Run.prototype.check.call(this)}
+  beforeZenRemove(i){zenKit.beforeRemove(this,i)}
+  cityRoll(){return seededOrder({state:(this.seed^Math.imul(1+(this.citySeen?.length||0),0xd1a735))>>>0}).random()}
+  cityStart(n){return cityKit.start(this,n)}
+  cityRespond(i){
+    if(!this.citySwap)return cityKit.respond(this,i);
+    const ok=cityKit.swap(this,i);
+    if(ok&&!this.citySwap){
+      seaCombat.dealRope(this);
+      if(this.queen)queenKit.settle(this);
+    }
+    return ok;
+  }
+  seaOrder(){return seededOrder({state:(this.seed^Math.imul(1+(this.seaSeen?.length||0),0x25c3f45))>>>0})}
+  seaStart(n){return seaKit.start(this,n)}
+  seaRespond(i){return seaKit.respond(this,i)}
+  seaAction(a){return a?.kind==='stamp'?seaCombat.stamp(this,a.key):seaKit.mini(this,a)}
+  seaSpent(n){seaKit.spent(this,n)}
+  seaVault(){return seaKit.offerVault(this)}
   constructor(key='chain',seed=Math.floor(Math.random()*4294967296),legacyReplay=false){
     const rng={state:seed>>>0};
     super(seededOrder(rng),legacyReplay);
@@ -330,6 +386,10 @@ class Run extends routeRules.CityRoute {
     this.deck=this.hero.initial.slice();
     this.hp=this.max=this.hero.max;
     this.stats={turns:0,damage:0,objects:0,chains:0,blood:0,healing:0,shots:0,shatters:0,lineCuts:0,counters:0};
+    if(key==='yato')Object.assign(this.stats,{opened:0,arts:0,generated:Array(5).fill(0),usedArts:Array(5).fill(0)});
+    if(key==='koga')Object.assign(this.stats,{commands:0,combos:0});
+    if(key==='queen')Object.assign(this.stats,{maxSin:0,verdicts:0});
+    if(key==='concert')Object.assign(this.stats,{highNote:0,beats:0});
     if(key==='elias')Object.assign(this.stats,{miraAttacks:0,revives:0});
     if(key==='violette')Object.assign(this.stats,{suits:0,poker:0});
     if(key==='alcor')Object.assign(this.stats,{switches:0,infernos:0});
@@ -345,12 +405,21 @@ class Run extends routeRules.CityRoute {
     return this;
   }
   get ascent(){return this.ascension?this.difficulty:0}
+  bossStages(first){
+    if(this.ascent<10||this.sector!==3)return [first];
+    if(this.secondBoss!=null)return [first,this.secondBoss];
+    const candidates=enemyRules.encounters.flatMap((e,id)=>
+      e.kind==='boss'&&e.sector===3&&id!==first?[id]:[]);
+    // Map previews and combat share a draw independent of the battle RNG.
+    const order=seededOrder({state:(this.seed^0x6b43ac91)>>>0});
+    return [first,order(candidates)[0]];
+  }
   get ascentHPFactor(){return this.ascent>=8?1.5:1}
   get enemyHPFactor(){return this.ascension?this.ascentHPFactor:1+.15*this.difficulty}
   get removalCost(){return this.ascent>=6?80:60}
-  battleGold(amount){return this.ascent>=3?Math.floor(amount*.75):amount}
+  battleGold(amount){const base=this.ascent>=3?Math.floor(amount*.75):amount;return this.owns('s1_wealth')?Math.floor(base/2):base}
   // Standalone encounters and old saves keep their original ending.
-  campaign(newRoutes=true,compact=newRoutes,seriesRelics=compact,uniqueRoutes=compact,balancedRoutes=compact,eventShops=balancedRoutes,lateRests=eventShops,limitEvents=true,longRoutes=compact&&balancedRoutes&&limitEvents){
+  campaign(newRoutes=true,compact=newRoutes,seriesRelics=compact,uniqueRoutes=compact,balancedRoutes=compact,eventShops=balancedRoutes,lateRests=eventShops,limitEvents=true,longRoutes=compact&&balancedRoutes&&limitEvents,scaledElites=true){
     this.groupEncounters=true;
     this.singleOpening=true;
     this.uniqueRoutes=uniqueRoutes;
@@ -359,6 +428,7 @@ class Run extends routeRules.CityRoute {
     this.lateRests=lateRests;
     this.limitEvents=limitEvents;
     this.longRoutes=longRoutes;
+    this.scaledElites=longRoutes&&this.ascension&&scaledElites;
     this.seriesRelics=seriesRelics;
     this.compact=compact;
     this.sector=1;
@@ -421,8 +491,9 @@ class Run extends routeRules.CityRoute {
     }
     if(kind==='copy'){
       const slot=slots[0];
+      if(cards[this.deck[slot]].noCopy)return false;
       if(this.compact)this.deck[slot]=cards[this.deck[slot]].upgrade||this.deck[slot];
-      this.deck.push(this.deck[slot]);
+      this.deck.push(cityKit.permanent(this.deck[slot]));
     }
     if(this.compact)this.relics.push('kuze_'+kind);
     if(kind==='priority')this.priority=slots[0];
@@ -473,14 +544,16 @@ class Run extends routeRules.CityRoute {
     return ok;
   }
   redraw(){
-    if(this.wheelPending||this.phase!=='battle'||this.supply!=='redraw'||this.redrawn||!this.hand.length||!this.hp)return false;
+    if(this.wheelPending||this.citySwap||this.queen?.choices.length||this.phase!=='battle'||this.supply!=='redraw'||this.redrawn||!this.hand.length||!this.hp)return false;
     this.events=[];this.breakdown=[];this.redrawn=true;
-    const n=this.hand.length;
+    // The rescue tool occupies a separate slot and never enters the regular deck.
+    const rope=this.hand.includes('s2rope'),n=this.hand.length-Number(rope);
     for(const id of this.hand.splice(0))this.discardCard(id);
     this.handKeys=[];this.retained=[];this.discounts=[];this.sealedKey=null;
     if(this.duet)this.duet.parts={};
     if(this.jeff)jeffKit.sync(this);
     if(this.owns('kuze_redraw')){this.energy+=2;this.take(n+2)}else this.take(n);
+    if(rope)seaCombat.dealRope(this);
     ailments.sync(this);this.check();
     return true;
   }
@@ -488,6 +561,7 @@ class Run extends routeRules.CityRoute {
     const next=this.sector+1;
     // All players share a map regardless of their personal reward rolls.
     this.enterSector(next,seededOrder({state:(this.seed^Math.imul(next,0x9e3779b9))>>>0}));
+    if(next===3)seaKit.mail(this);
   }
   meetAlice(){
     if(this.phase!=='map'||this.path.length||this.gifts)return false;
@@ -533,7 +607,7 @@ class Run extends routeRules.CityRoute {
   set itome(key){this.setEncounterChoice('itome_',key)}
   get awake(){return this.encounterChoice('kuon_')}
   set awake(key){this.setEncounterChoice('kuon_',key)}
-  get starterRelic(){return 'starter_'+this.key}
+  get starterRelic(){return 'starter_'+(this.key==='koga'?'blood':this.key)}
   snapshot(){
     const {hero,foe,randomOrder,...state}=this;
     return JSON.parse(JSON.stringify({version:1,starterRelics:true,state}));
@@ -570,6 +644,7 @@ class Run extends routeRules.CityRoute {
     g.handKeys??=(g.hand||[]).map(()=>-(++g.cardSerial));
     g.frail??=0;g.difficulty??=0;g.hero=heroes[g.key];g.randomOrder=seededOrder(g.rng);
     if(g.stage!=null)g.foe=enemyRules.encounters[g.stage];
+    if(g.phase==='battle'&&!g.seaFight)g.seaFight={meal:[],uses:{},later:[],amber:{},types:[],hammer:0,bonus:0};
     if(g.foe?.dagon&&g.phase==='battle'&&g.enemies[0].majesty==null){
       g.enemies[0].majesty=3;
       g.enemies[0].inverted=g.enemies[0].hp*2<=g.enemies[0].max;
@@ -658,15 +733,20 @@ class Run extends routeRules.CityRoute {
     }
     for(const id of [...g.activePowers,...g.deck,...g.hand||[],...g.reserve||[],...g.history||[],...g.gone||[]]){
       if(/^merged[0-9]+$/.test(id))mergedIce(Number(id.slice(6)));
+      if(typeof id==='string'&&id.includes('~'))void cards[id];
       if(!Object.hasOwn(cards,id))throw Error('カードを復元できません');
     }
     if(g.phase!=='battle')g.activePowers=[];
+    if(g.key==='chain'){
+      g.maxThrow??=0;
+      g.fullAwakening=g.activePowers.some(id=>cards[id].tune.awakenBind);
+    }
     // Prior saves already paid the HP cost and applied their instant strength.
     if(g.phase==='battle')g.rageCounters??=g.activePowers
-      .filter(k=>(cards[k].base||k)==='rage').map(k=>g.rageCounter(k));
+      .filter(k=>(cards[k].base||cards[k].raw||k)==='rage').map(k=>g.rageCounter(k));
     if(g.phase==='battle'){
       g.beast??=g.key==='blood'&&g.hp*2<=g.max;
-      const copies=id=>g.activePowers.filter(k=>(cards[k].base||k)===id);
+      const copies=id=>g.activePowers.filter(k=>(cards[k].base||cards[k].raw||k)===id);
       g.dual=Math.max(Number(g.dual||0),copies('dual').length);
       g.blizzard=Math.max(Number(g.blizzard||0),copies('blizzard').length);
       g.boundBonus=Math.max(g.boundBonus||0,copies('power').reduce((a,k)=>a+cards[k].tune.bound,0));
@@ -716,18 +796,25 @@ class Run extends routeRules.CityRoute {
     this.enemies=group;
   }
   start(stage,fromRoute=false){
+    if(zenKit.beforeBoss(this,stage))return;
+    const reflection=stage==='zenMirror'&&!this.zenShadow&&(!this.coop||this.zen?.reflect)?
+      zenMirror.spawn(this,Run):null;
     this.drop=null;
     this.redrawn=false;this.firstPower=true;this.firstAttack=true;
     this.alicePageUsed=this.aliceFlowerUsed=this.aliceTeaReady=false;
     ailments.reset(this);
     this.foe=enemyRules.encounters[stage];
+    this.cityEncore=0;delete this.citySwap;
+    if(this.cityStored&&this.sector===1&&this.node?.type==='boss'){
+      this.cityFirst=cards[this.cityStored].upgrade;this.deck.push(this.cityFirst);delete this.cityStored;
+    }
     const {name,kind,pair,extra=0,finalHP}=this.foe;
     const count=this.foe.heads?.length??this.foe.members?.length??(pair?2:1);
-    const baseHp=this.foe.sector?this.foe.hp+Math.max(0,this.floor-1)*this.foe.hpPerFloor:!this.floor||this.first?this.foe.hp:kind==='boss'?finalHP:
+    const baseHp=this.foe.city?this.foe.hp:this.foe.sector?this.foe.hp+Math.max(0,this.floor-1)*this.foe.hpPerFloor:!this.floor||this.first?this.foe.hp:kind==='boss'?finalHP:
       Math.ceil(((this.elite?74:34)+this.floor*(this.elite?5.5:4.4)+extra)/count);
-    const hp=Math.ceil(baseHp*this.enemyHPFactor);
+    const hp=stage==='zenMirror'?(this.zenShadow?1000000:this.zen?.mirrorHP||zenMirror.hp(this)):Math.ceil(baseHp*this.enemyHPFactor);
     const bonus=this.floor>=10?1:this.floor>1&&this.floor<5?-1:0;
-    this.attackBonus=(kind==='boss'||this.foe.sector?0:bonus)+(this.ascension?0:this.difficulty);
+    this.attackBonus=(kind==='boss'||this.foe.sector||this.foe.city?0:bonus)+(this.ascension?0:this.difficulty);
     Object.assign(this,{stage,phase:'battle',turn:0,hand:[],draw:this.randomOrder(this.deck),
       acceleratedKeys:[],fixedSlots:[],fixedKeys:[],acceleratedCount:0,infiniteStarts:0,retained:[],delayedHits:[],nextShield:0,fullCarry:false,prepared:[],discard:[],gone:[],activePowers:[],wheelPending:0,power:0,volleyBase:1,volley:1,echo:0,boundBonus:0,events:[],
       beast:this.key==='blood'&&this.hp*2<=this.max,
@@ -742,6 +829,7 @@ class Run extends routeRules.CityRoute {
       const max=Math.ceil((2000+1600*((this.partySize||1)-1))*this.ascentHPFactor);
       Object.assign(this.enemies[0],{hp:max,max,form:1,step:0,block:40,drank:0,pendingStr:0});
     }
+    if(this.key==='chain'){this.maxThrow=0;this.fullAwakening=false}
     if(this.awake==='blood0')this.strength=2;
     if(this.awake==='blood1'){this.beast=true;this.strength=3}
     if(this.awake==='eye1')this.yin=this.yang=3;
@@ -799,18 +887,33 @@ class Run extends routeRules.CityRoute {
       if(this.foe.infinity){this.initInfinity();this.enemies[0].spectral=true}
     }
     if(this.owns('gauntlet'))this.strength++;
-    this.dexterity=Number(this.owns('shoes'));
+    this.dexterity=Number(this.owns('shoes'))-(this.owns('starter_violette')?3:0);
     if(this.amane==='training'){this.strength+=2;this.dexterity+=2}
+    seaCombat.init(this);
+    zenCombat.init(this);
+    if(reflection){
+      if(this.coop)this.zenMirror=reflection;
+      else this.enemies[0].mirror=reflection;
+    }
     this.applyOpeningDebuffs();
     this.target=0;this.received=0;this.selfLoss=0;this.breakdown=[];
-    const opening=[];
-    if(this.first)for(const id of this.hero.opening){
-      const index=this.draw.findIndex(k=>k===id||cards[k].base===id);
-      if(index>=0)opening.push(this.draw.splice(index,1)[0]);
+    if(this.owns('s1_force')){
+      this.hp=Math.max(0,this.hp-3);
+      if(!this.hp){this.phase='lost';this.note='力の契約書の代償';return}
     }
+    const opening=[];
     if(this.priority!=null){
       const index=this.draw.indexOf(this.deck[this.priority]);
-      if(index>=0)opening.unshift(this.draw.splice(index,1)[0]);
+      if(index>=0){
+        // Preserve a supply reservation even when all five normal draws are booked.
+        const queue=this.zenBattle?.orders[1]||opening;
+        queue.unshift(this.draw.splice(index,1)[0]);
+      }
+    }
+    if(this.cityFirst){
+      const j=this.draw.indexOf(this.cityFirst);
+      if(j>=0)opening.unshift(this.draw.splice(j,1)[0]);
+      delete this.cityFirst;
     }
     this.draw.push(...opening.reverse());
     this.debt=-this.boost;this.drawDebt=-2*this.boost;this.boost=0;
@@ -818,6 +921,10 @@ class Run extends routeRules.CityRoute {
     if(this.key==='violette')this.violette=violetteKit.fresh();
     if(this.key==='alcor')this.alcor=alcorKit.fresh();
     if(this.key==='kanade')this.duet=duetKit.fresh();
+    if(this.key==='queen')this.queen=queenKit.fresh();
+    if(this.key==='concert')this.concert=concertKit.fresh();
+    if(this.key==='yato')this.yato=yatoKit.fresh();
+    if(this.key==='koga')kogaKit.start(this);
     if(this.awake==='kanade2')this.duet.res=3;
     if(this.awake==='alcor0'){this.alcor.invasion=60;this.alcor.ashCount=4}
     if(this.key==='jeff'){
@@ -839,7 +946,7 @@ class Run extends routeRules.CityRoute {
   get handLimit(){
     const extra=this.stage===16?'moonRead':this.stage===17?'fatalStrike':this.foe?.sluice?'sluice':this.foe?.submarine?'sonar':this.foe?.nereis?'surface':null;
     const returns=this.vortexFree?.filter(key=>this.handKeys.includes(key)).length||0;
-    return (this.owns('bag')?12:10)+Number(extra!==null&&this.hand.includes(extra))+returns;
+    return (this.owns('bag')?12:10)+Number(extra!==null&&this.hand.includes(extra))+returns+Number(!!this.hand?.includes('s2rope'));
   }
   breakPosture(e,n,label){
     if(!e.hp||!n||e.brokenOn!=null)return;
@@ -882,6 +989,8 @@ class Run extends routeRules.CityRoute {
     for(let i=0;i<n;i++)if(this.give(id)===false)break;
   }
   discardCard(id){
+    if(this.zenBattle)id=zenCombat.original(this,id);
+    if(id==='s2rope')return;
     if(this.elias)eliasKit.discard(this,id);
     else this.discard.push(id);
   }
@@ -897,7 +1006,7 @@ class Run extends routeRules.CityRoute {
       this.events.push([-1,'create','sfx']);
       return true;
     }
-    const extraSlot=(id==='surface'&&this.foe.nereis||id==='sluice'&&this.foe.sluice||id==='sonar'&&this.foe.submarine)&&!this.hand.includes(id);
+    const extraSlot=(id==='s2rope'&&this.stage==='wreck'||id==='surface'&&this.foe.nereis||id==='sluice'&&this.foe.sluice||id==='sonar'&&this.foe.submarine)&&!this.hand.includes(id);
     if(this.hand.length>=this.handLimit&&!extraSlot){this.discardCard(id);return}
     this.handKeys[this.hand.length]=-(++this.cardSerial);
     this.hand.push(id);
@@ -975,6 +1084,7 @@ class Run extends routeRules.CityRoute {
       this.target=0;
       for(const i of [1,2]){
         this.sight[i]=null;
+        for(const member of queenKit.party(this))queenKit.forget(member,i);
         if(this.duet)this.duet.marks[i]=0;
       }
     }
@@ -1017,9 +1127,9 @@ class Run extends routeRules.CityRoute {
     const [core,...brood]=this.enemies;
     if(!core.hp)return;
     for(const e of brood)if(e.hp){
-      if(e.species===0)core.str+=2;
+      if(e.species===0)core.str+=this.enemyStrength(2,team);
       if(e.species===1)core.hp=Math.min(core.max,core.hp+30);
-      if(e.species===2){core.max+=20;core.hp+=20;}
+      if(e.species===2&&!queenKit.buffProhibited(team)){core.max+=20;core.hp+=20;}
       e.hp=0;
       for(const p of team)p.events.push([0,'捕食 ・ '+this.foe.brood.meals[e.species],'strength']);
     }
@@ -1028,11 +1138,13 @@ class Run extends routeRules.CityRoute {
     this.wheelPending=0;
     if(this.jeff){jeffKit.sync(this);jeffKit.turn(this)}
     this.turn++;this.cutsNow=this.frostNow=0;
+    zenCombat.reset(this);
+    if(this.stage==='zenMirror'&&!this.zenShadow)zenMirror.next(this,Run);
     if(this.foe.genesis){
       const h=this.enemies[0];
       if(h.shieldTurn!==this.turn){
         h.shieldTurn=this.turn;
-        h.block+=this.genesisState().guard;
+        h.block+=this.enemyGuard(h,this.genesisState().guard);
       }
     }
     if(this.foe.justice){
@@ -1040,7 +1152,7 @@ class Run extends routeRules.CityRoute {
       if(core.shieldTurn!==this.turn){
         core.shieldTurn=this.turn;
         if(this.justiceForced())core.justiceCards=0;
-        core.block+=this.justiceShield();
+        core.block+=this.enemyGuard(core,this.justiceShield());
       }
     }
     if(this.foe.poles)this.preparePolarity();
@@ -1073,7 +1185,10 @@ class Run extends routeRules.CityRoute {
         e.stanceTurn=this.turn;
         const {move}=this.intent(e);
         e.parrying=!!move.parry&&e.brokenOn==null;
-        if(e.parrying)e.block=move.parry;
+        if(e.parrying){
+          e.block=this.enemyGuard(e,move.parry);
+          if(!e.block||queenKit.buffProhibited(queenKit.party(this)))e.parrying=false;
+        }
       }
     }
     if(this.stage===16){
@@ -1088,11 +1203,11 @@ class Run extends routeRules.CityRoute {
     }
     if(this.key==='eye')this.gainedYang=false;
     if(this.turn===1||this.personalWound==null)this.personalWound=0;
-    for(const k of this.activePowers)if((cards[k].base||k)==='blood_血界開放')this.personalWound+=3;
+    for(const k of this.activePowers)if((cards[k].base||cards[k].raw||k)==='blood_血界開放')this.personalWound+=3;
     if(this.personalWound>=this.hp){this.hp=0;if(!this.reviveVial()){this.check();return}}
     // Snapshot only at turn start, including on a restored battle's next turn.
     const power=this.activePowers.find(k=>cards[k].bossPower);
-    this.bossPower=power?(cards[power].base||power):null;
+    this.bossPower=power?(cards[power].base||cards[power].raw||power):null;
     this.berserkUsed=false;
     this.eyeFlashUsed=false;
     this.extraIce=this.replayed=this.accelerated=this.lanced=this.wounded=this.autoCounter=this.firstStrike=false;
@@ -1106,6 +1221,7 @@ class Run extends routeRules.CityRoute {
     this.played=0;this.attacksPlayed=0;this.firstSkill=true;
     this.stats.turns++;
     this.energy=Math.max(0,3-this.debt)+Number(this.owns("reactor"));
+    if(this.concert)concertKit.begin(this);
     const teaBonus=Number(!!this.aliceTeaReady);
     this.aliceTeaReady=false;
     this.energy+=teaBonus;
@@ -1141,10 +1257,11 @@ class Run extends routeRules.CityRoute {
     if(this.volleyBase>1)this.pulse('chain_万象反転');
     this.thorn=0;
     this.carry=this.free=this.repeat=this.openEye=false;
-    this.volley=this.awake==='chain2'?Math.max(this.volley,this.volleyBase):this.volleyBase;this.dance=0;
+    this.volley=this.awake==='chain2'||this.fullAwakening?Math.max(this.volley,this.volleyBase):this.volleyBase;this.dance=0;
     this.discounts=[];this.history=[];this.jumped=[];this.acceleratedKeys=[];
     const keptParts=this.duet&&this.handKeys.filter(k=>this.retained.includes(k)).map(k=>this.duet.parts[k]);
     this.handKeys=this.hand.map(()=>-(++this.cardSerial));
+    seaCombat.resetKeys(this);
     for(const i of this.fixedSlots||[]){
       const c=cards[this.hand[i]];
       if(!c)continue;
@@ -1165,6 +1282,10 @@ class Run extends routeRules.CityRoute {
     this.grow();
     const opening=this.turn===1;
     if(this.elias)eliasKit.begin(this);
+    // Both emergency relics see the same HP at the start of the turn.
+    const lowHealth=this.hp*2<=this.max;
+    seaCombat.begin(this,opening);
+    zenCombat.radio(this,lowHealth);
     if(opening&&this.vials)this.openVials();
     if(opening&&this.foe.evolution)this.give('infection');
     if(opening){
@@ -1189,7 +1310,7 @@ class Run extends routeRules.CityRoute {
     }
     if(this.owns('key')&&this.hp*2<=this.max)this.gainBlock(3);
     if(this.owns('signal')&&this.turn%3===0)this.energy++;
-    const extraDraw=teaBonus+Number(popupBook)+(this.itome==='parallel'?2:0)+Number(this.owns('kuze_erase'))+(opening&&this.owns('kuze_copy')?2:0)+(this.turn===3&&this.owns('scope')?3:0);
+    const extraDraw=cityKit.turn(this,opening)+zenCombat.begin(this,opening)+teaBonus+Number(popupBook)+(this.itome==='parallel'?2:0)+Number(this.owns('kuze_erase'))+(opening&&this.owns('kuze_copy')?2:0)+(this.turn===3&&this.owns('scope')?3:0);
     const notice=opening&&this.owns('starter_violette');
     if(notice)this.energy+=2;
     this.turnDrawBonus=extraDraw+(notice?2:0)+Number(this.awake==='violette2');
@@ -1199,11 +1320,13 @@ class Run extends routeRules.CityRoute {
   vContinue(){
     const opening=this.turn===1,extraDraw=this.turnDrawBonus;
     if(this.infiniteStarts)this.take(this.infiniteStarts,'infinity');
-    this.take(Math.max(0,5+extraDraw+(this.jeff?jeffKit.bonus(this):0)+Number(this.moonPhase===1)-this.drawDebt+(this.turn===2&&this.owns('ticket')?2:0)+Number(this.owns('oracle'))+
+    const booked=zenCombat.schedule(this);
+    this.take(Math.max(booked,5+extraDraw+(this.jeff?jeffKit.bonus(this):0)+Number(this.moonPhase===1)-this.drawDebt+(this.turn===2&&this.owns('ticket')?2:0)+Number(this.owns('oracle'))+
       (this.owns('criticalCore')&&this.hp*2<=this.max?2:0)+(opening&&this.owns('lensCore')?3:0)+(opening&&this.owns('phone')?2:0)));
     this.drawDebt=this.debt=0;
 
     if(this.jeff)jeffKit.begin(this);
+    if(this.yato)yatoKit.begin(this);
     if(this.vialBattle)this.tickVials();
     ailments.begin(this);
     if(this.owns('starter_chain'))this.give('rock');
@@ -1234,6 +1357,10 @@ class Run extends routeRules.CityRoute {
       }
       if(tune.autoEnergy){this.energy+=tune.autoEnergy;this.pulse(base||id)}
       if(tune.autoShield){this.gainBlock(tune.autoShield);this.pulse(base||id)}
+      if(tune.awakenBind){
+        this.awakenReiji(tune);
+        this.pulse('chain_完全覚醒');
+      }
       const count=tune.autoLance;
       if(count){this.pulse('chain_無限鎖界');for(let j=0;j<count;j++)this.give('reverse')}
     }
@@ -1248,7 +1375,7 @@ class Run extends routeRules.CityRoute {
     }
     if(this.blizzard){
       this.pulse('blizzard');
-      const storms=this.activePowers.filter(k=>(cards[k].base||k)==='blizzard');
+      const storms=this.activePowers.filter(k=>(cards[k].base||cards[k].raw||k)==='blizzard');
       for(let i=0;i<this.blizzard;i++){
         const effect=cards[storms[i]||'blizzard'].tune;
         if(effect.berg!=null)this.generate('berg',effect.berg);
@@ -1264,8 +1391,13 @@ class Run extends routeRules.CityRoute {
     }
     if(this.key==='eye'&&!this.legacyBossReplay)this.sealEclipse();
     if(this.foe.genesis)this.bindGenesisHand();
+    if(opening)cityKit.opening(this);
+    seaCombat.dealRope(this);
+    if(opening&&this.cityFire==='red'&&!this.coop)this.check();
+    if(this.queen&&this.phase==='battle')queenKit.begin(this);
+    if(this.koga&&this.phase==='battle')kogaKit.begin(this);
     // Start-of-turn lightning can kill the last enemy without a card play.
-    if(this.jeff&&!this.coop)this.check();
+    if((this.koga||this.jeff||this.yato)&&!this.coop)this.check();
   }
   wheelDiscard(indices){
     if(this.phase!=='battle'||!this.hp||!this.wheelPending||!Array.isArray(indices)||
@@ -1275,6 +1407,8 @@ class Run extends routeRules.CityRoute {
     const start=this.gone.length;
     this.applyChoice({kind:'scrap',source:'hand'},indices,Infinity);
     this.wheelPending=0;
+    seaCombat.dealRope(this);
+    if(this.queen)queenKit.settle(this);
 
     if(this.alcor){
       alcorKit.exhausted(this,start);
@@ -1291,6 +1425,7 @@ class Run extends routeRules.CityRoute {
   gainBlock(n,card=!!this.resolvingCard){
     const gain=this.blockGain(n,card);
     this.block+=gain;
+    if(this.stage==='zenWarden'&&gain>0)this.enemies[0].guarded+=gain;
     if(gain>0&&this.jeff)jeffKit.onBlock(this);
     if(gain>0)this.events.push([-1,'block','sfx']);
   }
@@ -1299,11 +1434,11 @@ class Run extends routeRules.CityRoute {
   }
   useDefense(c){
     const u=Number(!!c.base)
-    switch(c.base||c.id){
+    switch(c.base||c.raw||c.id){
       case 'def_緊急遮蔽':this.gainBlock(6+3*u);this.discardCard('dizzy');break
       case 'def_廃材障壁':this.gainBlock(9+4*u);break
-      case 'def_拘束転用':this.gainBlock(4+3*u+this.enemies.reduce((n,x)=>n+(x.hp?x.bind:0),0));break
-      case 'def_鎖槍結界':this.gainBlock(6+3*u+this.volley);break
+      case 'def_拘束転用':this.gainBlock(c.tune.block+this.enemies.reduce((n,x)=>n+(x.hp?x.bind:0),0));break
+      case 'def_鎖槍結界':this.gainBlock(c.tune.block+this.volley);break
       case 'def_痛覚遮断':this.gainBlock(4+2*u+(this.selfLoss>this.lossStart?5+2*u:0));break
       case 'def_筋肉の鎧':this.gainBlock(7+2*u+this.strength);break
       case 'def_獣の威圧':this.gainBlock(9+3*u);if(this.beast)for(const x of this.enemies)this.debuff(x,'down',2+u);break
@@ -1462,7 +1597,7 @@ class Run extends routeRules.CityRoute {
     this.enemies[i]={i,device,nucleus,level,clock,sequence,generation:(this.enemies[i]?.generation||0)+1,next:nucleus?null:route[(sequence+1)%route.length],
       output:nucleus?[60,50,1][i-1]:spec.power[device][level-1],name:device+(nucleus?'':'装置'),
       max,hp:max,str:0,block:0,bind:0,weak:0,down:0,frost:0,wound:0,taken:0,largest:0};
-    if(sequence>0&&device==='防壁')h.block+=30;
+    if(sequence>0&&device==='防壁')h.block+=this.enemyGuard(h,30);
     if(!this.previewingBinds)this.syncGenesisSlots();
   }
   syncGenesisSlots(){
@@ -1471,6 +1606,7 @@ class Run extends routeRules.CityRoute {
       if(!d.device||this.genesisSlots[d.i]===d.generation)continue;
       this.genesisSlots[d.i]=d.generation;
       if(this.sight)this.sight[d.i]=null;
+      for(const member of queenKit.party(this))queenKit.forget(member,d.i);
       if(this.duet?.marks)this.duet.marks[d.i]=0;
     }
   }
@@ -1495,7 +1631,7 @@ class Run extends routeRules.CityRoute {
     if(!h.hp)return;
     if(h.epoch===1&&h.hp*2<=h.max){
       Object.assign(h,{epoch:2,genesisStep:0,name:'世界再編・GENESIS'});
-      h.str+=3;h.block+=80;
+      h.str+=this.enemyStrength(3);h.block+=this.enemyGuard(h,80);
       for(let i=1;i<=3;i++)this.installGenesis(i,0,i);
       this.events.push([0,'世界再編 ・ 筋力＋3','strength']);
     }
@@ -1548,11 +1684,11 @@ class Run extends routeRules.CityRoute {
       if(!n)return;
       const gain=Math.min(n,h.max-h.hp);
       h.hp+=gain;
-      if(overflow)h.block+=n-gain;
+      if(overflow)h.block+=this.enemyGuard(h,n-gain,team);
       if(gain)this.events.push([0,'回復＋'+gain,'shield']);
     };
     heal(state.repair,true);heal(state.life);
-    h.str+=state.power;
+    h.str+=this.enemyStrength(state.power,team);
     if(!move.lightChain&&!move.creation&&!move.doom)h.genesisStep=(h.genesisStep+1)%state.actions.length;
     if(h.epoch===3){
       if(h.doomClock!=null)h.doomClock=Math.max(0,h.doomClock-state.decay);
@@ -1566,7 +1702,7 @@ class Run extends routeRules.CityRoute {
       if(d.hp){
         const tier=Math.ceil(4*d.hp/d.max);
         heal(tier*10);
-        h.str+=Math.max(0,tier-2);
+        h.str+=this.enemyStrength(Math.max(0,tier-2),team);
         h.creation+=20;
       }
       this.installGenesis(d.i,d.sequence+1,move.creation?nextClock++:3);
@@ -1610,6 +1746,7 @@ class Run extends routeRules.CityRoute {
       block:0,bind:0,str:0,frost:0,wound:0,weak:0,down:0,taken:0,largest:0};
     if(!this.previewingBinds)for(const p of team){
       p.sight[i]=null;
+      queenKit.forget(p,i);
       if(p.duet?.marks)p.duet.marks[i]=0;
     }
   }
@@ -1639,9 +1776,9 @@ class Run extends routeRules.CityRoute {
     if(sync){
       for(const d of this.enemies.slice(1)){d.hp=0;d.dissolved=true}
       core.hp=Math.min(core.max,core.hp+90);
-      core.str+=6;
-      core.block+=60;
-      for(const p of team)p.events.push([0,'完全同期 ・ 筋力＋6 防御＋60','strength']);
+      const buff=this.enemyStrength(6,team),guard=this.enemyGuard(core,60,team);
+      core.str+=buff;core.block+=guard;
+      for(const p of team)p.events.push([0,'完全同期 ・ 筋力＋'+buff+' 防御＋'+guard,'strength']);
     }
     if(!count||growing)this.spawnReplica(team);
     core.replicaGrowth=!!count&&!growing;
@@ -1722,7 +1859,7 @@ class Run extends routeRules.CityRoute {
         wound:0,execution:false,bind:0,frost:0,weak:0,down:0});
       for(const p of team)p.events.push([0,'再起動 '+core.reboots+'回目 ・ 筋力＋5','strength']);
     }else if(move.finalBody){
-      core.str+=this.infinityGrowth(core);
+      core.str+=this.enemyStrength(this.infinityGrowth(core),team);
       core.finalStep=(core.finalStep+1)%this.foe.infinity.final.length;
     }
   }
@@ -1737,7 +1874,7 @@ class Run extends routeRules.CityRoute {
     if(core.infinityForm===2)this.startReplication(core);
     if(core.infinityForm===3){
       this.initTranscendence(core);
-      core.block=this.replicationState().count*30;
+      core.block=this.enemyGuard(core,this.replicationState().count*30);
       for(const d of this.enemies.slice(1)){d.hp=0;d.dissolved=true}
       if(core.block)this.events.push([0,'残存データの統合 ＋'+core.block,'shield']);
     }
@@ -1767,8 +1904,8 @@ class Run extends routeRules.CityRoute {
     const [core,wall,gun]=this.enemies;
     if(core.absolute||!core.hp||(core.hp*2>core.max&&(wall.hp||gun.hp)))return;
     Object.assign(core,{absolute:true,name:'絶対正義・JUSTICE',justiceStep:0});
-    core.str+=3;
-    core.block+=50;
+    core.str+=this.enemyStrength(3);
+    core.block+=this.enemyGuard(core,50);
     this.events.push([0,'絶対正義 ・ 筋力＋3 防御＋50','strength']);
   }
   inheritJustice(d,absorbed=false){
@@ -1776,7 +1913,7 @@ class Run extends routeRules.CityRoute {
     if(d.inherited||!core.hp)return;
     d.inherited=true;
     d.hp=0;
-    core.str+=4;
+    core.str+=this.enemyStrength(4);
     if(d.device==='防壁'){
       core.inheritWall=true;
       if(!absorbed){
@@ -1790,7 +1927,7 @@ class Run extends routeRules.CityRoute {
     const other=this.justiceTarget();
     if(other){
       other.hp=Math.min(other.max,other.hp+40);
-      other.block+=40;
+      other.block+=this.enemyGuard(other,40);
       core.amplification=Math.min(4,core.amplification+1);
       this.events.push([other.i,'連帯責任','shield']);
     }
@@ -1807,7 +1944,7 @@ class Run extends routeRules.CityRoute {
         core.hp+=heal;
         this.events.push([0,'正義の収束 ・ HP＋'+heal,'shield']);
       }else if(!this.justiceTarget()){
-        core.str+=3;
+        core.str+=this.enemyStrength(3);
         this.events.push([0,'筋力＋3','strength']);
       }
     }
@@ -1826,6 +1963,7 @@ class Run extends routeRules.CityRoute {
   }
   sunsetPower(){return 3*2**(this.enemies[0].sunCycle-1)}
   addSunset(){
+    if(this.queenBlockStatus())return;
     this.discardCard('sunset');
     this.events.push([-1,'斜陽 ＋1','down']);
   }
@@ -1837,6 +1975,7 @@ class Run extends routeRules.CityRoute {
       this.enemies[i]={i,sun:true,device:'黒陽',name:'黒陽 '+'ABC'[i-1],hp:max,max,
         block:0,bind:0,str:0,frost:0,wound:0,weak:0,down:0,taken:0,largest:0};
       this.sight[i]=null;
+      for(const member of queenKit.party(this))queenKit.forget(member,i);
       if(this.duet?.marks)this.duet.marks[i]=0;
       this.events.push([0,'斜陽の顕現','strength']);
     }
@@ -1932,6 +2071,7 @@ class Run extends routeRules.CityRoute {
     for(const p of team){
       if(p.duet)p.duet.marks[d.i]=0;
       p.sight[d.i]=null;
+      queenKit.forget(p,d.i);
       p.events.push([0,'聖母の再生 −'+this.foe.maria.cost,'down'],[d.i,d.name+'再建','shield']);
     }
   }
@@ -2099,13 +2239,14 @@ class Run extends routeRules.CityRoute {
       for(const p of team){
         if(p.duet)p.duet.marks[1]=0;
         p.sight[1]=null;
+        queenKit.forget(p,1);
         p.events.push([1,'処刑装置再建 ・ HP'+max,'shield']);
       }
     }else if(d.firedOn===this.turn){
       if(core.verdicts===3)core.verdicts=0;
       else if(d.convictedOn===this.turn){
         core.verdicts++;
-        if(core.verdicts<3)core.str+=2;
+        if(core.verdicts<3)core.str+=this.enemyStrength(2,team);
         for(const p of team)p.events.push([0,core.verdicts===3?'最終判決 ・ 次回＋20':'有罪判決 ・ 筋力＋2','strength']);
       }
       if(!d.hp)return;
@@ -2126,7 +2267,7 @@ class Run extends routeRules.CityRoute {
     // A shared battle calls begin once per player. Never refill a damaged shield twice.
     if(this.polarity().mode==='防壁'&&core.shieldTurn!==this.turn){
       core.shieldTurn=this.turn;
-      core.block=this.foe.poles.shield;
+      core.block=this.enemyGuard(core,this.foe.poles.shield);
       this.events.push([0,'防壁展開 ＋'+core.block,'shield']);
     }
   }
@@ -2206,6 +2347,7 @@ class Run extends routeRules.CityRoute {
       for(const p of team){
         if(p.duet)p.duet.marks[d.i]=0;
         p.sight[d.i]=null;
+        queenKit.forget(p,d.i);
         p.events.push([d.i,d.name+' ・ 再建','shield']);
       }
     }else if(!move.punish&&!move.interrupted)core.judgmentStep++;
@@ -2237,7 +2379,7 @@ class Run extends routeRules.CityRoute {
     if(!e.hp)return;
     if(weak)this.debuff(e,'weak',weak);
     if(block){
-      e.block+=block;e.str+=str;
+      e.block+=this.enemyGuard(e,block,team);e.str+=this.enemyStrength(str,team);
       for(const p of team)p.events.push([0,'怨念装甲 ＋'+block+(str?' ・ 筋力＋2':''),'shield']);
     }
   }
@@ -2257,7 +2399,7 @@ class Run extends routeRules.CityRoute {
   initSubmarine(){
     const e=this.enemies[0],loaded=this.tide!==0;
     Object.assign(e,{loadSize:loaded?4:3,torpedoes:loaded?4:0,flood:0,located:false,sonarDamage:0});
-    if(loaded)e.block=this.tide===1?40:0;
+    if(loaded)e.block=this.enemyGuard(e,this.tide===1?40:0);
   }
   destroyTorpedoes(e,n){
     const lost=Math.min(e.torpedoes,n);
@@ -2278,7 +2420,7 @@ class Run extends routeRules.CityRoute {
       e.torpedoes=e.loadSize;
       e.sonarDamage=0;
       e.located=false;
-      e.block=e.flood>=6?20:e.flood>=3?35:40;
+      e.block=this.enemyGuard(e,e.flood>=6?20:e.flood>=3?35:40,team);
       for(const p of team)p.events.push([0,'潜航・防御 ＋'+e.block,'shield']);
     }else if(this.tide===1){
       e.located=false;
@@ -2306,7 +2448,13 @@ class Run extends routeRules.CityRoute {
     return (e.jDown||0)+team.filter(p=>p.hp&&p.jeff&&p.hand?.includes(jeffKit.wid(3))).length;
   }
   intent(e,team){
-    const plan=enemyRules.forecast(this,e,team);
+    if(this.stage==='zenMirror'&&e.mirror)return zenMirror.plan(this,e,team);
+    const plan=this.foe.zen?zenCombat.plan(this,e):enemyRules.forecast(this,e,team);
+    if(this.stage==='ferryman'){
+      const type=this.sea?.types?.[this.tide];
+      if(type==='攻撃'){plan.move.follow=1;plan.move.followPower=this.incomingDamage(6)}
+      if(type==='パワー')plan.move.ferryDraw=true;
+    }
     const reduction=this.jeffReduction(e,team);
     if(reduction&&plan.value>0){plan.base-=reduction;plan.attack=Math.max(0,e.down?enemyRules.reduced(plan.base):plan.base)}
     if(e.suppressed&&plan.value>0){
@@ -2334,7 +2482,7 @@ class Run extends routeRules.CityRoute {
   }
   attackBase(n,includesStrength=false){
     if(!(n>0))return n;
-    if(this.elias?.severed&&!includesStrength){
+    if((this.elias?.severed||this.yato||this.koga||this.concert)&&!includesStrength){
       n+=this.strength;
       includesStrength=true;
     }
@@ -2385,8 +2533,12 @@ class Run extends routeRules.CityRoute {
       if(jeffKit.has(this,4))n+=2;
     }
     if(!e.hp) return;
-    if(this.resolvingAttack&&n>0){
+    // A scheduled hit brought forward by 彼岸桜 keeps its start-of-turn damage.
+    const scheduled=kind==='scheduled';
+    if(scheduled)kind='effect';
+    if(!scheduled&&this.resolvingAttack&&n>0){
       if(this.cardMultiplier==null)this.beginAttack();
+      if(regular&&this.concertBoost)n+=this.concertBoost;
       // Burial and other triggered effects are not blows dealt by Elias.
       n=this.attackPower(n,includesStrength||(!regular&&!!this.elias?.severed));
     }
@@ -2406,13 +2558,14 @@ class Run extends routeRules.CityRoute {
       n=1;
     }
     const spec=enemyRules.encounters[e.stage??this.stage];
+    if(this.stage==='hermit'&&e.device&&this.tide===1)n*=2;
     if(regular&&spec.sector===2){
       if(spec.local===1&&this.tide===0)n=Math.ceil(n*1.5);
       if(spec.local===2&&this.tide===2&&this.cardResolving&&n>0){
         const loss=Math.max(0,2-this.block);
         this.block=Math.max(0,this.block-2);
         this.lose(loss);
-        if(loss&&!this.shocked){
+        if(loss&&!this.shocked&&!this.queenBlockStatus()){
           this.shocked=true;this.shockTurn=this.turn;
           this.events.push([-1,'次ターン脱力','down']);
         }
@@ -2488,7 +2641,7 @@ class Run extends routeRules.CityRoute {
         this.events.push([e.i,'修羅の境地','strength']);
       }
     }
-    if(damage&&this.key==='blood'&&e.hp&&!this.roaring&&this.activePowers.some(k=>(cards[k].base||k)==='roar')){
+    if(damage&&this.key==='blood'&&e.hp&&!this.roaring&&this.activePowers.some(k=>(cards[k].base||cards[k].raw||k)==='roar')){
       this.roaring=true;this.addWound(e,damage);this.roaring=false
     }
     this.checkWound(e,n-shield-damage);
@@ -2526,6 +2679,7 @@ class Run extends routeRules.CityRoute {
       e.hp=0;
       this.events.push([e.i,'傷で撃破','woundKill']);
     }
+    seaCombat.breakLock(this,e);
     if(this.foe.rematch&&!e.hp&&!e.partner){
       e.partner=true;e.hp=Math.ceil(e.max*.3);
       if(e.form<3){e.form=3;e.step=0;e.changed=this.turn}
@@ -2572,7 +2726,7 @@ class Run extends routeRules.CityRoute {
       e.regrowAt=this.turn+1;
       Object.assign(e,{block:0,bind:0,frost:0,wound:0,weak:0,down:0,execution:false});
       if(other?.hp){
-        const guard=this.foe.heads[other.i].protect;
+        const guard=this.enemyGuard(other,this.foe.heads[other.i].protect);
         other.block+=guard;
         this.events.push([other.i,'再生を守る ＋'+guard,'shield']);
       }
@@ -2622,7 +2776,7 @@ class Run extends routeRules.CityRoute {
   }
   bindBase(e,team){
     if(!e.bind||!team.some(p=>p.hp))return 0;
-    const power=e.bind+team.reduce((sum,p)=>sum+(p.hp?(p.awake==='chain1'?Math.floor(e.bind/2):0):0),0);
+    const power=e.bind+team.reduce((sum,p)=>sum+(p.hp&&(p.awake==='chain1'||p.fullAwakening)?Math.floor(e.bind/2):0),0);
     return this.foe.poles&&e.device?power:Math.min(e.hp,power);
   }
   debuff(e,kind,turns){
@@ -2631,7 +2785,7 @@ class Run extends routeRules.CityRoute {
   }
   chain(e,n){
     if(!e.hp)return;
-    if(this.awake==='chain1'&&n>0){n+=2;this.gainBlock(3)}
+    if((this.awake==='chain1'||this.fullAwakening)&&n>0){n+=2;this.gainBlock(3)}
     e.bind+=n;
     this.stats.chains=Math.max(e.bind,this.stats.chains);
     this.events.push([e.i,'拘束 '+e.bind,'chain']);
@@ -2639,7 +2793,7 @@ class Run extends routeRules.CityRoute {
   aim(index){
     if(this.phase==='battle' && this.enemies[index]?.hp)this.target=index;
   }
-  objectAttack(id){return cards[id].atk+this.power+(this.awake==='chain0'?5:0)}
+  objectAttack(id){return cards[id].atk+this.power+(this.awake==='chain0'||this.fullAwakening?5:0)}
   barricadeBlock(id,card=cards.barricade){return card.tune.block+this.objectAttack(id)*(card.tune.objectScale||1)}
   recycledObjects(){return this.gone.filter(id=>cards[id].atk).slice(-3)}
   recycleDamage(c=cards.recycle){
@@ -2649,11 +2803,13 @@ class Run extends routeRules.CityRoute {
   gainBlood(n){
     const gain=Math.min(20-this.blood,n);
     this.blood+=gain;this.stats.blood+=gain;
+    if(this.koga&&gain)kogaKit.bloodChange(this,gain);
   }
   spendBlood(n){
     if(!n)return;
     this.blood-=n;
     this.bloodSpent=(this.bloodSpent||0)+n;
+    if(this.koga)kogaKit.bloodChange(this,-n);
     if(!this.beast)return;
     // Each copy counts from activation. Keep simulated plays isolated.
     if(this.heartCounters?.length){
@@ -2696,12 +2852,31 @@ class Run extends routeRules.CityRoute {
     this.events.push([-1,this.key,'eyeFlash']);
   }
   transform(){
+    if(this.koga)return kogaKit.rage(this);
     if(this.key!=='blood'||this.beast||!this.hp)return;
     this.beast=true;
     this.eyeFlash();
     this.events.push([-1,'howl','sfx']);
   }
-  lose(n,self=false){
+  revivalSource(){
+    if(this.vials?.slots.includes('revive'))return 'vial';
+    if(this.supply==='revive'&&!this.revived)return 'device';
+    if(this.owns('jReturn')&&!this.jReturned)return 'return';
+  }
+  revivePlayer(source){
+    if(source==='vial')return this.reviveVial();
+    if(source==='device'){
+      this.revived=true;
+      this.hp=this.owns('kuze_revive')?this.max:Math.ceil(this.max*.4);
+      if(this.owns('kuze_revive'))this.block+=30;
+      this.events.push([-1,'緊急蘇生装置','revival',this.hp,this.block]);
+    }else if(source==='return'){
+      this.jReturned=true;
+      this.hp=this.max;
+      this.events.push([-1,'冥府からの帰還','revival',this.hp,this.block]);
+    }
+  }
+  lose(n,self=false,upkeep=false,revivals=null){
     let loss=Math.min(this.hp,n);
     if(this.hp&&loss===this.hp){
       const slot=this.activePowers.findIndex(id=>cards[id].tune.insurance);
@@ -2713,18 +2888,15 @@ class Run extends routeRules.CityRoute {
       }
     }
     this.hp-=loss;if(this.personalWound>=this.hp)this.hp=0;
-    if(!this.hp&&loss&&!this.reviveVial()&&this.supply==='revive'&&!this.revived){
-      this.revived=true;
-      this.hp=this.owns('kuze_revive')?this.max:Math.ceil(this.max*.4);
-      if(this.owns('kuze_revive'))this.block+=30;
-      this.events.push([-1,'緊急蘇生 ＋'+this.hp,'shield']);
+    if(!this.hp&&loss){
+      const source=this.revivalSource();
+      if(source&&revivals)revivals.set(this,source);
+      else if(source)this.revivePlayer(source);
     }
-    if(!this.hp&&loss&&this.owns('jReturn')&&!this.jReturned){
-      this.jReturned=true;this.hp=this.max;this.events.push([-1,'冥府からの帰還','shield']);
-    }
-    if(loss&&this.hp*2<=this.max)this.transform();
+    if(loss&&this.hp*2<=this.max&&!revivals?.has(this))this.transform();
     if(self&&loss&&this.selfLoss===this.lossStart){const b=this.defensePower('血肉再生',7,10);if(b)this.gainBlock(b)}if(self)this.selfLoss+=loss;else this.received+=loss;
     if(this.key==='blood')this.gainBlood(loss*(self&&this.awake==='blood0'?2:1));
+    if(this.koga&&!upkeep&&loss)this.gainBlood(loss);
     if(self){
       if(this.key==='blood'&&loss)this.events.push([-1,'pulse','bloodFX',loss]);
       if(loss&&this.roar)this.pulse('roar');
@@ -2741,7 +2913,7 @@ class Run extends routeRules.CityRoute {
     if(this.strength)this.pulse('blood_紅の代償','blood_月蝕の獣');
     this.hurt(e,Math.floor((n+this.strength)*(this.awake==='blood1'&&this.hp*2<=this.max?1.5:1)),false,'attack',true);
   }
-  get volleyLimit(){return this.awake==='chain2'?8:5}
+  get volleyLimit(){return this.awake==='chain2'||this.fullAwakening?8:5}
   get resonanceLimit(){return this.awake==='kanade2'?4:5}
   lancePreview(c,e=this.enemies[this.target],charged=false){
     const v=c.tune;
@@ -2757,7 +2929,7 @@ class Run extends routeRules.CityRoute {
       for(const x of c.tune.lanceAll?this.enemies:[target]){
         if(!x.hp)continue;
         const {power}=this.lancePreview(c,x);
-        this.events.push([x.i,wave,'lanceFX',(c.base||c.id)==='beam']);
+        this.events.push([x.i,wave,'lanceFX',(c.base||c.raw||c.id)==='beam']);
         this.hurt(x,power);
       }
     }
@@ -2768,7 +2940,7 @@ class Run extends routeRules.CityRoute {
     const hit=(n,x=e,hits=1)=>{
       if(iceHit)return iceHit(x,n,hits);
       for(let i=0;i<hits&&x.hp;i++){
-        if(this.key==='blood')this.bloodHit(c.base||c.id,x,n);
+        if(this.key==='blood')this.bloodHit(c.base||c.raw||c.id,x,n);
         else this.hurt(x,n+this.strength,false,'attack',true);
       }
     };
@@ -2833,19 +3005,13 @@ class Run extends routeRules.CityRoute {
         case 'boundAll':case 'prison':{const sum=this.enemies.reduce((a,t)=>a+(t.hp?t.bind:0),0);all(x=>hit(n+sum*(op==='prison'||c.base?3:2),x))};break;
         case 'power':this.power+=n;break;
         case 'forge':for(let j=0;j<n;j++)this.give('reverse');break;
+        case 'awakenBind':this.awakenReiji(c.tune);break;
+        case 'awakenVolley':case 'fallScale':break; // Read together with their paired effects.
+        case 'cityFall':this.collapseCity(e,c.tune);break;
         case 'launch':{
           this.eyeFlash();
           // Generate directly into the volley so a full hand cannot discard either object.
-          const objects=[...this.hand.filter(id=>cards[id].atk),"cargo","road",...(c.base?["auto"]:[])];
-          const keep=(_,i)=>!cards[this.hand[i]].atk;
-          this.handKeys=this.handKeys.slice(0,this.hand.length).filter(keep);
-          this.discounts=this.hand.map((_,i)=>this.discounts[i]||0).filter(keep);
-          this.hand=this.hand.filter(keep);
-          for(const id of objects){
-            const target=e.hp?e:this.enemies.find(x=>x.hp);
-            if(target)this.throwObject(id,target);
-            this.exhaust(id);
-          }
+          this.launchObjects(e,c.base?['cargo','road','auto']:['cargo','road']);
           break;
         }
         case 'rock':case 'road':case 'wire':case 'cargo':case 'auto':
@@ -2961,6 +3127,44 @@ class Run extends routeRules.CityRoute {
       }
     }
   }
+  giveFreeObject(id){
+    const slot=this.hand.length;
+    this.give(id);
+    if(this.hand.length>slot)this.discounts[slot]=cards[id].cost;
+  }
+  awakenReiji(v){
+    // Become fully awake before this card's own bind. Never replace the permanent Kuon choice.
+    this.fullAwakening=true;
+    this.giveFreeObject('cargo');
+    for(const e of this.enemies)this.chain(e,v.awakenBind);
+    this.volley=Math.min(this.volleyLimit,this.volley+v.awakenVolley);
+  }
+  launchObjects(e,extra=[]){
+    // Snapshot once. Gifts from 万物支配 and rubble from cars stay in hand.
+    const objects=this.hand.filter(id=>cards[id].atk).concat(extra);
+    const keep=(_,i)=>!cards[this.hand[i]].atk;
+    this.handKeys=this.handKeys.slice(0,this.hand.length).filter(keep);
+    this.discounts=this.hand.map((_,i)=>this.discounts[i]||0).filter(keep);
+    this.hand=this.hand.filter(keep);
+    for(const id of objects){
+      const target=e.hp?e:this.enemies.find(x=>x.hp);
+      if(target)this.throwObject(id,target);
+      this.exhaust(id);
+    }
+  }
+  collapseCity(e,v){
+    this.launchObjects(e);
+    // Freeze each enemy's three terms after throws, including roads and DOMINION.
+    // Adding the maximum once also resolves ties without doubling multiple terms.
+    const power=this.maxThrow||0,lances=this.volley*v.fallScale;
+    const targets=this.enemies.filter(x=>x.hp).map(x=>({
+      enemy:x,damage:power+x.bind+lances+Math.max(power,x.bind,lances)
+    }));
+    this.events.push([-1,v.cityFall,'cityFall',power,lances,targets.map(x=>[x.enemy.i,x.damage])]);
+    for(let wave=0;wave<v.cityFall;wave++){
+      for(const {enemy,damage} of targets)if(enemy.hp)this.hurt(enemy,damage);
+    }
+  }
   dominion(){
     if(this.bossPower!=='DOMINION')return;
     for(const e of this.enemies)if(e.hp&&e.bind){
@@ -2975,15 +3179,19 @@ class Run extends routeRules.CityRoute {
     const n=this.objectAttack(id);
     this.stats.objects++;
     this.events.push([e.i,id,'throw']);
-    const impact=x=>this.hurt(x,n+(x.bind?this.boundBonus:0));
+    const impact=x=>{
+      if(!x.hp)return;
+      const power=n+(x.bind?this.boundBonus:0);
+      // Record throw power, independent of armour, overkill and generic attack multipliers.
+      this.maxThrow=Math.max(this.maxThrow||0,power);
+      this.hurt(x,power);
+    };
     if(id==='wire')this.enemies.forEach(impact);
     else impact(e);
     if(id==='road')this.chain(e,cards.road.tune.bind);
-    if(this.awake==='chain0'&&this.created<2){
+    if((this.awake==='chain0'||this.fullAwakening)&&this.created<2){
       this.created++;
-      const slot=this.hand.length;
-      this.give(this.randomOrder(['rock','wire','cargo','road','auto'])[0]);
-      if(this.hand.length>slot)this.discounts[slot]=cards[this.hand[slot]].cost;
+      this.giveFreeObject(this.randomOrder(['rock','wire','cargo','road','auto'])[0]);
     }
     if(id==='auto')this.generate('rock',cards.auto.tune.rock);
     this.dominion();
@@ -3093,7 +3301,7 @@ class Run extends routeRules.CityRoute {
     const attack=(key,bonus=false)=>{
       const target=e.hp?e:this.enemies.find(y=>y.hp);
       if(!target)return;
-      if(bonus&&(cards[key].base||key)==='ice_終末時計'){
+      if(bonus&&(cards[key].base||cards[key].raw||key)==='ice_終末時計'){
         hit(target,cards[key].tune.hit+this.acceleratedCount*(cards[key].base?6:5));
       }else resolveAttack(key,target);
       this.applyExtraFrost(cards[key].tune,target);
@@ -3110,7 +3318,7 @@ class Run extends routeRules.CityRoute {
         hit(x,cards[key].ice);this.stats.shots++;return;
       }
         const v=cards[key].tune;
-        switch(cards[key].base||key){
+        switch(cards[key].base||cards[key].raw||key){
         case 'frost':hit(x,v.hit);this.addFrost(x,v.freeze);break;
         case 'chill':this.enemies.forEach(y=>{hit(y,v.all);this.addFrost(y,v.freezeAll)});break;
         case 'sleet':this.enemies.forEach(y=>hit(y,v.all));this.generate('shard',v.shard);break;
@@ -3175,7 +3383,10 @@ class Run extends routeRules.CityRoute {
     const ready=this.enemies.some(e=>this.pointDamage(e));
     if(ready!==this.reserve.includes('deathPoint')){
       this.reserve=this.reserve.filter(id=>id!=='deathPoint');
-      if(ready)this.reserve.push('deathPoint');
+      if(ready){
+        this.reserve.push('deathPoint');
+        this.events.push([-1,'死点穿ち','awaken']);
+      }
     }
   }
   cutLine(e,kind){
@@ -3270,6 +3481,12 @@ class Run extends routeRules.CityRoute {
     const card=this.handCard(i);
     const kind=card?.pick;
     if(!kind)return null;
+    if(card.zen)return zenCombat.choice(this,i,card);
+    if(card.sea)return seaCombat.choice(this,i,kind);
+    if(kind==='fold'||kind==='shift'){
+      const source=kind==='fold'?'discard':'hand';
+      return {kind,source,slots:this[source].map((_,j)=>j).filter(j=>source==='discard'||j!==i),min:1,max:1};
+    }
     if(kind==='forecast'){
       const slots=this.draw.slice(-5).map((_,j)=>this.draw.length-1-j);
       return {kind,source:'draw',slots,min:slots.length,max:slots.length};
@@ -3303,7 +3520,7 @@ class Run extends routeRules.CityRoute {
       return {kind,source:'draw',discount:card.base?2:1,refs,faces,slots,min:1,max:1};
     }
     const copies=this.alcor?.doubles>0&&(card.fire||card.pair&&this.bossPower==='APOCALYPSE')?1+(this.alcor.reps?.[0]||1):1;
-    if(kind==='topdeck')return {kind,source:'discard',slots:this.discard.map((_,j)=>j),min:0,max:(card.base||card.id)==='ice_絶対零時'?card.tune.draw:copies};
+    if(kind==='topdeck')return {kind,source:'discard',slots:this.discard.map((_,j)=>j),min:0,max:(card.base||card.raw||card.id)==='ice_絶対零時'?card.tune.draw:copies};
     const source=kind==='search'?'draw':kind==='recoverAttack'?'discard':'hand';
     const slots=this[source].map((_,j)=>j).filter(j=>{
       if(source==='hand')return j!==i;
@@ -3319,6 +3536,9 @@ class Run extends routeRules.CityRoute {
   applyChoice(choice,indices,played){
     const {kind}=choice;
     let {source}=choice;
+    if(kind==='shift'){
+      const k=indices[0]-(indices[0]>played?1:0);this.discounts[k]=cards[this.hand[k]].cost;return;
+    }
     if(kind==='dash'||kind==='drawExhaust'){
       this.take(choice.drawCount,'card');
       played=Infinity;
@@ -3368,20 +3588,78 @@ class Run extends routeRules.CityRoute {
   }
   vAction(arg){return violetteKit.action(this,arg)}
   elAction(x){return eliasKit.action(this,x)}
-  cost(i,held=false,mode){
+  kogaWound(e,n){kogaKit.wound(this,e,n)}
+  kogaAction(a,team=[this],deferEnd=false){return kogaKit.action(this,a,team,deferEnd)}
+  previewKoga(a){
+    if(!this.koga)return null;
+    const sim=this.previewBattle(this.target);
+    return sim.kogaAction(a,[sim],true)?sim:null;
+  }
+  canLastChord(target=this.target){
+    return !!(this.key==='concert'&&this.concert&&!this.concert.chordUsed&&
+      this.phase==='battle'&&this.hp>0&&!this.zen?.transition&&!this.citySwap&&!this.wheelPending&&!this.justiceForced()&&
+      this.energy>=concertKit.lastChord.cost&&Number.isInteger(target)&&this.enemies[target]?.hp>0);
+  }
+  lastChord(target){
+    if(!Number.isInteger(target)||!this.canLastChord(target))return false;
+    const paid=this.energy,skill=concertKit.lastChord;
+    this.target=target;
+    this.energy=0;
+    this.concert.chordUsed=true;
+    this.events=[[-1,skill.id,'concertFinal',{attack:true,paid,count:0,heat:2},paid,skill.code]];
+    this.breakdown=[];
+    // Keep the next card's cheer, heat, record and card-only bonuses intact.
+    if(this.coop)this.direct={};
+    this.hurt(this.enemies[target],paid*skill.rate);
+    delete this.direct;
+    this.syncAilments();
+    this.check();
+    return true;
+  }
+  usesPrelude(i,mode){
+    return concertKit.available(this,cards[this.hand[i]])&&
+      (mode==='prelude'||mode===undefined&&this.cost(i,false,'full')>this.energy);
+  }
+  concertDrawCost(id){
+    // A card still in the draw pile has no hand-slot reductions and cannot be a prelude.
+    return this.cost(-1,false,'full',id);
+  }
+  cost(i,held=false,mode,drawId){
+    const price=this.rawCost(i,held,mode,drawId);
+    return this.owns('s1_coin')&&!this.cityCoin&&price>=3?price-1:price;
+  }
+  rawCost(i,held=false,mode,drawId){
     if(!held&&this.elPlay?.i===i)return this.elPlay.cost;
 
-    const id=(held?this.reserve:this.hand)[i];
+    const id=drawId??(held?this.reserve:this.hand)[i];
+    if(this.queen?.throne&&cards[id]?.law&&cards[id].law<13&&!cards[id].tone)return 0;
+    if(this.koga&&!held&&(this.kogaFeast||this.koga.turn.gale&&kogaKit.ordered(cards[id])))return 0;
+    if(this.seaFight?.duet&&this.turn===1&&this.played<2)return 0;
+    if(this.turn<=3&&this.played===2&&!cards[id].xCost&&this.owns('s3_hand'))return 0;
     if(this.jeff?.auto||this.jeff&&!held&&jeffKit.freeIndex(this,i)>=0)return 0;
     if(!held&&this.vortexFree?.includes(this.handKeys[i]))return 0;
     const emergency=id==='sluice'&&(mode==='emergency'||mode===undefined&&this.enemies[0].drained);
     if(this.itome==='gravity'&&!this.played)return 0;
     if(this.awake==='alcor2'&&cards[id].fused)return 0;
-    const lance=this.awake==='chain2'&&!this.lanced&&(cards[id].tune?.lancePower||cards[id].tune?.lanceAll);
+    const lance=(this.awake==='chain2'||this.fullAwakening)&&!this.lanced&&(cards[id].tune?.lancePower||cards[id].tune?.lanceAll);
     const off=this.alcor&&cards[id].pair?this.alcor[cards[id].fire?'fireOff':'bladeOff']:0;
-    return this.free?0:Math.max(0,(emergency?2:cards[id].cost)-(this.jeff?jeffKit.discount(this,cards[id]):0)-off-Number(!!lance)-(held?0:this.discounts[i]||0));
+    const base=this.concert&&!held&&!drawId&&this.usesPrelude(i,mode)?3:emergency?2:cards[id].cost;
+    return this.free?0:Math.max(0,base-(this.yato?yatoKit.discount(this,cards[id]):0)-(this.jeff?jeffKit.discount(this,cards[id]):0)-off-Number(!!lance)-(held||drawId?0:(this.discounts[i]||0)+(this.seaFight?.amber?.[this.handKeys[i]]||0)));
   }
+  queenAction(request,deferEnd=false){
+    if(!queenKit.action(this,request))return false;
+    if(!this.coop&&!deferEnd&&this.phase==='battle'&&this.justiceForced()&&!this.queen.choices.length)this.end();
+    return true;
+  }
+  enemyGuard(e,value,team=queenKit.party(this)){
+    return queenKit.allowGuard(team,e,value);
+  }
+  enemyStrength(value,team=queenKit.party(this)){
+    return queenKit.allowBuff(team,value);
+  }
+  queenBlockStatus(){return queenKit.blockStatus(this)}
   canPlay(i,held=false,mode){
+    if(this.citySwap||this.queen?.choices.length)return false;
     if(this.jeff){
       if(this.jeff.auto)return true;
       if(this.jeff.choices.length)return false;
@@ -3392,6 +3670,10 @@ class Run extends routeRules.CityRoute {
     if(this.violette?.pending.length||this.wheelPending||this.justiceForced()||(!held&&this.chainSpent&&this.genesisBound(i)))return false;
     const c=cards[(held?this.reserve:this.hand)[i]];
     if(!c||c.vId!=null&&!this.violette||c.unusable||(!held&&ailments.sealed(this,i)))return false;
+    if(c.owner==='queen'&&!queenKit.valid(this,c,held))return false;
+    if(c.zen==='s3sun'&&this.zenBattle?.sun)return false;
+    if(c.sea==='s2vault'&&this.seaFight?.keyUsed)return false;
+    if(c.sea==='s2rope'&&(held||this.stage!=='wreck'||this.enemies[0].rope===this.turn))return false;
     if(c.id==='moonRead'&&(this.stage!==16||this.enemies[0].moonUsed))return false;
     if(c.id==='fatalStrike'&&(this.stage!==17||this.enemies[0].brokenOn==null))return false;
     if(c.id==='surface'&&(held||!this.foe.nereis||this.tide!==2||this.surfaceUsed))return false;
@@ -3403,13 +3685,17 @@ class Run extends routeRules.CityRoute {
     }
     const short=this.cost(i,held,mode)-this.energy;
     if(short>0&&(this.bossPower!=='BERSERK'||this.berserkUsed||this.hp<=short*3))return false;
+    if(c.owner==='yato'&&(!this.yato||held!==!!c.ultimate))return false;
+    if(c.owner==='koga'&&(!this.koga||held))return false;
+    if(c.owner==='concert'&&(!this.concert||held||mode!==undefined&&
+      (!concertKit.available(this,c)||!['prelude','full'].includes(mode))))return false;
     if(c.owner==='alcor'&&(!this.alcor||held||c.id===alcorKit.ash||
       c.n===25&&this.alcor.fire))return false;
     if(c.owner==='kanade'){
       if(!this.duet||held!==!!c.ultimate||c.ultimate&&this.duet.res!==this.resonanceLimit)return false;
       if([21,26].includes(c.n)&&!this.discard.some(k=>cards[k].actor===1-c.actor))return false;
     }
-    const id=c.base||c.id;
+    const id=c.base||c.raw||c.id;
     for(const [op,n] of c.actions||[]){
       if((['needYin','spendYin'].includes(op)&&this.yin<n)||(['needYang','spendYang'].includes(op)&&this.yang<n))return false;
       if(op==='pay'&&this.blood<n)return false;
@@ -3433,6 +3719,8 @@ class Run extends routeRules.CityRoute {
   // Performer choices follow individual copies through hand reordering and retention.
   handCard(i){
     const card=cards[this.hand[i]];
+    if(this.concert&&this.usesPrelude(i))return concertKit.face(card);
+    if(this.yato&&card?.marks)return yatoKit.face(this,card,this.yato.turn.faces[this.handKeys[i]]);
     if(card?.id===eliasKit.soul)return eliasKit.soulCard(this);
     if(this.jeff&&card?.owner==='jeff')return jeffKit.view(this,card);
     if(card?.acceleratedPick&&this.isAccelerated(i))return {...card,pick:card.acceleratedPick};
@@ -3442,6 +3730,7 @@ class Run extends routeRules.CityRoute {
   }
   heldCard(i){
     const id=this.reserve[i];
+    if(this.yato&&cards[id]?.ultimate)return yatoKit.held(this,cards[id]);
     return id===duetKit.finale?this.finaleCard(this.duet?.form):cards[id];
   }
   finaleCard(form){
@@ -3453,6 +3742,12 @@ class Run extends routeRules.CityRoute {
     if(this.phase!=='battle'||this.key!=='kanade'||this.duet?.res!==this.resonanceLimit||
        !Number.isInteger(i)||this.reserve[i]!==duetKit.finale||![0,1].includes(form))return false;
     this.duet.form=form;
+    return true;
+  }
+  selectYatoFace(i,side){
+    if(this.phase!=='battle'||!this.yato||!Number.isInteger(i)||!Number.isInteger(this.handKeys[i])||!cards[this.hand[i]]?.flip||
+       ![0,1].includes(side)||!this.canPlay(i))return false;
+    this.yato.turn.faces[this.handKeys[i]]=side;
     return true;
   }
   selectPerformer(i,actor){
@@ -3477,14 +3772,23 @@ class Run extends routeRules.CityRoute {
     return mode;
   }
   // Preview only the card, never journal actions, settle rewards or advance the live RNG.
-  previewPlay(index,target,held=false,material){
-    const card=cards[(held?this.reserve:this.hand)?.[index]];
-    if(this.phase!=='battle'||!this.enemies[target]?.hp||!card||
-       (card.base||card.id)==='merge'||!this.canPlay(index,held))return null;
+  previewBattle(target){
     const {hero,foe,randomOrder,record,check,...battle}=this;
     const sim=Object.assign(Object.create(Run.prototype),structuredClone(battle),{hero,foe,target});
     sim.randomOrder=seededOrder(sim.rng);
     sim.check=()=>sim.syncSight();
+    return sim;
+  }
+  previewPlay(index,target,held=false,material,yatoInspect=false){
+    const card=cards[(held?this.reserve:this.hand)?.[index]];
+    if(this.phase!=='battle'||!this.enemies[target]?.hp||!card||
+       (card.base||card.raw||card.id)==='merge'||!this.canPlay(index,held,card.owner==='concert'?material:undefined))return null;
+    const sim=this.previewBattle(target);
+    if(sim.koga&&card.owner==='koga'&&material===undefined)material=kogaKit.defaults(sim,card,index);
+    if(sim.yato&&card.owner==='yato'){
+      if(yatoInspect||!material?.slots)sim.yatoInspect=true;
+      if(card.flip&&material===undefined)material={side:sim.yato.turn.faces[sim.handKeys[index]]??0};
+    }
     if(!held&&material===undefined&&card.acceleratedPick&&sim.isAccelerated(index)){
       const choice=sim.cardChoice(index);
       material=choice.slots.slice(0,choice.min);
@@ -3519,13 +3823,16 @@ class Run extends routeRules.CityRoute {
     }
     return results;
   }
-  play(i,material,held=false,deferEnd=false){
+  play(i,material,held=false,deferEnd=false,team=[this]){
     const pile=held?this.reserve:this.hand;
     const cardId=pile[i],e=this.enemies[this.target];
     let c=cards[cardId];
     if(cardId==='sluice'&&material===undefined)material='normal';
     if(this.phase!=='battle'||!this.canPlay(i,held,material))return false;
+    const prelude=!!this.concert&&!held&&this.usesPrelude(i,material);
+    if(prelude)c=concertKit.face(c);
     const id=c.origin||c.base||cardId;
+    if(c.owner==='queen'&&c.code==='R05'&&!c.tone&&!queenKit.accused(this.queen,e))return false;
     if(id==='deathPoint'&&!this.pointDamage(e))return false;
     const v=c.tune;
     const accelerated=!held&&this.isAccelerated(i);
@@ -3534,6 +3841,7 @@ class Run extends routeRules.CityRoute {
       if(material===undefined&&!choice.slots.length)material=[];
       if(!Array.isArray(material)||material.length<choice.min||material.length>choice.max||
          new Set(material).size!==material.length||!material.every(j=>choice.slots.includes(j)))return false;
+      if(!seaCombat.valid(this,choice,material,team)||!zenCombat.valid(choice,material))return false;
     }
     if(c.el!=null&&(!this.elias||!eliasKit.validate(this,c,i,material??{})))return false;
     const vtChoices=c.vId!=null?violetteKit.prepare(this,c,i,material):[];
@@ -3544,6 +3852,12 @@ class Run extends routeRules.CityRoute {
       if(held||!Number.isInteger(material)||!this[c.returnFrom][material]||
         (c.returnFrom==='hand'&&material===i)||
         (c.returnFrom==='reserve'&&!cards[this.reserve[material]]?.ice))return false;
+    }else if(c.owner==='koga'){
+      if(!kogaKit.valid(this,c,i,material,this.blood-(this.kogaFeast?4:0)))return false;
+    }else if(c.owner==='yato'&&!c.bossPower){
+      if(c.flip&&material===undefined)material={side:this.yato.turn.faces[this.handKeys[i]]};
+      c=yatoKit.face(this,c,material?.side);
+      if(!yatoKit.valid(this,c,i,held,material))return false;
     }else if(c.owner==='kanade'&&!c.bossPower){
       if(held&&c.ultimate&&material===undefined&&this.duet.form!=null)
         material={actor:this.duet.form};
@@ -3552,20 +3866,32 @@ class Run extends routeRules.CityRoute {
       if(!duetKit.valid(this,c,i,material,held))return false;
       if(c.actor===2)c=duetKit.perform(c,material.actor);
       if(c.ultimate)c=this.finaleCard(material.actor);
-    }else if(c.el==null&&c.vId==null&&!choice&&!c.needsObject&&id!=='sluice'&&material!==undefined)return false;
+    }else if(c.owner!=='concert'&&c.el==null&&c.vId==null&&!choice&&!c.needsObject&&id!=='sluice'&&material!==undefined)return false;
     const autoWeapon=this.jeff?.auto&&c.weapon!=null;
     if(!autoWeapon){this.events=[];this.breakdown=[]}
+    const kogaPlay=c.owner==='koga'&&!c.bossPower?kogaKit.prepare(this,c,i,material):null;
+    const galeExile=kogaPlay&&!this.kogaFeast&&this.koga.turn.gale===1&&kogaKit.ordered(c);
+    if(this.kogaFeast)this.spendBlood(4);
     this.resolvingCard=true;
     const core=this.enemies[0];
     if(core.infinityForm===1&&c.type==='スキル'){
-      core.skillStrength+=2;
-      core.str+=2;
-      this.events.push([0,'スキル反応 ・ 筋力＋2','strength']);
+      const buff=this.enemyStrength(2,team);
+      core.skillStrength+=buff;
+      core.str+=buff;
+      if(buff)this.events.push([0,'スキル反応 ・ 筋力＋2','strength']);
     }
     this.resolvingAttack=c.type==='攻撃'||!!c.atk||!!c.ice||!!c.ultimate;
+    // False charges and sentences are attacks even though they never call hurt().
+    if(c.owner==='queen'&&c.type==='攻撃'){
+      this.beginAttack();
+      this.events.push([-1,c.tone?'sentence':'accuse','queen',0,queenKit.stage(this.queen,this.sector)]);
+    }
     if(this.foe.sector===2)this.cardResolving=true;
     if(this.coop)this.direct={};
     const cost=this.cost(i,held,material)+(material?.buy&&c.returnCost?1:0);
+    const paid=Math.min(cost,this.energy),coin=this.owns('s1_coin')&&!this.cityCoin&&this.rawCost(i,held,material)>=3;
+    const concertPlay=this.concert&&concertKit.prepare(this,c,paid,prelude);
+    if(coin)this.cityCoin=true;
     if(this.elias)eliasKit.paid(this,c);
     if(cost>this.energy){
       const payment=(cost-this.energy)*3;
@@ -3574,6 +3900,7 @@ class Run extends routeRules.CityRoute {
       this.lose(payment,true);
       this.pulse('BERSERK');
     }else this.energy-=cost;
+    zenCombat.paid(this,c,paid);
     this.free=false;
     if(!held&&this.genesisBound(i))this.chainSpent=true;
     if(this.jeff){
@@ -3583,8 +3910,9 @@ class Run extends routeRules.CityRoute {
     }
     this.playKey=held?null:this.handKeys[i];
     const vtToken=this.violette&&violetteKit.spend(this,c,this.playKey);
-    if(!autoWeapon){
+    if(!autoWeapon&&!prelude){
       pile.splice(i,1);
+      if(!held&&this.yato)delete this.yato.turn.faces[this.handKeys[i]];
       if(!held&&this.duet)delete this.duet.parts[this.handKeys[i]];
       if(!held){this.discounts.splice(i,1);this.handKeys.splice(i,1)}
     }
@@ -3607,7 +3935,9 @@ class Run extends routeRules.CityRoute {
     const wounds=c.type==='攻撃'?this.hand.filter(k=>k==='slashWound').length:0;
     let before=this.block;
     let goneStart=this.gone.length;
-    if(choice&&choice.kind!=='transfer')this.applyChoice(choice,material,i);
+    if(choice&&c.zen)zenCombat.apply(this,c,choice,material,i);
+    else if(choice&&c.sea)seaCombat.apply(this,choice,material,i,team);
+    else if(choice&&choice.kind!=='transfer')this.applyChoice(choice,material,i);
     if(accelerated&&id==='ice_氷刻の盾')this.fullCarry=true;
     if(accelerated&&id==='ice_無限の刹那')this.infiniteStarts++;
     if(choice?.kind==='ignite')goneStart=this.gone.length;
@@ -3623,12 +3953,17 @@ class Run extends routeRules.CityRoute {
     if(wounds){this.lose(wounds);this.events.push([-1,'−'+wounds,'hit'])}
     if(this.moonPhase===4)this.lose(2,true);
     // Repeat only resolution, not payment, material selection or discard.
-    const extra=c.type==='攻撃'?(this.vialBattle?.repeat||0):0;
-    if(extra)this.vialBattle.repeat=0;
-    const apollo=this.jeff&&jeffKit.copyFirst(this,c);
+    // A reserved art cannot be copied into the hand. Encore repeats its effect in place.
+    const encore=c.owner==='yato'&&c.ultimate&&this.cityEncore!==this.turn&&this.owns('s1_encore');
+    if(encore){this.cityEncore=this.turn;this.events.push([-1,'アンコール','strength'])}
+    const attackExtra=c.type==='攻撃'?(this.vialBattle?.repeat||0)+Number(c.mod===2)+Number(!!encore):0;
+    const extra=attackExtra+zenCombat.repeat(this,c);
+    if(attackExtra&&this.vialBattle)this.vialBattle.repeat=0;
+    const yatoPlay=c.owner==='yato'&&!c.bossPower?yatoKit.prepare(this,c,material):null;
+    const apollo=!c.noCopy&&!zenKit.once(c)&&this.jeff&&jeffKit.copyFirst(this,c);
     let copied=false;
     for(let copy=0;copy<=extra+Number(!!apollo);copy++){
-    if(copy&&(!this.hp||this.defeated()||c.target&&!e.hp))break;
+    if(copy&&(!this.hp||this.defeated()||!kogaPlay&&c.target&&!e.hp))break;
     if(copy>extra){
       copied=true;
       if(this.block>before)this.events.push([-1,'+'+(this.block-before),'shield']);
@@ -3637,7 +3972,13 @@ class Run extends routeRules.CityRoute {
     }
     // Each resolution clears its cut tracking below, including vial repeats.
     if(this.key==='eye'){this.cutTargets=new Set();this.anyCut=id==='flash'}
-    if(id==='fatalStrike')this.hurt(e,15,true);
+    if(c.zen)zenCombat.action(this,c);
+    else if(c.sea)seaCombat.action(this,c,e);
+    else if(c.city){
+      cityKit.action(this,c,e);
+      if(c.city==='s1fold'&&c.base)this.discounts[this.hand.length-1]=1;
+    }
+    else if(id==='fatalStrike')this.hurt(e,15,true);
     else if(id==='surface'){
       this.surfaceUsed=true;
       this.recoverBreath(3);
@@ -3666,6 +4007,7 @@ class Run extends routeRules.CityRoute {
       e.skipMoon=e.moonUsed=true;
       this.events.push([0,this.foe.moves[this.nextMoon(false)][2].name+'を飛ばす','down']);
     }
+    else if(c.owner==='queen')queenKit.resolve(this,c,e,team);
     else if(c.bossPower){ /* Registered below with the other active powers. */ }
     else if(c.ailment){
       this.events.push([-1,c.name+'解除','ailment']);
@@ -3681,6 +4023,9 @@ class Run extends routeRules.CityRoute {
         if(form!==enemyRules.mutationForm(old))this.events.push([e.i,'退化・'+form,'down']);
       }
     }
+    else if(yatoPlay)yatoKit.resolve(this,c,e,yatoPlay,material,copy);
+    else if(kogaPlay)kogaKit.resolve(this,c,e,kogaPlay,copy);
+    else if(c.owner==='concert')concertKit.resolve(this,c,e);
     else if(c.owner==='jeff'){
       jeffKit.resolve(this,c,e);
       if(c.origin==='jf0')jeffKit.generate(this,this.randomOrder(jeffKit.ids)[0]);
@@ -3690,7 +4035,7 @@ class Run extends routeRules.CityRoute {
     }
     else if(c.vId!=null)violetteKit.play(this,c,e,vtToken,vtChoices);
     else if(c.owner==='alcor')alcorKit.play(this,c,e,material);
-    else if(c.def)this.useDefense(c);else if(c.owner==='kanade')duetKit.play(this,c,e,material);
+    else if(c.def)this.useDefense(c);else if(c.owner==='kanade')duetKit.play(this,c,e,material,copy);
     else if(c.actions&&!(this.key==='ice'&&c.type==='攻撃'))this.resolveEffects(c,e);
     else if(this.key==='blood')this.bloodAction(id,e,v);
     else if(this.key==='ice')this.iceAction(cardId,e,held?i:null,accelerated);
@@ -3748,10 +4093,12 @@ class Run extends routeRules.CityRoute {
     if(c.bonusBlock)this.gainBlock(c.bonusBlock);
     if(v.bonusDraw)this.take(v.bonusDraw,'card');
     }
+    if(yatoPlay&&c.ultimate)yatoKit.finishArt(this,c);
     const attacked=this.cardMultiplier!=null;
     delete this.resolvingAttack;delete this.cardMultiplier;delete this.resolvingCard;
     delete this.direct;
     this.played++;
+    cityKit.used(this,c,cardId);
     if(this.foe.eden&&++this.erosion===6){
       this.erosion=0;
       this.addSunset();
@@ -3805,6 +4152,7 @@ class Run extends routeRules.CityRoute {
     if(this.played===4&&this.owns('punch'))this.take(1);
     if(this.played===4&&this.owns('aliceComma'))for(const enemy of this.enemies)this.hurt(enemy,5,false,'effect');
     if(this.elPlay)eliasKit.onReuse(this);
+    if(concertPlay)concertKit.support(this,c,concertPlay);
     if(this.block>before)this.events.push([-1,'+'+(this.block-before),'shield']);
     if(c.type==='パワー'){
       // The activation cost only advances previously active copies.
@@ -3818,10 +4166,10 @@ class Run extends routeRules.CityRoute {
       if(this.elPlay)this.exhaust(cardId);
     }else if(id==='sluice'){
       if(material==='emergency')this.exhaust(cardId);
-    }else if(!autoWeapon&&!c.ultimate&&id!=='sonar'&&id!=='surface'){
+    }else if(id!=='s2rope'&&!autoWeapon&&!prelude&&!c.ultimate&&!c.echo&&id!=='sonar'&&id!=='surface'){
       const used=this.alcor?alcorKit.form(this,cardId):cardId;
-      if(this.elPlay||c.exile)this.exhaust(used);
-      else this.discardCard(used);
+      if(this.elPlay||c.exile||galeExile)this.exhaust(c.city==='s1bloom'?cityKit.variant(used,{growth:(c.growth||0)+1}):used);
+      else this.discardCard(this.kogaFeast?kogaKit.tag+used:used);
     }
     if(this.alcor){
       alcorKit.exhausted(this,goneStart);
@@ -3842,6 +4190,9 @@ class Run extends routeRules.CityRoute {
       this.lose(3-used);
       this.events.push([-1,used===3?'反撃を防御':'反撃 −'+(3-used),used===3?'shield':'hit']);
     }
+    seaCombat.used(this,c,cardId,paid,coin);
+    zenCombat.used(this,c);
+    if(this.queen)queenKit.settle(this);
     ailments.sync(this);
     this.check();
     if(this.enemies.some(x=>x.hp))this.sealEclipse();
@@ -3855,7 +4206,8 @@ class Run extends routeRules.CityRoute {
     return true;
   }
   exhaust(id){
-    this.gone.push(id);
+    this.gone.push(this.zenBattle?zenCombat.original(this,id):id);
+    seaCombat.discarded(this);
 
     const shield=this.activePowers.reduce((sum,key)=>sum+(cards[key].tune.exhaustShield||0),0);
     if(shield){
@@ -3864,16 +4216,37 @@ class Run extends routeRules.CityRoute {
     }
   }
   pulse(...ids){
-    for(const id of ids)if(this.activePowers.some(k=>(cards[k].base||k)===id)&&!this.events.some(ev=>ev[2]==='pulse'&&ev[1]===id))
+    for(const id of ids)if(this.activePowers.some(k=>(cards[k].base||cards[k].raw||k)===id)&&!this.events.some(ev=>ev[2]==='pulse'&&ev[1]===id))
       this.events.push([-1,id,'pulse']);
   }
-  takeHit(e,attack,hits){
+  volleyHit(e,index,hits,attack,stopped,revivals){
+    if(revivals.has(this)){
+      this.events.push([e.i,index,'impact',0,this.block,0,e.hp,e.block]);
+      return;
+    }
+    const start=this.events.length,health=this.hp;
+    const shield=stopped||this.queen&&queenKit.shieldHit(this);
+    this.takeHit(e,shield?0:attack,hits,revivals);
+    this.events.splice(start,0,[e.i,index,'impact',this.hp,this.block,health-this.hp,e.hp,e.block,
+      this.blood,this.yin,this.yang,this.strength,this.thorn,this.beast]);
+  }
+  finishVolley(e,revivals){
+    this.events.push([e.i,0,'aftermath']);
+    if(!revivals.has(this))return;
+    this.revivePlayer(revivals.get(this));
+    if(this.hp*2<=this.max)this.transform();
+  }
+  takeHit(e,attack,hits,revivals=null){
         const before=this.hp;
         let blocked=Math.min(this.block,attack);
         this.block-=blocked;
+        if(this.zenBattle?.enemy)this.zenBattle.shielded+=blocked;
         if(this.elias)blocked+=eliasKit.armor(this,attack-blocked);
         if(this.foe.nereis&&blocked<attack)this.blockedWave=false;
-        const damage=this.lose(attack-blocked);
+        const bubbled=seaCombat.absorb(this,attack-blocked);
+        const limit=this.zenBattle?.night;
+        const damage=bubbled?0:this.lose(Math.min(attack-blocked,limit??Infinity),false,false,revivals);
+        if(limit!=null)this.zenBattle.night-=damage;
         if(damage>0&&this.hp>0&&!this.aliceFlowerUsed&&this.owns('aliceFlower')){
           this.aliceFlowerUsed=true;
           const heal=Math.min(2,this.max-this.hp);
@@ -3881,12 +4254,13 @@ class Run extends routeRules.CityRoute {
           this.gainBlock(5,false);
           this.events.push([-1,'帰り道の押し花 ＋'+heal,'shield']);
         }
-        this.breakdown.push({target:this.hero.name,attack,shield:blocked,damage,overkill:Math.max(0,attack-blocked-before)});
-        this.events.push([-1,blocked===attack?'ブロック':'−'+damage,blocked===attack?'shield':'hit']);
+        this.breakdown.push({target:this.hero.name,attack,shield:blocked,damage,overkill:bubbled?0:Math.max(0,Math.min(attack-blocked,limit??Infinity)-before),...(bubbled?{bubble:attack-blocked}:{})});
+        if(!bubbled)this.events.push([-1,blocked===attack?'ブロック':'−'+damage,blocked===attack?'shield':'hit']);
         if(this.foe.rematch&&damage>0){
           e.drank+=damage;
           if(!e.hitBlood){e.hitBlood=true;e.pendingStr+=this.foe.kuonBloodStrength}
         }
+        if(this.koga?.turn.reflect&&blocked&&e.hp)this.hurt(e,blocked*this.koga.turn.reflect,false,'effect');
         if(this.jeff&&blocked>0)jeffKit.reflect(this,e,attack,blocked);
         if(this.owns('vine'))this.hurt(e,3,false,'effect');
         if(this.thorn){
@@ -3925,7 +4299,11 @@ class Run extends routeRules.CityRoute {
     if(e.bind)e.bind--;
     for(const p of team)p.events.push([e.i,e.hp,'bindDone',e.block]);
   }
-  end(team=[this]){
+  end(team=[this]){return this.finishTurn(team,false)}
+  // Only end() is a journal operation. Advancing the lift and mirror simulation
+  // already belong to an existing action and must never serialize their team.
+  finishTurn(team,changingFloor){
+    if(team.some(p=>p.citySwap||p.hp&&p.queen?.choices.length))return false;
     if(team.some(p=>p.hp&&(p.violette?.pending.length||p.wheelPending||p.jeff?.choices.length)))return false;
     if(this.phase!=='battle')return;
     for(const p of team){
@@ -3933,7 +4311,14 @@ class Run extends routeRules.CityRoute {
       if(p.vialBattle)p.vialBattle.enemy=true;
       if(p.foe.vortex)p.vortexLocked=p.vortexTargets();
       if(p.hp&&p.phase==='battle'){
+        zenCombat.finalize(p);
+        seaCombat.end(p);
         p.endDefense();
+        if(p.koga){
+          kogaKit.end(p);
+          if(!p.coop)p.check();
+          if(!changingFloor&&(p.defeated()||p.phase!=='battle'))return;
+        }
         if(p.phase!=='battle')return;
       }
       // The execution rig must be stoppable by binds before the bomb goes off.
@@ -3949,6 +4334,7 @@ class Run extends routeRules.CityRoute {
         p.gainBlock(8);
         if(p.block>0)p.events.push([-1,'翡翠の逆鱗 ＋'+p.block,'shield',p.hp,p.block,'scale']);
       }
+      if(p.energy>=1&&p.owns('s1_wallet')&&!p.cityWallet){p.gold+=10;p.cityWallet=true;p.events.push([-1,'鈴つきの財布 ＋10 G','strength'])}
       p.aliceTeaReady=p.energy>=1&&p.owns('aliceTea');
       if(p.owns('battery'))p.debt-=p.energy;
       else if(p.awake==='ice2')p.debt-=Math.min(2,p.energy);
@@ -3969,29 +4355,36 @@ class Run extends routeRules.CityRoute {
       }
       if(p.dexPenalty){p.dexterity+=p.dexPenalty;p.dexPenalty=0}
       p.down=Math.max(0,(p.down??0)-1)+Number(p.shockTurn===p.turn);
-      const locked=p.hand.findIndex((_,i)=>ailments.sealed(p,i));
       if(p.jeff&&p.hp)jeffKit.end(p);
+      if(p.yato)yatoKit.end(p);
 
       const fixed=j=>p.fixedKeys?.includes(p.handKeys[j]);
-      const keepCard=(id,j)=>id==='ascentCurse'?false:id==='fatalStrike'?p.enemies[0].brokenOn===p.turn:
+      const keepCard=(id,j)=>cards[id].echo?false:id==='ascentCurse'?false:id==='fatalStrike'?p.enemies[0].brokenOn===p.turn:
         p.vialBattle?.keep||fixed(j)||!cards[id].ethereal&&(cards[id].keep||p.retained?.includes(p.handKeys[j]));
-      p.lockedSlot=locked>=0&&keepCard(p.hand[locked],locked)?p.hand.slice(0,locked).filter(keepCard).length:-1;
+      p.lockedSlot=-1;
       const keep=[];
+      if(p.seaFight)p.seaFight.cleaning=true;
       p.fixedSlots=[];
       p.hand.forEach((id,j)=>{
-        if(p.vortexLocked?.some(slot=>slot.i===j))return;
+        if(id==='s2rope'||cards[id].echo||p.vortexLocked?.some(slot=>slot.i===j))return;
         if(id==='sonar')return;
         if(id==='moonRead'&&p.enemies[0].moonUsed)return;
         if(id==='sluice'&&p.enemies[0].gateSpent)return;
         if(fixed(j)&&id!=='ascentCurse')p.fixedSlots.push(keep.length);
         if(keepCard(id,j)){
+          // Jeff's end-of-turn attacks can destroy a device and remove seals from the hand.
+          if(ailments.sealed(p,j))p.lockedSlot=keep.length;
+          seaCombat.amber(p,keep.length,j);
+          zenCombat.retain(p,keep.length,j);
+          if(p.koga?.turn.discount.includes(p.handKeys[j]))p.koga.turn.kept.push(keep.length);
           if(p.violette)p.violette.carry.push(p.violette.mask[p.handKeys[j]]||null);
-          keep.push(id);
+          keep.push(p.zenBattle?zenCombat.original(p,id):id);
         }
         else if(cards[id].ethereal)p.exhaust(id);
         else p.discardCard(id);
       });
       p.hand=keep;
+      seaCombat.clean(p);
       if(p.elias&&p.hp){eliasKit.end(p);if(!p.coop){p.check();if(p.phase!=='battle')return}}
       if(p.jeff&&p.hp){jeffKit.cleaned(p);if(p.phase!=='battle')return}
       if(p.vialBattle){
@@ -4004,6 +4397,7 @@ class Run extends routeRules.CityRoute {
         for(const pile of ['draw','prepared','discard','gone'])p[pile]=p[pile].filter(id=>id!=='sonar');
       }
     }
+    if(changingFloor)return;
     if(!team.some(p=>p.hp)){
       if(!this.coop)this.check();
       return;
@@ -4019,6 +4413,8 @@ class Run extends routeRules.CityRoute {
       e.boundOn=this.turn;
       this.resolveBind(e,team);
     }
+    if(this.foe.zen)zenCombat.beforeEnemy(this,team);
+    for(const p of team)if(p.zenBattle)p.zenBattle.enemy=true;
     // Freeze the displayed intents before block expiry and counterattacks.
     if(this.foe.vortex&&this.tide===1)this.enemies[0].vortexCount=this.vortexForecast(team).count;
     // Weakness is personal. Snapshot each player's forecast before expiring it
@@ -4026,7 +4422,7 @@ class Run extends routeRules.CityRoute {
     const forecasts=team.map(p=>this.enemies.map(e=>p.intent(e,team)));
     if(this.foe.command||(this.foe.sector===3&&this.foe.kind==='fight'))for(const p of team)p.resolvingEnemies=true;
     const plans=forecasts[team.indexOf(this)];
-    let packGuard=0;
+    let packGuard=0,coreDismissed=false;
     for(const p of team)p.frail=Math.max(0,(p.frail||0)-1);
     // Resolve lethal binds on the wings before the core can act.
     const lethalWing=x=>Number(!!(x.wing&&x.hp&&x.bind&&this.bindDamage(x,team)>=x.hp));
@@ -4046,16 +4442,29 @@ class Run extends routeRules.CityRoute {
       if(e.fellOn===this.turn&&!plans[e.i].move.crash)plans[e.i]=this.intent(e);
       if(e.device&&this.foe.summons&&!plans[e.i].value&&!e.bind)continue;
       const stage=e.stage??this.stage;
-      const {value,hits,drain,delay,tax,heal,guard,strength,index}=plans[e.i];
+      const {value,hits,drain,delay,tax,heal,guard,index}=plans[e.i];
+      let {strength}=plans[e.i];
       // Pay for the committed awakening before start-of-action bind damage.
       if(stage===13&&plans[e.i].move.maxGain)e.storedBlood=0;
       const action=[e.i,value,'enemyAction',this.turn,guard,e.hp];
-      if(this.foe.rematch&&plans[e.i].move.ultimate)action.push({ultimate:true,name:plans[e.i].move.name});
+      // The form and the scheduled move can both change before the client
+      // plays this action back. Keep the original move on its event.
+      if(this.foe.rematch)action.push({kuon:index,ultimate:!!plans[e.i].move.ultimate,name:plans[e.i].move.name});
       if(!e.i&&stage>=50&&stage<=53){
         const form=e.epoch||e.infinityForm||(e.absolute||e.night?2:1);
         action.push({form,name:plans[e.i].move.name});
       }
-      for(const p of team)p.events.push(action.slice());
+      // The tide, moon, stance and surviving rubble can all change before
+      // playback. Keep the forecast, but only attach it to a committed cast.
+      const casting=!e.i&&this.foe.kind==='boss'&&stage<=35&&plans[e.i].move.name;
+      const records=casting?[]:null;
+      const awakened=casting&&(e.fellOn!=null||e.moonAwake||e.asura||e.awakeCradle||
+        e.eternal||e.deepTurn||e.inverted||stage===4&&e.hp*2<=e.max);
+      for(const p of team){
+        const record=action.slice();
+        p.events.push(record);
+        records?.push(record);
+      }
       if(e.bind&&e.boundOn!==this.turn){
         this.resolveBind(e,team);
         if(!e.hp){
@@ -4084,28 +4493,61 @@ class Run extends routeRules.CityRoute {
         if(e.down)e.down--;
         continue;
       }
+      // A cancelled or interrupted action never reached the court. A dismissed
+      // one has begun: every attempted hit counts, but only one relapse does.
+      let dismissed=false;
+      if(queenKit.started(this,e,plans[e.i])){
+        for(const [j,p] of team.entries())if(p.hp&&p.queen){
+          const plan=e.fellOn===this.turn?plans[e.i]:forecasts[j][e.i];
+          if(queenKit.trial(p,e,plan))dismissed=true;
+        }
+      }
+      if(dismissed||!e.hp){
+        if(dismissed){
+          if(!e.i)coreDismissed=true;
+          e.block=0;
+          if(e.parrying)e.parrying=false;
+        }
+        if(e.weak)e.weak--;
+        if(e.down)e.down--;
+        for(const p of team)p.events.push([e.i,e.hp,'enemyDone',e.block]);
+        continue;
+      }
+      if(stage==='zenMirror'&&e.mirror){
+        zenMirror.execute(e,team,forecasts,Run);
+        continue;
+      }
+      if(records){
+        const cast={name:casting,form:awakened?2:1};
+        if(stage===4)cast.rubble=this.enemies.filter(d=>d.device==='瓦礫'&&d.hp).length;
+        if(stage===35)cast.majesty=e.majesty;
+        for(const record of records)record.push(cast);
+      }
       const before=team.map(p=>p.hp);
       const defenses=stage===17||this.foe.song?team.map(p=>p.block):null;
       // Binds can interrupt the song. Counters after the last note cannot.
       if(this.foe.song&&index===2)e.sangOn=this.turn;
       if(plans[e.i].move.lightChain)for(const p of team){
+        if(p.queen&&p.queenBlockStatus())continue;
         p.lightChain=true;
         p.events.push([-1,'束縛','down']);
       }
       if(plans[e.i].move.crash)for(const p of team)p.events.push([e.i,'墜落 ・ 行動中止','down']);
-      e.block=guard;
+      e.block=queenKit.allowGuard(team,e,guard);
       if(plans[e.i].move.rage){
         if(this.foe.justice)e.retaliation=0;
         else e.rage=0;
       }
       if(e.wing||e.species===1){
         const core=this.enemies[0],{coreGuard,coreHeal}=plans[e.i].move;
-        if(coreGuard)core.block+=coreGuard;
+        const allowedGuard=queenKit.allowGuard(team,e,coreGuard);
+        if(allowedGuard)core.block+=allowedGuard;
         const beforeHeal=core.hp;
         if(coreHeal)core.hp=Math.min(core.max,core.hp+coreHeal);
-        if(coreGuard||coreHeal)for(const p of team)p.events.push([0,coreGuard?'防御 ＋'+coreGuard:'回復 ＋'+(core.hp-beforeHeal),'shield']);
+        if(allowedGuard||coreHeal)for(const p of team)p.events.push([0,allowedGuard?'防御 ＋'+allowedGuard:'回復 ＋'+(core.hp-beforeHeal),'shield']);
       }
-      packGuard+=plans[e.i].move.packGuard||0;
+      if(plans[e.i].move.packGuard)packGuard+=queenKit.allowGuard(team,e,plans[e.i].move.packGuard,this.enemies.filter(x=>x.hp));
+      strength=queenKit.allowBuff(team,strength);
       if(value<=0)e.str+=strength;
       if(this.stage===17){
         const {move}=plans[e.i];
@@ -4119,17 +4561,24 @@ class Run extends routeRules.CityRoute {
       if(this.foe.maria&&e.device&&value>0)e.firedOn=this.turn;
       // A counter may break the phase mid-volley. The attack has already begun.
       if(plans[e.i].move.ghostAction)e.phaseMemory=Math.min(5,e.phaseMemory+1);
-      const totalHits=hits+(plans[e.i].move.follow||0);
-      if(value>0)for(let i=0;i<totalHits&&e.hp&&e.phaseBreakTurn!==this.turn&&e.exposedOn!==this.turn&&e.burstTurn!==this.turn&&!(stage===17&&e.brokenOn===this.turn);i++){
+      const totalHits=hits+(this.stage==='ferryman'?Math.max(...forecasts.map(row=>row[e.i].move.follow||0)):(plans[e.i].move.follow||0));
+      const personal=stage==='zenGuide'&&index===2;
+      const stopped=team.map((p,j)=>p.hp&&p.queen&&forecasts[j][e.i].value>0&&queenKit.blockAttack(p,e));
+      // One enemy action includes its follow-up. Keep fallen players at zero
+      // through the remaining impacts without spending another recovery.
+      const revivals=new Map();
+      if(value>0||personal)for(let i=0;i<totalHits&&e.hp&&e.phaseBreakTurn!==this.turn&&e.exposedOn!==this.turn&&e.burstTurn!==this.turn&&!(stage===17&&e.brokenOn===this.turn);i++){
         if(this.foe.rematch)e.hitBlood=false;
-        for(const [j,p] of team.entries())if(p.hp){
-          const start=p.events.length,health=p.hp;
+        for(const [j,p] of team.entries())if(p.hp||revivals.has(p)){
           const plan=forecasts[j][e.i];
-          p.takeHit(e,i>=hits?plan.move.followPower:plan.attack+(i===0?plan.firstBonus||0:0),totalHits);
-          p.events.splice(start,0,[e.i,i,'impact',p.hp,p.block,health-p.hp,e.hp,e.block,p.blood,p.yin,p.yang,p.strength,p.thorn,p.beast]);
+          if(personal&&plan.value===0)continue;
+          if(i>=hits&&!plan.move.follow)continue;
+          const attack=i>=hits?plan.move.followPower:plan.attack+(i===0?plan.firstBonus||0:0);
+          p.volleyHit(e,i,totalHits,attack,stopped[j],revivals);
         }
       }
-      for(const p of team)p.events.push([e.i,0,'aftermath']);
+      if(this.stage==='ferryman'&&e.hp)team.forEach((p,j)=>{if(forecasts[j][e.i].move.ferryDraw&&!p.queenBlockStatus())p.drawDebt++});
+      for(const p of team)p.finishVolley(e,revivals);
       if(value>0&&strength&&e.hp&&!e.heartOpen){
         e.str+=strength;
         for(const p of team)p.events.push([e.i,'筋力＋'+strength,'strength']);
@@ -4138,7 +4587,8 @@ class Run extends routeRules.CityRoute {
       const lost=team.reduce((sum,p,index)=>{
         const amount=Math.max(0,before[index]-p.hp);
         if(value>0&&amount>0){
-          p.drawDebt+=delay;p.debt+=tax;
+          if(delay&&!p.queenBlockStatus())p.drawDebt+=delay;
+          if(tax&&!p.queenBlockStatus())p.debt+=tax;
         }
         return sum+amount;
       },0);
@@ -4170,7 +4620,7 @@ class Run extends routeRules.CityRoute {
       const absorbed=Math.min(drain,lost);
       if(stage===13&&e.hp){
         const {maxGain}=plans[e.i].move;
-        if(maxGain)e.max+=maxGain;
+        if(maxGain){if(!queenKit.buffProhibited(team))e.max+=maxGain}
         else e.storedBlood=Math.min(20,(e.storedBlood??0)+absorbed);
       }
       const recovery=Math.min(e.max-e.hp,heal+absorbed);
@@ -4179,6 +4629,7 @@ class Run extends routeRules.CityRoute {
         this.events.push([e.i,'回復 ＋'+recovery,'shield']);
       }
       team.forEach((p,j)=>{
+        if(stage==='safe'&&before[j]>p.hp){const fine=Math.min(10,p.gold);p.gold-=fine;p.events.push([-1,'資産凍結 −'+fine+' G','hit'])}
         const r=forecasts[j][e.i].ailment;
         if(!r||e.heartOpen||plans[e.i].move.ghostAction&&e.phaseBreakTurn===this.turn)return;
         ailments.resolve(p,r,before[j]-p.hp,recovery,stage);
@@ -4216,10 +4667,10 @@ class Run extends routeRules.CityRoute {
     }
     if(this.foe.wings&&core.fellOn===this.turn&&core.hp){
       core.cycleStart=this.turn+1;
-      if(core.legacy===this.foe.wings[0])core.str+=2;
+      if(core.legacy===this.foe.wings[0])core.str+=this.enemyStrength(2,team);
     }
     const {summons,summonHP}=this.foe;
-    if(summons&&plans[0].index===0&&this.enemies[0].hp){
+    if(summons&&!coreDismissed&&plans[0].index===0&&this.enemies[0].hp){
       for(let i=1;i<=summons.length;i++){
         const device=summons[i-1],name=device==='瓦礫'?'瓦礫 '+'ABC'[i-1]:device;
         this.enemies[i]={i,device,name,hp:summonHP,max:summonHP,
@@ -4227,6 +4678,7 @@ class Run extends routeRules.CityRoute {
         for(const p of team){
           if(p.duet)p.duet.marks[i]=0;
           p.sight[i]=null;
+          queenKit.forget(p,i);
         }
       }
     }
@@ -4236,13 +4688,13 @@ class Run extends routeRules.CityRoute {
     }
     if(this.foe.nautilus&&core.hp&&core.spectral)this.materialize(core,team);
     if(this.foe.submarine)this.finishSubmarineRound(team);
-    if(this.foe.brood&&this.tide===2)this.consumeBrood(team);
-    if(this.foe.judge)this.finishJudgment(plans[0].move,team);
-    if(this.foe.poles)core.converted=plans[0].move.convert||0;
-    if(this.foe.guilty)this.finishExecution(plans,team);
-    if(this.foe.command)this.finishCommand(plans[0].move,team);
-    if(this.foe.genesis)this.finishGenesis(plans[0].move,team);
-    if(this.foe.infinity){
+    if(!coreDismissed&&this.foe.brood&&this.tide===2)this.consumeBrood(team);
+    if(!coreDismissed&&this.foe.judge)this.finishJudgment(plans[0].move,team);
+    if(this.foe.poles)core.converted=coreDismissed?0:plans[0].move.convert||0;
+    if(this.foe.guilty&&(!coreDismissed||!plans[0].move.reconstruct))this.finishExecution(plans,team);
+    if(!coreDismissed&&this.foe.command)this.finishCommand(plans[0].move,team);
+    if(!coreDismissed&&this.foe.genesis)this.finishGenesis(plans[0].move,team);
+    if(!coreDismissed&&this.foe.infinity){
       this.finishReplication(plans[0].move,team);
       this.finishTranscendence(plans[0].move,team);
       this.finishFinalInfinity(plans[0].move,team);
@@ -4256,15 +4708,19 @@ class Run extends routeRules.CityRoute {
         this.events.push([0,'献血　筋力＋5','strength']);
       }
       const form=Math.max(core.form,hpForm,blood);
-      core.str+=core.pendingStr;core.pendingStr=0;
+      core.str+=this.enemyStrength(core.pendingStr,team);core.pendingStr=0;
       core.step=form!==core.form||core.changed===this.turn&&plans[0].index<8?0:(core.step+1)%4;
       core.form=form;
     }
-    if(this.foe.justice)this.finishJustice(plans[0].move);
-    if(this.foe.eden)this.finishEden(plans[0].move,team);
-    if(this.foe.maria)this.finishMaria(plans[0].move,team);
-    if(this.foe.drive)this.finishDrive(plans[0].move,team);
-    if(this.foe.sector)enemyRules.finishSectorRound(this,team);
+    if(this.foe.city)cityKit.round(this,plans[0]);
+    if(this.foe.sea)seaCombat.afterRound(this);
+    if(!coreDismissed&&this.foe.justice)this.finishJustice(plans[0].move);
+    if(!coreDismissed&&this.foe.eden)this.finishEden(plans[0].move,team);
+    if(!coreDismissed&&this.foe.maria)this.finishMaria(plans[0].move,team);
+    if(!coreDismissed&&this.foe.drive)this.finishDrive(plans[0].move,team);
+    if(this.foe.sector&&!this.foe.zen)enemyRules.finishSectorRound(this,team);
+    zenCombat.after(team);
+    for(const p of team)if(p.zenBattle)delete p.zenBattle.enemy;
     for(const p of team){
       delete p.resolvingEnemies;
       if(p.vials)for(const x of p.enemies)delete x.suppressed;
@@ -4294,12 +4750,21 @@ class Run extends routeRules.CityRoute {
     return !this.enemies.some(e=>e.hp&&!e.device);
   }
   check(){
-    if(this.phase!=='battle')return;
+    if(this.phase!=='battle'||this.zen?.transition)return;
     if(this.jeff)jeffKit.sync(this);
+    if(this.queen)queenKit.sync(this);
     this.syncSight();
     if(!this.enemies[this.target]?.hp)this.target=this.enemies.findIndex(e=>e.hp);
     if(!this.hp)this.phase='lost';
     else if(this.defeated()){
+      if(zenCombat.middle(this))return zenKit.between(this);
+      delete this.citySwap;
+      if(this.owns('s1_tab')){this.max++;this.hp++}
+      seaKit.award(this);
+      seaKit.vaultReward(this);
+      if(this.zen?.fighting){this.victories++;return zenKit.won(this)}
+      if(this.sea?.fighting){this.victories++;return seaKit.won(this)}
+      if(this.city?.fighting){this.victories++;return cityKit.won(this)}
       if(this.foe.rematch){
         const reward=this.key==='jeff'?'jDesire':'jReturn';
         if(!this.owns(reward))this.relics.push(reward);
@@ -4332,9 +4797,7 @@ class Run extends routeRules.CityRoute {
         this.offers=this.bossOffers();
       }else if(this.ascent>=10&&this.sector===3&&this.node?.type==='boss'&&
                this.foe.kind==='boss'&&this.secondBoss==null){
-        const candidates=enemyRules.encounters.flatMap((e,id)=>
-          e.kind==='boss'&&e.sector===3&&id!==this.stage?[id]:[]);
-        this.secondBoss=this.randomOrder(candidates)[0];
+        this.secondBoss=this.bossStages(this.stage)[1];
         this.phase='betweenBosses';
       }else{
         this.phase=this.foe.kind==='boss'?'won':'reward';
@@ -4343,6 +4806,7 @@ class Run extends routeRules.CityRoute {
     }
     if(this.phase==='reward'&&this.vials)this.prepareLoot();
     if(this.phase!=='battle')this.clearPowers();
+    if(this.phase!=='battle'&&this.seaVaultReward)this.seaVault();
   }
   nextBoss(){
     if(this.phase!=='betweenBosses'||this.secondBoss==null)return false;
@@ -4350,6 +4814,7 @@ class Run extends routeRules.CityRoute {
     return true;
   }
   clearPowers(){
+    delete this.zenBattle;
     if(this.vialBattle){delete this.vialBattle;this.thorn=this.dexterity=0}
     delete this.vortex;delete this.vortexFree;delete this.vortexLocked;
     this.wheelPending=0;
@@ -4357,12 +4822,17 @@ class Run extends routeRules.CityRoute {
     if(this.violette)this.violette=violetteKit.fresh();
     if(this.alcor)this.alcor=alcorKit.fresh();
     if(this.duet){delete this.duet;this.reserve=[]}
+    if(this.yato){delete this.yato;this.reserve=[]}
+    if(this.koga)delete this.koga;
+    if(this.queen)delete this.queen;
+    if(this.concert)delete this.concert;
     if(this.key==='eye'){this.sight=[];this.reserve=[]}
     this.frail=0;
     this.lightChain=false;this.chainSpent=false;this.chainedKeys=[];
     ailments.reset(this);
     for(const pile of ['hand','draw','discard','gone','prepared'])if(this[pile])this[pile]=this[pile].filter(k=>!cards[k]?.ailment);
     this.activePowers=[];this.personalWound=0;
+    if(this.key==='chain'){this.fullAwakening=false;this.maxThrow=0}
     this.rageCounters=[];
     this.strength=0;
   }
@@ -4395,4 +4865,4 @@ class Run extends routeRules.CityRoute {
 }
 const vialRules=typeof module!=='undefined'?require('./pharmacy.js'):typeof pharmacy!=='undefined'?pharmacy:null;
 vialRules?.install(Run,{cards,alcorKit,duetKit,combatRules});
-if(typeof module!=='undefined')module.exports={Run,eliasKit,violetteKit,jeffKit,tuning,cards,sharedTiers,pool:heroes.chain.pool,rares:heroes.chain.rares,heroes,encounters:enemyRules.encounters};
+if(typeof module!=='undefined')module.exports={Run,queenKit,zenKit,zenCombat,zenMirror,seaKit,seaCombat,concertKit,kogaKit,yatoKit,eliasKit,violetteKit,jeffKit,tuning,cards,sharedTiers,pool:heroes.chain.pool,rares:heroes.chain.rares,heroes,encounters:enemyRules.encounters};

@@ -7,12 +7,36 @@ const combat=(()=>{
    battleArt.register([key.split('-')[0]],image,key==='eye'?'yato-moves.png':key+'-motion.png');
  }
  battleArt.register(['blood'],new Image(),'blood-howl.png');
+ for(const file of bloodStyle.files)battleArt.register(['blood-art'],null,file);
+ battleArt.register(['yato'],new Image(),'finale/yato.webp');
+ // Canvas-only sheets don't need a permanent Image owner. Keep their
+ // registration (including the mobile variant) separate from residency.
+ if(typeof reijiStyle!=='undefined')for(const file of reijiStyle.files)battleArt.register(['chain'],null,file);
+ for(const file of yatoStyle.files)battleArt.register(yatoStyle.groups(file),null,file);
+ if(typeof concertFX!=='undefined')for(const file of concertFX.files){
+   const group=file==='concert/venue.png'?'concert-stage':file==='concert/last-chord.png'?'concert-solo':'concert';
+   battleArt.register([group],null,file);
+ }
+ if(typeof duetFX!=='undefined')for(const file of duetFX.files)battleArt.register(['kanade'],null,file);
+ for(const file of eyeStyle.rareFiles)battleArt.register(['eye-rare'],null,file);
+ for(const file of eyeStyle.files){
+   const advanced=eyeStyle.arts.some(a=>a.image===file||a.land===file);
+   battleArt.register([advanced?'eye-arts':'eye'],null,file);
+ }
+ for(const file of iceStyle.baseFiles)battleArt.register(['ice'],null,file);
+ for(const file of iceStyle.extras)battleArt.register(['ice-rare'],null,file);
+ for(const file of alcorStyle.baseFiles)battleArt.register(['alcor'],null,file);
+ for(const file of alcorStyle.fireFiles)battleArt.register(['alcor-fire'],null,file);
+ for(const file of alcorStyle.extras)battleArt.register(['alcor-rare'],null,file);
  // The SVG pins stay in the original coordinate system at every art size.
  for(let n=1;n<=5;n++)for(const who of ['E','M'])for(const pose of [1,2,3]){
-   battleArt.register([n===1?'elias':'elias'+n],new Image(),'elias/battle/'+who+n+pose+'.webp');
+   battleArt.register([n===1?'elias':'elias'+n],null,'elias/battle/'+who+n+pose+'.webp');
  }
  for(const pose of ['strike','bow','guard','hurt','finale']){
    battleArt.register(['violette'],new Image(),'violette/battle/'+pose+'.png');
+ }
+ if(typeof violetteStyle!=='undefined')for(const file of violetteStyle.files){
+   battleArt.register(['violette'],null,file);
  }
  battleArt.register(['chain','blood','ice','eye','alcor','kanade','jeff'],new Image(),'hero-eyes.webp');
  battleArt.register(['kanade'],new Image(),'kanade-battle.png');
@@ -68,13 +92,15 @@ const combat=(()=>{
    anim.addEventListener('finish',clear,{once:true});
    anim.addEventListener('cancel',clear,{once:true});
  }
- function eyeFlash(key){
+ function eyeFlash(key,sign){
+   if(key==='blood')return; // The human-to-wolf wipe already includes the eye flash.
    // Keep the strip independent of hand redraws and input timing.
    const box=main.getBoundingClientRect();
    const strip=document.createElement('div');
    strip.className='heroEyes '+key;
    strip.setAttribute('aria-hidden','true');
    strip.style.cssText=`left:${box.left}px;top:${box.top+box.height*.19}px;width:${box.width}px`;
+   if(key==='yato')yatoUI.flash(strip,sign);
    document.querySelector('#effects').append(strip);
    const flash=strip.animate([
      {clipPath:'inset(47% 100% 47% 0)',filter:'brightness(2)'},
@@ -89,6 +115,13 @@ const combat=(()=>{
  const fadeDuration=750;
  const wait=ms=>new Promise(done=>setTimeout(done,ms/effectSpeed()));
  function pose(sprite,key,n,guard=false){
+   if(key==='koga'){kogaFX.react(sprite,guard);return}
+   if(key==='yato'){
+     yatoStyle.stopGuard(sprite);
+     if(guard)delete sprite.dataset.yaPose;
+     else sprite.dataset.yaPose=['ready','strike','hurt','finish'][n];
+     return;
+   }
    if(key==='violette'){
      if(n===0)delete sprite.dataset.vtPose;
      else sprite.dataset.vtPose=n===1?'strike':guard?'guard':'hurt';
@@ -114,9 +147,9 @@ const combat=(()=>{
    sprite.dataset.frame=guard?'guard':n;
  }
  const active=new WeakMap();
- function move(sprite,frames,duration){
+ function move(sprite,frames,duration,easing='ease-out'){
    active.get(sprite)?.cancel();
-   const a=sprite.animate(frames,{duration,easing:'ease-out'});
+   const a=sprite.animate(frames,{duration,easing});
    a.playbackRate=effectSpeed();
    active.set(sprite,a);
    a.onfinish=()=>{
@@ -126,6 +159,8 @@ const combat=(()=>{
      delete sprite.dataset.alPose;
      delete sprite.dataset.vtPose;
      delete sprite.dataset.swing;
+     delete sprite.dataset.yaPose;
+     if(sprite.classList.contains('kgSprite'))kogaFX.change(sprite,'stance');
    };
    return a;
  }
@@ -133,62 +168,29 @@ const combat=(()=>{
    let duration=0;
    for(const {root,actor} of streams){
      const events=actor.events||[];
+     // A starting power can put 死点穿ち in reserve before the first card.
+     // Route those unlocks through the same notification as an in-turn play.
+     if(root&&actor.key==='eye'){
+       const notices=events.filter(ev=>ev[2]==='awaken');
+       if(eyeStyle.awaken(notices))animate(null,null,actor,root,notices);
+     }
+     if(actor.koga&&root&&motion&&events.some(e=>e[2]==='koga')){
+       const fx=kogaFX.flight(events,root.id?'#'+root.id:'[data-seat="'+root.dataset.seat+'"]');
+       duration=Math.max(duration,kogaFX.cast(root,actor,events,fx));
+     }
      if(motion&&root&&events.some(eliasUI.isTrigger)){
        const timing={delays:new Map()};
        duration=Math.max(duration,eliasUI.triggers(events,root,timing));
        gameAudio.action(actor.key,events,timing);
      }else gameAudio.action(actor.key,events);
-     duration=Math.max(duration,transform(root,events,true));
+     duration=Math.max(duration,transform(root,events));
    }
    if(!duration)return;
    busy=true;
    setTimeout(()=>{busy=false;flushEnd()},duration/effectSpeed());
  }
- function transform(unit,events,alreadyBeast=false){
-   if(!motion||!unit||!events.some(([,id,type])=>type==='sfx'&&id==='howl'))return 0;
-   const sprite=unit.querySelector('.sprite');
-   // The 2.448 s howl starts as the wolf lifts his head.
-   const duration=howlRise+2448;
-   // Finish the triggering attack or recoil in human form.
-   if(!alreadyBeast)sprite.classList.remove('beast');
-   setTimeout(()=>{
-     if(!sprite.isConnected)return;
-     active.get(sprite)?.cancel();
-     delete sprite.dataset.frame;
-     sprite.classList.add('beast','howling');
-     const fx=document.createElement('div');
-     fx.className='howlFX';
-     fx.setAttribute('aria-hidden','true');
-     sprite.append(fx);
-     function layer(name,frames,delay,ms,easing='ease-out'){
-       const node=document.createElement('i');
-       node.className=name;
-       fx.append(node);
-       const anim=node.animate(frames,{delay,duration:ms,fill:'both',easing});
-       anim.playbackRate=effectSpeed();
-     }
-     layer('howlAura',[{opacity:0,scale:'.45'},{opacity:1,scale:'1',offset:.24},{opacity:0,scale:'1.3'}],0,duration);
-     layer('howlWolf',[
-       {opacity:0,scale:'.82',filter:'brightness(4)'},
-       {opacity:1,scale:'1.04',filter:'brightness(2.8)',offset:howlRise/duration},
-       {opacity:1,scale:'1',filter:'brightness(1)',offset:.16},
-       {opacity:1,scale:'1.025',offset:.58},
-       {opacity:1,scale:'1',offset:.90},{opacity:0,scale:'.94'}
-     ],0,duration,'linear');
-     for(let i=0;i<3;i++)layer('howlWave',[
-       {opacity:0,scale:'.05'},{opacity:.92,offset:.12},{opacity:0,scale:'1.24'}
-     ],howlRise+i*390,1050);
-     for(let i=0;i<22;i++){
-       const x=Math.sin(i*2.4)*(30+i%5*9),y=45+i*31%105;
-       layer('howlSpark',[
-         {opacity:0,transform:'translate(0,0)'},
-         {opacity:1,offset:.2},
-         {opacity:0,transform:'translate('+x*100+'%,-'+y*25+'%) rotate('+x+'deg)'}
-       ],i*65,680+i%5*100);
-     }
-     setTimeout(()=>{fx.remove();sprite.classList.remove('howling')},duration/effectSpeed());
-   },howlStart/effectSpeed());
-   return howlStart+duration;
+ function transform(unit,events){
+   return bloodStyle.awaken(unit,events);
  }
  function selfSkill(id,actor,events,performer){
    let card=cards[id];
@@ -203,16 +205,58 @@ const combat=(()=>{
    return card.type==='スキル'&&(card.targetMode==='self'||card.targetMode==='material');
  }
  function attack(unit,actor,events,flight,cardId,performer){
-   if(flight?.card?.thunder)return flight.card.ms;
+   if(actor.key==='queen')return 0;
+   if(flight?.card?.violette)return flight.card.ms;
+   if(flight?.card?.concert)concertUI.pulse(unit,flight.card);
+   if(flight?.card?.concert)return flight.card.ms;
+   if(flight?.card?.duet)return flight.card.ms;
+   if(flight?.card?.alcor){
+     const spec=flight.card,sprite=unit?.querySelector('.sprite');
+     spec.bindSprite(sprite);
+     if(sprite&&!spec.attack&&spec.kind!=='guard'&&!spec.reduced){
+       move(sprite,[{translate:'0 0'},{translate:'-3% 3%',offset:.28},{translate:'2% -2%',offset:.56},{translate:'0 0'}],spec.end);
+       charge(sprite,actor,events,spec.end);
+     }
+     return spec.ms;
+   }
+   if(flight?.card?.reiji){
+     flight.card.bindSprite?.(unit?.querySelector('.sprite'));
+     return flight.card.ms;
+   }
+   if(flight?.card?.ice){
+     flight.card.bindSprite(unit?.querySelector('.sprite'));
+     return flight.card.ms;
+   }
+   if(actor.key==='koga')return kogaFX.cast(unit,actor,events,flight,cardId);
+   if(flight?.card?.bloodArt){
+     const sprite=unit?.querySelector('.sprite');
+     if(sprite){
+       if(actor.beast)sprite.classList.add('beast');
+       flight.card.bindSprite(sprite);
+     }
+     return flight.card.ms;
+   }
+   if(flight?.card?.jeff){
+     const s=flight.card;
+     if(unit&&!s.attack&&!s.thunder&&!s.passive&&!s.reduced){
+       charge(unit.querySelector('.sprite'),actor,events,Math.min(s.ms,765));
+     }
+     return s.ms;
+   }
    if(actor.jeff){
      const duration=jeffUI.cast(unit,cardId,actor,flight);
      if(duration)return Math.max(duration,flight.impact+215);
    }
    if(flight?.lightningOnly&&cards[cardId]?.type!=='パワー')return flight.impact+215;
    const howl=transform(unit,events);
-   if(!howl&&actor.beast)unit?.querySelector('.sprite')?.classList.add('beast');
+   if(howl)return howl;
+   if(actor.beast)unit?.querySelector('.sprite')?.classList.add('beast');
    const power=events.some(ev=>ev[2]==='activate');
    if(actor.key==='elias'&&motion&&unit){
+     if(flight?.card?.elias){
+       flight.card.bindSprite(unit.querySelector('.elPair'));
+       return flight.card.ms;
+     }
      // Mira's actions follow the trigger queue. Do not add a second generic lunge.
      if(events.some(e=>e[2]==='doll'))return 0;
      if(!power&&!selfSkill(cardId,actor,events,performer)&&
@@ -223,20 +267,20 @@ const combat=(()=>{
    }
    if(motion&&unit&&(power||selfSkill(cardId,actor,events,performer))){
      const sprite=unit.querySelector('.sprite');
-     const ms=howl?howlStart:flight?.card?.ms||(power?620:400);
-     if(flight?.card&&!howl)cardFX.perform(sprite,actor,flight.card,move,pose,a=>active.get(sprite)===a&&a.playState==='running');
+     const ms=flight?.card?.ms||(power?620:400);
+     if(flight?.card)cardFX.perform(sprite,actor,flight.card,move,pose,a=>active.get(sprite)===a&&a.playState==='running');
      else if(actor.key!=='jeff')move(sprite,[{translate:'0 0'},{translate:'0 4%',offset:.35},{translate:'0 3%',offset:.68},{translate:'0 0'}],ms);
      if(actor.key==='violette')sprite.dataset.vtPose='bow';
      else charge(sprite,actor,events,ms);
-     return Math.max(howl,ms);
+     return ms;
    }
-   if(!howl&&motion&&unit&&flight?.card){
+   if(motion&&unit&&flight?.card){
      const sprite=unit.querySelector('.sprite');
      return cardFX.perform(sprite,actor,flight.card,move,pose,a=>active.get(sprite)===a&&a.playState==='running');
    }
    // A targeted debuff can trigger poker damage without being a sword attack.
-   if(actor.key==='violette'&&cards[cardId]?.type==='スキル')return howl;
-   return Math.max(howl,attackPose(unit,actor,events));
+   if(actor.key==='violette'&&cards[cardId]?.type==='スキル')return 0;
+   return attackPose(unit,actor,events);
  }
  // Leave the fire trail in world space as the attacker steps back.
  function flameTrail(sprite){
@@ -281,27 +325,13 @@ const combat=(()=>{
      sprite.dataset.swing=events.some(([,id,t])=>t==='alcor'&&id==='極光剣')?'fire':
        shift?(shift[1]==='再起動'?'fire':'sword'):sprite.dataset.stance;
    }
-   const special=events.find(ev=>ev[2]==='eclipse');
    const pierce=events.find(ev=>ev[2]==='deathPoint');
    if(pierce){
      const duration=yatoFX.thrust(sprite,pierce[0]);
      if(duration)return duration;
    }
-   if(special){
-     const stage=main.querySelector('.battle');
-     const aura=document.createElement('div');
-     aura.className='eclipseFX '+special[1];
-     aura.innerHTML='<i></i><i></i><b></b><b></b><strong>'+ (cards[special[1]]?.name||'天地開闢') +'</strong>';
-     aura.style.setProperty('--speed',effectSpeed());
-     stage.append(aura);
-     setTimeout(()=>aura.remove(),1500/effectSpeed());
-     pose(sprite,key,4);
-     const slash=move(sprite,[{translate:'0'},{translate:'-5%',offset:.43},{translate:'28%',offset:.59},{translate:'0'}],1500);
-     setTimeout(()=>{if(active.get(sprite)===slash)pose(sprite,key,5)},720/effectSpeed());
-     return 1500;
-   }
    pose(sprite,key,0);
-   const distance=key==='alcor'?(sprite.dataset.swing==='fire'?'46%':'65%'):key==='blood'||key==='eye'?'30%':'13%';
+   const distance=key==='alcor'?(sprite.dataset.swing==='fire'?'46%':'65%'):key==='blood'||key==='eye'||key==='yato'?'30%':'13%';
    const anim=move(sprite,[{translate:'0'},{translate:'-5%',offset:.25},
      {translate:distance,offset:.46},{translate:distance,offset:.57},{translate:'0'}],400);
    setTimeout(()=>{
@@ -309,7 +339,7 @@ const combat=(()=>{
      if(key==='kanade'){
        const strike=events.find(([,id,type])=>type==='sfx'&&(id==='kanadeHit'||id==='shionHit'));
        if(strike)sprite.dataset.duetPose=strike[1];
-     }else pose(sprite,key,1);
+     }else pose(sprite,key,key==='yato'&&events.some(e=>e[2]==='yatoArt')?3:1);
      if(key==='alcor'&&sprite.dataset.swing==='fire')flameTrail(sprite);
    },105/effectSpeed());
    return 400;
@@ -325,21 +355,57 @@ const combat=(()=>{
    row.querySelector('.blockShield')?.remove();
    if(block>0)row.insertAdjacentHTML('afterbegin',blockShield(block));
  }
+ function revival(unit,event,actor){
+   const [,source,,hp,block]=event;
+   if(playing)vitals(unit,hp,actor.max,block);
+   const sprite=unit.querySelector('.sprite');
+   if(!sprite)return 0;
+   sprite.classList.remove('awaitingRevival');
+   const rect=sprite.getBoundingClientRect(),speed=effectSpeed();
+   const size=Math.min(innerWidth*.44,Math.max(96,rect.height*1.2));
+   const fx=document.createElement('div');
+   fx.className='revivalFX';
+   fx.style.cssText='width:'+size+'px;left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+rect.height*.5)+'px;--rev-speed:'+speed;
+   fx.innerHTML='<i></i><i></i><strong></strong><small></small>';
+   fx.querySelector('strong').textContent='蘇生 ＋'+hp;
+   fx.querySelector('small').textContent=source;
+   for(let j=0;j<22;j++){
+     const spark=document.createElement('b');
+     spark.style.cssText='left:'+(4+j*37%91)+'%;bottom:'+(6+j*13%38)+'%;animation-delay:'+(j*71%340)/speed+'ms';
+     fx.append(spark);
+   }
+   document.querySelector('#effects').append(fx);
+   sprite.animate([{filter:'brightness(.5)'},{filter:'brightness(1.8) drop-shadow(0 0 13px #57ffa3)',offset:.26},
+     {filter:'brightness(1.15) drop-shadow(0 0 7px #4eff94)',offset:.68},{filter:'none'}],900/speed);
+   setTimeout(()=>fx.remove(),1150/speed);
+   return 1150;
+ }
  function impact(stream,event,foe,transforming){
    const {root,actor}=stream;
    const [i,,,hp,block,damage,enemyHP,enemyBlock]=event;
    const sprite=root.querySelector('.sprite');
+   // Remaining swings still land, but a fallen hero cannot parry.
+   if(!hp&&!damage){
+     vitals(foe,enemyHP,actor.enemies[i].max,enemyBlock);
+     return;
+   }
    const beast=event[13]??actor.beast;
    if(beast&&!transforming)sprite.classList.add('beast');
-   if(actor.key==='kanade'){
+   if(actor.key==='concert'&&typeof concertFX!=='undefined')concertFX.reaction(sprite,damage);
+   if(actor.key==='queen'&&damage)queenFX.lower(sprite);
+   const parried=!damage&&(actor.key==='yato'&&yatoStyle.guard(sprite)||actor.key==='queen'&&queenFX.guard(sprite));
+   if(parried){
+     active.get(sprite)?.cancel();
+   }else if(actor.key==='kanade'){
      if(damage)sprite.dataset.duetPose='hurt';
      else delete sprite.dataset.duetPose;
    }else if(actor.key==='elias'){
      if(damage)eliasUI.pose(sprite,'hurt',350);
    }else pose(sprite,actor.key,2,!damage);
-   if(actor.key!=='jeff'||!jeffUI.reaction(sprite,damage,move))
+   if(!parried&&(actor.key!=='jeff'||!jeffUI.reaction(sprite,damage,move)))
     move(sprite,[{translate:'0'},{translate:damage?'-13%':'-3%',filter:damage?'brightness(1.7) drop-shadow(0 0 12px crimson)':'brightness(1.6)',offset:.22},
      {translate:damage?'-13%':'-3%',offset:.36},{translate:'0'}],275);
+   if(!hp)sprite.classList.add('awaitingRevival');
    vitals(root,hp,actor.max,block);
    if(root.id==='unit-1'&&event.length>8){
      const [blood,yin,yang,strength,thorn]=event.slice(8);
@@ -369,6 +435,10 @@ const combat=(()=>{
      const [i,value,type]=ev;
      // A weapon can revive Kuon before his action, or a counter can do it during the volley.
      if(jeffUI.isRevival(ev))(current||stream).revival=ev[4];
+     if(!group&&type==='revival'){stream.triggers.push(ev);continue}
+     if(!group&&stream.actor.key==='koga'&&type!=='enemyAction'&&type!=='roundEnd'&&type!=='autoSkill'&&ev[5]!=='scale'){
+       stream.triggers.push(ev);continue;
+     }
      if(!group&&(pending>0||type==='doll'||type==='burial')){
        stream.triggers.push(ev);
        if(pending>0)pending--;
@@ -394,16 +464,34 @@ const combat=(()=>{
    }
    return actions;
  }
- function play(stream,events){
+ function play(stream,events,bossHit){
    if(!events?.length)return;
+   const restored=events.find(e=>e[2]==='revival');
+   if(restored&&stream.status){
+     stream.status.textContent='♥ '+restored[3]+'　◆'+restored[4];
+     stream.status.parentElement.style.setProperty('--hp',restored[3]/stream.actor.max*100+'%');
+   }
    if(!stream.root){gameAudio.action(stream.actor.key,events);return 0}
    const {root,actor}=stream;
    const selector=root.id?'#'+root.id:'[data-seat="'+root.dataset.seat+'"]';
-   const flight=throwFX.play(events,selector);
-   const triggerTime=animate(flight,null,actor,root,events);
-   return Math.max(flight?.impact||0,triggerTime||0);
+   const flight=throwFX.play(events,selector,null,null,actor);
+   const triggerTime=animate(flight,null,actor,root,events,undefined,bossHit);
+   return Math.max(flight?.impact||0,triggerTime||0,actor.key==='koga'?kogaFX.cast(root,actor,events,flight):0);
  }
- function quickRound(streams){
+ // Both renderers follow the same committed action and hit clock.
+ const bossEffects=stage=>sectorBossFX.handles(stage)?sectorBossFX:finalBossFX;
+ // One clang per contact, including a simultaneous block by several party
+ // members. A fallen queen cannot parry the rest of the combo.
+ function enemySound(streams,group,h,time,stage,hits,kuon=group[0]?.cast?.kuon){
+   const guarded=streams.some(({actor},j)=>{
+     const hit=group[j]?.hits[h]?.event;
+     return actor.key==='queen'&&hit?.[3]>0&&!hit[5];
+   });
+   if(kuon!=null)kuonFX.sound(kuon,h,time);
+   else if(!bossEffects(stage).sound(stage,group[0],h,hits,time))gameAudio.schedule('enemy',time);
+   if(guarded)gameAudio.schedule('rqWard',time,1.04+(h%3)*.085);
+ }
+ function quickRound(streams,stage){
    // All players share each enemy hit. Keep counterattacks after the impact.
    const actions=streams.map(parse);
    for(const s of streams){
@@ -424,8 +512,12 @@ const combat=(()=>{
        time+=110;
      }
      soundAt(a=>a.start,time);
+     if(!hits){
+       if(group[0].cast?.kuon!=null)kuonFX.sound(group[0].cast.kuon,0,time);
+       else bossEffects(stage).sound(stage,group[0],0,0,time);
+     }
      for(let h=0;h<hits;h++){
-       gameAudio.schedule('enemy',time);
+       enemySound(streams,group,h,time,stage,hits);
        soundAt(a=>a.hits[h]?.group,time+40);
        time+=90;
      }
@@ -435,9 +527,11 @@ const combat=(()=>{
  }
  async function round(streams,result,done){
    const stage=main.querySelector('.battle');
-   if(!motion){quickRound(streams);return done()}
+   if(!motion){quickRound(streams,result.stage);return done()}
    if(!stage||!streams.length||!streams[0].root)return done();
    const actions=streams.map(parse);
+   const effects=bossEffects(result.stage);
+   effects.prepare(result.stage,actions[0]);
    const guarded=streams.filter(s=>s.scale);
    const revival=streams.find(s=>s.revival)?.revival;
    const automatic=streams.map(s=>s.events.filter(e=>e[2]==='autoSkill'));
@@ -462,6 +556,15 @@ const combat=(()=>{
    stage.classList.add('resolving');
    const band=document.createElement('div');
    band.className='phaseBand';band.textContent='敵のターン';
+   let kuon;
+   if(effects===sectorBossFX){
+     band.classList.add('sectorTurn');
+     const area=stage.getBoundingClientRect();
+     const bottom=Math.max(...Array.from(stage.querySelectorAll('.plate,.tags,.powerRow,.allyVitals'),
+       node=>node.getBoundingClientRect().bottom));
+     if(area.height&&bottom>area.top)
+       band.style.setProperty('--sector-band',Math.min(76,(bottom-area.top)/area.height*100+1.3)+'%');
+   }
    band.setAttribute('role','status');stage.append(band);
    try{
      for(const s of guarded){
@@ -498,46 +601,66 @@ const combat=(()=>{
        const sprite=foe.querySelector('.sprite');
        const seal=!action.i&&bossSeals[result.stage];
        const chains=result.stage===53&&action.start.some(ev=>ev[1]==='束縛');
-       const cast=action.cast&&finalBossFX.cast(result.stage,action.cast,sprite,streams,group,hits);
+       const cast=effects.cast(result.stage,action.cast,sprite,streams,group,hits,action.i);
        if(seal&&motion&&(hits||chains||cast?.windup))sprite.classList.add('bossCasting');
        if(cast?.windup){
          band.textContent=action.cast.name;
          band.style.textShadow='0 0 .75em '+cast.ink;
+         if(cast.heavy)band.style.setProperty('--cast-ink',cast.ink);
+         band.classList.toggle('sectorHeavy',!!cast.heavy);
          await wait(cast.windup);
          if(!stage.isConnected)return;
        }
-       if(seal&&motion&&(hits||chains))bossCastFX(seal,sprite,streams,chains);
+       if(!cast&&seal&&motion&&(hits||chains))bossCastFX(seal,sprite,streams,chains);
        if(chains){
          band.textContent='光鎖・束縛';
          await wait(580);
          band.textContent='敵のターン';
        }
-       if(result.foe.rematch&&hits&&action.cast?.ultimate){
-         band.textContent=action.cast.name;
-         await wait(jeffUI.kuonCut(stage));
-         if(!stage.isConnected)return;
+       kuon=result.foe.rematch?kuonFX.start(stage,sprite,streams,group,hits):null;
+       const attackFX=hits&&!cast&&!kuon&&enemyAttackFX(result.stage,action.i,hits,sprite,streams,group);
+       if(kuon){
+         band.textContent=kuon.name;
+         band.classList.add('kuonBand');
        }
-       const attackFX=hits&&enemyAttackFX(result.stage,action.i,hits,sprite,streams,group,cast);
-       if(result.foe.rematch)jeffUI.kuonMove(sprite,hits);
+       else if(cast)move(sprite,cast.frames,cast.duration,'linear');
        else if(attackFX)move(sprite,attackFX.frames,700+150*(hits-1));
        else move(sprite,hits?[{translate:'0'},{translate:'7%',offset:.19},{translate:'-28%',offset:.32},{translate:'-22%',offset:.62},{translate:'0'}]:
          [{filter:'brightness(1)'},{filter:'brightness(1.65) drop-shadow(0 0 14px #ffc677)'},{filter:'brightness(1)'}],700+150*Math.max(0,hits-1));
-       streams.forEach((s,j)=>play(s,group[j]?.start));
+       streams.forEach((s,j)=>{
+         const events=group[j]?.start;
+         // Older replays without a named cast still use gaiusFX.
+         play(s,cast&&result.stage===17?events?.filter(ev=>ev[2]!=='gaius'):events);
+       });
        if(!hits&&!group.some(a=>a?.start.length)){
          const stage=result.enemies[action.i].stage??result.stage;
          const label=stage===32&&action.i?'眷属の行動':stage===30?(result.tide===2?'浮上':'発射中止'):stage===29?'声枯れ':stage===12?'攻撃中断':action.value<0?'防御':'強化';
          play(streams[0],[[action.i,label,'shield']]);
        }
+       if(hits)streams.forEach(({root,actor},j)=>{
+         const first=group[j]?.hits[0];
+         if(root&&first&&!first.event[5]&&(actor.key==='yato'||actor.key==='queen')){
+           const defender=root.querySelector('.sprite');
+           if(defender)(actor.key==='queen'?queenFX:yatoStyle).guard(defender,true);
+         }
+       });
        if(attackFX&&!cast?.windup)attackFX.launch(0,210);
-       await wait(210);
-       cast?.impact();
+       await wait(kuon?kuon.remaining(0):210);
+       if(!hits){
+         cast?.impact(0);
+         if(kuon){kuon.impact(0);kuonFX.sound(kuon.index,0)}
+         else effects.sound(result.stage,action,0,0);
+       }
        let tail=0;
        for(let h=0;h<hits;h++){
          if(h){
+           cast?.launch(h);
            if(attackFX)attackFX.launch(h,150);
-           await wait(150);
+           await wait(kuon?kuon.remaining(h):150);
          }
-         gameAudio.play('enemy');
+         cast?.impact(h);
+         kuon?.impact(h);
+         enemySound(streams,group,h,0,result.stage,hits,kuon?.index);
          let howl=0;
          streams.forEach((s,j)=>{
            const hit=group[j]?.hits[h];
@@ -545,23 +668,34 @@ const combat=(()=>{
            const duration=transform(s.root,hit.group);
            if(s.root)impact(s,hit.event,foe,duration>0);
            howl=Math.max(howl,duration);
-           tail=Math.max(tail,play(s,hit.group)||0);
+         const beat=cast&&effects===sectorBossFX?{index:h,total:hits}:null;
+         tail=Math.max(tail,play(s,hit.group,beat)||0);
          });
          if(howl)await wait(howl);
        }
        await wait(200);
        sprite.classList.remove('bossCasting');
-       streams.forEach((s,j)=>play(s,group[j]?.after));
+       const recovery=Math.max(...streams.map((s,j)=>{
+         const after=group[j]?.after;
+         const duration=play(s,after)||0;
+         return after?.some(e=>e[2]==='revival')?Math.max(duration,transform(s.root,after)||0):0;
+       }));
        if(action.final){
          vitals(foe,action.final[1],max,action.final[3]);
          if(!action.final[1])foe.animate([{opacity:1},{opacity:0}],{duration:fadeDuration/effectSpeed(),fill:'forwards'});
        }
-       await wait(Math.max(action.final?.[1]===0?fadeDuration:290,tail-100));
+       await wait(Math.max(action.final?.[1]===0?fadeDuration:290,tail-100,recovery,(kuon?.recovery||0)-200));
+       if(kuon){
+         kuon.finish();kuon=null;
+         band.classList.remove('kuonBand');
+         band.textContent='敵のターン';
+       }
        const revived=group.find(a=>a?.revival)?.revival;
        if(revived)await wait(jeffUI.kuonCut(stage,{revive:revived}));
        if(cast?.windup){
          band.textContent='敵のターン';
          band.style.textShadow='';
+         band.classList.remove('sectorHeavy');
        }
        foe.classList.remove('acting');
      }
@@ -577,6 +711,7 @@ const combat=(()=>{
      const opening=Math.max(...streams.map(s=>play(s,s.begin)||0));
      if(streams.some(s=>s.begin?.length))await wait(opening+225);
    }finally{
+     kuon?.finish();
      playing=busy=false;
      stage.classList.remove('resolving');band.remove();
      if(stage.isConnected){
@@ -584,5 +719,5 @@ const combat=(()=>{
      }
    }
  }
- return {opening,round,quickRound,attack,eyeFlash,fadeDuration,get playing(){return playing}};
+ return {revival,opening,round,quickRound,attack,eyeFlash,fadeDuration,get playing(){return playing}};
 })();

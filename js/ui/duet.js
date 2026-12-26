@@ -1,6 +1,6 @@
 'use strict';
 function selectionPortrait(key,small=false){
- const focus={alcor:50,chain:70,blood:75,ice:65,eye:90,jeff:36,violette:28,elias:68}[key];
+ const focus={queen:56,concert:45,alcor:50,chain:70,blood:75,koga:50,ice:65,eye:90,yato:74,jeff:36,violette:28,elias:68}[key];
  const position=key==='kanade'?'center 35%':focus+'% center';
  const file=battleArt.portrait(key);
  const layer=path=>battleArt.background(path)+' '+position+' / cover no-repeat';
@@ -9,19 +9,50 @@ function selectionPortrait(key,small=false){
  return 'background:'+(small?preview:layer(file)+','+preview);
 }
 function heroBetaLabel(key){
- return ['jeff','violette','elias'].includes(key)?'（ベータ版）':'';
+ return ['jeff','violette','elias','yato','koga','concert','queen'].includes(key)?'（ベータ版）':'';
+}
+// 操作難易度はスタイルごとの目安。アセンションの制約には連動しない。
+const heroDifficulty={
+ chain:1,blood:1,ice:2,eye:2,alcor:3,kanade:3,jeff:3,violette:4,elias:4,
+ koga:5,queen:5,yato:5,concert:4
+};
+function difficultyStars(key){
+ const n=heroDifficulty[key];
+ return '★'.repeat(n)+'<em>'+'☆'.repeat(5-n)+'</em>';
+}
+function difficultyLabel(key){
+ return '操作難易度 5段階中'+heroDifficulty[key];
+}
+function difficultyMeter(key){
+ return `<span class="heroDifficulty" role="img" aria-label="${difficultyLabel(key)}">操作難易度<i class="heroStars" aria-hidden="true">${difficultyStars(key)}</i></span>`;
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
+ const family={queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
+ const starter=key==='koga'?'blood':key;
  battleArt.select(key);
+ root.dataset.style=key;
  root.style.setProperty('--accent',h.color);
  root.querySelector('.heroDetails').innerHTML=`
    <div class="heroImage" style="${selectionPortrait(key)}"></div>
-   <article><small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
-   <b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}
-   <h3>初期レリック　<span data-relic="starter_${key}" data-hint="">${relics["starter_"+key].name}</span></h3><p>${terms(h.hint,key)}</p>
+   <article>${['eye','blood','kanade','ice'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
+   <div class="heroStats"><span><b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}</span>${difficultyMeter(key)}</div>
+   <h3>初期レリック　<span data-relic="starter_${starter}" data-hint="">${relics["starter_"+starter].name}</span></h3><p>${terms(h.hint,key)}</p>
    ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}</article>`;
- for(const b of root.querySelectorAll('.heroIcons button'))b.setAttribute('aria-pressed',b.dataset.do==='focusHero:'+key);
+ for(const tile of root.querySelectorAll('.heroIcons button')){
+   const slot=tile.dataset.do.split(':')[1];
+   const style=family===slot?key:slot;
+   if(tile.dataset.style!==style){
+     const hero=heroes[style];
+     tile.dataset.style=style;
+     tile.querySelector('span').style.cssText=selectionPortrait(style,true);
+     tile.style.setProperty('--tone',hero.color);
+     tile.querySelector('.heroStars').innerHTML=difficultyStars(style);
+     const name=style===slot?(hero.selectionName??hero.name):hero.name;
+     tile.setAttribute('aria-label',name+heroBetaLabel(style)+'、'+difficultyLabel(style));
+   }
+   tile.setAttribute('aria-pressed',slot===family);
+ }
 }
 const duetUI=(()=>{
  function sprite({last}){
@@ -45,11 +76,11 @@ const duetUI=(()=>{
        <i class="duetFace"></i><span class="stock" data-term="追奏">${symbol('follow')}${value}</span></span>`;
    };
    const pending=d.pending?cards[d.pending.id].name+' → '+duetKit.roles[1-d.last]:'掛け合いなし';
-   const response='呼応'+(d.used.response?'使用済み':'使用可能');
+   const response='呼応'+(d.used.response?'使用済み':'使用可能')+'（毎ターン最初の交代で8ブロックを得て1枚引く）';
    return `<span class="duetHud" data-last="${d.last??''}">
      ${face(0)}<span class="duetStaff" data-term="掛け合い" title="${pending}" aria-label="${pending}">
      <i class="phrase" data-dir="${d.pending?d.last:''}"></i><i class="forecastNote"></i>
-     <span class="response${d.used.response?' spent':''}" title="${response}" aria-label="${response}">呼応</span></span>${face(1)}
+     <span class="response${d.used.response?' spent':''}" data-term="呼応" title="${response}" aria-label="${response}">呼応</span></span>${face(1)}
    </span>`;
  }
  const bands=[1,3,6,11,20,38,73,140,260];
@@ -154,13 +185,15 @@ const duetUI=(()=>{
    const marks=Array.from(badges,([kind,label])=>
      `<i class="mark-${kind}" data-term="${kind==='relay'?'掛け合い':kind==='solo'?'独奏':'追奏'}" aria-label="${label}" title="${label}">${symbol(kind)}</i>`).join('');
    const setup=!marks&&c.relay;
+   const rim=cls?'<span class="duetRim" aria-hidden="true"></span>':'';
    return {cls:setup?'relaySetup':cls,text:lines.join(' ／ '),
-     badge:`<span class="duetMarks" data-next="${next}" data-solo="${solo}" data-notes="${[...owners].join('')}" ${setup?'aria-label="掛け合い準備"':''}>${marks}</span>`};
+     badge:rim+`<span class="duetMarks" data-next="${next}" data-solo="${solo}" data-notes="${[...owners].join('')}" ${setup?'aria-label="掛け合い準備"':''}>${marks}</span>`};
  }
  function bind(hand){
    const hud=main.querySelector('.duetHud');
    listen(main.querySelector('.spectrum'));
    function show(card){
+     if(!game?.duet)return;
      const marks=card?.querySelector('.duetMarks');
      // Before a shared card has a performer, its symbols describe alternatives.
      const alternatives=marks?.querySelector('.mark-relay')&&marks.querySelector('.mark-solo');
@@ -238,7 +271,8 @@ const duetUI=(()=>{
          <div class="partResult">${tag?'<b>'+tag+'</b> ':''}${result}</div>
          <button class="partName" data-option="${a}">${label}を選択　›</button></div>`;
      });
-     const hint=held?'保留枠から攻撃型は敵エリアへ、防御型は上へドラッグ':'選んだカードは手札からドラッグして使用';
+     const hint='<span class="pointerOnly">'+(held?'保留枠から攻撃型は敵エリアへ、防御型は上へドラッグ':'選んだカードは手札からドラッグして使用')+'</span>'+
+       '<span class="padOnly">'+(held?'保留枠':'手札')+'から同じカードを選んで使用します。</span>';
      modal(c.name+'　／　'+(held?'合体技を選択':'使用者を選択'),'<div class="partCompare">'+columns.join('')+'</div><nav><span>'+hint+'</span>'+btn('close','取消')+'</nav>');
      dialog.querySelectorAll('.partChoice').forEach((col,a)=>{
        col.querySelector('.performCard').onclick=col.querySelector('.partName').onclick=()=>{
@@ -267,12 +301,14 @@ const duetUI=(()=>{
      const q=held?null:duetKit.choices(game,i,actor);
      if(!q?.slots.length)return commit(actor);
      if(c.n===19){selected=i;return battle(true)}
+     if(c.n!==21&&c.n!==26)return chooseInHand(c.name,{
+       kind:'retain',min:q.optional?0:1,slots:q.slots,faces:q.ids,variants:q.faces,sourceIndex:i
+     },([slot])=>commit(actor,slot));
      const items=q.slots.map(j=>{
        const card=q.faces[j],role=card.duetArt!=null?duetKit.roles[card.actor]+'・':'';
        return [j,'<b>'+role+card.name+'</b>'+card.desc];
      });
-     if(q.optional)items.push([-1,'保留しない']);
-     menu(c.n===21||c.n===26?'手札に戻す':'保留する手札',items,j=>commit(actor,j<0?undefined:j));
+     menu('手札に戻す',items,j=>commit(actor,j));
    }
    if(c.actor===2)return performer==null?compare():next(performer);
    if(held)return compare();

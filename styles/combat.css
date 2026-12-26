@@ -8,7 +8,6 @@
 .hero .sprite>.powerPose:is([data-form=ice],[data-form=alcor]){--charge:#69eeff}
 .hero .sprite>.powerPose:is([data-form=eye],[data-form=fire]){--charge:#ffae32}
 .heroEyes{position:fixed;z-index:90;pointer-events:none;aspect-ratio:6.4;transform:skewY(-2deg);background:var(--art-hero-eyes,url(../assets/images/web/hero-eyes.webp)) center var(--row)/100% auto no-repeat;box-shadow:inset 0 2px var(--glint),inset 0 -2px var(--glint),inset 0 0 18px #08041b}
-.heroEyes.blood{--row:8%;--glint:#ff5366}
 .heroEyes.ice{--row:49%;--glint:#93f7ff}
 .heroEyes.chain{--row:94%;--glint:#da90ff}
 body.partyBattle .battle .field{padding-right:6cqw;padding-left:0}
@@ -33,14 +32,8 @@ body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1
 .aiming .hero.castTarget .intent:before{content:none}
 .castLayer.upward.locked{--beam:#78ffea}
 .hero .sprite.beast::before{transform-origin:center bottom;scale:1.1}
-.hero .sprite.beast.howling{animation:none;z-index:5}
-.hero .sprite.beast.howling::before{visibility:hidden}
-.howlFX,.howlFX i{position:absolute;pointer-events:none}
-.howlFX{inset:0}
-.howlAura{inset:-55% -40% -18%;background:radial-gradient(ellipse,#fff2db 0%,#ff205ee0 25%,#ae04388a 45%,transparent 70%)}
-.howlWolf{inset:-16% -8% 0;background:var(--art-blood-howl,url(../assets/images/web/blood-howl.webp)) center bottom/contain no-repeat;transform-origin:50% 100%}
-.howlWave{width:106%;aspect-ratio:1;left:10%;top:-60%;border:.13cqw solid #ffddbd;border-radius:50%;box-shadow:0 0 .6cqw #ff2558,inset 0 0 1.1cqw #ff184f;mask-image:linear-gradient(#000 55%,transparent 94%)}
-.howlSpark{left:50%;top:82%;width:1%;height:4%;background:linear-gradient(#fff6cb,#ff144c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%)}
+.battle .hero .sprite[data-blood-cast]{opacity:0!important;visibility:hidden!important}
+.battle .hero .sprite[data-blood-cast]::before{visibility:hidden!important}
 .hero .sprite.beast:not([data-frame]){
  background-image:none!important;position:relative
 }
@@ -65,6 +58,37 @@ body:not(.aiming) .rack .hand .card:hover{transform:translateY(-2.75cqw) scale(1
 .phaseBand{position:absolute;z-index:15;inset:34cqw 0 auto;text-align:center;padding:.65cqw 0;letter-spacing:.32em;font-size:1.65cqw;color:#fff;
  background:linear-gradient(90deg,transparent,#381027 27%,#811834 50%,#381027 73%,transparent);text-shadow:0 0 1em #ff7993;pointer-events:none}
 .phaseBand.friendly{background:linear-gradient(90deg,transparent,#190f42 27%,#4f36a1 50%,#190f42 73%,transparent);text-shadow:0 0 1em #95deff}
+/* Keep the sprites, health readouts and turn label in the same battle. */
+.sectorBossFX{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.battle:has(>.sectorBossFX) :is(.unit .plate,.allyVitals,header){z-index:5}
+.battle.resolving .phaseBand.sectorTurn{top:max(34cqw,var(--sector-band,0px))}
+.fx.hit.sectorDamage{
+  color:#ffb1a2;font-size:clamp(17px,2.6vw,42px);letter-spacing:-.04em;
+  paint-order:stroke fill;-webkit-text-stroke:.16em #2c0416;text-shadow:0 .09em .18em #080013;
+  animation-name:sectorDamage
+}
+@keyframes sectorDamage{
+  from{opacity:.92;transform:translate(-50%,-36%) scale(.79)}
+  14%{opacity:1;transform:translate(-50%,-62%) scale(1.2)}
+  59%{opacity:1;transform:translate(-50%,-110%)}
+  to{opacity:0;transform:translate(-50%,-156%)}
+}
+.battle .phaseBand.sectorHeavy{
+  background:linear-gradient(90deg,transparent 4%,#060519ef 34% 66%,transparent 96%);
+  font-weight:800;letter-spacing:.24em;
+  border-block:1px solid;
+  border-image:linear-gradient(90deg,transparent 8%,var(--cast-ink) 38%,white 50%,var(--cast-ink) 62%,transparent 92%) 1
+}
+.sectorHeavy::before,.sectorHeavy::after{
+  content:"";display:inline-block;vertical-align:.13em;width:.52em;height:.52em;margin:0 1.3em;
+  transform:rotate(45deg);border:1px solid var(--cast-ink);background:white;
+  box-shadow:0 0 .45em var(--cast-ink),inset 0 0 .18em var(--cast-ink)
+}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+  .battle.resolving .phaseBand.sectorTurn{top:max(62%,var(--sector-band,0px));font-size:clamp(13px,3.65vw,17px)}
+  .battle .phaseBand.sectorHeavy{padding:.38em 0;letter-spacing:.1em}
+  .sectorHeavy::before,.sectorHeavy::after{margin-inline:.65em}
+}
 body:not(.partyBattle) .battle :is(.reservoir,.iceStatus){left:1.7cqw;top:13cqw;width:15cqw}
 body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:12cqw;gap:.1cqw;display:flex;flex-wrap:wrap;justify-content:space-evenly}
 .battle.resolving .rack{pointer-events:none}
@@ -102,8 +126,87 @@ body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:1
 .iceSpear[data-level="5"],.iceCard.maxIce .iceBlade{filter:drop-shadow(0 0 .35cqw #ffe58b) brightness(1.24)}
 .card.iceCard.maxIce{--color:#ffed9a;border-color:#fff5bc;box-shadow:0 0 .8cqw #ffe797,inset 0 0 1.25cqw #66edff}
 .maxIce .desc,.maxIce small{color:#fff4b4}
-.card.maxIce:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;border:2px solid transparent;background:conic-gradient(from var(--shine),transparent 50%,#fff8ba 75%,white 80%,transparent 90%) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-@property --shine{syntax:"<angle>";inherits:false;initial-value:0deg}
-body:not(.still) .card.maxIce:after{animation:iceReady 2s linear infinite}
-@keyframes iceReady{to{--shine:360deg}}
+.card.maxIce .iceRim{pointer-events:none;position:absolute;inset:0;overflow:hidden;border-radius:inherit;padding:2px;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+.iceRim:before{content:"";position:absolute;inset:-55%;background:conic-gradient(transparent 50%,#fff8ba 75%,white 80%,transparent 90%)}
+body:not(.still) .card.maxIce .iceRim:before{animation:iceReady 2s linear infinite}
+@keyframes iceReady{to{transform:rotate(1turn)}}
 .iceCard.breakable{outline:.16cqw solid #6df8ff;cursor:grab}
+.sprite[data-ice-pose="cast"]{visibility:hidden}
+.iceSpear{z-index:1;isolation:isolate}
+.iceSpear .iceBlade,.iceCard .iceBlade{overflow:hidden;filter:drop-shadow(0 0 .29cqw #34d8ff)}
+.iceSpear:before,.iceSpear:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.iceSpear:before{inset:50% 0 auto;height:auto;aspect-ratio:1;translate:0 -50%;background:radial-gradient(#92efff63,transparent 68%)}
+.iceSpear:after{top:50%;left:50%;width:110%;aspect-ratio:1;translate:-50% -50%;border:1px solid #7adfff9c;border-radius:50%;opacity:0}
+.iceSpear:is(.lit,[data-level="5"],.fusedIce):after{opacity:.82;border-color:#ffe099ad;box-shadow:0 0 .41cqw #82e6fe,inset 0 0 .35cqw #8bddff}
+.iceSpear.lit:after{border:2px solid white}
+.iceSpear.fusedIce .iceBlade,.iceCard.fusedIce .iceBlade{filter:drop-shadow(0 0 .42cqw #bc8bff)}
+.card.iceCard.fusedIce{--color:#cfb4ff;border-color:#c397ff;box-shadow:inset 0 0 1cqw #9647ff80,0 0 .5cqw #973bff69}
+.card.iceCard.fusedIce .art{background:radial-gradient(ellipse at 54% 44%,#764db8,#171436 72%)}
+.iceCard.fusedIce .desc b,.iceCard.fusedIce small{color:#e3c8ff}
+.iceCard .art .iceBlade{padding:3%}
+.iceCard:is(.maxIce,.fusedIce) .art .iceBlade{padding:1%}
+.iceSpear.crystallize:after{animation:iceForm .42s ease-out}
+@keyframes iceForm{0%{opacity:0;scale:1.85}60%{opacity:1;scale:1;border-color:white;box-shadow:0 0 .7cqw #70eeff,inset 0 0 1cqw #cdfaff}}
+#effects .fx.iceContact{font-size:clamp(17px,2.4vw,36px);paint-order:stroke fill;-webkit-text-stroke:.12em #091530;color:#fff2ba}
+#effects .fx.shield.iceContact{color:#a5faff}
+/* Allow for blur outside the original box. Size the backing store from
+   this CSS rectangle, independently of the element's animated transform. */
+.battlePaint{
+ position:absolute;display:block;left:calc(-1 * var(--bleed));top:calc(-1 * var(--bleed));
+ width:calc(100% + 2 * var(--bleed));height:calc(100% + 2 * var(--bleed));
+ max-width:none;pointer-events:none;border-radius:inherit
+}
+.battlePaint>[drawable]{position:relative;width:100%;height:100%;border-radius:inherit}
+.glowPaint>[drawable]>div{inset:var(--bleed)!important}
+.shieldPaint{z-index:-1;border-radius:0}
+.shieldPaint>[drawable]>div{
+ position:absolute;inset:calc(var(--bleed) - 2px);width:auto;height:auto;
+ border:2px solid;border-radius:50%;box-shadow:0 0 1em
+}
+#effects .fx.shield:has(>.shieldPaint){border-color:transparent;box-shadow:none}
+#effects .fx.shield:has(>.shieldPaint)::before{display:none}
+/* The first shield also changes the HP bar and the action meter. A fixed
+   gradient gives the rising number its glow without a large blurred layer. */
+@media (orientation:portrait) and (max-width:700px){
+ .battle .blockShield{filter:none}
+ .battle .blockShield+.health{box-shadow:0 0 0 1px #5cd3ff}
+ #effects .fx.shield,.shieldPaint>[drawable]>div{box-shadow:none}
+ #effects .fx.shield::before,.shieldPaint>[drawable]>div::before{
+   content:"";position:absolute;inset:-34%;z-index:-1;
+   background:radial-gradient(ellipse closest-side,transparent 58%,#75ecff94 62%,#75ecff30 74%,transparent)
+ }
+}
+#effects .fx.iceBreak{font-size:clamp(13px,1.63vw,25px);white-space:nowrap;border-block:1px solid #9ef4ff;color:#e6feff;background:linear-gradient(90deg,transparent,#08254aeb 17% 84%,transparent);padding:.1em .9em}
+@media (prefers-reduced-motion:reduce){
+ .iceSpear,.iceSpear.crystallize:after,body:not(.still) .card.maxIce .iceRim:before{animation:none}
+}
+
+.battle .sprite.awaitingRevival{opacity:.4;transition:opacity .14s}
+ /* Recovery is anchored to the affected sprite, including co-op seats. */
+.revivalFX{
+ position:fixed;z-index:89;pointer-events:none;aspect-ratio:1;translate:-50% -50%;
+ font-size:clamp(12px,1.45vw,26px);text-align:center;color:#eaffed;
+ animation:reviveBloom calc(1.14s / var(--rev-speed)) ease-out both;
+ background:radial-gradient(ellipse,#baffcc7a,#17ff8390 34%,transparent 70%);
+}
+.revivalFX i{position:absolute;inset:68% 7% 9%;border:2px solid #caffea;border-radius:50%;
+ box-shadow:0 0 12px #25ff85,inset 0 0 14px #26ff90;
+ animation:reviveRing calc(.86s / var(--rev-speed)) ease-out both}
+.revivalFX i+i{animation-delay:calc(.18s / var(--rev-speed))}
+.revivalFX b{position:absolute;width:5%;aspect-ratio:1;background:#e0ffda;
+ clip-path:polygon(37% 0,63% 0,63% 37%,100% 37%,100% 63%,63% 63%,63% 100%,37% 100%,37% 63%,0 63%,0 37%,37% 37%);
+ animation:reviveSpark calc(.77s / var(--rev-speed)) ease-out both}
+.revivalFX b:nth-of-type(even){width:3.5%;background:#76ffaf}
+.revivalFX strong,.revivalFX small{position:absolute;left:50%;translate:-50% -50%;top:51%;z-index:1;
+ white-space:nowrap;font-weight:900;color:#deffe3;text-shadow:0 2px 3px #003418,0 0 6px #003418,0 0 12px #16ff79}
+.revivalFX strong{font-size:1.5em}
+.revivalFX small{top:37%;font-size:.88em;padding:.09em .85em;background:linear-gradient(90deg,transparent,#003921ef 18% 82%,transparent)}
+@keyframes reviveBloom{0%{opacity:0;transform:translateY(10%)}17%,75%{opacity:1}100%{opacity:0;transform:translateY(-9%)}}
+@keyframes reviveRing{from{scale:.25;opacity:0}24%{opacity:1}to{scale:1.12;translate:0 -235%;opacity:0}}
+@keyframes reviveSpark{from{opacity:0;transform:translateY(0) scale(.3)}24%,56%{opacity:1}to{opacity:0;transform:translateY(-1180%) scale(.8)}}
+
+/* Reiji's animated poses share the exact base of the current sprite. */
+.sprite[data-reiji-cast]{visibility:hidden!important}
+.chainGate.reijiAwake{stroke:#ffe6b5;filter:drop-shadow(0 0 .34cqw #ffa546) drop-shadow(0 0 .48cqw #bf4cff)}
+.chainGate.reijiAwake:nth-of-type(even){animation-direction:reverse;stroke:#f1c8ff}
+@media(prefers-reduced-motion:reduce){.chainGate{animation:none}}

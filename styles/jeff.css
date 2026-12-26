@@ -16,7 +16,7 @@
 .jfSprite:has(>.jfMegaPose)>.jfMan{visibility:hidden}
 .jfMegaPose,.jfSprite .jfReaction.jfDivine{position:absolute;pointer-events:none;left:50%;translate:-50% 0;height:111%;bottom:-1.6%;aspect-ratio:2/3;filter:drop-shadow(0 0 .5cqw #ffdb85)}
 .jfMegaPose:before,.jfSprite .jfReaction.jfDivine:before{content:"";position:absolute;inset:0;transform:scaleX(-1);clip-path:none;background:var(--art-jeff-mega-poses,url(../assets/images/web/jeff/mega-poses.webp)) 0 0/200% 200% no-repeat}
-.jfMegaPose.jfPoint:before{background-position:100% 0}
+.jfMegaPose.jfPoint:before,.jfSnap.release:before{background-position:100% 0}
 .jfSprite .jfReaction.jfDivine.jfGuard:before{background-position:0 100%}
 .jfSprite .jfReaction.jfDivine.jfHurt:before{background-position:100% 100%}
 .jfReaction.jfDivine>.jfBarrier{height:85%;width:76.5%;left:77%;top:4%;filter:drop-shadow(0 0 .28cqw #42faff) drop-shadow(0 0 .55cqw #1c5bff)}
@@ -194,14 +194,96 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 .jfChoice button{width:16cqw;flex-direction:column;gap:.65cqw;padding:1cqw;font-size:1.18cqw;white-space:normal}
 .jfChoice small{font-size:1.04cqw;line-height:1.4}
 .jfDuel{background:var(--art-awakening-kuon-portrait,url(../assets/images/web/awakening/kuon-portrait.webp)) 88% bottom/contain no-repeat,radial-gradient(ellipse at right,#631830,#070d21 70%);text-align:left;justify-content:start;padding:7cqw}
-.jfDuel.jfMeeting{background:linear-gradient(transparent 47%,#050921cc 65%,#030615 100%),var(--art-jeff-faceoff,url(../assets/images/web/jeff/faceoff.webp)) center/cover;place-content:end start;padding:0 5cqw 3cqw}
-.jfDuel.jfMeeting article{width:90cqw;display:grid;grid-template-columns:60cqw 1fr;column-gap:2cqw;line-height:1.5;text-shadow:0 1px 5px #020515}
+.jfDuel.jfMeeting{background:#050919;place-content:end start;padding:0 5cqw 3cqw}
+.jfFacing{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.jfFaceoff{position:absolute;inset:0;background:linear-gradient(transparent 47%,#050921cc 65%,#030615 100%),var(--art-jeff-faceoff,url(../assets/images/web/jeff/faceoff.webp)) center/cover}
+.jfBlades{display:none}
+.jfGleam,.jfFaceoff:after{
+ content:"";position:absolute;left:97.15%;top:26.2%;width:16%;aspect-ratio:1;translate:-50% -50%;opacity:0;
+ background:radial-gradient(closest-side,white 1%,#fff4da 5%,#ff2137ab 21%,transparent 88%);mix-blend-mode:screen
+}
+.jfGleam:before,.jfGleam:after{
+ content:"";position:absolute;left:-40%;top:49%;height:2%;width:180%;
+ background:linear-gradient(90deg,transparent,#ffc3b3 43%,white 50%,#ffc3b3 57%,transparent);filter:drop-shadow(0 0 .4cqw #ff244f)
+}
+.jfGleam:after{rotate:81deg;scale:.47 1}
+.jfFaceoff:after{left:30.55%;top:25.65%;width:18%;background:radial-gradient(closest-side,white,#60cdffb3 17%,transparent);scale:1 .045}
+@media(prefers-reduced-motion:no-preference){
+ .jfLive .jfGleam{animation:jfPulseTwice calc(1.7s / var(--jf-tempo)) ease-out both}
+ .jfLive .jfFaceoff:after{animation:jfAnswer calc(1.9s / var(--jf-tempo)) ease-out both}
+}
+@keyframes jfPulseTwice{
+ 0%,18%,41%,100%{opacity:0;scale:.26}
+ 23%{opacity:.92;scale:.84}
+ 48%{opacity:1;scale:1.12}
+ 70%{opacity:.43;scale:.68}
+}
+@keyframes jfAnswer{0%,41%,100%{opacity:0}57%{opacity:.97}}
+.jfDuel.jfMeeting article{position:relative;width:90cqw;display:grid;grid-template-columns:60cqw 1fr;column-gap:2cqw;line-height:1.5;text-shadow:0 1px 5px #020515}
 .jfMeeting article :is(small,h1,p){grid-column:1;margin:.2cqw 0}
 .jfMeeting article h1{font-size:3.3cqw;line-height:1.2}
 .jfMeeting article strong{grid-area:3/2/5/3;align-self:end;text-align:center;color:#ffcdc3}
 .jfDuel.jfMeeting nav{grid-area:5/2;align-self:center;text-align:center;margin:1cqw 0 0}
 .jfDuel article{width:48cqw;line-height:1.85;font-size:1.4cqw}
 .jfDuel nav{margin-top:3cqw}
+/* Keep both faces, the stakes and the decision buttons in view on a phone. */
+@media (max-width:700px) and (orientation:portrait), (pointer:coarse) and (max-width:1100px) and (orientation:portrait){
+ main:has(>.jfDuel){width:100%;height:100dvh;aspect-ratio:auto}
+ .jfDuel,.jfDuel.jfMeeting{
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+  background:#050919;
+  padding:0;overflow-y:auto;overscroll-behavior:contain;
+ }
+ .jfDuel:not(.jfMeeting)::before{
+  content:"";display:block;flex:1 0 62cqw;min-height:200px;
+  background:linear-gradient(transparent 57%,#050919),var(--art-awakening-kuon-portrait,url(../assets/images/web/awakening/kuon-portrait.webp)) center top/auto 142% no-repeat,radial-gradient(ellipse at 80% 27%,#5b1930,transparent 63%);
+ }
+ .jfFacing{position:relative;flex:1 0 63cqw;min-height:198px}
+ .jfFaceoff{
+  inset:0 auto auto 50%;width:142%;aspect-ratio:16/9;translate:-50% 0;
+  background:linear-gradient(transparent 56%,#050919 99%),var(--art-jeff-faceoff,url(../assets/images/web/jeff/faceoff.webp)) center/cover;
+ }
+ .jfFaceoff .jfGleam{display:none}
+ .jfBlades{
+  display:block;position:absolute;width:100%;height:36cqw;bottom:clamp(6cqw,25% - 17cqw,17cqw);
+  background:radial-gradient(ellipse at 22% 50%,#1265e947,transparent 48%),radial-gradient(ellipse at 78% 50%,#db112c3b,transparent 48%);
+  mask-image:linear-gradient(transparent,#000 18% 79%,transparent)
+ }
+ .jfBlades i{position:absolute;left:60%;top:23%;height:124cqw;aspect-ratio:1/3;transform-origin:center top;translate:-50% 0;rotate:66deg;filter:drop-shadow(0 0 1.4cqw #086bff)}
+ .jfBlades i+i{left:40%;height:158cqw;aspect-ratio:2/3;rotate:-66deg;filter:drop-shadow(0 0 1.2cqw #b90d32)}
+ .jfBlades:after{content:"";position:absolute;top:35.5%;left:50%;translate:-50% -50%;width:44%;height:2.5%;background:linear-gradient(90deg,transparent,#ffdfb8 46%,white,#ffdfb8 54%,transparent);box-shadow:0 0 2cqw #feb67463}
+ .jfBlades img{display:block;height:100%;width:100%;object-fit:contain}
+ .jfBlades .jfGleam{left:50%;top:14.6%;width:17%;rotate:66deg}
+ @media(prefers-reduced-motion:no-preference){
+  .jfLive .jfBlades i{animation:jfPresent calc(.68s / var(--jf-tempo)) cubic-bezier(.18,.88,.25,1) both}
+ }
+ @keyframes jfPresent{from{transform:translateY(15%);opacity:0}to{transform:translateY(0);opacity:1}}
+ .jfDuel article,.jfDuel.jfMeeting article{
+  display:block;position:relative;margin:-24px 0 0;flex:none;
+  box-sizing:border-box;padding:0 6cqw max(26px,env(safe-area-inset-bottom));width:100%;
+  font-size:clamp(14px,3.85cqw,19px);line-height:1.74;
+ }
+ .jfDuel article small{font-size:.82em;letter-spacing:.06em;color:#ecdfbf}
+ .jfDuel article h1,.jfDuel.jfMeeting article h1{font-size:clamp(26px,7.8cqw,42px);margin:.18em 0 .48em;line-height:1.32}
+ .jfDuel article p,.jfDuel.jfMeeting article p{margin:.53em 0}
+ .jfDuel article h3{font-size:1.05em;margin:1.1em 0}
+ .jfDuel.jfMeeting article strong{display:block;font-size:.88em;margin:1.4em 0 .5em}
+ .jfDuel nav,.jfDuel.jfMeeting nav{display:flex;gap:12px;margin:12px 0 0}
+ .jfDuel nav button{flex:1;min-height:48px;font-size:1em;margin:0}
+ .jfDuel nav button.primary{border-color:#eac97a}
+ .encounter.kuon.jfArrival:has(.conversation){
+  background-size:auto 76%;background-position:39% top;background-repeat:no-repeat;background-color:#070d22;
+ }
+ .jfArrival:has(.conversation)::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#050b26aa,transparent 15% 59%,#070d22 76%);
+ }
+ .encounter.jfArrival .conversation{min-height:24%;background:linear-gradient(105deg,#030a1d,#0c152c)}
+ .encounter.jfArrival .conversation small{color:#a0dfff}
+}
+.jfArrival .conversation{z-index:2}
+.jfArrival .jfOmen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jfArrival .conversation small{color:#a0dfff}
 .jfCard .desc,.jfTip p,.jfHistory article p,.jfChoice small{white-space:pre-line}
 .jfCard .desc [data-term="威光"],.jfTip [data-term="威光"],.jfHistory [data-term="威光"],.jfChoice [data-term="威光"]{color:#ffdf82;font-weight:900}
 .jfCard .art{background-color:#102351}
@@ -212,10 +294,26 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 @keyframes jfPulse{from{opacity:.32}to{opacity:1}}
 .jfFX{pointer-events:none;position:absolute;inset:0;z-index:21;display:grid;place-items:center}
 .jfFX img{height:100%;width:100%;object-fit:contain;position:absolute}
-.jfCut{inset:18% 0 28%;color:#fff8cc;font:italic bold 5cqw Georgia;border-block:2px solid #ffc869;background:var(--art-jeff-jeff-solo,url(../assets/images/web/jeff/jeff-solo.webp)) 17% 6%/auto 390% no-repeat,linear-gradient(110deg,#091641,#295ecf,#070a22);animation:jfSweep .92s both}
-.jfCut b{margin-left:38%;text-shadow:0 0 1cqw #73dfff}
-.jfCut ruby{ruby-position:over;white-space:nowrap}
-.jfCut rt{font:700 1.45cqw/1.3 sans-serif;letter-spacing:.14em;text-align:center;color:#fff}
+.jfLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:21}
+.jfLayer.jfRite{z-index:83}
+.jfSprite.jfLunge{opacity:0!important}
+main .battle[data-kuon]{
+ isolation:isolate;
+ background:linear-gradient(#03051f4d,transparent 31%,#08062270 54%,#070820 78%),
+   var(--kuon-sky) center top/cover no-repeat,#050714;
+}
+main .battle[data-kuon="2"]{box-shadow:inset 0 0 10cqw #c0002538}
+main .battle[data-kuon="3"]{box-shadow:inset 0 0 13cqw #ba092762}
+.kuonFirmament{position:absolute;inset:0;z-index:-1;pointer-events:none;background-position:50% 41%;background-size:cover}
+.battle .sprite.kuonTravelling{visibility:hidden!important}
+.battle .phaseBand.kuonBand{
+ background:linear-gradient(90deg,transparent,#24011de8 23%,#670222ef 50%,#24011de8 77%,transparent);
+ font-family:"Yu Mincho","Noto Serif JP",serif;font-weight:900;color:#fff3e7;text-shadow:0 0 .8em #fc4b60
+}
+.kuonBand:before,.kuonBand:after{content:"";position:absolute;inset:0 19% auto;height:1px;background:linear-gradient(to right,transparent,#ffbc80,transparent)}
+.kuonBand:after{top:auto;bottom:0}
+.jfLayer.kuonFight{z-index:20}
+.jfLayer.kuonAnswer{z-index:23}
 .kuonCut{
  position:absolute;inset:0;z-index:120;pointer-events:none;display:grid;place-items:center;overflow:hidden;
  background:linear-gradient(#05020afa,#08020db8 49%,#05020afa);--rim:#ff2547;--light:#ffc0c1
@@ -225,9 +323,7 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
  position:relative;isolation:isolate;width:100%;aspect-ratio:2.4;max-height:100%;overflow:hidden;
  background:#0c0918;border-block:1px solid var(--light);box-shadow:0 0 2cqw var(--rim)
 }
-.kuonScene,.kuonEyes{position:absolute;inset:0;background:center/cover no-repeat}
-.kuonScene{background-image:var(--art-jeff-kuon-ten,url(../assets/images/web/jeff/kuon-ten.webp))}
-.kuonEyes{background-image:var(--art-jeff-ten,url(../assets/images/web/jeff/ten.webp))}
+.kuonScene{position:absolute;inset:0;background:center/cover no-repeat}
 .kuonReturn .kuonScene{background-image:var(--art-jeff-kuon-revival,url(../assets/images/web/jeff/kuon-revival.webp))}
 .kuonTitle{
  position:absolute;z-index:2;bottom:6%;right:5%;color:#fff7e8;text-align:right;
@@ -246,10 +342,6 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 .kuonRuby{position:absolute;left:49%;top:30%;translate:-50% -50%;width:27%;aspect-ratio:1;background:radial-gradient(closest-side,#fff 0%,#ffdf8bf0 5%,#ff293492 19%,transparent 88%);mix-blend-mode:screen}
 .kuonRuby:after{content:"";position:absolute;left:-50%;top:50%;width:200%;height:.2cqw;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 1cqw #ff5858}
 .kuonPanel i{display:block;position:absolute;pointer-events:none}
-.kuonTen i{
- width:130%;left:-15%;height:.23cqw;background:linear-gradient(90deg,transparent,#ff1f4a 20%,white 55%,#ff7690 85%,transparent);
- transform-origin:right center;box-shadow:0 0 .6cqw #ff002f,0 0 .2cqw white
-}
 .kuonReturn i{height:.9cqw;width:.28cqw;box-shadow:0 0 .45cqw #ff7b19;background:#ffdf86;border-radius:100% 0}
 @media (orientation:portrait){
  .kuonPanel{top:-6%}
@@ -260,8 +352,7 @@ main:has(>.jfClash){position:relative}
 .jfClash canvas{display:block;width:100%;height:100%;object-fit:contain;background:#06071b}
 .jfClash button{position:absolute;right:2cqw;top:1.6cqw;padding:.62em 1.3em;font-size:1.4cqw;background:#060b20dd;color:#fff4d6;border:1px solid #f5d291aa}
 @media(max-aspect-ratio:4/3){
- .jfClash{background:linear-gradient(#06071bee,#06071bc4 38% 62%,#06071bee),var(--art-city,url(../assets/images/web/city.webp)) 26% top/auto 150% no-repeat,#06071b}
- .jfClash canvas{position:absolute;top:50%;transform:translateY(-50%);height:auto;mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
+ .jfClash{background:#06071b}
  .jfClash button{top:12px;right:12px;min-height:44px;font-size:max(14px,1.4cqw)}
 }
 .jfBlueLance{filter:hue-rotate(220deg) drop-shadow(0 0 1cqw #39bcff)}
@@ -269,8 +360,6 @@ main:has(>.jfClash){position:relative}
 .jfStrike.jfBlueLance{filter:hue-rotate(220deg) drop-shadow(0 0 .8cqw #39bcff)}
 .jfStrike.w5{animation:jfSlash .17s 5 both}
 .jfStrike.w10{animation:jfSlash .29s 3 both}
-.jfComplete{background:radial-gradient(#071434ee,transparent 55%);font-size:2.6cqw;color:#ffdf79;text-shadow:0 0 .7cqw #ffe690;animation:jfSweep 1.5s both}
-.jfComplete .jfRing{width:24cqw;height:24cqw;opacity:1;animation-duration:6s}
 .hand .jfCard .desc.dense{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;line-height:1.16}
 .hand .jfCard.jfDeployed .desc.dense{-webkit-line-clamp:6;line-height:1.09;letter-spacing:-.025em}
 .jfCard .art{image-rendering:auto!important}
@@ -278,6 +367,5 @@ main:has(>.jfClash){position:relative}
 .jfBar .jfSigil{flex-shrink:1}
 .jfBar .jfSigil i{pointer-events:none}
 [data-relic=starter_jeff]{cursor:pointer}
-@keyframes jfSweep{0%,100%{opacity:0;clip-path:inset(40% 0)}20%,80%{opacity:1;clip-path:inset(0)}}
 @keyframes jfSlash{0%{transform:rotate(-54deg) scale(.6);opacity:0}48%{transform:rotate(9deg) scale(1.3);opacity:1}100%{transform:rotate(66deg);opacity:0}}
 @keyframes jfRotate{to{transform:rotate(360deg)}}

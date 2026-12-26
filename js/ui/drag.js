@@ -17,6 +17,7 @@ function damageDescription(html,rows){
    return prediction+'<br>'+terms(summary);
  }
  if(text.includes('class="pointPower"'))return html.replace(/<div class="pointPower">.*?<\/div>/,'<div class="pointPower">'+prediction+'</div>');
+ if(text.includes('墜落威力'))return terms('全物体を無料で投擲。')+'<br>'+prediction+'<br>'+terms('廃棄。');
  const patterns=[
    /鎖槍 \d+ × \d+(?:。拘束(?:補正込み|中は威力＋\d+))?/,
    /投擲 \d+|威力\s*\d+/,
@@ -58,10 +59,13 @@ const castFX=(()=>{
    const mx=cx+ax/2+ay/len*bend,my=cy+ay/2-ax/len*bend;
    const angle=Math.atan2(end.y-my,end.x-mx),size=Math.min(1.8*u,len/52);
    const tx=end.x-Math.cos(angle)*14*size,ty=end.y-Math.sin(angle)*14*size;
-   for(const line of d.path.querySelectorAll(':scope > path')){
+   // This helper also serves potion drags, which have their own setup.
+   d.lines??=d.path.querySelectorAll(':scope > path');
+   d.tip??=d.path.querySelector('g');
+   for(const line of d.lines){
      line.setAttribute('d',`M${cx} ${cy} Q${mx} ${my} ${tx} ${ty}`);
    }
-   d.path.querySelector('g').setAttribute('transform',`translate(${end.x} ${end.y}) rotate(${angle*180/Math.PI}) scale(${size})`);
+   d.tip.setAttribute('transform',`translate(${end.x} ${end.y}) rotate(${angle*180/Math.PI}) scale(${size})`);
  }
  function impact(dest){
    const ring=document.createElement('div');
@@ -80,14 +84,15 @@ const castFX=(()=>{
  return {distance,position,center,create,arrow,impact,fly};
 })();
 
-// Dragging previews a target. Only a valid release commits the selection.
-(()=>{
+// Pointer and gamepad picks share card rules, previews and the commit path.
+const cardCast=(()=>{
  let drag=null,ignoreClick=false;
  const {distance,position,center}=castFX;
  function begin(d){
    const {layer,size}=castFX.create();
    const ghost=d.source.cloneNode(true);
    ghost.removeAttribute('data-do');
+   ghost.classList.remove('padFocus');
    ghost.tabIndex=-1;
    ghost.classList.add('castGhost');
    size.append(ghost);layer.append(size);
@@ -106,6 +111,9 @@ const castFX=(()=>{
  function clearPreview(d){
    main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
    seals.preview(null);
+   if(game?.yato)yatoUI.preview(null);
+   if(game?.koga)kogaUI.preview(null);
+   if(game?.concert)concertUI.preview(null);
    if(game?.violette)violetteUI.preview(null);
    seals.previewCuts(null);
    d.layer.querySelectorAll('.damageSlice').forEach(node=>node.remove());
@@ -118,7 +126,7 @@ const castFX=(()=>{
    clearPreview(d);
    d.bonus='';d.cutPreview=false;
    if(d.checkCut)main.classList.remove('lineAim');
-   if((!d.checkCut&&!d.target)||d.mode==='material')return;
+   if((!d.checkCut&&!d.target)||d.mode==='material'||d.card.flip&&!d.card.chosen)return;
    const party=window.online?.duo&&online.previewParty?online.previewParty():{player:game};
    if(!party)return;
    const {player,allies}=party;
@@ -133,6 +141,9 @@ const castFX=(()=>{
    const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
    const sim=d.reuse?eliasUI.preview(player,d.index,target):player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
    seals.preview(sim);
+   if(player.yato)yatoUI.preview(sim);
+   if(player.koga)kogaUI.preview(sim,d.card,player);
+   if(player.concert)concertUI.preview(sim);
    if(player.violette)violetteUI.preview(sim);
    if(sim&&player.key==='eye'){
      seals.previewCuts(sim);
@@ -159,6 +170,9 @@ const castFX=(()=>{
      if(result.damage){
        const before=player.enemies[result.i];
        const switched=result.heartDamage!=null||before.max!==result.max;
+       if(d.pad&&d.mode==='single'&&result.i===target&&!switched){
+         d.bonus+='　HP '+before.hp+' → '+result.hp;
+       }
        const slice=document.createElement('div');
        slice.className='damageSlice';
        Object.assign(slice.style,{left:(health.left+health.width*(switched?0:result.hp/result.max))+'px',top:health.top+'px',
@@ -167,15 +181,38 @@ const castFX=(()=>{
      }
    }
  }
- document.addEventListener('party-update',()=>{if(drag?.layer)preview(drag)});
+ function validTarget(d,node,player){
+   const enemy=player.enemies[Number(node.id.slice(4))];
+   return node.isConnected&&enemy?.hp&&(d.id!=='deathPoint'||player.pointDamage(enemy));
+ }
+ document.addEventListener('party-update',()=>{
+   const d=drag;
+   if(!d?.layer)return;
+   if(!d.pad)return preview(d);
+   // Party renders are deferred while aiming. A teammate can defeat a
+   // target or change a hand before the old controls disappear.
+   const p=window.online?.previewParty?.()?.player;
+   if(!p||p[d.pile]?.[d.index]!==d.id||
+      d.pile==='hand'&&p.handKeys[d.index]!==d.sourceKey)return finish(false);
+   if(d.mode==='single'){
+     d.targets=d.targets.filter(el=>validTarget(d,el,p));
+     if(!d.targets.includes(d.target))return finish(false);
+   }
+   preview(d);
+   showTarget(d,d.target,center(d.target));
+ });
  function move(d,ev){
    const x=ev.clientX,y=ev.clientY;
    const single=d.mode==='single',area=d.mode==='area';
    const r=d.zone.getBoundingClientRect();
    const inside=x>=r.left&&x<=r.right;
-   let target=single?document.elementFromPoint(x,y)?.closest('.battle .foe:not(.regrowing)'):
+   const target=single?document.elementFromPoint(x,y)?.closest('.battle .foe:not(.regrowing)'):
      (area||d.mode==='discard')?(inside&&y>=r.top&&y<=r.bottom?d.zone:null):
      (inside&&y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null);
+   showTarget(d,target,{x,y});
+ }
+ function showTarget(d,target,{x,y}){
+   const single=d.mode==='single',area=d.mode==='area';
    if(d.id==='deathPoint'){
      const damage=target?game.pointDamage(game.enemies[Number(target.id.slice(4))]):null;
      seals.showPower(d.source,damage);
@@ -192,26 +229,32 @@ const castFX=(()=>{
    const dx=x-o.x,dy=y-o.y;
    const piercing=d.id==='deathPoint'&&target;
    // Keep the arrow and the floating card clear of the cut counters below the HP bars.
-   const cx=o.x+dx*.43;
-   const cy=d.cutPreview?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
+   const cx=d.pad?o.x:o.x+dx*.43;
+   // A snapped target can sit directly above its card. Keep the card at
+   // the rack so that the enemy HP and all predicted changes stay readable.
+   const cy=d.pad?(phoneBattle.mobile.matches?o.y:main.getBoundingClientRect().bottom-126*u):
+     d.cutPreview?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
    d.ghost.style.transform=position(cx,cy,Math.max(-15,Math.min(15,dx/32)),piercing||d.cutPreview ? .72 : .91);
    d.layer.classList.toggle('locked',!!target);
    d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
-   const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?'上へ':d.material>=0?'素材':'自分';
-   d.hint.textContent=target?label+d.bonus+'　／　離して'+(d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動'):
+   const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?(d.pad?d.card.name:'上へ'):d.material>=0?'素材':'自分';
+   const action=d.card.flip&&!d.card.chosen?'表裏を選択':d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動';
+   const hint=target?label+d.bonus+'　／　'+(d.pad?'決定で':'離して')+action:
      (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
+   if(d.hint.textContent!==hint)d.hint.textContent=hint;
    if(single)castFX.arrow(d,cx,cy,end);
  }
  function finish(commit){
    const d=drag;
    if(!d)return;
    drag=null;
-   if(d.source.hasPointerCapture(d.pointer))d.source.releasePointerCapture(d.pointer);
+   if(d.frame!=null)cancelAnimationFrame(d.frame);
+   if(!d.pad&&d.source.hasPointerCapture(d.pointer))d.source.releasePointerCapture(d.pointer);
    if(!d.layer){
      if(!commit)ignoreClick=true;
      return;
    }
-   ignoreClick=true;
+   ignoreClick=!d.pad;
    document.body.classList.remove('aiming');
    main.classList.remove('pointAim');
    if(d.id==='deathPoint')seals.showPower(d.source);
@@ -235,29 +278,63 @@ const castFX=(()=>{
      if(!valid)return;
      busy=false;
      if(!d.source.isConnected||selected!==d.material){flushEnd();return}
-     if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&!d.returning){
+     if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
        castFX.impact(dest);
      }
      if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(d.target.id.slice(4)):undefined);
      else useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
-   if(!motion||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   if(!motion||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    castFX.fly(d,dest,valid,done);
  }
- document.addEventListener('pointerdown',ev=>{
-   if(drag||!ev.isPrimary||ev.button!==0)return;
-   ignoreClick=false;
-   if(game?.wheelPending||handSelection||busy||pendingEnd||main.querySelector('.dealing')||dialog.open||game?.phase!=='battle')return;
-   const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
-   if(!source)return;
+ function selection(source){
+   if(!source||drag||game?.wheelPending||handSelection||busy||pendingEnd||main.querySelector('.dealing')||dialog.open||game?.phase!=='battle')return;
    const [cmd,arg]=source.dataset.do.split(':');
    if(cmd==='elPick')return;
    const reuse=cmd==='elUse',held=cmd==='held',index=Number(arg);
    const pile=reuse||cmd==='return'?'discard':held?'reserve':'hand';
    const card=pile==='hand'?game.handCard(index):held?game.heldCard(index):cards[game[pile][index]],returning=selected>=0&&cards[game.hand[selected]].returnFrom;
    if(selected>=0&&(returning?pile!==returning||pile==='hand'&&index===selected:held||!card.atk))return;
-   drag={source,reuse,held,index,pile,card,returning,id:game.elias?game[pile][index]:card.id,material:selected,mode:reuse?card.targetMode:pile==='discard'?'discard':selected>=0?'self':card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id),pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+   const mode=reuse?card.targetMode:pile==='discard'?'discard':selected>=0?'self':
+     card.flip&&!card.chosen?'self':card.playingPrelude||card.flip||card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id);
+   return {source,reuse,held,index,pile,card,returning,id:game.elias?game[pile][index]:card.id,material:selected,mode};
+ }
+ function select(source){
+   if(source.disabled||window.online?.finished||combat.playing||document.body.classList.contains('aiming'))return;
+   const d=selection(source);
+   if(!d)return;
+   if(d.material<0&&!d.reuse&&(d.card.flip&&!d.card.chosen||d.card.actor===2||
+       d.id===duetKit.finale&&d.card.form==null||d.card.owner==='koga'&&kogaKit.choice(d.card))){
+     return useCard(d.index,d.held);
+   }
+   const units=[...main.querySelectorAll('.battle .foe:not(.regrowing)')];
+   const targets=d.mode==='single'?units.filter(el=>validTarget(d,el,game)):
+     [main.querySelector(d.mode==='area'?'.enemies':d.mode==='discard'?'[data-do=draw]':'#unit-1')];
+   if(!targets[0])return;
+   drag=Object.assign(d,{pad:true,targets,sourceKey:game.handKeys[d.index]});
+   begin(d);
+   const target=targets.find(el=>el.id==='unit'+game.target)||targets[0];
+   showTarget(d,target,center(target));
+ }
+ function choose(action){
+   const d=drag;
+   if(!d?.pad)return;
+   if(!d.source.isConnected||!d.target?.isConnected||action==='back')return finish(false);
+   if(action==='ok')return finish(true);
+   const sign=['left','up','prev','leftBumper'].includes(action)?-1:['right','down','next','rightBumper'].includes(action)?1:0;
+   if(!sign||d.targets.length<2)return;
+   const i=d.targets.indexOf(d.target);
+   const target=d.targets[(i+sign+d.targets.length)%d.targets.length];
+   showTarget(d,target,center(target));
+ }
+ document.addEventListener('pointerdown',ev=>{
+   if(drag||!ev.isPrimary||ev.button!==0)return;
+   ignoreClick=false;
+   const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
+   const d=selection(source);
+   if(!d)return;
+   drag={...d,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
  document.addEventListener('pointermove',ev=>{
@@ -266,11 +343,34 @@ const castFX=(()=>{
      if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<distance)return;
      begin(drag);
    }
-   move(drag,ev);
+   // Pointer devices can report several positions per display frame.
+   // Release still resolves synchronously at the actual drop position.
+   const d=drag;
+   d.latest=ev;
+   if(d.frame==null)d.frame=requestAnimationFrame(()=>{
+     d.frame=null;
+     if(drag===d)move(d,d.latest);
+   });
  });
  document.addEventListener('pointerup',ev=>{
    if(!drag||drag.pointer!==ev.pointerId)return;
    if(!drag.layer&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>=distance)begin(drag);
+   // Touch can end without a compatibility click after another card was dragged.
+   // Resolve a stationary tap here and absorb any late click before it reaches the modal.
+   if(!drag.layer&&ev.pointerType==='touch'&&game?.koga&&drag.card.owner==='koga'&&drag.pile==='hand'){
+     const {source,index,id}=drag;
+     finish(false);
+     if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&
+       game.hand[index]===id&&game.canPlay(index))kogaUI.select(index);
+     return;
+   }
+   if(!drag.layer&&ev.pointerType==='touch'&&game?.yato&&drag.card.flip&&drag.pile==='hand'){
+     const {source,index,id}=drag;
+     finish(false);
+     if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&
+       game.hand[index]===id&&game.canPlay(index))yatoUI.choose(index);
+     return;
+   }
    if(drag.layer)move(drag,ev);
    finish(true);
  });
@@ -284,4 +384,5 @@ const castFX=(()=>{
      ev.preventDefault();ev.stopImmediatePropagation();
    }
  },true);
+ return {select,choose,get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
 })();

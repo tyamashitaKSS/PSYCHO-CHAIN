@@ -1,0 +1,168 @@
+/* 水没地下都市 */
+main .seaRoom{background:linear-gradient(112deg,#02121eb8,#04203191),var(--world) center/cover}
+.seaScene{display:grid;grid-template-columns:43cqw 1fr;position:relative;margin:2cqw auto 0;width:92cqw;height:47cqw;color:#eafaff;
+ background:radial-gradient(ellipse at 82% 0,#164251,transparent 66%),#071927;border:1px solid #68c4cb87;border-radius:1.2cqw;overflow:hidden;box-shadow:0 1cqw 3cqw #000b}
+.seaScene.wide{grid-template-columns:35cqw 1fr}
+.seaScene .seaRetry{color:#fbf0c4;background:#493a20;border:1px solid #ffc957;padding:.65em;font-weight:700;border-radius:.45em;flex:none}
+.seaArt{position:relative;background:#092435;min-height:0}
+.seaArt img{height:100%;width:100%;object-fit:cover;position:absolute;inset:0}
+.seaArt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 82%,#031d2880),linear-gradient(0deg,#00132170,transparent 14%);pointer-events:none}
+.seaScene article{display:flex;flex-direction:column;justify-content:safe center;gap:.68cqw;min-height:0;min-width:0;overflow:auto;padding:1.08cqw 2cqw;scrollbar-color:#40878d transparent;scrollbar-width:thin}
+.seaCaption{font-size:1cqw;font-weight:700;letter-spacing:.19em;color:#93e6e3;display:flex;align-items:center;gap:1em}
+.seaCaption:after{content:"";flex:auto;height:1px;background:linear-gradient(90deg,#74d3c76e,transparent)}
+.seaScene h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:2.52cqw;margin:0;letter-spacing:.065em;line-height:1.25;color:#fff3da}
+.seaScene p{font-size:1.17cqw;line-height:1.65;margin:0 0 .42cqw;color:#ccdfed;font-weight:500}
+.seaScene small{display:block;font-size:1.01cqw;font-weight:500;line-height:1.48;color:#cde3e9;letter-spacing:normal}
+.seaScene b,.seaScene small b,.seaTotal strong{color:#ffdc93}
+.seaOptions{display:grid;grid-auto-rows:max-content;gap:.55cqw;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#629eae transparent;scrollbar-width:thin}
+.seaOptions.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seaOptions.compact :is(.back,.ready,.order){grid-column:1/-1}
+.seaOptions.compact .ready{position:sticky;top:0;z-index:1}
+.seaChoice{display:grid;grid-template-columns:3.4cqw 1fr 1.2cqw;align-items:center;gap:1cqw;text-align:left;white-space:normal;
+ width:100%;min-width:0;min-height:5.2cqw;padding:.56cqw 1cqw .56cqw .62cqw;background:linear-gradient(116deg,#123749ef,#0a2036e6);border:1px solid #6393a580;border-radius:.54cqw}
+.seaChoice:nth-of-type(1),.seaChoice.ready{border-color:#8bbcc0b0}
+.seaChoice strong{display:block;color:#f3f9ff;font-size:1.22cqw;line-height:1.48}
+.seaChoice>svg{width:1.12cqw;margin:0;color:#8dc7cf}
+.seaChoice:enabled:is(:hover,:focus-visible),.seaChoice.chosen{background:linear-gradient(110deg,#1b5862,#103c4e);box-shadow:inset 0 0 1em #24d6cb22;border-color:#77f5de}
+.seaChoice.chosen strong,.seaChoice.chosen>svg{color:#86ffdb}
+.seaChoice.fight strong{color:#ffbc99}
+.seaChoice:disabled,.seaScene button:disabled{opacity:.49;cursor:default;pointer-events:none}
+.seaChoice.chosen:disabled{opacity:1}
+.seaChoice:is(.confirm,.order,.ready):enabled{border-color:#dfc884;background:linear-gradient(105deg,#385259,#1a343d)}
+.seaChoice:is(.confirm,.order,.ready):enabled strong{color:#ffe2a7}
+.seaChoice.back>i{transform:rotate(180deg)}
+.seaChoice.back{min-height:4cqw}
+.seaChoice.back small,.seaChoice.back>svg{display:none}
+.seaChoice .seaSign,.seaChoice .seaThumb,.seaChoice .relicIcon{display:grid;place-items:center;width:3.38cqw;height:3.38cqw;border-radius:.47cqw;margin:0}
+.seaSign{color:#a3ece4;background:radial-gradient(circle at top,#306371,#081e32);box-shadow:0 0 0 1px #8bdde93b inset}
+.seaSign svg{width:1.88cqw;height:1.88cqw;stroke-width:1.55;margin:0}
+.seaThumb{box-shadow:inset 0 0 0 1px #cdd6cd69}
+.seaChoice.fight .seaSign{color:#ffd3a1;background:linear-gradient(125deg,#9f4c3b,#41202e)}
+.seaChoice.cash .seaSign{color:#ffe2a1}
+.seaChoice .relicIcon{pointer-events:none}
+.seaChoice.top{min-height:4.75cqw}
+.seaChoice.top .seaSign{height:2.68cqw}
+.seaOptions.compact .seaChoice:not(.ready){grid-template-columns:3.4cqw 1fr;gap:.7cqw;padding-inline:.62cqw}
+.seaOptions.compact .seaChoice:not(.ready)>svg{display:none}
+.seaPrice,.seaBidders,.seaBids{padding:.47cqw .72cqw;border-left:2px solid #75dfdf;background:#041d2a9e;color:#b2edec;font-size:1.06cqw}
+.seaBidders{display:flex;justify-content:space-between;gap:.5em}
+.seaBids{border:0;font-size:.96cqw}
+.seaStakes,.seaRail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5cqw}
+.seaStakes>div{background:#051c2a9c;border:1px solid #7ebcc454;border-radius:.45cqw;padding:.55cqw .7cqw;font-size:1.03cqw;min-width:0}
+.seaStakes>div.active{border-color:#ffe4a0;box-shadow:inset 0 0 1.5em #e69b3a33}
+.seaStakes strong{display:block;line-height:1.48;margin:.18em 0;font-size:1.13cqw}
+.seaStakes small{font-size:.98cqw}
+.seaStakes .finished{opacity:.75}
+.seaLots .finished b{color:#96f4d1}
+.seaRelic.relicIcon{display:inline-grid;place-items:center;background:radial-gradient(ellipse at 50% 29%,hsl(var(--hue) 48% 37%),#061021 85%);box-shadow:inset 0 0 0 1px #efd9929c;color:#ffe8b0;vertical-align:middle}
+.seaRelic.relicIcon svg{width:92%;height:92%;margin:0;stroke-width:1.55;stroke:currentColor;filter:drop-shadow(0 1px 1px #0009);fill:none}
+.seaRelic.relicIcon i{position:absolute;right:-.05em;bottom:-.05em;line-height:1.05;color:#ffe4a1;background:#061120de;border-radius:25%;padding:0 .12em;font-size:.93em}
+.seaMapNote,.seaHud{position:absolute;z-index:6;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+ color:#eff8ff;font-size:1.04cqw;top:5.35cqw;white-space:nowrap;gap:.3cqw;pointer-events:none}
+.seaMapNote,.seaHud>span{padding:.27em .9em;background:#07101bea;box-shadow:0 1px .5em #0007;border:1px solid #66e4db77;border-radius:2em}
+.seaMapNote{top:auto;bottom:10.85cqw;color:#ffe9a2}
+.seaFlood .saved,.seaHud .saved{color:#7affc8}
+.seaFlood .danger{color:#ffbd7c}
+.seaFlood .lost,.seaHud .lost{color:#ff969a}
+.seaRescue{display:flex;gap:.8em;flex-wrap:wrap}
+.seaRescue>div{flex:1 0 12em;padding:1em;background:#0b2237;border:1px solid #376373;border-radius:.6em}
+.seaRescue button{width:100%;margin:.2em 0}
+.seaRescue h4{color:#b0f4eb;margin:0}
+.seaRescue p{color:#ffdb94}
+/* 深海特急 */
+.seaTrain,.seaBowl,.seaValve{display:grid;gap:.8cqw}
+.seaRail{position:relative;gap:1.2cqw}
+.seaRail:before{content:"";position:absolute;left:9%;right:9%;top:44%;border-block:1px solid #8eb3be;height:.45em}
+.seaRail>div{text-align:center;isolation:isolate}
+.seaRail small{color:#a7d0dd;font-weight:bold}
+.seaRail b{display:grid;place-items:center;margin:.3cqw auto;width:5.5cqw;aspect-ratio:1;font-size:2.6cqw;font-family:Georgia,serif;
+ border:2px solid #53768a;border-radius:50%;color:#d4edff;background:#072039;box-shadow:0 0 0 .3cqw #0d3243}
+.seaRail .next b{background:radial-gradient(ellipse at 37% 20%,#285766,#0c182d);border-color:#f0cf7d;color:#ffe6ab;box-shadow:0 0 1.5cqw #fdb55e55}
+.seaRail .reached b{color:#9effdd;border-color:#78ebd1}
+.seaRail em,.seaRail span{display:block;font-size:1.01cqw;font-style:normal;line-height:1.55}
+.seaRail .next span,.seaRail .reached em{color:#ffdf91}
+.seaTickets,.seaTotal,.seaGoals{display:flex;align-items:center;justify-content:space-between;gap:.8cqw}
+.seaTickets button{flex:1;border:0;color:#493017;background:linear-gradient(155deg,#fff1c4,#dfb974);font:800 2.55cqw Georgia,serif;padding:.47em .15em;
+ border-radius:.17em;outline:1px dashed #6f49289c;outline-offset:-.42cqw;box-shadow:0 .2cqw .4cqw #0007}
+.seaTickets button:enabled:is(:hover,:focus-visible){outline:2px solid #9b642a;transform:translateY(-.2em)}
+.seaTickets button[aria-pressed=true]{color:#062f3a;background:#84f5dc;transform:translateY(-.2em);box-shadow:0 0 1cqw #71ffde61}
+.seaTickets button.used{filter:grayscale(1);text-decoration:line-through;opacity:.3}
+.seaTotal{font-size:1.27cqw;padding:.24cqw 0}
+.seaTotal button{min-width:15cqw}
+.seaRoom .seaTotal button:disabled{opacity:.55}
+.seaGoals{gap:.45cqw}
+.seaGoals span{font-size:.98cqw;flex:auto;text-align:center;background:#061828;padding:.5cqw .3cqw;border:1px solid #416375;border-radius:.4cqw}
+.seaGoals .hit{color:#a9fff2;background:#0a3843;border-color:#69ecce}
+/* 十三番排水弁 */
+.seaConsole{display:grid;grid-template-columns:1fr 1.33fr;gap:1.8cqw}
+.seaTank{position:relative;height:23cqw;border-radius:1.1cqw;background:#082a3e;overflow:hidden;border:.3cqw solid #517888;box-shadow:inset 0 0 2cqw #020a10d6}
+.seaTank>div{position:absolute;inset-inline:0}
+.seaTank .water{bottom:0;background:linear-gradient(#49b6c7,#085578 42%,#092949);border-top:.23cqw solid #b1f4fb}
+.seaTank .ticks{inset:0;background:repeating-linear-gradient(#b1d8e288 0 1px,transparent 1px calc(100% / 26));width:9%}
+.seaTank .range{top:46.154%;height:7.692%;border-block:1px solid #b4ffc7;background:#80ffb02e}
+.seaTank.good{border-color:#65ffbc;box-shadow:0 0 1.5cqw #6dffc14a}
+.seaTank .scale,.seaTank .level{position:absolute;transform:translateY(-50%);left:12%;font-size:1.06cqw;text-shadow:0 1px 2px #00121b}
+.seaTank .level{left:auto;right:5%;font-size:1.5cqw;border-radius:.31em;padding:.12em .5em;background:#00131edd;transform:translateY(-50%)}
+.seaTank.good .level{color:#9fffd5}
+.seaControls{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.seaControls .readings{display:flex;width:100%;justify-content:space-around}
+.seaControls .metric{font-size:1.05cqw;color:#d8f0ff;font-weight:500}
+.seaControls .metric b{display:block;font-size:1.85cqw;font-variant-numeric:tabular-nums}
+.seaControls .hint,.seaControls .state{font-size:1.09cqw}
+.seaControls .state{color:#99ffeb;min-width:14cqw;padding:.21em .6em;border-radius:.4em;background:#062030}
+.seaControls .valveWheel{width:13cqw;padding:0;touch-action:none;user-select:none;border-radius:50%;aspect-ratio:1;
+ background:radial-gradient(#163c51 45%,#091a29);border:1px solid #8b9da4;box-shadow:0 .35cqw 1.25cqw #0007}
+.seaControls .valveWheel svg{display:block;width:100%;height:auto;margin:0;transition:transform .13s;pointer-events:none}
+.seaControls .valveWheel[aria-pressed=true] svg{transform:rotate(34deg);filter:brightness(1.22)}
+.seaControls .valveWheel:focus-visible{outline:2px solid #a8fff3}
+.seaBowl{gap:.45cqw}
+.seaBowl canvas{width:min(100%,48cqw);height:auto;display:block;margin:auto;cursor:crosshair;user-select:none;touch-action:none;border-radius:1.7cqw;outline-offset:2px}
+.seaBowl canvas:focus-visible{outline:2px solid #eac885}
+.seaAim[data-good=yes]{color:#acffdc}
+
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ main .seaRoom{overflow-y:auto;overscroll-behavior:contain}
+ .seaScene,.seaScene.wide{width:96%;height:auto;margin:10px auto 22px;grid-template-columns:31% 1fr;border-radius:12px}
+ .seaScene article{padding:12px;gap:8px;overflow:visible}
+ .seaScene h2{font-size:22px}
+ .seaScene p{font-size:14px}
+ .seaScene small,.seaCaption,.seaStakes small,.seaPrice,.seaBidders,.seaBids,.seaControls .metric,.seaControls .hint,.seaControls .state{font-size:12px}
+ .seaChoice strong,.seaTotal{font-size:14px}
+ .seaOptions,.seaOptions.compact{grid-template-columns:1fr;gap:7px;overflow:visible}
+ .seaScene .seaChoice,.seaOptions.compact .seaChoice:not(.ready){grid-template-columns:36px 1fr 14px;gap:8px;padding:8px;min-height:52px;border-radius:7px}
+ .seaChoice .seaSign,.seaChoice .seaThumb,.seaChoice .relicIcon{width:36px;height:36px;border-radius:6px}
+ .seaChoice>svg{width:14px}
+ .seaSign svg{width:23px;height:23px}
+ .seaStakes>div{padding:6px;font-size:11px;border-radius:6px}
+ .seaStakes strong{font-size:13px}
+ .seaPrice,.seaBidders,.seaBids{padding:5px}
+ .seaBidders,.seaGoals,.seaTotal{flex-wrap:wrap;gap:5px}
+ .seaBowl,.seaValve,.seaTrain{gap:9px}
+ .seaBowl canvas{width:100%}
+ .seaRail b{font-size:24px;width:50px;margin:4px auto}
+ .seaRail span,.seaRail em,.seaGoals span{font-size:11px}
+ .seaTickets{gap:4px}
+ .seaTickets button{font-size:22px;outline-offset:-3px;padding:12px 0}
+ .seaTotal button{min-height:44px}
+ .seaGoals span{padding:6px 3px;border-radius:6px}
+ .seaTank{height:260px;border-width:3px}
+ .seaTank .scale{font-size:13px}
+ .seaTank .level,.seaControls .metric b{font-size:18px}
+ .seaControls .valveWheel{width:142px}
+ .seaHud,.seaMapNote{max-width:96%;font-size:11px;white-space:normal;text-align:center;width:max-content}
+ .seaMapNote{position:relative;top:auto;bottom:auto;left:auto;margin:4px auto;transform:none}
+ .seaHud{top:51px}
+}
+@media (max-width:600px) and (orientation:portrait){
+ .seaScene,.seaScene.wide{display:block}
+ .seaArt{height:clamp(130px,43vw,220px)}
+ .seaArt img{object-position:50% 38%}
+ .seaArt:after{background:linear-gradient(0deg,#0c2738,transparent 24%)}
+ .seaRoom[data-sea*=".12.main."] .seaArt img,.seaRoom[data-sea*=".12.bid."] .seaArt img{object-position:50% 8%}
+ .seaScene:has(.seaBowl,.seaValve) .seaArt{height:95px}
+ .seaRoom .seaLots{grid-template-columns:1fr}
+ .seaLots>div{display:grid;gap:3px;grid-template-columns:1fr auto}
+ .seaLots strong{grid-area:1/1;margin:0}
+ .seaLots small{grid-column:1/-1}
+ .seaHud{top:134px;font-size:10px}
+}

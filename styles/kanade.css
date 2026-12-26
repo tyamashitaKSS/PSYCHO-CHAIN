@@ -3,6 +3,20 @@
 .heroDetails article{font-size:1.4cqw;line-height:1.6}
 .heroDetails small,.heroDetails b,.heroDetails h3{color:var(--accent);letter-spacing:.1em}
 .heroDetails h1{font-size:3.3cqw;margin:0 0 .8cqw;letter-spacing:.06em}
+.heroStats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:.5em;clear:right}
+.heroDifficulty{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;color:#e5e1f6}
+.heroStats .heroDifficulty{font-size:.8em}
+.heroStars{font:normal 1.16em/1 "Segoe UI Symbol","Hiragino Sans",sans-serif;color:#ffdc80;white-space:nowrap;letter-spacing:.05em;text-shadow:0 1px 4px #130a23}
+.heroStars em{color:#c1bcd5;font:inherit}
+#partyMenu .partyDifficulty{margin:-.55em 0 1em;text-align:center}
+/* Give the full duet name its own line below the floated style selector. */
+.roster:is([data-style=kanade],[data-style=concert]) .heroDetails h1{
+ clear:right;white-space:nowrap;line-height:1.06;transform-origin:left center;
+}
+@media (min-width:701px), (orientation:landscape){
+ .roster:is([data-style=kanade],[data-style=concert]) .heroDetails h3{margin-top:1.05cqw;padding-top:.8cqw}
+ .roster:is([data-style=kanade],[data-style=concert]) .heroDetails p{min-height:6.25cqw}
+}
 .heroDetails h3{margin:1.8cqw 0 .3cqw;border-top:1px solid #ffffff48;padding-top:1.2cqw}
 .heroDetails p{margin:0;min-height:8cqw;font-size:1.25cqw}
 .heroDetails .primary{width:18cqw;border-color:var(--accent)}
@@ -13,9 +27,15 @@
 .roster .heroImage{height:29cqw}
 .heroIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw 1.2cqw;width:70cqw;margin:0 auto}
 .heroIcons:has(>button:nth-child(9)){width:88cqw}
-.heroIcons button{flex:0 0 16.4cqw;min-width:0;padding:.32cqw .32cqw .4cqw;font-size:1.16cqw;line-height:1.45cqw;transition-property:transform,background-color,border-color,box-shadow}
+.heroIcons button{position:relative;flex:0 0 16.4cqw;min-width:0;padding:.32cqw .32cqw .4cqw;font-size:1.16cqw;line-height:1.45cqw;transition-property:transform,background-color,border-color,box-shadow}
+.heroIcons .heroStars{position:absolute;top:.32cqw;left:.32cqw;padding:.2em .35em .25em;border-radius:.2cqw 0 .35em 0;background:#080b19e6;font-size:1.02cqw}
 .heroIcons span{display:block;height:6.65cqw;margin-bottom:.32cqw;border-radius:.2cqw}
 .heroIcons button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);box-shadow:0 0 1cqw color-mix(in srgb,var(--tone) 55%,transparent);transform:translateY(-.45cqw)}
+@media(orientation:landscape) and (max-width:1100px){
+ .roster .yaSwitch{font-size:clamp(10px,1.6cqw,13px)}
+ .roster .heroDetails h3{margin-top:1cqw;padding-top:.75cqw}
+ .roster[data-style=yato] .heroDetails article p{font-size:1.25cqw}
+}
 @media(orientation:portrait) and (max-width:700px){
  body:has(main>.roster){grid-template-columns:100%}
  main:has(>.roster){width:100%;height:100dvh;aspect-ratio:auto}
@@ -26,17 +46,31 @@
  .roster .heroDetails{height:auto;grid-template-columns:94%;gap:1vh;padding:1vh 0 2vh}
  .roster .heroImage{height:min(31dvh,65vw)}
  .roster .heroDetails article{font-size:13px}
+ .heroStats{flex-direction:column;align-items:flex-start}
+ .heroStats .heroDifficulty{font-size:12px}
+ .roster:is([data-style=kanade],[data-style=concert]) .heroDetails h1{width:fit-content}
  .roster .heroDetails h1,.roster:has([data-do="focusHero:jeff"][aria-pressed=true]) h1{font-size:5vw}
  .roster .heroDetails h1 small,.roster .heroDetails p{font-size:12px}
  .roster .heroDetails .primary{width:100%;margin-top:6px}
  .roster .heroIcons,.roster .heroIcons:has(>button:nth-child(9)){width:96%}
  .roster .heroIcons{--tile:23%}
  .roster .heroIcons:has(>button:nth-child(9)){--tile:18.8%}
- .roster .heroIcons button{flex-basis:var(--tile);font-size:clamp(10px,2.7vw,14px);line-height:1.25;white-space:normal;padding:2px;display:flex;flex-direction:column;align-items:center}
+ .roster .heroIcons button{flex-basis:var(--tile);font-size:clamp(10px,2.7vw,14px);line-height:1.25;white-space:normal;text-wrap:balance;padding:2px;display:flex;flex-direction:column;align-items:center}
  .roster .heroIcons span{width:100%;height:min(15vw,8dvh);margin-bottom:4px}
  .roster .heroIcons span small:not(:empty){font-size:9px}
+ .roster .heroIcons .heroStars{position:static;margin-top:auto;padding:.3em 0 0;background:none;font-size:clamp(9px,3.2vw,14px);letter-spacing:0}
 }
 .battle[data-hero=kanade] .field{position:relative}
+.field:has(> .duetBackdrop){isolation:isolate;position:relative}
+.duetBackdrop{position:absolute;inset:-17% 0 -13%;pointer-events:none;z-index:-1;background-size:200% 200%;background-repeat:no-repeat;mask-image:linear-gradient(transparent,#000 28% 74%,transparent);will-change:opacity}
+.duetPair.duetPerforming{visibility:hidden}
+.fx.duetDamage{animation:duetDamage .49s ease-out both;font-size:clamp(16px,min(3.4vw,4.55vh),40px);font-variant-numeric:tabular-nums;color:#ffb5c3;white-space:nowrap}
+@keyframes duetDamage{
+ from{opacity:0;transform:translate(-50%,-20%) scale(.76)}
+ 9%{opacity:1;transform:translate(-50%,-45%) scale(1.13)}
+ 39%{opacity:1}
+ to{opacity:0;transform:translate(-50%,-257%)}
+}
 .duetStatus,.duetStatus:hover{
  position:absolute;left:16cqw;top:43%;transform:translateY(-50%);width:3.9cqw;
  padding:.36cqw;background:linear-gradient(#17142bf5,#06182bf5);z-index:3;
@@ -128,18 +162,28 @@
  box-shadow:0 0 .24cqw white,-.34cqw -.34cqw 1.1cqw .1cqw var(--glow),.34cqw .34cqw 1.1cqw .1cqw var(--partner),
  inset .34cqw .34cqw .85cqw #27fff595,inset -.34cqw -.34cqw .85cqw #ff4bda99
 }
-.hand .card:is(.relayGlow,.soloGlow)::before{
- content:"";position:absolute;inset:-.24cqw;z-index:2;pointer-events:none;border:0;
+/* Keep the rim stationary and rotate the prepainted colours inside it.
+   Animating gradient stops or a blurred shadow repaints the whole card. */
+.hand .card .duetRim{
+ position:absolute;inset:-.24cqw;z-index:2;pointer-events:none;overflow:hidden;
  border-radius:.72cqw;padding:max(1.5px,.28cqw);
- background:conic-gradient(from var(--shine),white,var(--partner) 6% 40%,white 48% 50%,var(--glow) 56% 90%,white 98%);
  mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude
+}
+.hand .card .duetRim::before{
+ content:"";position:absolute;inset:-55%;
+ background:conic-gradient(white,var(--partner) 6% 40%,white 48% 50%,var(--glow) 56% 90%,white 98%)
 }
 .hand .card:is(.relayGlow,.soloGlow) .cost{z-index:3}
 .hand .duetMarks .mark-follow{box-shadow:0 0 .2cqw white,0 0 .65cqw .12cqw #ffbe28;color:#fff1a6}
-body:not(.still) .hand .card.relayGlow::before{animation:duetPass 2.15s linear infinite}
-body:not(.still) .hand .card.soloGlow{animation:duetPulse .85s ease-in-out infinite alternate}
-@keyframes duetPass{to{--shine:360deg}}
-@keyframes duetPulse{to{box-shadow:0 0 .18cqw white,0 0 .65cqw var(--glow),inset 0 0 .62cqw var(--glow)}}
+body:not(.still) .hand .card.relayGlow .duetRim::before{animation:duetPass 2.15s linear infinite}
+body:not(.still) .hand .card.soloGlow{box-shadow:0 0 .18cqw white,0 0 .65cqw var(--glow),inset 0 0 .62cqw var(--glow)}
+body:not(.still) .hand .card.soloGlow::before{
+ content:"";position:absolute;inset:-.13cqw;pointer-events:none;z-index:2;border-radius:inherit;
+ box-shadow:0 0 1.45cqw var(--glow),inset 0 0 1.15cqw var(--glow);
+ animation:duetPulse .85s ease-in-out infinite alternate
+}
+@keyframes duetPass{to{transform:rotate(1turn)}}
+@keyframes duetPulse{to{opacity:0}}
 .relicIcon[data-relic=tape]{background:url(../assets/images/relics-tape.webp) center / cover !important}
 dialog:has(.partCompare){width:min(65vw,115dvh);padding:1.3em 2em}
 .partCompare{display:grid;grid-template-columns:1fr 1fr;gap:2em;align-items:center;margin:1em auto}

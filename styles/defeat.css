@@ -158,8 +158,8 @@ main .summary.characterResult{
 .characterResult nav button{padding:.7em 1em;background-color:#0d0b1eef}
 .characterResult nav button:is(:hover,:focus-visible){border-color:var(--accent);box-shadow:0 0 .8em #c9adff40}
 @container (aspect-ratio >= 4/3) and (aspect-ratio < 19/10){
-  .characterResult[data-hero=kanade] :is(.kosukeResult,.stats){width:49cqw}
-  .characterResult[data-hero=kanade] .kosukeResult b{font-size:2.12cqw}
+  .characterResult:is([data-hero=kanade],[data-hero=concert]) :is(.kosukeResult,.stats){width:49cqw}
+  .characterResult:is([data-hero=kanade],[data-hero=concert]) .kosukeResult b{font-size:2.12cqw}
 }
 @media(prefers-reduced-motion:no-preference){
   .characterResult.resultReady>:is(small,p,.stats,nav,.kosukeResult){animation:resultArrive .45s ease-out both}
@@ -208,10 +208,10 @@ main .summary.characterResult{
   main .summary.characterResult nav{margin-block:2.5cqw}
 }
 @container (aspect-ratio > 2/1) or ((aspect-ratio < 4/3) and (aspect-ratio > 12/25)){
-  .characterResult[data-hero=kanade] .epilogue :is(b,p){
+  .characterResult:is([data-hero=kanade],[data-hero=concert]) .epilogue :is(b,p){
     display:inline-block;margin-block:.12em;vertical-align:baseline;
   }
-  .characterResult[data-hero=kanade] .epilogue b{margin-right:.4em}
+  .characterResult:is([data-hero=kanade],[data-hero=concert]) .epilogue b{margin-right:.4em}
 }
 @container (aspect-ratio < 4/3) and (height <= 690px){
   .characterResult .epilogue{margin-bottom:0}

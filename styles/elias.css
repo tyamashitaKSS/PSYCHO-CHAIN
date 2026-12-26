@@ -94,6 +94,7 @@
  body:not(.partyBattle) .battle[data-hero=elias] .relicRail{position:relative;top:auto}
 }
 .hero .sprite.elPair{position:relative;overflow:visible;background:none;isolation:isolate;filter:drop-shadow(0 .2cqw .33cqw #0908119c)}
+.hero .elPair>.elMemory{position:absolute;inset:0;width:100%;height:100%;animation:none;filter:none;pointer-events:none}
 .elPair>svg{position:absolute;left:50%;bottom:-1%;transform:translateX(-50%);width:180%;height:137%;overflow:hidden;pointer-events:none}
 .elPair[data-el-stage="1"]>svg,.elPair[data-el-stage="2"]>svg{transform:translateX(-50%) scale(1.07);transform-origin:50% 100%}
 .elPair .elScene{visibility:hidden}
@@ -104,8 +105,14 @@
 .el-charge .elWires{stroke:#aeffde;stroke-width:3.3;opacity:1;filter:drop-shadow(0 0 4px #0cffa8)}
 .el-hurt .elWires{opacity:.52}
 .elEnergy{fill:#e5fff4;stroke:#4bffb6;stroke-width:4;filter:drop-shadow(0 0 9px #23ffaf)}
-.elSevered :is(.elWires,.elEnergy){display:none}
-.elSevered .elMira{opacity:.5;filter:grayscale(.85)}
+.elHeartbeat{stroke:#fff1c6;stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 6px #9affce)}
+.elResonant .elWires{stroke:#dbfff0;stroke-width:3;opacity:1}
+.elResonant .elStrength{border-color:#ffe8ab;box-shadow:0 0 8px #82ffce69}
+#effects .fx.hit.elContact{font-size:clamp(16px,2.2vw,32px);paint-order:stroke fill;-webkit-text-stroke:.12em #101126;color:#fff2ca}
+.fx.strength[data-el-gain]{font-size:clamp(13px,1.45vw,21px);white-space:nowrap;line-height:1.28;text-align:center;color:#dbffed;background:linear-gradient(90deg,transparent,#081c1d 21% 79%,transparent);padding:.14em 1.2em;z-index:106}
+.fx.strength[data-el-gain]::before{content:attr(data-el-gain);display:block;font-size:.77em;color:#f7d99c;letter-spacing:.13em}
+.elSevered>svg :is(.elWires,.elEnergy){display:none}
+.elSevered>svg .elMira{opacity:.5;filter:grayscale(.85)}
 .elStrength{position:absolute;bottom:1%;left:80%;font-size:clamp(11px,1.09cqw,22px);white-space:nowrap;background:linear-gradient(110deg,#112823fa,#101622fa);padding:.2em .56em;border:1px solid #75dfc2;border-radius:1.2em;color:#ceffec;box-shadow:0 2px 6px #030e16;line-height:1.3}
 .elStrength em{font:700 1.05em Georgia,serif;color:#9effd9}
 .elStrength b{color:#ffe3a0;font-size:1.16em}

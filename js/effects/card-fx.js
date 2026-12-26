@@ -25,11 +25,8 @@ const cardFX=(()=>{
  cue('blood_裂傷爆発',450,'strike',[-13,2,-6],[-10,2,-5],[10,1,9]); // 裂傷爆発
  cue('blood_血の沸騰',400,'guard',[0,-4,-3],[0,1,0],[0,-7,-5]); // 血の沸騰
  cue('blood_狩人の刻印',400,'strike',[12,7,6],[12,7,6],[-4,2,-4]); // 狩人の刻印
- cue('blood_紅蓮再誕',900,'strike',[-2,11,8],[0,-12,-6],[4,-6,-3]); // 紅蓮再誕
- cue('blood_大地穿ち',800,'strike',[-4,2,-5],[10,-16,-7],[27,8,11],[22,6,8]); // 大地穿ち
- cue('blood_獣王乱舞',900,'strike',[-9,6,-8],[38,2,9],[4,5,-5],[48,-6,12],[17,1,-4],[46,4,10]); // 獣王乱舞
  cue('blood_追い打ち',350,'strike',[18,1,5],[27,0,8],[4,2,-3]); // 追い打ち
- cue('blood_血界開放',850,'guard',[0,6,8],[-6,-6,-11],[-4,-4,-8]); // 血界開放
+ for(const art of bloodStyle.arts)cues.set(art.id,art);
  cue('ice_針の雨',450,'strike',[-4,-7,-6],[6,6,8],[5,3,5]); // 針の雨
  cue('ice_秒針',300,'strike',[0,0,0],[9,0,8],[9,0,8]); // 秒針
  cue('ice_氷鏡の盾',450,'guard',[-10,0,-6],[-7,2,1],[-8,0,-4]); // 氷鏡の盾
@@ -49,35 +46,7 @@ const cardFX=(()=>{
  cue('eye_燕返し',450,'guard',[-8,1,-5],[-14,3,-6],[-10,2,2]); // 燕返し
  cue('eye_双月',450,'guard',[-8,0,-4],[8,-2,4],[0,-3,0]); // 双月
  cue('eye_烈陽一閃',450,'strike',[-10,5,-8],[36,-5,8],[28,-3,6]); // 烈陽一閃
- cue('eye_白虎連牙',800,'strike',[-5,7,-4],[29,-9,6],[12,1,-5],[35,-4,8],[25,4,-4]); // 白虎連牙
- cue('eye_百花繚乱',950,'strike',[8,-8,0],[32,-3,8],[23,4,-6],[4,1,2]); // 百花繚乱
- cue('eye_黒龍穿',850,'strike',[-9,5,-5],[-9,5,-5],[56,0,10]); // 黒龍穿
  cue('eye_陰陽転換',400,'guard',[-11,0,-4],[6,1,5],[2,0,0]); // 陰陽転換
- cue('eye_天眼開放',750,'strike',[0,4,8],[0,-3,-5],[0,-3,-5]); // 天眼開放
- cue('alS2',350,'strike',[-5,0,-3],[32,0,5],[15,0,1]); // 光穿
- cue('alF2',400,'strike',[-8,5,-6],[26,3,9],[8,0,-4]); // 焼穿
- cue('alS3',400,'strike',[17,-1,6],[4,1,-6],[21,-3,4]); // 双閃
- cue('alF3',450,'strike',[10,2,4],[7,1,-2],[25,3,8]); // 双炎
- cue('alS6',450,'strike',[-4,7,-6],[14,4,7],[6,2,0]); // 円月光
- cue('alF6',450,'strike',[-6,5,-7],[12,-6,6],[15,-8,0]); // 火炎波
- cue('alS20',480,'strike',[12,1,3],[4,0,-4],[16,-2,5],[7,1,-3],[24,-7,-6]); // 三日月
- cue('alF20',350,'strike',[6,3,4],[13,-5,-5],[2,0,1]); // 火の粉
- cue('alS22',350,'guard',[7,1,5],[-4,2,-2],[-4,2,-2]); // 緊急遮断
- cue('alF22',450,'guard',[-9,1,-7],[-7,4,-4],[-3,2,1]); // 排熱壁
- cue('alS24',400,'guard',[-7,0,-5],[-4,-3,-2],[1,-1,1]); // 反射膜
- cue('alF24',450,'strike',[4,5,6],[22,7,10],[15,4,5]); // 火走り
- cue('alS31',650,'strike',[-7,1,-4],[55,0,6],[38,-4,-4],[12,0,1]); // 絶影
- cue('alF31',800,'strike',[-10,-5,-10],[-9,-7,-10],[20,6,12]); // 白焔
- cue('alS32',750,'strike',[0,-9,-5],[12,-1,5],[5,1,1]); // 光輪
- cue('alF32',850,'strike',[-6,7,-5],[16,4,9],[21,2,6]); // 火砕流
- cue('alS34',650,'guard',[6,1,4],[-5,1,-4],[-5,1,-4]); // 封光
- cue('alF34',750,'strike',[-5,6,4],[39,0,7],[30,-4,-2]); // 紅蓮抜刀
- cue('alS44',500,'strike',[15,0,6],[5,-2,-5],[19,0,7],[7,0,-6]); // 臨界連刃
- cue('alF44',480,'strike',[23,0,9],[11,-4,-6],[-5,1,4]); // 焔返し
- cue('alS33',700,'guard',[-18,1,-3],[3,0,4],[0,0,0]); // 光の残像
- cue('alF33',750,'guard',[-4,-3,-6],[5,2,4],[-3,5,-2]); // 不知火
- cue('alS42',450,'strike',[19,-3,7],[10,1,-5],[-3,0,0]); // 光刃循環
- cue('alF42',450,'strike',[16,2,7],[7,-2,-3],[-5,2,-4]); // 火輪返し
  cue('kn5',400,'guard',[3,-3,-4],[7,2,4],[-2,1,-3]); // 音叉
  cue('kn7',400,'strike',[12,1,7],[-6,-2,-4],[0,0,1]); // 反響音
  cue('kn9',400,'strike',[4,6,3],[10,3,5],[-12,-2,-6]); // 低音砲
@@ -91,16 +60,32 @@ const cardFX=(()=>{
  cue('kn22',500,'strike',[0,8,6],[0,8,6],[0,-4,-3]); // 重低音
  cue('kn41',750,'strike',[-8,4,5],[1,6,0],[42,0,9]); // 暗転
 
+ // The last three forms finish in the colour of their third eye.
+ cue('yaR01',560,'guard',[-4,4,-4],[3,-5,0],[1,1,2]);
+ cue('yaR02',540,'guard',[-6,3,-1],[1,-7,2],[0,-3,1]);
+ cue('yaR03',500,'strike',[-10,5,-5],[20,-3,6],[8,2,3]);
+ cue('yaR04',520,'guard',[-6,-1,-5],[4,1,3],[2,0,2]);
+ cue('yaR05',580,'strike',[-7,6,-7],[13,-9,3],[17,2,5]);
+ cue('yaR06',490,'strike',[-9,3,-3],[35,0,6],[10,0,-4]);
+ cue('yaR07',520,'guard',[-5,-4,-2],[7,6,4],[3,2,0]);
+ cue('yaR08',530,'strike',[-7,4,-4],[19,-6,5],[4,1,2]);
+ cue('yaR09',760,'strike',[-6,2,3],[15,-6,-4],[13,3,5],[22,-4,-2],[8,2,1]);
+ cue('yaR10',680,'strike',[-9,2,-6],[7,-10,5],[21,6,6],[4,2,1]);
+ cue('yaR11',700,'strike',[-8,4,0],[9,-6,3],[19,-3,1],[5,-1,-2]);
+ cue('yaR12',740,'strike',[-10,5,-4],[22,-3,4],[14,4,-3],[24,-2,5],[10,1,2]);
+ cue('yaR13',550,'strike',[-8,3,-5],[22,-4,6],[9,3,-1]);
+ for(const art of yatoStyle.arts)cues.set(art.id,art);
+
  function get(id){
    return id&&cues.get(cards[id]?.origin||cards[id]?.base||id);
  }
  function perform(sprite,actor,spec,move,pose,current){
    const {id,ms,steps}=spec;
+   if(spec.bindSprite){spec.bindSprite(sprite);return ms}
    const key=actor.key;
-   if(key==='alcor')sprite.dataset.swing=cards[id].fire?'fire':'sword';
    const frames=[[0,0,0],...steps,[0,0,0]].map(([x,y,r],i)=>({
      translate:x+'% '+y+'%',rotate:r+'deg',
-     opacity:(id==='alS31'||id==='kn41'||id==='kn13')&&i===1 ? .23 : 1
+     opacity:(id==='kn41'||id==='kn13')&&i===1 ? .23 : 1
    }));
    const animation=move(sprite,frames,ms);
    if(id==='kn18'){
@@ -112,7 +97,7 @@ const cardFX=(()=>{
    const show=()=>{
      if(!current(animation))return;
      if(key==='kanade')sprite.dataset.duetPose=cards[id].actor===1?'shionHit':'kanadeHit';
-     else pose(sprite,key,1,spec.pose==='guard');
+     else pose(sprite,key,spec.pose==='finish'?3:1,spec.pose==='guard');
    };
    pose(sprite,key,0);
    setTimeout(show,ms*.21/effectSpeed());
@@ -133,25 +118,59 @@ const cardFX=(()=>{
    const contacts=[];
    for(const [i,list] of groups){
      list.forEach((ev,j)=>{
-       const time=ms*(list.length===1 ? .46 : .30+.47*j/(list.length-1));
+       const time=spec.bloodArt?bloodStyle.impact(spec,j,list.length):
+          spec.eye?eyeStyle.impact(spec,j,list.length):spec.form!=null?yatoStyle.impact(spec,j,list.length):
+         ms*(list.length===1 ? .46 : .30+.47*j/(list.length-1));
        flight.delays.set(ev,time);
-       contacts.push({i,time});
+       contacts.push({i,time,hit:j,label:ev[1]});
      });
    }
    flight.card=spec;
    flight.impact=Math.max(flight.impact,...contacts.map(h=>h.time),0);
+   if(spec.charge){
+     // Let the feedback arrive as the sword releases the gathered light.
+     const at=spec.beats[0];
+     flight.impact=Math.max(flight.impact,at);
+     for(const ev of events){
+       if(ev[0]<0&&(ev[2]==='shield'||ev[2]==='strength'))flight.delays.set(ev,at);
+     }
+   }
    const find=i=>units.find(u=>u.i===i);
    const hero={x:origin.x-60,y:origin.y};
    const foe=find(target)||find(contacts[0]?.i)||units[0]||hero;
    const anchors={};
    const root=main.querySelector(selector),rect=main.getBoundingClientRect();
-   for(const [name,query] of Object.entries({hand:'.hand',draw:'[data-do="draw"]',discard:'[data-do="discard"]',reserve:'.hand [data-do^="held:"]',blood:'.bloodSeal',aurora:'.hand .aurora'})){
+   if(spec.bloodArt){
+     const paint=bloodStyle.live(spec,root,rect,foe,units,contacts,selector);
+     flight.card={...spec,bindSprite:paint.bindSprite};
+     return paint;
+   }
+   for(const [name,query] of Object.entries({hand:'.hand',draw:'[data-do="draw"]',discard:'[data-do="discard"]',reserve:'.hand [data-do^="held:"]',blood:'.bloodSeal'})){
      const box=(selector==='.hero'?main:root)?.querySelector(query)?.getBoundingClientRect();
      if(box?.width)anchors[name]={x:(box.left+box.width/2-rect.left)*1280/rect.width,y:(box.top+box.height/2-rect.top)*720/rect.height};
    }
    const state={id,hero,foe,units,events,contacts,anchors,ms,
-     reserveCount:actor.reserve?.length||0,ash:actor.hand?.filter(k=>k==='alAsh').length||0,
+     back:id==='yaR08'&&actor.yato?.next==='花花',
+     reserveCount:actor.reserve?.length||0,
      survivors:new Set(actor.enemies.filter(e=>e.hp>0).map(e=>e.i))};
+   if(spec.eye){
+     const body=eyeStyle.origin(root.querySelector('.sprite').getBoundingClientRect(),rect);
+     const paint=eyeStyle.live(spec,body,foe,units,contacts,selector,(c,t)=>draw(c,state,t));
+     // Match the death-line fracture to the corresponding sword contact,
+     // and the shield to the final cut when the attack grants protection.
+     for(const ev of events){
+       if(ev[2]==='cut'||ev[2]==='deathPoint')flight.delays.set(ev,contacts.find(h=>h.i===ev[0])?.time??spec.beats[0]);
+       if(ev[2]==='shield'&&(spec.art>=0||spec.rare==='petals'))flight.delays.set(ev,flight.impact);
+     }
+     flight.card={...spec,bindSprite:paint.bindSprite};
+     return paint;
+   }
+   if(spec.form!=null){
+     const body=yatoStyle.origin(root.querySelector('.sprite').getBoundingClientRect(),rect);
+     const paint=yatoStyle.live(spec,body,foe,units,contacts,selector,(c,t)=>draw(c,state,t));
+     flight.card={...spec,bindSprite:paint.bindSprite};
+     return paint;
+   }
    return (c,elapsed)=>{if(elapsed<=ms)draw(c,state,elapsed/ms)};
  }
 
@@ -159,11 +178,12 @@ const cardFX=(()=>{
  const at=(o,x,y)=>({x:o.x+x,y:o.y+y});
  const polar=(o,r,a)=>at(o,r*Math.cos(a),r*Math.sin(a));
  const mix=(a,b,t)=>at(a,(b.x-a.x)*t,(b.y-a.y)*t);
- const palettes={chain:'#ba8aff',blood:'#ff2356',ice:'#43deff',eye:'#ffb433',alcor:'#9aeaff',kanade:'#4cffe7'};
+ const palettes={chain:'#ba8aff',blood:'#ff2356',ice:'#43deff',eye:'#ffb433',yato:'#ffaace',kanade:'#4cffe7'};
+ const snow='#9deeff',petal='#ff96c1',seasons=[snow,'#ffd859',petal];
  function draw(c,s,t){
    const {id,hero:h,foe:f,units,contacts,events,anchors,ms}=s;
-   const card=cards[id],fire=card.fire,shadow=card.actor===1;
-   const color=fire?'#ff641c':shadow?'#b767ff':palettes[card.owner];
+   const card=cards[id],shadow=card.actor===1;
+   const color=shadow?'#b767ff':palettes[card.owner];
    const white='#fff8df',dark='#231537',blue='#83bfff',gold='#ffd859';
    const p=clamp((t-.08)/.42),q=clamp((t-.42)/.42),rise=Math.sin(t*Math.PI);
    const tip=at(h,55,-6),feet=at(h,0,78),hand=anchors.hand||at(h,90,200);
@@ -178,7 +198,11 @@ const cardFX=(()=>{
      if(fill){c.closePath();c.fillStyle=col;c.fill()}
      else {c.lineWidth=width;c.strokeStyle=col;c.stroke()}
    }
-   function line(a,b,col=color,w=4){path([a,b],col,w);path([a,b],white,w*.24)}
+   function line(a,b,col=color,w=4){
+     c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);
+     c.lineWidth=w;c.strokeStyle=col;c.stroke();
+     c.lineWidth=w*.24;c.strokeStyle=white;c.stroke();
+   }
    function ring(o,r,col=color,k=1,angle=0,w=3,end=tau){
      c.beginPath();c.ellipse(o.x,o.y,Math.abs(r),Math.abs(r*k),angle,0,end);
      c.lineWidth=w;c.strokeStyle=col;c.stroke();
@@ -307,9 +331,9 @@ const cardFX=(()=>{
    }
    function perHit(fn){
      const list=contacts.length?contacts:[{i:f.i,time:ms*.46}];
-     list.forEach(({i,time},j)=>{
+     list.forEach(({i,time,hit=0},j)=>{
        const u=clamp((t-time/ms+.17)/.2);
-       if(u>0&&t-time/ms<.33)fn(units.find(o=>o.i===i)||f,j,u);
+       if(u>0&&t-time/ms<.33)fn(units.find(o=>o.i===i)||f,j,u,hit);
      });
    }
    const all=fn=>units.forEach((o,i)=>fn(o,i));
@@ -317,6 +341,38 @@ const cardFX=(()=>{
    const count=contacts.filter(v=>v.i===f.i).length;
    glow(tip,12+18*rise);
    switch(id){
+
+     case 'yaR01':shield(snow);wave(feet,snow,.26);break;
+     case 'yaR02':arc(start,45,-1.1,gold,4.7);stream(deck,start,gold,p,5);break;
+     case 'yaR03':arc(f,69,2-p,gold,3.4);flower(f,5,petal,q);slash(f,-.48,p,petal);break;
+     case 'yaR04':
+       for(const side of [-1,1]){
+         const o=at(h,side*55*p,0);
+         ring(o,72*p,side<0?snow:gold,.35,-1.38,5);
+         ring(o,61*p,white,.35,-1.38,1);
+       }
+       break;
+     case 'yaR05':all(o=>{flower(o,5,petal);slash(o,1.14,p,snow,11)});break;
+     case 'yaR06':arc(f,80,-1.85,gold,3.8);slash(f,-.18,p,petal,24);break;
+     case 'yaR07':pillar(at(feet,68,-66),snow,149,19);shield(snow);break;
+     case 'yaR08':
+       if(s.back)all(o=>{arc(o,64,-1.2,petal);blade(o,.27,110*p,petal)});
+       else {arc(f,72,-1.67,gold,3.8);slash(f,-.7,p,gold)}
+       break;
+     case 'yaR09':
+       flower(f,5,petal);
+       perHit((o,j,u)=>blade(o,2.7*j-.6,98*u,j%2?white:petal,13));
+       break;
+     case 'yaR10':arc(f,89,-1.7,gold);slash(f,1.32,p,petal);shield(snow);break;
+     case 'yaR11':all(o=>{flower(o,5,petal);arc(o,73,-2.1,snow);slash(o,-.51,p,gold,11)});break;
+     case 'yaR13':
+       if(contacts.length){flower(f,5,petal,q);arc(f,75,-1.35,gold,3.4);slash(f,-.6,p,petal,15)}
+       else {shield(snow);ring(h,76*p,snow,.5,-1.15,4)}
+       break;
+     case 'yaR12':
+       perHit((o,j,u)=>blade(o,j*1.1-.5,127*u,seasons[j%3],18));
+       if(q>.1)flower(f,5,petal,q);
+       break;
 
      // Koga
      case 'blood_双爪':
@@ -336,16 +392,6 @@ const cardFX=(()=>{
            path([at(o,side*r,-14),at(o,side*r*.77,2),at(o,side*5,11)],white,8);
          }
        }ring(h,83*p,color,.84);break;
-     case 'blood_獣王乱舞':
-       for(let j=0;j<12;j++){
-         const u=clamp((t-.13-j*.05)*7);
-         if(u)blade(at(f,(j%4-1.5)*23,Math.sin(j*5)*47),j%2?.78:-.78,110*u,j%3?color:'#ff958d',8);
-       }
-       for(const side of [-1,1]){
-         const o=at(f,side*(1-q)*132,-30+side*38);
-         path([at(o,-57,-37),at(o,-14,-20),at(o,18,-55),at(o,29,-12),at(o,69,6),at(o,6,33),at(o,-46,18)],dark+'bc',0,true);
-         blade(o,.24,18,color,6);
-       }if(q>.65)burst(f,24,white,(q-.65)*3,144);break;
      case 'blood_赤拳':perHit((o,j,u)=>{const a=at(o,j%2?22:-18,22-j*20);ring(a,44*u,color,1,0,9);burst(a,8,white,u)});break;
      case 'blood_裂傷爆発':
        if(!events.some(e=>e[2]==='hit'&&e[3]>0)){glow(f,18*rise);break}
@@ -358,10 +404,7 @@ const cardFX=(()=>{
      case 'blood_狩人の刻印':
        ring(f,65-26*p);for(let j=0;j<4;j++)blade(polar(f,37,tau*j/4),tau*j/4,21,color,9);
        stream(f,h,color,q);break;
-     case 'blood_紅蓮再誕':all(o=>{flower(o,12);stream(o,h,'#7fffb2',q)});glow(h,52*q,'#7fffb2');break;
-     case 'blood_大地穿ち':line(feet,mix(feet,ground(f),p));pillar(f,'#cd4a35',145,46);burst(ground(f));break;
      case 'blood_追い打ち':for(let j=0;j<3;j++)blade(polar(f,88*(1-p),j*2.1),j*2.1,31,color,10);glow(f,32*q);break;
-     case 'blood_血界開放':wave(h,color,1);flower(feet,15);stream(h,hand,gold,q);break;
      // Reiji
      case 'chain_散弾念波':
        all(o=>{for(let j=-2;j<=2;j++)blade(mix(tip,at(o,0,j*32),p),j*.12,27,color,8);burst(o,9)});break;
@@ -448,36 +491,8 @@ const cardFX=(()=>{
      case 'eye_燕返し':for(const side of [-1,1])path([at(h,-55,25),at(h,93*p,4),at(h,12,side*52*q)],blue,5);glow(tip,18,white);break;
      case 'eye_双月':for(const j of [-1,1]){const o=at(h,j*p*65,j*33);arc(o,35,-1.2,blue,4);ring(o,43,white)}break;
      case 'eye_烈陽一閃':slash(f,-.51,p,gold,32);glow(f,85*rise,gold);break;
-     case 'eye_白虎連牙':perHit((o,j,u)=>{const side=j%2?1:-1;blade(at(o,22*j-34,side*(90-67*u)),1.35,51,white,13);arc(o,76,side>0?.28:3.45,gold,2.4)});break;
-     case 'eye_百花繚乱':all(o=>{flower(o,13,'#ff88b2');stream(o,h,'#ffa2ce',q,5)});perHit((o,j,u)=>slash(o,j*2.1,u,white,7));if(q>.3)shield('#ffbadf');break;
-     case 'eye_黒龍穿':shield(blue);dragon(mix(tip,at(f,-49,35),p),'#b79aff');blade(mix(tip,f,p),0,127,dark,18);break;
      case 'eye_陰陽転換':for(const j of [0,1]){const a=Math.PI*(p+j);arc(h,67,a-2, j?gold:blue,2);glow(polar(h,67,a),27,j?gold:blue)}break;
-     case 'eye_天眼開放':ring(start,65,gold,.42);glow(start,29);line(start,mix(start,f,p),gold,2);events.filter(e=>e[2]==='cut').forEach((_,j)=>slash(at(f,0,24*j-15),.22,p,'#ff335f'));break;
-     // Alcor: one blade, alternating stances
-     case 'alS2':line(tip,mix(tip,at(f,64,0),p),color,6);blade(f,0,p*106,white,4);break;
-     case 'alF2':blade(mix(tip,f,p),.07,78,color,17);burst(f,18,color,q,95);break;
-     case 'alS3':perHit((o,j,u)=>slash(at(o,0,j?16:-16),-.54,u,white,9));break;
-     case 'alF3':perHit((o,j,u)=>{slash(o,j?.78:-.65,u,color,22);if(j)pillar(o,color,98,19)});break;
-     case 'alS6':all(o=>{ring(o,115*p,color,.31,-.24,6);blade(o,-.24,117*p,white,4)});break;
-     case 'alF6':all(o=>{for(let j=-1;j<=1;j++)arc(mix(tip,o,p),60+15*j,-1.25,color,2.5)});break;
-     case 'alS20':perHit((o,j,u)=>arc(at(o,10*j,0),65+10*u,j*2.1,white,2.2));break;
-     case 'alF20':perHit((o,j,u)=>burst(polar(o,38,j*2.4),7,color,u,45));stream(f,hand,color,q,5);break;
-     case 'alS22':for(const j of [-1,1]){const o=at(tip,0,j*(106-66*p));line(at(o,-33,0),at(o,33,0),white,12);blade(o,1.57,38,color,18)}break;
-     case 'alF22':shield();for(let j=-2;j<=2;j++)blade(at(tip,j*15,-98*p),1.6,34,j%2?gold:color,7*rise);break;
-     case 'alS24':arc(h,89,-1.36,white,2.72);stream(at(h,89,0),hand,color,q);break;
-     case 'alF24':all(o=>{const a=mix(feet,ground(o),p);arc(a,50,3.2,color,3);burst(a,11,gold,q,60)});break;
-     case 'alS31':perHit((o,j,u)=>{blade(o,j?.4:-.4,137*u,dark,25);blade(o,j?.4:-.4,142*u,white,4)});break;
-     case 'alF31':if(t<.4)glow(start,p*55,gold);pillar(f,color,207,39);pillar(f,white,192,19);break;
-     case 'alS32':ring(start,69*(1-p),gold,.3);all(o=>{wave(o,color,.5);if(count>1)ring(o,92*(1-q),white,.5)});break;
-     case 'alF32':all(o=>{const a=mix(feet,ground(o),p);pillar(a,color,118,44);for(let j=0;j<12+s.ash*2;j++)glow(at(a,Math.sin(j*21)*67,-(j*32+t*168)%153),9,j%2?dark:gold)});break;
-     case 'alS34':flower(h,8,color,1-p*.6);for(let j=0;j<6;j++)line(polar(h,86*p,j*tau/6),polar(h,86*p,(j+1)*tau/6),white);break;
-     case 'alF34':slash(f,-.34,p,'#ff2634',16);flower(f,9,color,q);if(anchors.aurora)stream(f,anchors.aurora,gold,q);break;
-     case 'alS44':perHit((o,j,u)=>slash(at(o,0,11*j-17),j%2?.8:-.8,u,j<2?color:white,8));break;
-     case 'alF44':perHit((o,j,u)=>{slash(o,j*1.1,u,color);arc(o,66,j*2-2,gold,1.3)});break;
-     case 'alS33':for(let j=1;j<=3;j++){const o=at(h,j*24*p,0);ring(at(o,0,-47),14,color);arc(o,46,-1.13,white,2.26)}shield();break;
-     case 'alF33':shield();for(let j=0;j<9;j++){const o=polar(h,87,t*4+j*tau/9);glow(o,20,color);blade(o,-1.4,16,gold,6)}break;
-     case 'alS42':arc(mix(tip,f,p-q),65,t*tau,color,5.2);if(events.some(e=>e[2]==='shield'))shield();break;
-     case 'alF42':ring(mix(tip,f,p-q),60,color,1,0,10);if(q)shield(gold);break;
+
      // Kanade & Shion
      case 'kn5':for(const j of [-1,1])line(at(tip,j*15,-60*p),at(tip,j*15,15));line(at(tip,-15,15),at(tip,15,15));shield();wave(f,color,.85,q);break;
      case 'kn7':all(o=>{wave(mix(tip,o,p),color,.37);ring(o,62*q,white)});stream(units.at(-1)||f,tip,color,q,4);break;

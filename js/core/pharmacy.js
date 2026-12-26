@@ -56,7 +56,7 @@ const pharmacy=(()=>{
      'scatter mist calm suppress chains crimson frost'.split(' ').includes(id)?'area':
      'dex shield sustain power thorn flash fury heal life wall'.split(' ').includes(id)?'ally':
      id==='revive'?'auto':'self';
-   return {id,name,desc,tier,owner,index,mode,price:[25,40,60][tier]};
+   return {id,name,desc,tier,owner,index,mode,price:[50,100,150][tier]};
  });
  const book=Object.fromEntries(list.map(x=>[x.id,x]));
  const places=[
@@ -77,7 +77,7 @@ const pharmacy=(()=>{
    const rng=this.randomOrder.random;
    if(tier==null){const n=rng();tier=n<.55?0:n<.85?1:2}
    const pool=list.filter(v=>v.tier===tier&&!exclude.includes(v.id));
-   const special=pool.find(v=>v.owner===this.key);
+   const special=pool.find(v=>v.owner===(this.key==='koga'?'blood':this.key));
    if(rng()<.2&&special)return special.id;
    return this.randomOrder(pool.filter(v=>!v.owner))[0].id;
   },
@@ -90,7 +90,17 @@ const pharmacy=(()=>{
    if(id==='rx_cache'||id==='rx_vault')this.vialLoot(2);
    if(id==='rx_coupon'&&this.phase==='shop')for(const item of this.stock)if(!item.sold)item.price=this.marketPrice(item.price);
   },
+  vialPrice(id){
+   const v=book[id];
+   return this.marketPrice(this.oldMarket?[25,40,60][v.tier]:v.price);
+  },
   vialShop(){
+   if(!this.oldMarket){
+     const hero=this.key==='koga'?'blood':this.key;
+     const pool=list.filter(v=>v.tier<3&&(!v.owner||v.owner===hero));
+     this.vials.shop=this.randomOrder(pool).slice(0,3).map(v=>v.id);
+     return;
+   }
    const shop=this.vials.shop=[];
    for(let i=0;i<3;i++)shop.push(this.rollVial(null,shop));
   },
@@ -123,7 +133,7 @@ const pharmacy=(()=>{
    const index=Number.isInteger(i)&&i>=0;
    const item=index&&slots[i]===id&&id&&book[id];
    const free=slots.indexOf(null),battle=this.phase==='battle';
-   if(!this.hp||this.wheelPending||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon'].includes(this.phase))return false;
+   if(!this.hp||this.wheelPending||this.queen?.choices.length||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon'].includes(this.phase))return false;
    switch(op){
     case 'drop':
      if(!item)return false;
@@ -133,9 +143,10 @@ const pharmacy=(()=>{
      slots[i]=null;this.gold+=100;break;
     case 'buy':
      if(this.phase!=='shop'||!index||!shop[i]||shop[i]!==id||free<0)return false;
-     {const cost=this.marketPrice(book[id].price);
+     {const cost=this.vialPrice(id);
       if(this.gold<cost)return false;
-      this.gold-=cost;shop[i]=null;slots[free]=id;}
+      this.seaSpent(cost);this.gold-=cost;shop[i]=null;slots[free]=id;
+      this.shopAction='purchase';this.note='「'+book[id].name+'」を入手';}
      break;
     case 'trade':
      if(this.phase!=='event'||!this.choices.some(c=>c.trade)||!item||item.tier>=2)return false;
@@ -191,8 +202,8 @@ const pharmacy=(()=>{
    this.vials.serial++;
    this.personalWound=0;
    this.hp=Math.ceil(this.max*(this.owns('rx_catalyst')?6:3)/10);
-   this.events.push([-1,'蘇生薬 ＋'+this.hp,'shield']);
    this.vialTriggers();
+   this.events.push([-1,'蘇生薬','revival',this.hp,this.block]);
    return true;
   },
   vialTriggers(){
@@ -214,7 +225,7 @@ const pharmacy=(()=>{
    const battle=this.phase==='battle',v=this.vialBattle,k=this.owns('rx_catalyst')?2:1;
    const p=mode==='ally'&&target!=null?team[target]:this;
    const e=mode==='enemy'&&Number.isInteger(target)?this.enemies?.[target]:null;
-   if(owner&&owner!==this.key||battle&&!v||mode==='enemy'&&(!e?.hp||e.regrowing))return false;
+   if(owner&&owner!==(this.key==='koga'?'blood':this.key)||battle&&!v||mode==='enemy'&&(!e?.hp||e.regrowing))return false;
    if(!p?.hp||p!==this&&(!Number.isInteger(target)||battle!==(p.phase==='battle')))return false;
    if(id==='heal'&&p.hp>=p.max)return false;
    const source={seek:'draw',recover:'discard',redraw:'hand'}[id];
@@ -276,7 +287,7 @@ const pharmacy=(()=>{
     case 'bind':this.chain(e,10*k);break;
     case 'volley':this.volley=Math.min(this.volleyLimit,this.volley+3*k);this.generate('reverse',k);break;
     case 'chains':all(x=>this.chain(x,8*k));v.chain+=3*k;break;
-    case 'wound':this.addWound(e,15*k);break;
+    case 'wound':if(this.koga)this.kogaWound(e,15*k);else this.addWound(e,15*k);break;
     case 'beast':this.transform();this.gainBlood(10*k);break;
     case 'crimson':this.gainBlood(20);all(x=>this.addWound(x,10*k));break;
     case 'shards':this.generate('shard',2*k);break;

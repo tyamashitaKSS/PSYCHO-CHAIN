@@ -1,5 +1,12 @@
 'use strict';
 const glossary={
+ '前奏':'各ターン最初の攻撃で、4コスト以上の曲を3コストの別効果で演奏。使ったカードは手札に残り、同じターンに本来の効果も使えます。',
+ '熱狂':'実際に払った攻撃コストが2なら＋1、3以上なら＋2。上限2。合いの手が終わるたびに1下がり、残りは次のターンへ。',
+ 'クレッシェンド':'攻撃で3以上を支払い、そのターンの攻撃の最高支払額を更新すると、支払額の1.5倍のエネルギーを回復（小数点以下切り捨て）。',
+ '合いの手':'カードを使うたび、影の護り → 選曲 → 声援の順に1＋熱狂の数だけ発動。次の拍はターンをまたいで持ち越します。',
+ '影の護り':'シオンの合いの手の1拍目。敏捷に関係なくブロックを得ます。毎ターン2回まで。同じターンのクレッシェンド5回目から3回目が解禁されます。上限に達しても拍は進みます。',
+ '選曲':'回復後のエネルギーでクレッシェンドを発動できる攻撃のうち、支払額が最小の1枚を山札から手札へ。自動で使用はしません。',
+ '声援':'次の攻撃を強化し、毎回1枚引きます。選曲の成否には関係しません。',
  'メガーロス！':'神器を3種類錬成すると自動発動。錬成数が1以下になると解除。発動中は雷を使うたびにライトニング5が発動。',
  '威光':'神器が手札にあるだけで効果を発揮します。カードを使う必要はなく、手札を離れると威光は失われます。',
  '錬成':'神器を作成し手札に加える。初期状態では3種類まで保留できる。3種類錬成すると「メガーロス！」になる。',
@@ -9,7 +16,7 @@ const glossary={
  霊体化:'通常攻撃・貫通・必殺技・効果を含む全ダメージが1回につき最大1になります。傷は蓄積しますが、霊体化中は傷による撃破が無効です。装置は対象外です。',
  エセリアル:'ターン終了時に手札に残っていると、保留していても廃棄されます。先に捨て札に送れば廃棄されません。',
  共鳴:'演者を交代すると1増加。5で合体技を保留し、2エネルギーと共鳴5で発動します。',
- 呼応:'毎ターン最初の交代で1枚引きます。前ターンの最後の演者も判定に含めます。',
+ 呼応:'毎ターン最初の交代で8ブロックを得て、1枚引きます。前ターンの最後の演者も判定に含めます。',
  掛け合い:'交代時に待機中の効果を発動。待機がなければ交代先のカードの掛け合いを即発動し、次に持ち越しません。毎ターン最初の掛け合いで2ブロックを得ます。共演と合体技を挟んでも維持します。',
  独奏:'直前と同じ演者で独奏付きカードを使うと追加効果が発動し、その演者が追奏を1得ます。',
  追奏:'戦闘中は持ち越し。相方の直接攻撃で全消費し、1につき基本2ダメージ。全体攻撃は各敵に、多段でも1回だけ追撃。二重奏と攻撃型の合体技は二人分を消費します。',
@@ -38,10 +45,18 @@ const glossary={
  異常物品:'持っているだけで効果を発揮します。宝箱やイベント、強敵の撃破、ショップなどで入手し、今回のラン中は有効です。',
  物体:'投擲に使うカード。即席防壁で選ぶと、物体の攻撃力が基本ブロックに加算されます。',
  攻撃力:'攻撃の基準となる威力です。物体の場合、投擲の強化を含む攻撃力が即席防壁のブロックにも反映されます。',
+ 全覚醒:'戦闘終了まで万物支配・絶対拘束・無限鎖槍の3種を獲得。取得済みの覚醒は重複しません。投擲威力＋5。毎ターン最初の2投で無料の物体を1枚ずつ生成。拘束付与量＋2、付与時に3ブロック、拘束ダメージ1.5倍。連射は上限8で次ターンに持ち越し、毎ターン最初の鎖槍はコスト−1。',
+ 最大投擲威力:'この戦闘で投げた物体の最高威力。投擲強化と拘束中の補正を含み、敵の防御や弱体の影響は受けません。投擲前は0。都市墜落自身の投擲も含みます。',
+ 墜落威力:'手札の物体を無料で投げた後、最大投擲威力・各敵の拘束・連射数の6倍を合計し、最大の値をもう1回加えます。同値でも加算は1項目です。',
  投擲:'物体のコストを支払い、敵にダメージを与えます。使った物体は廃棄されます。',
  拘束:'敵の行動直前にブロックを無視して拘束値分のダメージを与え、拘束が1減ります。紫の斜線は鎖の共鳴を含む次のダメージです。',
  連射:'鎖槍の発射本数。初期は1本で、発射カード1枚ごとに＋1、最大5本。ほかのカードを挟んでも維持し、ターン終了でリセットします。',
  鎖槍:'威力 × 連射数の連続攻撃。単体攻撃で撃破すると残りは別の敵へ向かいます。縛鎖穿ちは命中先が拘束中なら威力が上がります。',
+ 命令:'マックスの命令欄は3枠。攻撃・追撃・強撃の3種類があり、使った順に次のターンに持ち越します。',
+ 暴走:'HP半分以下または獣化薬や血盟の誓いで、マックスの首とコンボの威力が戦闘終了まで1.5倍。維持費は血液10になります。',
+ 維持費:'戦闘開始時に血液7、暴走中は10を得ます。ターン終了時に通常7、暴走中は10を消費。不足分だけHPを失い、その分は血液に変わりません。',
+ 自動防御:'中央の首、2コンボ、群れの脈動で貯めた合計8ごとに1ブロック。余りはターン終了で消えます。カード本文の通常ブロックは別に得られます。',
+ 特殊コンボ:'攻追強は1コンボ、攻攻追は2コンボ、攻攻攻は3コンボ。攻撃回数はコンボ数と同じで、最後の命令に応じて全9種類の技が決まります。成立後は最後の命令を保持し、次の技を仕込みます。',
  血液:'紅牙がHPを失うと、失った分だけ獲得します。上限は20。自傷でも増え、血液を消費する技に使えます。',
  自傷:'自分のHPを直接消費します。ブロックは減らず、失ったHPは血液になります。',
  獣化:'HPが半分以下になるか、獣化するカードを使うと一部のカードが強化されます。回復しても戦闘終了まで続き、次の戦闘では開始時のHPで再判定します。',
@@ -107,6 +122,7 @@ const eliasTerms={
 // Match longer terms first so 自傷 and 二刀流 stay intact. Skip markup in UI fragments.
 const keywords=new RegExp('<[^>]+>|(?:ライトニング|帯電)[0-9０-９]+|'+Object.keys(glossary).sort((a,b)=>b.length-a.length).join('|'),'g');
 const eliasKeywords=new RegExp('<[^>]+>|'+Object.keys(eliasTerms).sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
+const queenKeywords=typeof queenLexicon==='undefined'?keywords:new RegExp('<[^>]+>|'+queenLexicon.source+'|'+keywords.source,'g');
 function activeEliasTerm(term){
  if(game?.phase==='battle'&&game.elias){
   if(term==='魂'&&eliasKit.soulCard(game)!==cards.elSoul)return '3コストの状態異常。'+eliasKit.soulCard(game).desc;
@@ -118,23 +134,73 @@ function activeEliasTerm(term){
  return eliasTerms[term];
 }
 function activeTerm(term){
+ if(game?.key==='koga'){
+   if(term==='血液'||term==='自傷')return 'HPを失った分だけ血液を獲得。上限20。ターン終了時の維持費不足による自傷は血液になりません。';
+   if(term==='獣化')return '獣化薬を使うとマックスが戦闘終了まで暴走し、血液を10得ます。';
+   if(term==='暴走'&&game.awake==='koga2')return '開幕から威力2倍。HPが一度でも半分以下になると戦闘終了まで3倍。維持費は血液10です。';
+ }
  const amount=term?.match(/^ライトニング([0-9０-９]+)$/);
  if(amount)return 'ランダムな敵1体に固定'+amount[1].normalize('NFKC')+'ダメージ。カードの使用回数には含まれない。';
  const charge=term?.match(/^帯電([0-9０-９]+)$/);
  if(charge)return 'このカードで帯電'+charge[1].normalize('NFKC')+'を得る。次の雷攻撃の全ヒットに帯電分を加算し、全て消費する。';
  const key=game?.awake;
  if(key==='jeff0'&&term==='帯電')return glossary.帯電+'《残響雷》による帯電を除き、《雷神の心臓》で帯電を合計2得るたびにライトニング10を2回発動。毎ターン初回は2回とも敵全体に命中する。';
- if(key==='chain2'&&term==='連射')return '鎖槍を発射するたびに＋1、最大8本。次ターンも本数を維持し、毎ターン最初の鎖槍のコストが1減ります。';
- if(key==='chain1'&&term==='拘束')return '付与量＋2、付与時に3ブロック。敵の行動前に拘束値とその半分（切り捨て）の合計を与え、拘束が1減ります。';
+ if(game?.key==='chain'&&term==='最大投擲威力')return '現在の最高威力 '+(game.maxThrow||0)+'。'+glossary[term];
+ if((key==='chain2'||game?.fullAwakening)&&term==='連射')return '鎖槍を発射するたびに＋1、最大8本。次ターンも本数を維持し、毎ターン最初の鎖槍のコストが1減ります。';
+ if((key==='chain1'||game?.fullAwakening)&&term==='拘束')return '付与量＋2、付与時に3ブロック。敵の行動前に拘束値とその半分（切り捨て）の合計を与え、拘束が1減ります。';
  if(key==='kanade2'&&term==='共鳴')return '演者を交代すると1増加。共鳴4と2エネルギーで合体技を発動。各戦闘の初回は攻撃型と防御型を同時に使います。';
  if(key==='kanade1'&&term==='音紋')return '付与量＋2。起爆で音紋数×4.5（切り捨て）のダメージを与え、他の敵にもその半分を与えます。';
  if(key==='ice1'&&['凍結','砕氷'].includes(term))return '凍結1段階ごとに威力＋'+combatRules.frostPercent*1.5+'％。上限で攻撃すると砕氷し、凍結が'+Math.floor(combatRules.frostLimit/2)+'残ります。毎ターン2回までエネルギー＋1。';
  return glossary[term];
 }
-function terms(text,owner){
+// The same generated card can be written as 《ダイヤのQ》 or ♦Q.
+// TRICKSTER and 銀の予告 create the basic card 早業.
+const violetRefs=new Map([['《'+cards.vt2.name+'》',['vt2']]]);
+for(const c of Object.values(cards)){
+ if(c.owner!=='violette'||c.rarity!=='generated')continue;
+ const suffix=c.base?'＋':'';
+ violetRefs.set('《'+(c.base?cards[c.base]:c).name+'》'+suffix,[c.id]);
+ violetRefs.set(violetteKit.face({s:c.vSuit,r:c.vRank})+suffix,[c.id]);
+}
+for(const label of ['クラブの7か9','クラブの7と9','クラブのJ、Q、K、A']){
+ violetRefs.set(label,label.slice('クラブの'.length).split(/[かと、]/).flatMap(rank=>violetRefs.get('♣'+rank)));
+}
+const violetKeywords=new RegExp('<[^>]+>|'+[...violetRefs.keys()].sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
+function generatedArt(card){
+ return '<span class="generatedArt" aria-hidden="true" style="'+illustration(card,true)+'"></span>';
+}
+// Keep existing object, ice and soul explanations, including battle-specific values.
+const generatedRefs={
+ chain:new Map([['速射鎖槍',['reverse']],['目眩',['dizzy']]]),
+ jeff:new Map(Object.values(cards).filter(c=>c.owner==='jeff'&&c.weapon!=null).map(c=>[c.name,[c.id]])),
+ koga:new Map([['命令札3種',['kgG1','kgG2','kgG3']],['必殺技',['kgS1','kgS2','kgS3']]]),
+ yato:new Map([['同属性奥義',['yaArt0','yaArt1','yaArt2']]])
+};
+generatedRefs.jeff.set('ハーディス',['jHades']);
+const generatedKeywords={};
+for(const [owner,refs] of Object.entries(generatedRefs)){
+ generatedKeywords[owner]=new RegExp('<[^>]+>|'+[...refs.keys()].join('|')+'|'+keywords.source,'g');
+}
+function terms(text,owner,source){
  const elias=owner==='elias';
- return text.replace(elias?eliasKeywords:keywords,word=>{
+ const generating=owner==='violette'&&text.includes('生成');
+ const generated=[];
+ const queen=owner==='queen'&&typeof queenLexicon!=='undefined';
+ const pattern=queen?queenKeywords:generating?violetKeywords:elias?eliasKeywords:generatedKeywords[owner]||keywords;
+ return text.replace(pattern,word=>{
   if(word.startsWith('<'))return word;
+  if(generating||generatedRefs[owner]){
+   const refs=generating?violetRefs.get(word):
+     word==='ハーディス'&&source?.id==='jf43+'?['jHades+']:generatedRefs[owner].get(word);
+   if(refs)generated.push(...refs);
+   const ids=word==='生成'?generated:refs;
+   if(ids?.length){
+     // Grouped club ranks share one illustration.
+     const art=generating&&refs?generatedArt(cards[refs[0]]):'';
+     return '<u data-term="'+word+'" data-generated="'+ids.join(' ')+'">'+art+word+'</u>';
+   }
+  }
+  if(queen&&queenLexicon.meaning(word))return '<u data-term="'+word+'" data-queen-term>'+word+'</u>';
   const scoped=elias&&Object.hasOwn(eliasTerms,word);
   return '<u data-term="'+word+'"'+(scoped?' data-elias-term':'')+'>'+word+'</u>';
  });
@@ -155,30 +221,51 @@ function setupTooltips(){
  function show(node){
    hide();
    if(!node)return;
+   tip.classList.toggle('generatedTip',!!node.dataset.generated);
+   tip.classList.toggle('rqTip',node.hasAttribute('data-queen-term'));
    const foe=encounters[node.dataset.foe];
    const item=relics[node.dataset.relic];
-   if(node.classList.contains('ailIntent')){
+   if(node.matches('.rxSlot[data-slot]')){
+     heading.textContent='';
+     body.textContent=node.getAttribute('aria-label');
+   }else if(node.classList.contains('ailIntent')){
      heading.textContent=node.textContent;
      body.textContent=node.dataset.hint;
-   }else if(node.dataset.status||node.dataset.power||node.hasAttribute("data-eye-cuts")){
+   }else if(node.dataset.rx==='inspect'||node.dataset.status||node.dataset.power||node.hasAttribute("data-ya-detail")||node.hasAttribute("data-eye-cuts")||node.matches('.rqJudge')){
      heading.textContent=node.dataset.title;
      body.textContent=node.dataset.hint;
+   }else if(node.dataset.generated){
+     const list=node.dataset.generated.split(' ').map(id=>cards[id]);
+     heading.textContent=list.length===1?list[0].name:'生成カード';
+     body.replaceChildren(...list.map(c=>{
+       const row=document.createElement('div');
+       row.insertAdjacentHTML('afterbegin',generatedArt(c));
+       const details=document.createElement('span');
+       details.textContent=(list.length===1?'':c.name+'　')+c.type+(c.unusable?'・使用不可':'・コスト '+c.cost)+'\n'+c.desc;
+       if(c.keep&&!c.desc.includes('保留'))details.textContent+=' 保留';
+       if(c.exile&&!c.desc.includes('廃棄'))details.textContent+=' 廃棄';
+       row.append(details);
+       return row;
+     }));
    }else if(item){
      heading.textContent=rarityName(item.id)+'　'+item.name;
      body.textContent=item.desc+node.dataset.hint;
    }else{
-     heading.textContent=foe?foe.trait:node.dataset.term;
+     const guide=foe&&bossGuide.describe(foe,game);
+     heading.textContent=guide?guide.trait:foe?foe.trait:node.dataset.term;
      const blood=node.closest('.bloodSeal');
-     if(blood)heading.textContent+='　'+blood.dataset.value+' / 20　累計消費 '+blood.dataset.spent;
-     body.textContent=foe?foe.rule+' '+foe.tip:node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
+     if(blood&&node.dataset.term==='血液')heading.textContent+='　'+blood.dataset.value+' / 20　累計消費 '+blood.dataset.spent;
+     body.textContent=guide?guide.rule+'\n'+guide.tip:foe?foe.rule+' '+foe.tip:node.hasAttribute('data-queen-term')?queenLexicon.meaning(node.dataset.term):node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
    }
    current=node;
-   node.setAttribute('aria-describedby',tip.id);
+   if(!node.matches('.rxSlot'))node.setAttribute('aria-describedby',tip.id);
    (node.closest('dialog')||document.body).append(tip);
    const box=node.getBoundingClientRect(),card=node.closest('.card')?.getBoundingClientRect();
    const w=tip.offsetWidth,h=tip.offsetHeight,gap=12;
    const clamp=(x,max)=>Math.max(gap,Math.min(max-gap,x));
-   let x=box.left+(box.width-w)/2,y=box.top-h-gap;
+   // Keep the shared once-per-turn rule visible above either sword.
+   const top=node.closest('.rqDecision')?.getBoundingClientRect().top??box.top;
+   let x=box.left+(box.width-w)/2,y=top-h-gap;
    if(card&&card.right+w+2*gap<innerWidth)x=card.right+gap;
    else if(card&&card.left>w+2*gap)x=card.left-w-gap;
    else if(y<gap)y=box.bottom+gap;
@@ -186,12 +273,21 @@ function setupTooltips(){
    tip.style.left=clamp(x,innerWidth-w)+'px';
    tip.style.top=clamp(y,innerHeight-h)+'px';
  }
- const selector='[data-status],[data-eye-cuts],[data-term],[data-foe],[data-relic],[data-power]';
+ const selector='[data-rx="inspect"],[data-ya-detail],[data-status],[data-eye-cuts],[data-term],[data-foe],[data-relic],[data-power],.rxSlot[data-slot]';
+ // Allow gamepad users to browse nested terms without moving a pointer.
+ document.addEventListener('pad-term',e=>show(e.detail));
+
+ // Shop goods can appear under a stationary mouse after a purchase.
+ document.addEventListener('pointerover',e=>{
+   if(e.pointerType!=='mouse'||document.body.classList.contains('rxDragging'))return;
+   const item=e.target.closest('.market button.goodsItem');
+   if(item&&item!==current)show(item);
+ },true);
 
  // A hand card rises under a stationary pointer. Only actual pointer movement
  // should change the selected word during that transition.
  document.addEventListener('pointermove',e=>{
-   const node=e.target.closest(selector);
+   const node=document.body.classList.contains('rxDragging')?null:e.target.closest(selector);
    if(node!==current)show(node);
  },true);
  document.addEventListener('pointerout',e=>{
@@ -199,7 +295,8 @@ function setupTooltips(){
  },true);
  for(const event of ['pointerdown','keydown','scroll','close'])document.addEventListener(event,hide,true);
  document.addEventListener('focusin',e=>{
-   if(e.target.matches('[data-eye-cuts]'))show(e.target);
+   if(e.target.matches('.goodsItem:focus-visible,[data-eye-cuts],.rxSlot[data-slot]:focus-visible,.rqJudge:focus-visible'))show(e.target);
+   if(e.target.matches('.card:focus-visible'))show(e.target.querySelector('.enchantBadge'));
  },true);
  document.addEventListener('click',e=>{
    if(document.body.classList.contains('aiming'))return;

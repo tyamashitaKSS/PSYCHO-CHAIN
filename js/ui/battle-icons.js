@@ -51,12 +51,36 @@ const battleIcons=(()=>{
  BERSERK:['ffd1dd','ff1644',heart+slash],
  ETERNITY:['deffff','38baff',dot(32,32,28,'url(#paint)')+line('M32 10V32L49 41',ink,5)+at(2,2,.35,star)],
  DOOMSDAY:['fff7ce','ffa017',moon+turn(32,blade)],
+ ETERNAL_BLOOM:['ffedf8','ed5498',Array.from({length:5},(_,i)=>turn(72*i,path('M32 32Q10 15 25 3L32 8 39 3Q54 15 32 32Z'))).join('')+at(12,12,.63,eye)],
+ yaU04:['b1e6ff','c581f4',turn(-35,moon)+at(29,3,.52,turn(145,moon))],
+ yaU20:['ffe6b2','c26dd9',moon+at(2,2,.45,ice)+at(30,18,.49,star)],
+ yaR01:['e8feff','276baf',shield+at(11,9,.66,ice)],
+ yaR02:['fff6ce','dba133',moon+at(26,2,.58,star)],
+ // Max's left, central and right heads share the fang motif.
+ kgU17:['fff1ba','ff8758',shield+at(13,14,.58,paw)],
+ kgU18:['ffb5c9','bd1152',paw+at(27,25,.56,heart)],
+ kgU19:['e4ffff','3bd6ea',turn(-18,slash)+at(3,26,.58,waves)],
+ kgR01:['fff5b7','e83f51',at(-1,12,.61,paw)+at(26,12,.61,paw)+at(13,-4,.59,paw)],
+ kgR02:['ffb5c9','c71d47',heart+waves],
+ kgR03:['fff4be','cc7124',ray+at(8,7,.76,paw)],
+ kgR04:['ffbb96','db2149',dot(32,32,27,ink)+at(8,5,.79,slash)+at(30,30,.47,heart)],
+ kgR08:['ffeb99','ec6414',at(-2,8,.71,hand)+at(29,0,.52,star)],
+ kgR11:['fff2ba','e5204d',turn(-17,chain)+at(11,11,.66,heart)],
+ CERBERUS:['ffdb91','a62235',path('M7 1L23 19 32 11 41 19 57 1 53 34 59 38 32 61 5 38 11 34Z')+
+   path('M9 22L28 31 21 36Z M55 22L36 31 43 36Z',gold,2)+path('M25 43L32 50 39 43Z',ink)+at(22,-1,.31,star)],
+ lcU17:['a3fcff','1e56dd',path('M9 7L36 4 45 24 17 35Z')+path('M16 35L46 23 61 55 6 59Z',blue)+at(18,16,.56,star)],
+ lcU18:['fff4fb','ef3abd',at(0,5,.81,note)+line('M42 22Q54 32 42 43M49 13Q68 33 49 52',white,4)],
+ lcU19:['ffc3a8','e74861',line('M5 17H59M5 51H59',red,6)+line('M3 34H17L24 22 33 47 42 29 46 34H61',gold,5)],
+ lcR11:['ffd47f','e85a27',ray+at(9,11,.73,heart)+at(26,27,.4,star)],
+ lcR12:['fadfff','7c3aff',dot(32,32,28,'url(#paint)')+dot(23,23,20,ink)+at(0,0,.7,note)],
+ FORTISSIMO:['edfcff','18b0fc',turn(-16,at(-1,0,.91,note))+at(20,19,.72,star)+at(42,2,.31,star)],
  REQUIEM:['d1fff7','13cbb7',note+at(0,0,.45,star)],
  APOCALYPSE:['ffdc98','f54f00',flame+at(11,7,.68,blade)],
  power:['fff5ff','aa67ff',dot(32,32,18,'url(#paint)')+turn(-35,line('M11 22C-27 51 96 48 53 22',gold,5))+at(16,14,.45,star)],
  echo:['fff8ff','ab7aff',at(5,5,.84,chain)+line('M3 32Q2 12 23 6M41 58Q60 54 61 33',mint,5)],
  chain_過剰出力:['ffff6d','ff7015',bolt+at(35,28,.5,bolt)],
  chain_万象反転:['ffe172','ff316f',turn(38,at(0,4,.82,arrow))+turn(218,at(0,4,.82,arrow))],
+ chain_完全覚醒:['fffac6','bb6dff',dot(32,32,27,'url(#paint)')+dot(32,32,21,'#251042')+[0,120,240].map(angle=>turn(angle,at(19,-2,.4,chain))).join('')+at(13,13,.6,star)],
  chain_念動王冠:['fff699','f19113',path('M4 15L21 28 32 5 43 28 60 15 52 54H12Z')+line('M15 46H49')+path('M32 23L40 34 32 43 24 34Z','#ef2da0')],
  chain_無限鎖界:['ffc1fa','a56bff',line('M32 32C-4 -21 -4 85 32 32S68 85 32 32',ink,15)+line('M32 32C-4 -21 -4 85 32 32S68 85 32 32','url(#paint)',9)+at(18,17,.45,star)],
  rage:['ffaf4f','eb1452',flame+at(14,21,.55,slash)],
@@ -117,6 +141,28 @@ const battleIcons=(()=>{
  status.el54=['afffdf','135448',path('M32 3Q43 12 57 12Q56 48 32 61Q8 48 7 12Q21 12 32 3Z')+line('M18 20l14 10 14-10M18 31l14 10 14-10M32 13v38')];
  status.el55=['fff6ab','aa670e',dot(32,32,28,'url(#paint)')+dot(32,32,22,ink)+path('M31 52C5 40 39 27 30 13Q45 20 42 34L49 29Q50 47 31 52Z',mint)];
  status.el56=['afffdf','135448',dot(32,32,28,'url(#paint)')+path('M28 51Q1 30 15 19Q23 13 31 22L24 32L32 37Z M35 51L40 35L32 30L39 18Q54 11 53 29Q52 38 35 51Z',red)];
+ // The seals echo the twelve motifs on the Queen's law cards.
+ const enamel='#571437',pearl='#ffe5a8',jewel='#82caff';
+ const seals=[
+   dot(42,21,10,pearl)+dot(42,21,4,enamel)+line('M35 28L15 48M21 42l6 6M27 36l5 5',pearl,5),
+   path('M14 49V17H21V24H28V17H36V24H43V17H50V49Z',pearl)+line('M36 16L29 29L36 35L27 49',ink,4),
+   path('M13 33Q30 11 51 33Q31 54 13 33Z',red)+line('M15 33H49',ink)+line('M32 12V52',pearl,6),
+   path('M32 11Q42 18 49 17Q50 41 32 53Q14 41 15 17Q22 18 32 11Z',jewel)+line('M21 30L29 38L43 23',white,4),
+   path('M8 32Q32 3 56 32Q32 61 8 32Z',pearl)+dot(32,32,11,jewel)+dot(32,32,5,ink),
+   line('M32 17L14 43H50Z',pearl)+[ [32,17],[16,42],[48,42] ].map(([x,y])=>dot(x,y,7,jewel)).join(''),
+   path('M13 51L24 24Q27 13 51 12L46 30L33 33L39 36Z',pearl)+line('M11 54L42 19',ink,3),
+   line('M32 12V51M21 51H43M12 20H52M18 20L10 39H26ZM46 20L38 39H54Z',pearl,3)+dot(32,20,4,jewel),
+   [-28,0,28].map(d=>turn(d,path('M22 16H42V49H22Z',pearl)+dot(32,28,4,enamel))).join(''),
+   path('M10 20H54V44H10Z',pearl)+path('M32 21L43 32L32 43L21 32Z',jewel,2),
+   path('M32 19Q19 13 10 18V45Q20 40 32 48Q44 40 54 45V18Q45 13 32 19Z',pearl)+line('M32 19V47',enamel),
+   path('M17 43V36H25L22 23Q25 7 39 15Q46 20 39 36H47V43Z',pearl)+line('M16 49H48',red,5)+dot(32,22,5,jewel),
+   path('M17 39V21L25 30L32 13L39 30L47 21V39ZM17 42H47V49H17Z',pearl)+dot(32,35,4,red),
+   [-36,36].map((d,i)=>turn(d,path('M29 12H35V23H45V28H35V49L32 56L29 49V28H19V23H29Z',i?white:ink,1))).join('')+dot(32,31,6,red)
+ ];
+ seals.forEach((s,i)=>{
+   const id=i===13?'XIII':i===12?'rqThrone':'rqL'+String(i+1).padStart(2,'0');
+   status[id]=['ffe7a5','c68b49',dot(32,32,30,'url(#paint)')+dot(32,32,26,i===13?'#803358':enamel)+s];
+ });
  function image([light,dark,art]){
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="paint" x2=".35" y2="1"><stop stop-color="#${light}"/><stop offset=".55" stop-color="#${dark}"/><stop offset="1" stop-color="#${light}"/></linearGradient></defs>${art}</svg>`;
    return 'data:image/svg+xml,'+encodeURIComponent(svg);
@@ -127,15 +173,32 @@ const battleIcons=(()=>{
 function powerIcons(g){
  const groups=new Map();
  for(const key of g.activePowers||[]){
-   const c=cards[key],id=c.base||key;
+   const c=cards[key],id=c.base||c.raw||key;
    if(!groups.has(id))groups.set(id,[]);
    groups.get(id).push(g.jeff&&c.owner==='jeff'?jeffKit.view(g,c):c);
+ }
+ // The White Throne and XIII can enact laws without using the corresponding card.
+ if(g.queen)for(let law=1;law<=12;law++){
+   const n=g.queen.laws[law],id='rqL'+String(law).padStart(2,'0');
+   if(!n)continue;
+   const list=groups.get(id)||[];
+   while(list.length<n)list.push(cards[id]);
+   groups.set(id,list);
  }
  return [...groups].map(([id,copies])=>{
    const values=copies.map(c=>c.tune);
    const n=values.length,sum=k=>values.reduce((v,t)=>v+t[k],0);
    let badge=null,text;
-   if(id==='el53'){
+   if(copies[0].owner==='queen'){
+     const c=copies[0],number=c.law&&c.law<13?'第'+c.law+'条　':'';
+     const title=number+cards[id].name+'　×'+n;
+     const hint=id==='XIII'?(g.queen?.xiii?'次の自ターンから全十二条を重ねて制定。':'全十二条を制定済み。'):c.desc;
+     return '<span class="powerToken rqToken" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'">'+
+       '<img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+'</span>';
+   }
+   if(id==='ETERNAL_BLOOM'){
+     text=(g.bossPower===id?'':'次のターンから発動。')+'自ターン開始時に残心の先頭の印に対応する同属性奥義を生成';
+   }else if(id==='el53'){
      text='ドローの代わりに山札から捨て、埋葬を発動。連鎖中は山札を作り直さない。毎ターン蘇生回数＋'+3*n;
    }else if(id==='el54'){
      text='敵の攻撃でHPを失う時、山札から1枚捨てるごとに'+3*n+'軽減。埋葬で得たブロックもその攻撃に適用';
@@ -173,6 +236,9 @@ function powerIcons(g){
      const spears=values.reduce((v,t)=>v+(t.spear||0),0),bergs=values.reduce((v,t)=>v+(t.berg||0),0);
      text='毎ターン開始時、'+[spears&&'氷槍'+spears+'個',bergs&&'氷塊'+bergs+'個'].filter(Boolean).join('と')+'を作成';
    }
+   else if(id==='chain_完全覚醒'){
+     text='万物支配・絶対拘束・無限鎖槍がすべて有効。毎ターン開始時、無料コンテナ'+n+'枚、敵全体に拘束'+(sum('awakenBind')+2*n)+'、連射＋'+sum('awakenVolley')+'。覚醒自体は重複しません。';
+   }
    else if(id==='chain_無限鎖界'){badge=sum('autoLance');text='毎ターン開始時に速射鎖槍を'+badge+'枚生成'}
    else if(id==='chain_万象反転'){badge=g.volleyBase;text='次ターンから連射が'+badge+'本で開始'}
    else if(values[0].autoSelect){const count=sum('autoSelect');text='毎ターン開始時、'+count+'枚引いてから手札'+count+'枚を選んで廃棄。このドローは時間加速の対象'}
@@ -186,7 +252,7 @@ function powerIcons(g){
    const title=cards[id].name+'　×'+n;
    const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
    const glow=copies[0].owner==='jeff'&&copies[0].reproduced?' jfMegaPower':'';
-   return '<span class="powerToken'+glow+'" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
+   return '<span class="powerToken'+glow+'" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+(id==='s1wish'?'assets/images/events/s1-wish.webp':battleIcons[id])+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
  }).join('');
 }
 
