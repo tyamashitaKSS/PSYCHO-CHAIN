@@ -4,7 +4,7 @@ function createConcert(heroes,cards){
  const tiers={basic:[],common:[],uncommon:[],rare:[]};
  const hero={name:'鳴瀬 奏＆シオン（アナザー）',selectionName:heroes.kanade.name,kana:heroes.kanade.kana,
    skill:'クレッシェンド',max:heroes.kanade.max,color:'#68e9ff',labels:['最高消費','合いの手'],
-   hint:'カナデのソロライブ。前奏から大技をつなぎ、攻撃の支払額を更新するたびにエネルギーが湧く。戦闘開始時に敏捷−2。影の護りは毎ターン2回まで。クレッシェンド5回で3回目が解禁。',
+   hint:'カナデのソロライブ。攻撃の支払額がそのターンの新記録かつ3コスト以上でクレッシェンド発動。支払額の1.5倍のエネルギーを回復。戦闘開始時に敏捷−2。影の護りは毎ターン2回まで。クレッシェンド5回で3回目が解禁。',
    initial:'lcB01 lcB02 lcB02 lcB03 lcB04 lcB04 lcB05 lcB05 lcB05 lcB06'.split(' '),
    opening:[],tiers,rares:tiers.rare};
  Object.defineProperty(heroes,'concert',{value:hero});
