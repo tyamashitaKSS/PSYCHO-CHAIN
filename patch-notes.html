@@ -89,6 +89,34 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .stylesGrid figcaption strong{display:block;margin:0 0 .2rem;font-size:1.08rem}
 .stylesGrid figcaption small{display:block;letter-spacing:.04em}
 @media(max-width:36rem){.stylesGrid{grid-template-columns:1fr}}
+.cardChanges button{display:block;margin-left:auto;border:1px solid #736691;border-radius:.4rem;padding:.4rem .9rem;color:#81f2df;background:#1c1931;font:inherit;font-size:.93rem;cursor:pointer}
+.cardChanges button[hidden]{display:none}
+.cardChanges summary span{margin-left:.8em;font-size:.85rem;font-weight:400;color:#cabaff}
+.cardChanges :is(button,summary):is(:hover,:focus-visible){color:#ffd88a}
+.cardChanges table{width:100%;table-layout:fixed;border-spacing:0;margin-top:.8rem;line-height:1.55;font-variant-numeric:tabular-nums}
+.cardChanges th,.cardChanges td{padding:.25rem .4rem;text-align:center;vertical-align:bottom}
+.cardChanges thead th{position:sticky;top:0;background:#332b50;color:#edeafa;padding:.5rem .2rem;vertical-align:middle}
+.cardChanges th:first-child{width:44%;text-align:left}
+.cardChanges thead th:first-child{padding-left:.4rem}
+.cardChanges small{letter-spacing:0;font-weight:400}
+.cardChanges thead small{display:block;font-size:.8rem;white-space:nowrap}
+.cardChanges tbody th{font-weight:400;color:#c9c3de;font-size:.9rem}
+.cardChanges tbody b{display:block;color:#edeafa;font-size:1rem}
+.cardChanges tbody small{margin-left:.65em}
+.cardChanges tbody tr:first-child>*{border-top:1px solid #484060;padding-top:.65rem}
+.cardChanges tbody tr:last-child>*{padding-bottom:.65rem}
+.cardChanges td{white-space:nowrap}
+.cardChanges tbody:nth-child(odd){background:#242039}
+.cardChanges tbody:hover{background:#2d2847}
+@media(max-width:36rem){
+  .cardChanges details{padding:.65rem .45rem}
+  .cardChanges summary span{margin-left:.5em;font-size:.78rem}
+  .cardChanges th:first-child{width:40%}
+  .cardChanges th,.cardChanges td{padding-inline:.15rem;font-size:.88rem}
+  .cardChanges tbody th{font-size:.8rem}
+  .cardChanges tbody b{font-size:.9rem}
+  .cardChanges thead small{font-size:clamp(.58rem,2.85vw,.78rem)}
+}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
 <article class="release" id="update-20261226">
@@ -121,16 +149,362 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 </ul>
 
 <h2 id="balance-1226">キャラクターの調整</h2>
-<p>通常スタイルの主な変更です。矢印は変更前から変更後、括弧内は強化後の数値を示します。</p>
+<p>12月24日版から、通常スタイル6組の<strong>カード76種</strong>と、戦闘中に生成する物体「コンテナ」の数値を変更しました。</p>
+<div class="cardChanges" id="cards-1226">
+<p>キャラクター名を押すと、変更した項目を<strong>変更前 → 変更後</strong>の順に確認できます。連続攻撃は1撃あたりの数値です。新たに加わった効果の変更前は「0」、強化版がない場合は「—」としています。</p>
+<button type="button" hidden>すべて開く</button>
+<details><summary>黒羽 零司<span>19種＋物体1種</span></summary>
+<table aria-label="黒羽 零司のカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>電柱引き抜き</b>ブロック</th><td>5 → <strong>10</strong></td><td>8 → <strong>13</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖槍</b>鎖槍1本の威力</th><td>5 → <strong>10</strong></td><td>7 → <strong>13</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>速射鎖槍</b>鎖槍1本の威力</th><td>3 → <strong>5</strong></td><td>5 → <strong>7</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖の防壁</b>ブロック</th><td>6 → <strong>14</strong></td><td>8 → <strong>17</strong></td></tr>
+<tr><th scope="row">拘束</th><td>3 → <strong>5</strong></td><td>5 → <strong>7</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>散弾念波</b>全体ダメージ</th><td>6 → <strong>13</strong></td><td>9 → <strong>16</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖の繭</b>ブロック</th><td>5 → <strong>13</strong></td><td>5 → <strong>13</strong></td></tr>
+<tr><th scope="row">拘束</th><td>2 → <strong>4</strong></td><td>2 → <strong>4</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>2 → <strong>3</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>迎撃鎖槍</b>ブロック</th><td>8 → <strong>24</strong></td><td>11 → <strong>30</strong></td></tr>
+<tr><th scope="row">鎖槍1本の威力</th><td>3 → <strong>12</strong></td><td>4 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>念動加速</b>投擲威力の増加量</th><td>3 → <strong>18</strong></td><td>5 → <strong>22</strong></td></tr>
+<tr><th scope="row">拘束中の敵への追加威力</th><td>2 → <strong>4</strong></td><td>2 → <strong>4</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖の檻</b>敵全体への拘束</th><td>4 → <strong>7</strong></td><td>6 → <strong>9</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖の共鳴</b>拘束ダメージの追加発動回数</th><td>1 → <strong>2</strong></td><td>2 → <strong>3</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>螺旋鎖槍</b>連射の増加量</th><td>1 → <strong>2</strong></td><td>2 → <strong>3</strong></td></tr>
+<tr><th scope="row">鎖槍1本の威力</th><td>10 → <strong>20</strong></td><td>13 → <strong>24</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>過剰出力</b>投擲威力の増加量</th><td>2 → <strong>4</strong></td><td>3 → <strong>5</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>電磁網</b>敵全体への拘束</th><td>3 → <strong>6</strong></td><td>3 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>連鎖起動</b>連射の増加量</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+<tr><th scope="row">鎖槍1本の威力</th><td>3 → <strong>14</strong></td><td>5 → <strong>18</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>天鎖崩落</b>鎖槍1本の威力</th><td>3 → <strong>5</strong></td><td>5 → <strong>7</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖獄崩壊</b>敵全体への拘束</th><td>10 → <strong>13</strong></td><td>15 → <strong>18</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖槍豪雨</b>鎖槍1本の威力</th><td>5 → <strong>8</strong></td><td>7 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>拘束転用</b>基礎ブロック（拘束加算前）</th><td>4 → <strong>10</strong></td><td>7 → <strong>13</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>鎖槍結界</b>基礎ブロック（連射加算前）</th><td>6 → <strong>14</strong></td><td>9 → <strong>17</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>コンテナ<small>物体</small></b>投擲威力</th><td>26 → <strong>36</strong></td><td>—</td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>鬼灯 紅牙<span>9種</span></summary>
+<table aria-label="鬼灯 紅牙のカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>双爪</b>通常時のダメージ（2回攻撃）</th><td>5 → <strong>8</strong></td><td>7 → <strong>10</strong></td></tr>
+<tr><th scope="row">獣化中のダメージ（2回攻撃）</th><td>10 → <strong>13</strong></td><td>12 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>血の刻印</b>ブロック</th><td>7 → <strong>13</strong></td><td>10 → <strong>16</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>引き裂き</b>ダメージ（2回攻撃）</th><td>4 → <strong>7</strong></td><td>6 → <strong>9</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>追い打ち</b>傷のない敵に与える傷</th><td>7 → <strong>10</strong></td><td>10 → <strong>13</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>傷の共鳴</b>敵全体への傷</th><td>10 → <strong>13</strong></td><td>15 → <strong>18</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>狩猟本能</b>コスト</th><td>1 → <strong>0</strong></td><td>1 → <strong>0</strong></td></tr>
+<tr><th scope="row">自ターン開始時のブロック</th><td>4 → <strong>9</strong></td><td>6 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>傷の檻</b>ブロック</th><td>15 → <strong>22</strong></td><td>18 → <strong>25</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>獣血解放</b>自傷ダメージ</th><td>5 → <strong>3</strong></td><td>5 → <strong>3</strong></td></tr>
+<tr><th scope="row">ブロック</th><td>0 → <strong>6</strong></td><td>0 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>獣の威圧</b>コスト</th><td>1 → <strong>0</strong></td><td>1 → <strong>0</strong></td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>氷室 刹那<span>9種</span></summary>
+<table aria-label="氷室 刹那のカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>極低温</b>氷弾の成長段階数</th><td>2 → <strong>3</strong></td><td>3 → <strong>4</strong></td></tr>
+<tr><th scope="row">ブロック</th><td>6 → <strong>12</strong></td><td>8 → <strong>14</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>冬の帳</b>基礎ブロック</th><td>6 → <strong>10</strong></td><td>7 → <strong>11</strong></td></tr>
+<tr><th scope="row">保留1枚あたりの追加ブロック</th><td>4 → <strong>6</strong></td><td>5 → <strong>7</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>白銀の結界</b>ブロック</th><td>9 → <strong>15</strong></td><td>12 → <strong>18</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>氷晶採取</b>ブロック</th><td>0 → <strong>4</strong></td><td>0 → <strong>4</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>寒波</b>敵全体への凍結</th><td>3 → <strong>5</strong></td><td>3 → <strong>5</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>時間圧縮</b>ブロック</th><td>8 → <strong>13</strong></td><td>11 → <strong>16</strong></td></tr>
+<tr><th scope="row">氷弾の成長段階数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>加速結晶</b>ブロック</th><td>0 → <strong>7</strong></td><td>0 → <strong>7</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>早送り</b>獲得エネルギー</th><td>0 → <strong>1</strong></td><td>0 → <strong>1</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>氷河装甲</b>コスト</th><td>1 → <strong>0</strong></td><td>1 → <strong>0</strong></td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>月城 夜刀<span>11種</span></summary>
+<table aria-label="月城 夜刀のカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>瞬閃</b>ダメージ</th><td>6 → <strong>13</strong></td><td>9 → <strong>16</strong></td></tr>
+<tr><th scope="row">ブロック</th><td>0 → <strong>6</strong></td><td>0 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>残心</b>ブロック</th><td>4 → <strong>9</strong></td><td>6 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>流転</b>少ない方の構えの増加量</th><td>2 → <strong>5</strong></td><td>2 → <strong>5</strong></td></tr>
+<tr><th scope="row">ブロック</th><td>0 → <strong>9</strong></td><td>0 → <strong>9</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>月影の守り</b>ブロック（陰2以上）</th><td>9 → <strong>13</strong></td><td>12 → <strong>16</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>日輪斬</b>ダメージ（陽2以上）</th><td>12 → <strong>18</strong></td><td>16 → <strong>22</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>陽炎</b>ブロック（陽1以上）</th><td>8 → <strong>11</strong></td><td>10 → <strong>13</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>燕返し</b>ブロック</th><td>6 → <strong>13</strong></td><td>9 → <strong>16</strong></td></tr>
+<tr><th scope="row">陰の増加量</th><td>2 → <strong>5</strong></td><td>3 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>秘孔</b>コスト</th><td>1 → <strong>0</strong></td><td>1 → <strong>0</strong></td></tr>
+<tr><th scope="row">切断数の増加量</th><td>1 → <strong>2</strong></td><td>2 → <strong>3</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>日輪の盾</b>ブロック（陽2以上）</th><td>14 → <strong>20</strong></td><td>18 → <strong>24</strong></td></tr>
+<tr><th scope="row">陰の増加量</th><td>3 → <strong>4</strong></td><td>3 → <strong>4</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>暁天</b>陽の増加量</th><td>3 → <strong>5</strong></td><td>4 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>不動の境地</b>コスト</th><td>1 → <strong>0</strong></td><td>1 → <strong>0</strong></td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>アルコル<span>21種（技名別に32件）</span></summary>
+<p>同じカードでも剣技と炎技で数値が異なるため、変更した技をそれぞれ掲載しています。ダメージは侵蝕率や炎技の倍率を掛ける前の値です。臨界は侵蝕率60～99％のときに発動します。</p>
+<table aria-label="アルコルのカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>過負荷斬撃<small>剣技</small></b>ダメージ</th><td>20 → <strong>32</strong></td><td>27 → <strong>40</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>紅蓮撃<small>炎技</small></b>ダメージ</th><td>25 → <strong>30</strong></td><td>33 → <strong>38</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>円月光<small>剣技</small></b>全体ダメージ</th><td>6 → <strong>11</strong></td><td>9 → <strong>14</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>火炎波<small>炎技</small></b>全体ダメージ</th><td>8 → <strong>12</strong></td><td>11 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>光刃乱舞<small>剣技</small></b>全体ダメージ（3回攻撃）</th><td>4 → <strong>6</strong></td><td>5 → <strong>8</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>受け流し<small>剣技</small></b>ブロック</th><td>7 → <strong>15</strong></td><td>10 → <strong>18</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>火流し<small>炎技</small></b>ブロック</th><td>9 → <strong>17</strong></td><td>12 → <strong>20</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>極光障壁<small>剣技</small></b>ブロック</th><td>16 → <strong>26</strong></td><td>22 → <strong>32</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>紅蓮障壁<small>炎技</small></b>ブロック</th><td>20 → <strong>30</strong></td><td>26 → <strong>36</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>光刃循環<small>剣技</small></b>ダメージ（2回攻撃）</th><td>4 → <strong>7</strong></td><td>6 → <strong>9</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>火輪返し<small>炎技</small></b>ダメージ</th><td>6 → <strong>9</strong></td><td>8 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>限界制御</b>ブロック</th><td>7 → <strong>13</strong></td><td>10 → <strong>16</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>縫い止め<small>剣技</small></b>ダメージ</th><td>9 → <strong>17</strong></td><td>12 → <strong>21</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>残火<small>炎技</small></b>ダメージ</th><td>7 → <strong>16</strong></td><td>10 → <strong>20</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>断光<small>剣技</small></b>臨界時のダメージ</th><td>32 → <strong>40</strong></td><td>40 → <strong>50</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>閃光弾<small>剣技</small></b>全体ダメージ</th><td>7 → <strong>16</strong></td><td>10 → <strong>20</strong></td></tr>
+<tr><th scope="row">敵全体への脱力</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>散華<small>炎技</small></b>全体ダメージ</th><td>9 → <strong>17</strong></td><td>12 → <strong>21</strong></td></tr>
+<tr><th scope="row">敵全体への弱体</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>三日月<small>剣技</small></b>ダメージ（3回攻撃）</th><td>7 → <strong>9</strong></td><td>9 → <strong>12</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>薄明<small>剣技</small></b>通常時のブロック</th><td>8 → <strong>13</strong></td><td>11 → <strong>16</strong></td></tr>
+<tr><th scope="row">臨界時のブロック</th><td>14 → <strong>19</strong></td><td>18 → <strong>24</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>灯明<small>炎技</small></b>ブロック</th><td>8 → <strong>14</strong></td><td>12 → <strong>18</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>緊急遮断<small>剣技</small></b>ブロック</th><td>9 → <strong>20</strong></td><td>13 → <strong>24</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>排熱壁<small>炎技</small></b>ブロック</th><td>12 → <strong>23</strong></td><td>16 → <strong>27</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>反射膜<small>剣技</small></b>ブロック</th><td>8 → <strong>17</strong></td><td>11 → <strong>21</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>火走り<small>炎技</small></b>全体ダメージ</th><td>10 → <strong>18</strong></td><td>14 → <strong>22</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>臨界連刃<small>剣技</small></b>ダメージ（通常2回・臨界4回）</th><td>4 → <strong>8</strong></td><td>5 → <strong>10</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>焔返し<small>炎技</small></b>ダメージ（3回攻撃）</th><td>5 → <strong>9</strong></td><td>7 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>灰拾い</b>基礎ブロック</th><td>7 → <strong>10</strong></td><td>9 → <strong>12</strong></td></tr>
+<tr><th scope="row">手札外の灰燼1枚あたりの追加ブロック</th><td>2 → <strong>3</strong></td><td>3 → <strong>4</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>燻り</b>使用時のブロック</th><td>6 → <strong>14</strong></td><td>8 → <strong>18</strong></td></tr>
+<tr><th scope="row">廃棄1枚あたりのブロック</th><td>3 → <strong>5</strong></td><td>4 → <strong>6</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>余炎</b>廃棄1枚あたりの全体ダメージ</th><td>7 → <strong>12</strong></td><td>9 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>出力増幅</b>通常時の筋力増加量</th><td>1 → <strong>2</strong></td><td>2 → <strong>3</strong></td></tr>
+<tr><th scope="row">臨界時の筋力増加量</th><td>3 → <strong>5</strong></td><td>4 → <strong>6</strong></td></tr>
+<tr><th scope="row">引く枚数</th><td>1 → <strong>2</strong></td><td>1 → <strong>2</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>熱殻</b>基礎ブロック（侵蝕率加算前）</th><td>6 → <strong>12</strong></td><td>9 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>相転移障壁</b>剣技と炎技の切り替え時のブロック</th><td>14 → <strong>22</strong></td><td>20 → <strong>28</strong></td></tr>
+</tbody>
+</table>
+</details>
+<details><summary>エリアス<span>7種</span></summary>
+<table aria-label="エリアスのカード調整">
+<thead><tr><th scope="col">カード名・変更点</th><th scope="col">通常版<small>変更前 → 変更後</small></th><th scope="col">強化版<small>変更前 → 変更後</small></th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>禁忌の防壁</b>ブロック</th><td>14 → <strong>20</strong></td><td>18 → <strong>24</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>魂の縫合</b>ブロック</th><td>7 → <strong>13</strong></td><td>10 → <strong>16</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>死者の守護</b>捨て札から1枚使うごとのブロック</th><td>5 → <strong>9</strong></td><td>7 → <strong>11</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>死化粧</b>使用時のブロック</th><td>15 → <strong>24</strong></td><td>19 → <strong>30</strong></td></tr>
+<tr><th scope="row">埋葬時のブロック</th><td>8 → <strong>12</strong></td><td>10 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>白磁の棺</b>ブロック</th><td>19 → <strong>24</strong></td><td>23 → <strong>29</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>夜警</b>ブロック</th><td>8 → <strong>12</strong></td><td>11 → <strong>15</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row"><b>永遠の愛</b>ミラの攻撃1回あたりのブロック</th><td>5 → <strong>7</strong></td><td>8 → <strong>10</strong></td></tr>
+</tbody>
+</table>
+</details>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('cards-1226');
+  const toggle=root.querySelector('button');
+  const groups=[...root.querySelectorAll('details')];
+  const allOpen=()=>groups.every(group=>group.open);
+  const update=()=>{toggle.textContent=allOpen()?'すべて閉じる':'すべて開く'};
+  toggle.addEventListener('click',()=>{
+    const open=!allOpen();
+    groups.forEach(group=>group.open=open);
+    update();
+  });
+  groups.forEach(group=>group.addEventListener('toggle',update));
+  toggle.hidden=false;
+  update();
+})();
+</script>
+<h3>黒羽 零司の新規レアカード</h3>
 <ul>
-<li><strong>黒羽 零司</strong>　レアカード「完全覚醒」「都市墜落」を追加。「コンテナ」の投擲威力は26→36、「天鎖崩落」の鎖槍1本の威力は3→5（5→7）に上がりました。</li>
-<li><strong>鬼灯 紅牙</strong>　「双爪」の1撃あたりのダメージが5→8（7→10）に。獣化中は10→13（12→15）になります。</li>
-<li><strong>氷室 刹那</strong>　「極低温」の氷弾の成長は2→3段階（3→4段階）、ブロックは6→12（8→14）に。「氷晶採取」でも4ブロックを得られます。</li>
-<li><strong>月城 夜刀</strong>　「残心」のブロックを4→9（6→11）に引き上げました。0コストで1枚引く効果はそのままです。</li>
-<li><strong>アルコル</strong>　「過負荷斬撃」のダメージは20→32（27→40）に。「反射膜」は8→17（11→21）ブロックを得て、引く枚数も1枚から2枚に増えます。</li>
-<li><strong>鳴瀬 奏＆シオン</strong>　「呼応」で毎ターン最初に交代したとき、1枚引くのに加えて8ブロックを得ます。</li>
-<li><strong>銀城 菫</strong>　「怪盗の予告状」に戦闘開始時の敏捷−3を追加。初手の手札＋2枚とエネルギー＋2は変わりません。</li>
-<li><strong>エリアス</strong>　「死化粧」のブロックは使用時に15→24（19→30）、埋葬時に8→12（10→15）に上がりました。埋葬時には引き続き1枚引けます。</li>
+<li><strong>完全覚醒</strong>　コスト2（強化版は1）。戦闘中、3つの覚醒をすべて得ます。使用時と毎ターン開始時に、0コストのコンテナを1枚生成し、敵全体に拘束6を付与。さらに連射が2増えます。</li>
+<li><strong>都市墜落</strong>　コスト2。手札の物体をすべて無料で投げた後、敵全体を4回（強化版は5回）攻撃します。1撃の威力は「最大投擲威力」「対象の拘束」「連射数×6」の合計で、最も大きい項目を2倍にして計算します。保留・廃棄。</li>
+</ul>
+<h3>初期レリックの調整</h3>
+<ul>
+<li><strong>鳴瀬 奏＆シオン「呼応」</strong>　毎ターン最初の交代で得るブロックが<strong>0 → 8</strong>に増えました。引き続きカードを1枚引きます。</li>
+<li><strong>銀城 菫「怪盗の予告状」</strong>　戦闘開始時の敏捷補正を<strong>0 → −3</strong>に変更しました。初手の手札＋2枚とエネルギー＋2は変わりません。</li>
 </ul>
 
 <h2 id="fixes-1226">不具合修正</h2>
