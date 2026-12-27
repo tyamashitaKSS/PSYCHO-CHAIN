@@ -44,6 +44,8 @@ const violetteUI=(()=>{
  }
  const rankLabel=r=>r?ranks[r-7]:'変更しない';
  function positionPicker(){
+   // The mobile viewport can resize before the deferred UI has initialized.
+   if(typeof main==='undefined')return;
    const bar=main.querySelector('.vtInline');
    if(!bar?.offsetParent)return;
    const controls=bar.offsetParent;

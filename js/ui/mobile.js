@@ -2,13 +2,18 @@
 const phoneBattle=(()=>{
  const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)');
  function close(){document.querySelector('.phonePreview')?.remove()}
+ // Resume can render a hand before the deferred drag script arrives.
+ // Resolve the controller at contact time so that hand remains usable.
+ function handTouch(ev){
+   if(typeof cardCast!=='undefined')cardCast.startTouch(ev);
+ }
  function layout(){
    close();
    const hand=document.querySelector('.battle .rack .hand');
    if(!hand)return;
    // Only a playable card needs to claim a swipe. Keep scrolling and
    // compatibility clicks available for dialogs and selection prompts.
-   hand.addEventListener('touchstart',cardCast.startTouch,{passive:false});
+   hand.addEventListener('touchstart',handTouch,{passive:false});
    const count=hand.querySelectorAll('.card').length;
    hand.style.setProperty('--columns',count>5?Math.ceil(count/2):Math.max(1,count));
    hand.style.setProperty('--steps',Math.max(1,count-1));
@@ -18,7 +23,7 @@ const phoneBattle=(()=>{
  let tap;
  document.addEventListener('pointerdown',e=>{
    tap=null;
-   if(!mobile.matches||!e.isPrimary||e.button!==0)return;
+   if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
    const same=document.querySelector('.phonePreview')?.source===card;
    close();
