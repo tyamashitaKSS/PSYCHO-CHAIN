@@ -90,15 +90,21 @@ const cardCast=(()=>{
  const {distance,position,center}=castFX;
  function begin(d){
    const {layer,size}=castFX.create();
+   const origin=center(d.source);
    const ghost=d.source.cloneNode(true);
    ghost.removeAttribute('data-do');
    ghost.classList.remove('padFocus');
    ghost.tabIndex=-1;
+   ghost.inert=true;
    ghost.classList.add('castGhost');
+   // A touch can end before the first animation frame. Never mount the
+   // floating card at the viewport origin, even for a single frame.
+   ghost.style.transform=position(origin.x,origin.y,0,.91);
    size.append(ghost);layer.append(size);
    document.body.append(layer);
-   Object.assign(d,{layer,ghost,origin:center(d.source),path:layer.querySelector('svg'),
+   Object.assign(d,{layer,ghost,origin,target:null,path:layer.querySelector('svg'),
      hint:layer.querySelector('.castHint'),unit:main.clientWidth/1280});
+   d.path.style.visibility='hidden';
    d.zone=main.querySelector(d.mode==='discard'?'[data-do=draw]':d.mode==='area'?'.enemies':'.rack');
    d.layer.classList.toggle('upward',d.mode==='material'||d.mode==='self');
    if(d.mode!=='single'){d.path.remove();d.zone.classList.add('dropZone')}
@@ -201,15 +207,16 @@ const cardCast=(()=>{
    preview(d);
    showTarget(d,d.target,center(d.target));
  });
- function move(d,ev){
+ function targetAt(d,ev){
    const x=ev.clientX,y=ev.clientY;
-   const single=d.mode==='single',area=d.mode==='area';
+   if(d.mode==='single')return document.elementFromPoint(x,y)?.closest('.battle .foe:not(.regrowing)')||null;
    const r=d.zone.getBoundingClientRect();
-   const inside=x>=r.left&&x<=r.right;
-   const target=single?document.elementFromPoint(x,y)?.closest('.battle .foe:not(.regrowing)'):
-     (area||d.mode==='discard')?(inside&&y>=r.top&&y<=r.bottom?d.zone:null):
-     (inside&&y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null);
-   showTarget(d,target,{x,y});
+   if(x<r.left||x>r.right)return null;
+   if(d.mode==='area'||d.mode==='discard')return y>=r.top&&y<=r.bottom?d.zone:null;
+   return y<r.top&&y<d.y-10&&y>=main.getBoundingClientRect().top?main.querySelector('#unit-1'):null;
+ }
+ function move(d,ev){
+   showTarget(d,targetAt(d,ev),{x:ev.clientX,y:ev.clientY});
  }
  function showTarget(d,target,{x,y}){
    const single=d.mode==='single',area=d.mode==='area';
@@ -226,14 +233,15 @@ const cardCast=(()=>{
    }
    const {origin:o,unit:u}=d;
    const end=single&&target?center(target.querySelector(d.id==='deathPoint'?'.deathOrb':'.sprite')):{x,y};
-   const dx=x-o.x,dy=y-o.y;
+   // Measure the swipe from the actual contact point, including the card edges.
+   const dx=x-(d.touch?d.x:o.x),dy=y-(d.touch?d.y:o.y);
    const piercing=d.id==='deathPoint'&&target;
    // Keep the arrow and the floating card clear of the cut counters below the HP bars.
    const cx=d.pad?o.x:o.x+dx*.43;
    // A snapped target can sit directly above its card. Keep the card at
    // the rack so that the enemy HP and all predicted changes stay readable.
    const cy=d.pad?(phoneBattle.mobile.matches?o.y:main.getBoundingClientRect().bottom-126*u):
-     d.cutPreview?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
+     d.cutPreview&&!d.touch?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
    d.ghost.style.transform=position(cx,cy,Math.max(-15,Math.min(15,dx/32)),piercing||d.cutPreview ? .72 : .91);
    d.layer.classList.toggle('locked',!!target);
    d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
@@ -244,7 +252,7 @@ const cardCast=(()=>{
    if(d.hint.textContent!==hint)d.hint.textContent=hint;
    if(single)castFX.arrow(d,cx,cy,end);
  }
- function finish(commit){
+ function finish(commit,target=drag?.target){
    const d=drag;
    if(!d)return;
    drag=null;
@@ -262,13 +270,14 @@ const cardCast=(()=>{
    d.target?.classList.remove('castTarget');
    clearPreview(d);
    d.path.remove();d.hint.remove();
-   const valid=commit&&d.target&&(d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(d.target.id.slice(4))]))&&d.source.isConnected&&game.phase==='battle'&&selected===d.material&&
+   const valid=commit&&target?.isConnected&&d.source.isConnected&&!dialog.open&&game?.phase==='battle'&&selected===d.material&&
+     (d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(target.id.slice(4))]))&&
      game[d.pile][d.index]===d.id&&(d.reuse?eliasUI.usable(game,d.index):game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held));
    if(!valid)main.classList.remove('lineAim');
-   const destination=d.returning==='reserve'?d.target?.querySelector('.sprite'):d.returning?main.querySelector('[data-do=draw]'):d.mode==='area'?d.target:d.target?.querySelector('.sprite');
+   const destination=d.returning==='reserve'?target?.querySelector('.sprite'):d.returning?main.querySelector('[data-do=draw]'):d.mode==='area'?target:target?.querySelector('.sprite');
    const dest=valid?center(destination):d.origin;
    if(valid){
-     if(!d.reuse&&d.mode==='single')game.aim(Number(d.target.id.slice(4)));
+     if(!d.reuse&&d.mode==='single')game.aim(Number(target.id.slice(4)));
      busy=true;
    }
    function done(){
@@ -281,11 +290,12 @@ const cardCast=(()=>{
      if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
        castFX.impact(dest);
      }
-     if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(d.target.id.slice(4)):undefined);
+     if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(target.id.slice(4)):undefined);
      else useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
-   if(!motion||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   // Touch releases must resolve before the next tap, even on a slow frame.
+   if(!motion||d.touch||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    castFX.fly(d,dest,valid,done);
  }
  function selection(source){
@@ -329,16 +339,18 @@ const cardCast=(()=>{
    showTarget(d,target,center(target));
  }
  document.addEventListener('pointerdown',ev=>{
-   if(drag||!ev.isPrimary||ev.button!==0)return;
+   if(!ev.isPrimary||ev.button!==0)return;
+   const touch=ev.pointerType==='touch';
+   if(touch&&drag?.touch)finish(false);
+   if(drag)return;
    ignoreClick=false;
    const source=ev.target.closest('.hand .card:not(:disabled),.rewind .card');
    const d=selection(source);
    if(!d)return;
-   drag={...d,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+   drag={...d,touch,width:innerWidth,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
- document.addEventListener('pointermove',ev=>{
-   if(!drag||drag.pointer!==ev.pointerId)return;
+ function track(ev){
    if(!drag.layer){
      if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<distance)return;
      begin(drag);
@@ -351,33 +363,75 @@ const cardCast=(()=>{
      d.frame=null;
      if(drag===d)move(d,d.latest);
    });
- });
- document.addEventListener('pointerup',ev=>{
-   if(!drag||drag.pointer!==ev.pointerId)return;
+ }
+ function release(ev){
    if(!drag.layer&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>=distance)begin(drag);
    // Touch can end without a compatibility click after another card was dragged.
    // Resolve a stationary tap here and absorb any late click before it reaches the modal.
-   if(!drag.layer&&ev.pointerType==='touch'&&game?.koga&&drag.card.owner==='koga'&&drag.pile==='hand'){
+   if(!drag.layer&&drag.touch&&game?.koga&&drag.card.owner==='koga'&&drag.pile==='hand'){
      const {source,index,id}=drag;
      finish(false);
      if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&
        game.hand[index]===id&&game.canPlay(index))kogaUI.select(index);
      return;
    }
-   if(!drag.layer&&ev.pointerType==='touch'&&game?.yato&&drag.card.flip&&drag.pile==='hand'){
+   if(!drag.layer&&drag.touch&&game?.yato&&drag.card.flip&&drag.pile==='hand'){
      const {source,index,id}=drag;
      finish(false);
      if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&
        game.hand[index]===id&&game.canPlay(index))yatoUI.choose(index);
      return;
    }
+   // Resolve the real release point even when Android coalesces every move
+   // into one frame. A final damage preview must not gate a touch release.
+   if(drag.layer&&drag.touch)return finish(true,targetAt(drag,ev));
    if(drag.layer)move(drag,ev);
    finish(true);
+ }
+ document.addEventListener('pointermove',ev=>{
+   if(drag&&drag.pointer===ev.pointerId)track(ev);
  });
- for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,ev=>{
+ document.addEventListener('pointerup',ev=>{
+   if(drag&&drag.pointer===ev.pointerId)release(ev);
+ });
+ document.addEventListener('pointercancel',ev=>{
    if(drag?.pointer===ev.pointerId)finish(false);
  });
- for(const type of ['blur','resize','contextmenu'])window.addEventListener(type,()=>finish(false));
+ document.addEventListener('lostpointercapture',ev=>{
+   // A finger can still send moves and a release to the document without capture.
+   if(drag?.pointer===ev.pointerId&&(!drag.touch||!drag.source.isConnected))finish(false);
+ });
+ // Touch events stay on the original element if the pointer stream is lost.
+ // Use only the finger that started this drag. A normal pointerup or cancel
+ // clears drag first, so its matching touchend cannot play the card twice.
+ document.addEventListener('touchstart',ev=>{
+   if(drag?.touch&&ev.touches.length===1&&drag.source.contains(ev.target))drag.finger=ev.touches[0].identifier;
+ },{capture:true,passive:true});
+ for(const type of ['touchmove','touchend','touchcancel'])document.addEventListener(type,ev=>{
+   if(drag?.finger==null)return;
+   const point=Array.from(ev.changedTouches).find(t=>t.identifier===drag.finger);
+   if(!point)return;
+   if(type==='touchcancel')return finish(false);
+   if(type==='touchend')return release(point);
+   if(drag.latest?.clientX!==point.clientX||drag.latest?.clientY!==point.clientY)track(point);
+ },{capture:true,passive:true});
+ window.addEventListener('resize',()=>{
+   const d=drag;
+   if(!d)return;
+   // Mobile browser controls can change the viewport height mid-swipe.
+   if(!d.touch||d.width!==innerWidth||!d.source.isConnected)return finish(false);
+   if(d.layer){
+     d.origin=center(d.source);
+     move(d,d.latest);
+   }
+ });
+ window.addEventListener('contextmenu',ev=>{
+   if(drag?.touch&&(ev.pointerType==='touch'||drag.source.contains(ev.target))){
+     ev.preventDefault();
+     ev.stopPropagation();
+   }
+ },true);
+ for(const type of ['blur','contextmenu'])window.addEventListener(type,()=>finish(false));
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')finish(false)});
  document.addEventListener('click',ev=>{
    if(drag||ignoreClick&&ev.detail>0){

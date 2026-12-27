@@ -218,6 +218,12 @@ const handFX=(()=>{
    if(!old.stage&&(g.turn!==1||g.played))return;
    const fresh=els.filter(el=>+el.dataset.slot>(same?old.serial:0)&&!forged?.includes(+el.dataset.slot)).reverse();
    if(!fresh.length)return;
+   // Keep the first mobile hand under the finger from the first paint.
+   // A moving deal would lock even the cards already visible in the rack.
+   if(!old.stage&&phoneBattle.mobile.matches){
+     fresh.forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],170,i*20));
+     return;
+   }
    stage.classList.add('dealing');
    const deck=main.querySelector('[data-do="draw"]').getBoundingClientRect();
    const step=els.length>1?Math.min(els[0].offsetWidth,els[1].offsetLeft-els[0].offsetLeft):0;
