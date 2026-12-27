@@ -6,6 +6,9 @@ const phoneBattle=(()=>{
    close();
    const hand=document.querySelector('.battle .rack .hand');
    if(!hand)return;
+   // Only a playable card needs to claim a swipe. Keep scrolling and
+   // compatibility clicks available for dialogs and selection prompts.
+   hand.addEventListener('touchstart',cardCast.startTouch,{passive:false});
    const count=hand.querySelectorAll('.card').length;
    hand.style.setProperty('--columns',count>5?Math.ceil(count/2):Math.max(1,count));
    hand.style.setProperty('--steps',Math.max(1,count-1));

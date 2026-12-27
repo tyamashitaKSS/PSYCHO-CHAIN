@@ -658,7 +658,11 @@ const battleArt=(()=>{
 // schedules another paint only when its HTML, images or styles have changed.
 // Transforms and fades still run on their original compositor layers.
 const battlePaint=(()=>{
- const supported=typeof ResizeObserver==='function'&&
+ // On touch devices keep the original SVG and CSS. Replacing these
+ // decorations with drawable canvases during aiming or a shield effect
+ // can stall mobile compositing, even when the browser exposes the API.
+ const touch=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)')?.matches;
+ const supported=!touch&&typeof ResizeObserver==='function'&&
    typeof globalThis.HTMLCanvasElement?.prototype?.requestPaint==='function'&&
    typeof globalThis.CanvasRenderingContext2D?.prototype?.drawElementImage==='function';
  function layer(host,name,bleed,fill){

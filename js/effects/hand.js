@@ -218,10 +218,11 @@ const handFX=(()=>{
    if(!old.stage&&(g.turn!==1||g.played))return;
    const fresh=els.filter(el=>+el.dataset.slot>(same?old.serial:0)&&!forged?.includes(+el.dataset.slot)).reverse();
    if(!fresh.length)return;
-   // Keep the first mobile hand under the finger from the first paint.
-   // A moving deal would lock even the cards already visible in the rack.
-   if(!old.stage&&phoneBattle.mobile.matches){
-     fresh.forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],170,i*20));
+   // Keep the mobile hit areas fixed on every turn, including mid-turn draws.
+   // Fade a whole new hand as one layer without locking input during the deal.
+   if(phoneBattle.mobile.matches){
+     const visible=same?fresh:[stage.querySelector('.hand')];
+     for(const el of visible)animate(el,[{opacity:.6},{opacity:1}],150);
      return;
    }
    stage.classList.add('dealing');
@@ -255,6 +256,12 @@ const handFX=(()=>{
    const pile=stage.querySelector('[data-do="discard"]');
    const els=[...stage.querySelectorAll(normal)].filter(el=>!el.classList.contains('retainedCard')).reverse();
    if(!els.length)return;
+   // Do not hold up the enemy turn waiting for individual card animations
+   // on mobile. Keep held cards visible and preserve the vortex pull effect.
+   if(phoneBattle.mobile.matches&&!els.some(el=>el.classList.contains('vortexPull'))){
+     for(const el of els)el.style.visibility='hidden';
+     return;
+   }
    const positions=els.map(el=>{
      const vortex=el.classList.contains('vortexPull')&&stage.querySelector('#unit0 .sprite');
      const destination=vortex||pile,r=destination.getBoundingClientRect();

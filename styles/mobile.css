@@ -225,6 +225,10 @@
   .battle .hand .jfArsenal .card{outline:2px solid var(--accent);outline-offset:-2px}
   .battle .hand .jfArsenal .card strong{color:var(--accent)}
   .battle .hand .card{--tilt:0deg!important;--lift:0px!important;transition:none}
+  .battle .hand .card,.battle .hand .card *{touch-action:none;-webkit-user-drag:none}
+  /* Avoid filtering a viewport-sized surface on every touch move. */
+  .castLayer .castPath{filter:none}
+  .castLayer .castFlow{animation:none}
   .battle .rack .hand .card[aria-pressed="true"]{outline-width:2px;z-index:6}
   .battle .rack .hand .card[aria-pressed="true"]::after{
     top:26%;font:800 11px/1.5 sans-serif;padding:0 3px;border-radius:4px;max-width:100%;white-space:normal

@@ -115,9 +115,14 @@ const cardCast=(()=>{
    if(d.checkCut)preview(d);
  }
  function clearPreview(d){
+   if(d.touch&&!d.previewing)return;
+   d.previewing=false;
    main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
    seals.preview(null);
-   if(game?.yato)yatoUI.preview(null);
+   if(d.originalGauge){
+     if(d.source.isConnected)main.querySelector('.yaGauge')?.replaceWith(d.originalGauge);
+     d.originalGauge=null;
+   }else if(game?.yato)yatoUI.preview(null);
    if(game?.koga)kogaUI.preview(null);
    if(game?.concert)concertUI.preview(null);
    if(game?.violette)violetteUI.preview(null);
@@ -146,8 +151,14 @@ const cardCast=(()=>{
    if(player[d.pile][d.index]!==d.id)return;
    const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
    const sim=d.reuse?eliasUI.preview(player,d.index,target):player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
+   d.previewing=true;
    seals.preview(sim);
-   if(player.yato)yatoUI.preview(sim);
+   if(player.yato){
+     // Restore the live SVG when the finger leaves the enemy instead of
+     // rebuilding the dial and its gradients on every target change.
+     if(d.touch)d.originalGauge=main.querySelector('.yaGauge');
+     yatoUI.preview(sim);
+   }
    if(player.koga)kogaUI.preview(sim,d.card,player);
    if(player.concert)concertUI.preview(sim);
    if(player.violette)violetteUI.preview(sim);
@@ -257,7 +268,7 @@ const cardCast=(()=>{
    if(!d)return;
    drag=null;
    if(d.frame!=null)cancelAnimationFrame(d.frame);
-   if(!d.pad&&d.source.hasPointerCapture(d.pointer))d.source.releasePointerCapture(d.pointer);
+   if(d.pointer!=null&&d.source.hasPointerCapture(d.pointer))d.source.releasePointerCapture(d.pointer);
    if(!d.layer){
      if(!commit)ignoreClick=true;
      return;
@@ -350,6 +361,21 @@ const cardCast=(()=>{
    drag={...d,touch,width:innerWidth,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
    source.setPointerCapture(ev.pointerId);
  });
+ function startTouch(ev){
+   if(!phoneBattle.mobile.matches||ev.touches.length!==1)return;
+   const point=ev.touches[0];
+   // A freshly rendered hand can receive the touch without a pointerdown.
+   // In that case start the same gesture from the native contact.
+   if(!drag){
+     const d=selection(ev.target.closest('.hand .card:not(:disabled)'));
+     if(!d)return;
+     ignoreClick=false;
+     drag={...d,touch:true,width:innerWidth,x:point.clientX,y:point.clientY};
+   }
+   if(!drag.touch||!drag.source.contains(ev.target))return;
+   drag.finger=point.identifier;
+   if(ev.cancelable)ev.preventDefault();
+ }
  function track(ev){
    if(!drag.layer){
      if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<distance)return;
@@ -395,15 +421,22 @@ const cardCast=(()=>{
    if(drag&&drag.pointer===ev.pointerId)release(ev);
  });
  document.addEventListener('pointercancel',ev=>{
-   if(drag?.pointer===ev.pointerId)finish(false);
+   if(drag?.pointer!==ev.pointerId)return;
+   // Android can cancel just the pointer stream while the same finger
+   // keeps moving. Let its touchend resolve the drop or touchcancel abort it.
+   if(drag.finger!=null&&phoneBattle.mobile.matches&&drag.source.isConnected){
+     drag.pointer=null;
+     return;
+   }
+   finish(false);
  });
  document.addEventListener('lostpointercapture',ev=>{
    // A finger can still send moves and a release to the document without capture.
    if(drag?.pointer===ev.pointerId&&(!drag.touch||!drag.source.isConnected))finish(false);
  });
  // Touch events stay on the original element if the pointer stream is lost.
- // Use only the finger that started this drag. A normal pointerup or cancel
- // clears drag first, so its matching touchend cannot play the card twice.
+ // Use only the finger that started this drag. A normal pointerup clears
+ // drag first, so its matching touchend cannot play the card twice.
  document.addEventListener('touchstart',ev=>{
    if(drag?.touch&&ev.touches.length===1&&drag.source.contains(ev.target))drag.finger=ev.touches[0].identifier;
  },{capture:true,passive:true});
@@ -432,11 +465,12 @@ const cardCast=(()=>{
    }
  },true);
  for(const type of ['blur','contextmenu'])window.addEventListener(type,()=>finish(false));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag?.touch)finish(false)});
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')finish(false)});
  document.addEventListener('click',ev=>{
    if(drag||ignoreClick&&ev.detail>0){
      ev.preventDefault();ev.stopImmediatePropagation();
    }
  },true);
- return {select,choose,get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
+ return {select,choose,startTouch,get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
 })();
