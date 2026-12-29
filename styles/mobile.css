@@ -4,23 +4,33 @@
 /* Keep awakening choices readable while the 16:9 cut-in retains its full title. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
   main:has(>.encounter>.awakeningPanel){width:100%;height:100dvh;aspect-ratio:auto}
-  .awakeningPanel{overflow:auto}
-  .awakeningPanel .giftItem{height:auto;min-height:40cqw}
+  .awakeningPanel{overflow:auto;padding-top:0}
+  .awakeningPanel .giftItem{height:auto}
   .awakeningPanel .giftItem>span,
   .awakeningPanel .giftItem>span:only-of-type{font-size:max(11px,1.35cqw);line-height:1.35}
   @media (orientation:landscape){
-    .awakeningPanel .giftRow{margin:1cqw 2%}
-    .awakeningPanel .giftItem{grid-template-rows:17cqw 4cqw repeat(var(--effect-rows,3),auto) 4cqw;min-height:calc(100dvh - 11cqw);padding-bottom:.7cqw}
-    .awakeningPanel .giftItem>span{padding-block:.25cqw}
+    .awakeningPanel header{position:relative;height:auto;min-height:38px;gap:4px;padding:2px 6px;background:#08091cef}
+    .awakeningPanel header strong{font-size:13px;letter-spacing:0;white-space:normal}
+    .encounter .awakeningPanel h2,.awakeningPanel p{display:inline-block;font-size:13px;margin:3px 6px;letter-spacing:.05em}
+    .awakeningPanel .giftRow{margin:2px 2% 4px}
+    .awakeningPanel .giftItem{
+      grid-template-rows:minmax(54px,1fr) auto repeat(var(--effect-rows,3),auto) 32px;
+      min-height:calc(100dvh - 74px);padding-bottom:5px
+    }
+    .awakeningPanel .giftItem .giftArt{height:100%;max-height:16cqw;align-self:center;justify-self:center;aspect-ratio:16/9;width:auto;max-width:100%}
+    .awakeningPanel .giftItem b{font-size:16px;line-height:1.4}
+    .awakeningPanel .giftItem strong{font-size:14px}
+    .awakeningPanel .giftItem>span{padding-block:1px}
   }
   @media (orientation:portrait){
-    .awakeningPanel header{position:relative;height:auto;flex-wrap:wrap;gap:5px;font-size:12px;padding:5px}
-    .awakeningPanel header strong{font-size:14px}
-    .awakeningPanel header button{padding:6px;min-height:36px}
+    .awakeningPanel header{position:relative;height:auto;gap:3px;font-size:12px;padding:4px;background:#08091cef}
+    .awakeningPanel header strong{font-size:13px;letter-spacing:0;min-width:0;white-space:normal;line-height:1.2;text-wrap:balance}
+    .awakeningPanel header button{flex:none;padding:6px;min-height:36px}
+    .awakeningPanel header .relicButton svg{display:none}
     .encounter .awakeningPanel h2{font-size:24px}
     .awakeningPanel p{font-size:13px}
-    .awakeningPanel .giftRow{grid-template-columns:1fr;gap:12px;margin:14px 3%}
-    .awakeningPanel .giftItem{grid-template-columns:50% 1fr;grid-template-rows:auto auto;gap:6px;padding:6px;border-radius:10px}
+    .awakeningPanel .giftRow{grid-template-columns:1fr;gap:8px;margin:8px 3%}
+    .awakeningPanel .giftItem{grid-template-columns:46% 1fr;grid-template-rows:auto auto;gap:4px;padding:6px;border-radius:10px}
     .awakeningPanel .giftArt{grid-row:1/3;aspect-ratio:16/9;align-self:center;border-radius:6px}
     .awakeningPanel .giftItem b{font-size:clamp(16px,4.5vw,22px)}
     .awakeningPanel .giftItem strong{grid-area:2/2;align-self:center;min-height:38px;font-size:15px;margin-inline:4px}
@@ -62,12 +72,14 @@
   dialog{width:96vw;max-width:96vw;font-size:14px;padding:12px}
   dialog>nav:first-child{justify-content:space-between;flex-wrap:nowrap}
   dialog h3{font-size:16px}
-  dialog[open]:has(>.deckList){
+  dialog[open]:has(>.deckList,>.supplyList){
     display:flex;flex-direction:column;overflow:hidden;padding:10px 12px
   }
-  dialog:has(>.deckList)>:is(nav,p){flex:none;margin:0 0 6px}
-  dialog .deckList{overflow:auto;overscroll-behavior:contain;gap:14px;padding:10px 4px;scroll-snap-type:y proximity;scroll-padding:10px}
-  dialog .deckList>.card{scroll-snap-align:start}
+  dialog:has(>.deckList,>.supplyList)>:is(nav,p){flex:none;margin:0 0 6px}
+  dialog :is(.deckList,.supplyList){overflow:auto;overscroll-behavior:contain;gap:14px;padding:10px 4px;scroll-snap-type:y proximity;scroll-padding:10px}
+  dialog :is(.deckList,.supplyList)>.card{scroll-snap-align:start}
+  dialog .supplyList+nav{position:static;padding:4px 0;margin:0}
+  dialog:has(>.supplyList)>p{max-height:22dvh;overflow:auto}
 
   .city{display:flex;flex-direction:column}
   .city>*{flex:none}
@@ -164,11 +176,6 @@
   main :is(.city,.venue,.treasureRoom)>header :is(.supplyBadge,.awakeBadge){order:1}
   main :is(.city,.venue,.treasureRoom)>header .rxRack{gap:2px;max-width:100%;flex-wrap:wrap}
   main :is(.city,.venue,.treasureRoom)>header .rxSlot:not(.empty){width:30px;height:32px}
-}
-@media (max-width:700px), (pointer:coarse) and (max-width:780px){
-  main :is(.city,.venue,.treasureRoom)>header:has(.supplyBadge,.awakeBadge) .line{
-    flex:0 0 100%;height:0;margin-top:-2px
-  }
 }
 @media (max-width:620px){
   main :is(.city,.venue,.treasureRoom,.summary.rxSummary)>header{justify-content:center;min-height:0;row-gap:2px}
@@ -272,7 +279,7 @@
 /* Keep the CSS viewport and drag targets in the same coordinate system. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
   body{grid-template-columns:100%}
-  main:has(>.battle,>.market),main:has(>.encounter .conversation){
+  main:has(>.battle,>.market,>.opening,>.jfDuel),main:has(>.encounter .conversation){
     width:100%;height:100dvh;aspect-ratio:auto
   }
   main .battle>header button:not(.rxSlot){min-height:32px;min-width:32px;padding:4px;font-size:12px}
@@ -297,7 +304,14 @@
   .battle .controls{padding:2px 6px;min-height:38px}
   .battle .controls button,.battle .pile{min-height:34px}
   .battle .controls .prompt:has(.jfBar){max-height:none}
-  .battle .prompt .jfBar{min-height:34px}
+  .battle .prompt .jfBar{min-height:34px;height:auto;gap:6px;width:100%}
+  .battle .jfBar .jfRing{display:none}
+  .battle .jfBar .jfCount,.battle .jfBar small{font-size:11px;line-height:1.25}
+  .battle .jfCount em{font-size:13px}
+  .battle .jfBar .jfSlots{flex:none}
+  .battle .jfSlots .jfSigil{width:26px}
+  .battle .jfBar small{white-space:normal}
+  .battle>.seaHud{position:static;transform:none;flex:none;align-self:center;line-height:1.25}
   .battle .rack .hand{zoom:1;margin:0;min-width:0}
   .battle .hand :is(.jfOrdinary,.jfArsenal){display:contents}
   /* The desktop group frame would otherwise expand to the entire battle. */
@@ -672,6 +686,8 @@
   .battle .rack .hand .card .art{height:var(--w);top:0}
   .battle .rack .hand .card :is(small,.desc){display:none}
   .battle .rack .hand .card strong{inset:auto 0 2px;font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:0;width:100%!important;text-align:center}
+  .battle[data-hero=jeff] .rack .hand .card strong{font-size:10px;letter-spacing:-.08em}
+  .battle[data-hero=jeff] .hero .jfSprite{scale:.78;transform-origin:50% 100%}
   .battle .rack .hand .card .cost{font:800 14px/18px Arial;width:21px;height:21px;top:-3px;left:-3px}
   .battle .rack>div:last-child{display:grid;gap:2px}
   .battle .pile{min-height:28px}
@@ -779,4 +795,160 @@
   dialog:has(>.yaCompare+button)>.yaCompare>div{display:block;padding:3px;font-size:12px}
   dialog:has(>.yaCompare+button)>.yaCompare .card{display:block;margin:3px auto;zoom:1.7}
   dialog:has(>.yaCompare+button)>button{font-size:14px;padding:5px 12px;min-height:36px}
+}
+
+/* Keep status and navigation stable as equipment is added between sectors. */
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+  main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge){
+    column-gap:3px;padding-inline:4px
+  }
+  main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) button:not(.rxSlot){
+    padding-inline:4px;font-size:12px
+  }
+  @media (max-width:960px){
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.awakeBadge) button.supplyBadge:has(.emblem){
+      font-size:0;min-width:34px
+    }
+    main header:has(.awakeBadge) .supplyBadge .emblem{width:24px;margin:0}
+  }
+  @media (orientation:landscape) and (max-width:825px){
+    main :is(.city,.venue,.treasureRoom,.market)>header{
+      font-size:11px;column-gap:2px;padding-inline:4px
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header button:not(.rxSlot){
+      font-size:11px;min-width:32px;padding-inline:3px
+    }
+  }
+  @media (max-width:825px){
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge){
+      gap:2px;justify-content:center;font-size:11px
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) .routeProgress{
+      order:0;font-size:11px;margin:0
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) .line{
+      order:1;flex:0 0 100%;height:0;margin-top:-2px
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge)>button{
+      order:2;min-width:32px
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge)>strong{
+      flex:0 1 auto;min-width:0;max-width:calc(100% - 274px);white-space:normal;line-height:1.2;text-wrap:balance
+    }
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) .gold{padding-inline:4px}
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) .gold svg{display:none}
+  }
+  @media (max-width:480px){
+    main :is(.city,.venue,.treasureRoom,.market)>header .supplyBadge:not(:has(.emblem))+.awakeBadge{
+      white-space:normal;max-width:64px;line-height:1.1;text-wrap:balance
+    }
+  }
+  @media (max-width:410px){
+    main :is(.city,.venue,.treasureRoom,.market)>header:has(.supplyBadge,.awakeBadge) button:not(.rxSlot){
+      padding-inline:3px;font-size:11px;min-width:30px
+    }
+  }
+
+  /* Keep the action bars out of the scrolled card rows. */
+  .seaOptions.compact .seaChoice.ready,.zenRoom .seaScene .zenBar{position:static}
+  .seaRoom .seaScene article:has(>.zenBar)>.seaOptions{
+    flex:0 1 auto;min-height:100px;overflow-y:auto;overscroll-behavior:auto;scroll-snap-type:y proximity
+  }
+  .seaRoom .seaOptions.compact>.seaChoice{scroll-snap-align:start}
+  .seaRoom .seaScene .zenBar{padding:0}
+  .opening .skipOpening,.aliceGifts>button{font-size:13px;min-height:36px;padding:6px 12px}
+  .opening .aliceDialogue{font-size:clamp(15px,2vw,18px);line-height:1.5;padding:14px 18px}
+  .opening .aliceDialogue>strong{font-size:16px}
+  .opening .aliceDialogue small{font-size:13px}
+  .aliceGifts .giftRow .giftItem{height:auto;min-height:0;padding:5px}
+  .aliceGifts .giftRow .giftItem b{font-size:15px}
+  .aliceGifts .giftRow .giftItem>span{font-size:13px;line-height:1.35}
+  .aliceGifts .giftRow .giftItem strong{font-size:14px}
+  .opening.aliceGifts .aliceDialogue{overflow:auto}
+  @media (orientation:portrait){
+    .opening.aliceGifts{background-size:auto 48%;background-position:center top}
+    .opening.aliceGifts:before{background:linear-gradient(transparent 17%,#130f21 41%)}
+    .opening.aliceGifts .aliceDialogue{inset:29% 0 0;padding:10px 14px;background:linear-gradient(#130f2199,#130f21 18%)}
+    .opening.aliceGifts .giftRow{grid-template-columns:1fr;gap:9px}
+    .aliceGifts .giftRow .giftItem{grid-template-columns:33% 1fr;grid-template-rows:auto auto 35px;gap:5px}
+    .aliceGifts .giftItem .choiceArt{grid-row:1/4}
+    .venue.event .incArt:is([data-mood=forge],[data-mood=auction],[data-mood=ring],[data-mood=choir],[data-mood=lantern])>img{object-position:50% 10%}
+    .venue.zenRoom .incArt[data-mood=sakura]>img{object-position:50% 10%}
+    .venue.event .incArt[data-mood=wish]>img{object-position:50% 20%}
+    main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art{
+      height:clamp(128px,32dvh,65vw);aspect-ratio:auto
+    }
+  }
+  @media (orientation:landscape){
+    /* The two portraits share a sheet. Anchor the reply to the top of the lower half. */
+    @media (min-aspect-ratio:16/9){
+      .finaleScene[data-phase=reply] .finaleCut{background-position-y:calc(50% - 22.1cqh)!important}
+    }
+    @media (max-height:360px){
+      .characterResult.thirdClear .epilogue{margin-block:4px}
+      .characterResult.thirdClear .epilogue strong{font-size:clamp(22px,8dvh,29px)}
+      .characterResult.thirdClear .epilogue b{margin-block:0}
+      .characterResult.thirdClear .kosukeResult{margin-top:4px}
+      .characterResult.thirdClear .kosukePhoto{height:15dvh}
+      .characterResult.thirdClear .stats{padding-block:2px;margin-top:4px}
+      .characterResult.thirdClear nav{margin-block:4px}
+      .venue.event .scene .story{gap:4px;padding-block:4px}
+      @media (min-width:650px){
+        .venue.event .scene .story:has(>button.decision)>h2{grid-area:1/1;font-size:18px}
+        .venue.event .scene .story:has(>button.decision)>small{
+          grid-area:1/2;text-align:right;align-self:center;letter-spacing:0;word-spacing:-.25em;font-size:11px
+        }
+      }
+      .venue.event .scene .story button.decision{padding-block:3px}
+      .venue.event .story .decision span{font-size:13px;line-height:1.25}
+      .seaRoom .seaScene article{gap:4px}
+    }
+    .firstCity .prizeGrid .prize:first-child span{top:auto;bottom:100%}
+    .opening:not(.aliceGifts){background-position:center 24%}
+    .opening .readOpening .aliceDialogue{inset:auto 5% 3%;padding:7px 16px}
+    .opening.aliceGifts{background-position:-38vw 34%}
+    .opening.aliceGifts .aliceDialogue{padding:5px 8px 8px;font-size:13px}
+    .opening.aliceGifts .giftRow{margin-top:5px}
+    .aliceGifts .giftRow .giftItem{grid-template-rows:clamp(54px,100dvh - 226px,16vw) auto 1fr 34px;gap:5px}
+    .jfDuel.jfMeeting,.jfDuel:not(.jfMeeting){overflow:auto;font-size:13px}
+    .jfDuel.jfMeeting article,.jfDuel article{font-size:13px;line-height:1.4}
+    .jfDuel.jfMeeting article{grid-template-columns:62vw 1fr;background:#05091ac4;padding:6px 10px}
+    .jfDuel.jfMeeting article h1,.jfDuel article h1{font-size:22px}
+    .jfDuel.jfMeeting nav,.jfDuel nav{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+    .jfDuel nav button{min-height:34px;padding:4px 8px;font-size:13px}
+    .jfDuel:not(.jfMeeting){padding-block:5px}
+    .jfDuel article h3{margin:.6em 0}
+
+    /* Leave the illustration beside the controls. Keep touch-sensitive boards in full view. */
+    .seaRoom .seaScene article:has(.seaBowl,.seaTrain,.seaValve,.seaChoice.top){
+      display:grid;grid-template-columns:auto 1fr;grid-auto-rows:max-content;align-content:safe center;align-items:center;gap:3px 8px
+    }
+    .seaRoom .seaScene article:has(.seaBowl,.seaTrain,.seaValve,.seaChoice.top)>h2{grid-area:1/1;font-size:16px}
+    .seaRoom .seaScene article:has(.seaBowl,.seaTrain,.seaValve,.seaChoice.top)>.seaCaption{grid-area:1/2;font-size:11px}
+    .seaRoom .seaScene article:has(.seaBowl,.seaTrain,.seaValve,.seaChoice.top)>:not(h2,.seaCaption){grid-column:1/-1}
+    .seaRoom .seaScene :is(.seaBowl,.seaTrain,.seaValve){gap:4px}
+    .seaRoom .seaBowl{grid-template-columns:minmax(0,64%) minmax(0,1fr);align-items:center}
+    .seaRoom .seaBowl canvas{grid-area:1/1/4/2;width:min(100%,max(245px,calc((100dvh - 109px)*1.8)))}
+    .seaRoom .seaBowl .seaGoals{gap:3px}
+    .seaRoom .seaBowl .seaGoals span{padding:2px}
+    .seaRoom .seaValve{grid-template-columns:minmax(0,62%) 1fr;align-items:center}
+    .seaRoom .seaValve .seaConsole{grid-area:1/1/4/2;gap:6px}
+    .seaRoom .seaTank{height:clamp(148px,100dvh - 114px,250px)}
+    .seaRoom .seaControls .valveWheel{width:clamp(64px,100dvh - 215px,132px)}
+    .seaRoom .seaTrain .seaTickets button{padding:4px 0;font-size:18px}
+    .seaRoom .seaTrain .seaRail b{font-size:18px;width:34px;margin:1px auto}
+    .seaRoom .seaTrain .seaRail :is(em,span){line-height:1.2}
+    .seaRoom .seaTrain .seaTotal{padding:0}
+    .seaRoom .seaTrain .seaTotal button{min-height:34px}
+    .seaRoom .seaTrain :is(p,small){font-size:11px;line-height:1.25}
+    .seaRoom .seaScene .seaOptions.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .seaRoom .seaScene .seaOptions.compact .seaChoice:not(.ready){grid-template-columns:30px minmax(0,1fr)}
+    .seaRoom .seaScene .seaOptions.compact>.seaChoice.top:first-child{grid-column:auto}
+    @media (min-width:780px){
+      .seaRoom .seaScene .seaOptions:has(.seaChoice.top){grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+      .seaRoom .seaScene .seaOptions:has(.seaChoice.top) .seaChoice{min-height:44px;padding-block:3px}
+      .seaRoom .seaScene .seaOptions:has(.seaChoice.top) :is(.top:nth-child(5),.order){grid-column:span 2}
+    }
+    .zenRoom #zenith-solo .stage{height:clamp(112px,100dvh - 180px,260px)}
+  }
 }

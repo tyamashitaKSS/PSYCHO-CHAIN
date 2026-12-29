@@ -279,11 +279,15 @@ main:is([data-sector="2"],[data-sector="3"]) :is(.city,.venue,.battle) header{
  background:linear-gradient(100deg,var(--panel),#101126ee);border-bottom:2px solid var(--trim)
 }
 main:is([data-sector="2"],[data-sector="3"]) :is(.map-title h2,.notice){color:var(--trim);text-shadow:0 0 .6em var(--panel)}
-main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art{
- background:radial-gradient(ellipse 31% 45%,#0f162c66 45%,var(--trim) 46%,var(--panel) 49% 53%,#a4bfd4 54%,#08163499 56%),var(--world) center/cover;
- background-position:center!important;display:grid;place-items:center
+/* The first room uses a sprite sheet with an inline position. Later rooms have standalone art. */
+main[data-sector="2"] .rest .scene-art{
+ background:url(../assets/images/web/rest-decompression.webp) no-repeat center/cover;
+ background-position:50% 56%!important
 }
-main:is([data-sector="2"],[data-sector="3"]) .rest .scene-art:after{content:"✚";font-size:6cqw;color:var(--trim);text-shadow:0 0 .6em var(--trim)}
+main[data-sector="3"] .rest .scene-art{
+ background:url(../assets/images/web/rest-repair.webp) no-repeat center/cover;
+ background-position:50% 45%!important
+}
 main[data-sector="2"] .edges .ahead{stroke:var(--trim);filter:drop-shadow(0 0 4px cyan);stroke-dasharray:none}
 main[data-sector="2"] .battle:before{
  content:"";position:absolute;inset:var(--water) 0 0;pointer-events:none;z-index:-1;
