@@ -97,7 +97,11 @@ body.partyBattle .battle :is(.reservoir,.iceStatus){left:.7cqw;top:21cqw;width:1
 .resolving:not(:has(.friendly)) .turnNumber:before{content:"敵のターン";color:#ff91ad}
 .battle:has(.seatReady) .seatReady{pointer-events:none}
 .battle.resolving .seatReady{display:none}
-@media(hover:hover){body:not(.aiming) .hand .card:hover:after{content:"";position:absolute;inset:100% 0 -2.7cqw}}
+@media(hover:hover){
+ /* Selected cards use ::after for the label. Scale from the top to keep the lower edge under the pointer. */
+ .hand .card[aria-pressed="true"]{transform-origin:top}
+ :where(body:not(.aiming)) .hand .card:hover:not([aria-pressed="true"])::after{content:"";position:absolute;inset:100% 0 -2.7cqw}
+}
 
 .bloodBuff{display:inline-flex;align-items:center;gap:.22em}
 .bloodBuff svg{width:1em;height:1em;margin:0;color:#ff9983}
