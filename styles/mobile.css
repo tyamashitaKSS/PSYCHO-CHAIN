@@ -30,7 +30,7 @@
 }
 
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
-  main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary){
+  main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary,>.encounter.kuze){
     width:100%;height:100dvh;aspect-ratio:auto
   }
   body:has(main>:is(.city,.venue,.battle,.treasureRoom,.summary)){grid-template-columns:100%}
@@ -51,7 +51,12 @@
   }
   .summary nav,dialog nav,dialog .purchase{flex-wrap:wrap;gap:6px;justify-content:center}
   .summary{justify-content:safe center}
-  .treasureRoom .chestReward{width:min(94%,520px)}
+  .treasureRoom{display:flex;flex-direction:column}
+  .treasureRoom .chestReward{width:min(94%,560px);margin:auto;padding-block:12px}
+  .chestReward .chestSeal{width:clamp(64px,17vw,100px);margin:18px auto}
+  .chestReward .relicRow{padding:12px;min-height:0}
+  .chestReward .relicIcon{width:48px}
+  .chestReward button.primary{min-width:160px;margin-top:14px;font-size:15px}
   .chestReward .relicRow,.chestReward>small{font-size:14px}
   .chestReward h2{font-size:22px}
   dialog{width:96vw;max-width:96vw;font-size:14px;padding:12px}
@@ -108,7 +113,8 @@
   .destination small{font-size:12px;margin-top:2px}
 
   /* The header takes its natural height. Only the scene scrolls on long events. */
-  .venue:has(>.scene){display:flex;flex-direction:column}
+  .venue:has(>.scene,>.seaScene){display:flex;flex-direction:column}
+  .venue.seaRoom .seaScene{min-height:0;overflow:auto}
   .venue .scene{width:96%;margin:8px auto;height:auto;min-height:0;max-height:none;overflow:auto;align-items:flex-start}
   .scene-art{width:32%;flex:none}
   .scene .story{width:auto;flex:1;padding:12px}
@@ -149,11 +155,20 @@
   .battle .pile svg{display:none}
 }
 
-@media (max-width:700px), (pointer:coarse) and (max-width:820px){
+@media (max-width:700px), (pointer:coarse) and (max-width:940px){
   main :is(.city,.venue,.treasureRoom,.summary.rxSummary)>header{gap:2px 4px}
   main :is(.city,.venue,.treasureRoom)>header button:not(.rxSlot){font-size:12px;padding-inline:4px}
   .routeProgress span{display:inline-block;width:6px;font-size:0}
   main :is(.city,.venue,.treasureRoom)>header button:not(.tool)>svg{display:none}
+  main :is(.city,.venue,.treasureRoom)>header{justify-content:center}
+  main :is(.city,.venue,.treasureRoom)>header :is(.supplyBadge,.awakeBadge){order:1}
+  main :is(.city,.venue,.treasureRoom)>header .rxRack{gap:2px;max-width:100%;flex-wrap:wrap}
+  main :is(.city,.venue,.treasureRoom)>header .rxSlot:not(.empty){width:30px;height:32px}
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:780px){
+  main :is(.city,.venue,.treasureRoom)>header:has(.supplyBadge,.awakeBadge) .line{
+    flex:0 0 100%;height:0;margin-top:-2px
+  }
 }
 @media (max-width:620px){
   main :is(.city,.venue,.treasureRoom,.summary.rxSummary)>header{justify-content:center;min-height:0;row-gap:2px}
@@ -162,6 +177,7 @@
   main :is(.city,.venue,.treasureRoom)>header strong{white-space:normal}
 }
 @media (max-width:355px){
+  main :is(.city,.venue,.treasureRoom)>header .gold svg{display:none}
   main :is(.city,.venue,.treasureRoom,.summary.rxSummary)>header{font-size:11px;gap:2px;padding-inline:4px}
   main :is(.city,.venue,.treasureRoom)>header button:not(.rxSlot){min-width:32px;padding-inline:3px}
 }
@@ -346,6 +362,36 @@
   .rxRows button{min-height:38px;gap:8px;padding-inline:10px;white-space:normal}
   .summary .offers{transform:none;gap:10px;margin:3px auto;width:100%;flex-wrap:wrap}
   .summary .offers .card{width:min(29%,185px);height:auto}
+  /* Leave the action row visible even for cards with long descriptions. */
+  .summary:has(>.offers){overflow:auto}
+  .summary:has(>.offers)>.offers{
+    flex:0 1 auto;min-height:0;overflow:auto;align-content:flex-start;
+    padding:7px 5px 3px;margin:0;overscroll-behavior:contain
+  }
+  .summary:has(>.offers)>nav{flex:none}
+  .summary .offers .card{flex:none}
+  .summary .offers .card:hover{transform:none}
+  .encounter:has(.conversation)>header,.encounter.kuze .giftPanel>header{
+    position:relative;inset:auto;display:flex;align-items:center;flex-wrap:wrap;
+    min-height:40px;height:auto;gap:4px;padding:2px 6px;font-size:12px;background:#08091cef
+  }
+  .encounter header button{font-size:12px;min-width:34px;min-height:34px;padding:4px 6px}
+  .encounter.kuze{background-position:50% 40px;background-repeat:no-repeat}
+  .encounter.kuze .giftPanel{
+    display:flex;flex-direction:column;padding:0;overflow:auto;font-size:14px
+  }
+  .encounter.kuze .giftPanel>header{position:sticky;top:0;z-index:5}
+  .kuze .giftPanel header strong{font-size:14px}
+  .kuze .giftPanel h2{margin:6px 0 2px;font-size:18px}
+  .kuze .giftPanel p{font-size:12px;margin:0}
+  .kuze .giftPanel .giftRow{flex:auto;margin:6px 2%;gap:8px}
+  .kuze .giftRow .giftItem{
+    height:auto;grid-template-rows:minmax(50px,1fr) auto auto 32px;
+    gap:4px;padding:4px 4px 6px;border-radius:8px
+  }
+  .kuze .giftRow .giftItem b{font-size:16px}
+  .kuze .giftRow .giftItem>span{font-size:13px;line-height:1.35;margin:0 3px}
+  .kuze .giftRow .giftItem strong{font-size:14px}
   .encounter .conversation{font-size:clamp(14px,2vw,18px);height:auto;min-height:22%;line-height:1.5;padding:16px 18px 24px}
   .encounter .conversation span{bottom:4px;font-size:12px}
   .awakeningCut>i{inset:0;margin:auto;width:min(100vw,177.7778dvh);max-width:100%;height:auto;aspect-ratio:16/9;background-size:100% 100%}
@@ -363,6 +409,42 @@
 }
 
 @media (orientation:portrait) and (max-width:700px){
+  .encounter.kuze{background-position:42% 40px}
+  .encounter:has(.conversation)>header,.encounter.kuze .giftPanel>header{justify-content:center}
+  .encounter header .line{min-width:0;flex:1}
+  .encounter header button{padding-inline:3px}
+  @media (max-width:400px){
+    main .encounter.kuze header{font-size:11px;gap:2px;padding-inline:3px}
+    .kuze .giftPanel header strong,.encounter.kuze header button{font-size:11px}
+    .encounter.kuze header .relicButton svg{display:none}
+  }
+  .encounter.kuze .conversation{font-size:16px;min-height:0;padding-block:22px 34px}
+  .kuze .giftPanel .giftRow{grid-template-columns:1fr;align-content:safe center;gap:12px}
+  .kuze .giftRow .giftItem{
+    grid-template-columns:36% 1fr;grid-template-rows:auto auto 34px;align-items:center;
+    min-height:clamp(112px,21dvh,170px);padding:6px
+  }
+  .kuze .giftItem .choiceArt{grid-row:1/4;width:100%;aspect-ratio:1.7}
+  .kuze .giftRow .giftItem>span{font-size:14px}
+  .summary:has(>.offers)>.offers{flex-wrap:nowrap;justify-content:flex-start;align-items:center}
+  @media (max-height:720px){
+    .summary.rxSummary:has(>.offers)>small{display:none}
+    .summary.rxSummary:has(>.offers){gap:2px}
+    .summary.rxSummary .offers .card{min-height:88px}
+    .summary.rxSummary .offers .card .desc{font-size:13px}
+    .venue.seaRoom .seaScene{margin:6px auto}
+    .venue.seaRoom .seaArt{height:16dvh}
+    .venue.seaRoom .seaArt img{object-position:50% 23%}
+    .venue.seaRoom .seaScene article{padding:8px;gap:5px}
+    .venue.seaRoom .seaScene p{font-size:13px;line-height:1.4;margin:0}
+    .venue.seaRoom .seaChoice{padding:5px;min-height:46px}
+    .venue.rest .scene-art{height:17dvh}
+    .venue.rest .story{padding:8px}
+    .venue.rest .story p{font-size:14px;line-height:1.35;margin-block:4px}
+    .venue.rest .story h2{margin:3px 0;font-size:19px}
+    .venue.rest .story .decision{min-height:54px;margin-top:5px;padding:6px 22px 6px 8px}
+    .venue.rest .story .decision span{font-size:13px;margin-top:1px}
+  }
   .battle>header :is([data-do^="foe:"],.rxRack,.turnNumber){order:-1}
   .battle>header .line{display:block;flex-basis:100%;height:0;margin-top:-3px}
   .battle>header :is(.supplyBadge,.awakeBadge){order:1}
@@ -508,7 +590,7 @@
   .venue .scene-art{aspect-ratio:auto;background-size:200% auto}
   .venue .scene .story{
     padding:5px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
-    min-width:0;overflow:auto;align-content:safe center
+    grid-auto-rows:max-content;min-width:0;overflow:auto;align-content:safe center
   }
   .venue .story>*:not(.decision),.venue .story .decision:last-child:nth-of-type(odd){grid-column:1/-1}
   .venue .scene .story :is(p,h2),.venue:is(.event,.rest) .scene .story button.decision{margin:0}
@@ -526,6 +608,10 @@
     .venue .scene .story p{font-size:13px}
     .venue .scene .story button.decision{min-height:52px}
     .venue .story .decision span{font-size:13px}
+    .venue.rest .scene .story h2{grid-area:1/1}
+    .venue.rest .scene .story small{grid-area:1/2;align-self:center;text-align:right}
+    .venue.rest .scene .story button.decision{padding:5px 22px 5px 7px}
+    .venue.rest .story .decision span{font-size:12px}
   }
   .summary.rxSummary:has(.offers){gap:2px}
   .summary.rxSummary:has(.offers)>small{display:none}
@@ -533,4 +619,72 @@
   .summary .offers .card .desc{font-size:13px}
   .summary .offers .card .art{width:min(100%,max(54px,100dvh - 226px))}
   .summary.rxSummary nav button{min-height:34px}
+  .treasureRoom .chestReward{
+    display:grid;grid-template-columns:35% minmax(0,1fr);width:min(94%,760px);
+    gap:8px 14px;align-items:center;justify-items:center;align-content:center
+  }
+  .chestReward>small{font-size:12px}
+  .chestReward .chestSeal{grid-area:2/1;width:clamp(54px,23dvh,96px);margin:4px auto}
+  .chestReward h2{grid-area:3/1;margin:0;font-size:19px;letter-spacing:.08em}
+  .chestReward .relicRow{grid-area:1/2/3/3;width:100%}
+  .chestReward button.primary{grid-area:3/2;margin:0}
+  .venue.seaRoom .seaScene{
+    flex:1;margin:5px auto;grid-template-columns:29% minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);overflow:hidden
+  }
+  .venue.seaRoom .seaScene article{padding:5px 9px;gap:5px;overflow:auto}
+  .seaRoom .seaScene article>*{flex:none}
+  .seaRoom .seaScene h2{font-size:19px}
+  .seaRoom .seaScene p{font-size:13px;line-height:1.4;margin:0}
+  .seaRoom .seaScene .seaOptions{gap:5px}
+  .seaRoom .seaScene .seaOptions:has(>.seaChoice:nth-child(3)):not(.compact){
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .seaRoom .seaOptions>.seaChoice:first-child:nth-last-child(odd){grid-column:1/-1}
+  .seaRoom .seaScene .seaOptions .seaChoice{
+    grid-template-columns:30px minmax(0,1fr) 12px;gap:5px;padding:4px 6px;min-height:44px
+  }
+  .seaRoom .seaChoice :is(.seaSign,.seaThumb,.relicIcon){width:30px;height:30px}
+  .seaRoom .seaChoice :is(strong,small){line-height:1.3}
+  .seaRoom .seaArt img{object-position:50% 30%}
+  @media (max-width:780px),(max-height:300px){
+    .seaRoom .seaScene article:has(>.seaOptions>.seaChoice:nth-child(3):last-child){
+      display:grid;grid-template-columns:auto 1fr;grid-auto-rows:max-content;
+      align-items:center;align-content:safe center
+    }
+    .seaRoom .seaScene article h2{grid-area:1/1;font-size:17px}
+    .seaRoom .seaScene article .seaCaption{grid-area:1/2;font-size:11px;letter-spacing:.06em}
+    .seaRoom .seaScene article>:not(.seaCaption,h2){grid-column:1/-1}
+    .seaRoom .seaScene .seaOptions .seaChoice{gap:3px;padding:3px 4px;min-height:40px}
+    .seaRoom .seaScene .seaChoice strong{font-size:13px}
+  }
+  @media (max-width:620px){
+    .venue.seaRoom .seaScene{grid-template-columns:25% minmax(0,1fr)}
+    .venue.seaRoom .seaScene article{gap:3px;padding:4px 6px}
+    .venue.seaRoom .seaScene p{font-size:12px}
+    .seaRoom .seaScene .seaOptions .seaChoice{grid-template-columns:30px minmax(0,1fr)}
+    .seaRoom .seaScene .seaChoice>svg{display:none}
+  }
+  .kuze .giftPanel .choiceArt{width:100%;max-width:max(96px,calc((100dvh - 215px)*1.8));justify-self:center}
+  @media (max-height:300px){
+    .kuze .giftPanel .giftRow{margin:4px 1.5%}
+    .kuze .giftPanel h2{margin:3px 0 0;font-size:16px}
+    .kuze .giftRow .giftItem{gap:2px}
+  }
+  .battle[data-hero=yato] .field .yaGauge{top:50%;translate:0 -50%;width:min(13cqw,100cqh - 46px)}
+  .battle[data-hero=yato] .field .yaMemory{margin-top:0}
+  .battle .field .enemies[data-count="1"] .unit.foe{width:clamp(178px,31cqw,285px)}
+  .battle .field .enemies[data-count="1"] .unit.foe .intent{font-size:clamp(12px,1.65vw,15px)}
+  .battle .field .enemies[data-count="1"] .unit.foe:has(.tags:not(:empty))>.sprite{
+    width:min(16cqw,max(26px,100cqh - 84px));max-height:none
+  }
+  dialog[open]:has(>.yaCompare+button){
+    display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;
+    padding:6px 10px;width:min(96vw,213dvh);max-height:96dvh
+  }
+  dialog:has(>.yaCompare+button)>nav:first-child{margin:0}
+  dialog:has(>.yaCompare+button)>.yaCompare{grid-area:2/1/3/-1;width:100%;margin:0;min-height:0;overflow:auto}
+  dialog:has(>.yaCompare+button)>.yaCompare>div{display:block;padding:3px;font-size:12px}
+  dialog:has(>.yaCompare+button)>.yaCompare .card{display:block;margin:3px auto;zoom:1.7}
+  dialog:has(>.yaCompare+button)>button{font-size:14px;padding:5px 12px;min-height:36px}
 }
