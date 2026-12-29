@@ -30,7 +30,7 @@
 }
 
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
-  main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary,>.encounter.kuze){
+  main:has(>.city,>.venue,>.battle,>.treasureRoom,>.summary,>.encounter>.giftPanel){
     width:100%;height:100dvh;aspect-ratio:auto
   }
   body:has(main>:is(.city,.venue,.battle,.treasureRoom,.summary)){grid-template-columns:100%}
@@ -323,6 +323,15 @@
   .battle .field .unit .plate{font-size:clamp(10px,1.35vw,13px);width:100%;padding:2px 4px}
   .battle .unit .health{height:5px}
   .battle .unit .tags{font-size:11px}
+  /* Measure notices and power icons as part of the unit, including wrapped lines. */
+  body:not(.partyBattle) .battle .field .unit .plate>:is(.tags,.powerRow):not(:empty){
+    position:static;width:100%;margin-top:2px;gap:2px;line-height:1.2;white-space:normal
+  }
+  .battle .field .unit .tags>:is(.notice,.mariaAmmo){max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:1px 3px}
+  .battle .field .breathMeter{font-size:11px;gap:2px;line-height:1.2;padding:2px;flex-wrap:wrap}
+  .battle .field .breathMeter i{width:8px}
+  .battle .field .breathHint{font-size:10px;line-height:1.25;white-space:normal;text-wrap:balance}
+  .battle .field .unit .plate .healthRow:has(.blockShield){margin-block:7px}
   .battle .field .enemies[data-group=true] .foe .intent{font-size:13px}
   .battle .field .enemies[data-group=true] .foe .plate{--label:11px}
   .battle .unit .blockShield{width:20px;height:20px}
@@ -371,27 +380,42 @@
   .summary:has(>.offers)>nav{flex:none}
   .summary .offers .card{flex:none}
   .summary .offers .card:hover{transform:none}
-  .encounter:has(.conversation)>header,.encounter.kuze .giftPanel>header{
+  .encounter:has(.conversation)>header,.encounter:not(.kuon) .giftPanel>header{
     position:relative;inset:auto;display:flex;align-items:center;flex-wrap:wrap;
     min-height:40px;height:auto;gap:4px;padding:2px 6px;font-size:12px;background:#08091cef
   }
   .encounter header button{font-size:12px;min-width:34px;min-height:34px;padding:4px 6px}
-  .encounter.kuze{background-position:50% 40px;background-repeat:no-repeat}
-  .encounter.kuze .giftPanel{
+  .encounter:is(.kuze,.amane,.kuon):has(>.conversation){background-position:50% 40px;background-repeat:no-repeat}
+  /* Keep the bottom of the cutout behind the dialogue even when the header wraps. */
+  .encounter.itome:has(>.conversation){
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)
+  }
+  .encounter.itome .itomePortrait{
+    position:relative;inset:auto;grid-area:2/1;margin:4px 0 -2px;
+    background-position:center bottom;background-size:auto 100%
+  }
+  .encounter.itome .gravityEye{grid-area:2/1;top:38%;left:64%}
+  .encounter.itome .conversation{position:relative;inset:auto;margin:0 auto 2dvh;min-height:22dvh}
+  .encounter.amane .amanePortrait{
+    inset:42px auto auto 5%;width:44px;height:44px;object-fit:cover;object-position:50% top;
+    border:1px solid var(--glow);border-radius:50%;background:#251539
+  }
+  .encounter:not(.kuon) .giftRow .giftItem small{font-size:11px;padding:2px 12px 2px 6px}
+  .encounter:not(.kuon) .giftPanel{
     display:flex;flex-direction:column;padding:0;overflow:auto;font-size:14px
   }
-  .encounter.kuze .giftPanel>header{position:sticky;top:0;z-index:5}
-  .kuze .giftPanel header strong{font-size:14px}
-  .kuze .giftPanel h2{margin:6px 0 2px;font-size:18px}
-  .kuze .giftPanel p{font-size:12px;margin:0}
-  .kuze .giftPanel .giftRow{flex:auto;margin:6px 2%;gap:8px}
-  .kuze .giftRow .giftItem{
+  .encounter:not(.kuon) .giftPanel>header{position:sticky;top:0;z-index:5}
+  .encounter:not(.kuon) .giftPanel header strong{font-size:14px}
+  .encounter:not(.kuon) .giftPanel h2{margin:6px 0 2px;font-size:18px}
+  .encounter:not(.kuon) .giftPanel p{font-size:12px;margin:0}
+  .encounter:not(.kuon) .giftPanel .giftRow{flex:auto;margin:6px 2%;gap:8px}
+  .encounter:not(.kuon) .giftRow .giftItem{
     height:auto;grid-template-rows:minmax(50px,1fr) auto auto 32px;
     gap:4px;padding:4px 4px 6px;border-radius:8px
   }
-  .kuze .giftRow .giftItem b{font-size:16px}
-  .kuze .giftRow .giftItem>span{font-size:13px;line-height:1.35;margin:0 3px}
-  .kuze .giftRow .giftItem strong{font-size:14px}
+  .encounter:not(.kuon) .giftRow .giftItem b{font-size:16px}
+  .encounter:not(.kuon) .giftRow .giftItem>span{font-size:13px;line-height:1.35;margin:0 3px}
+  .encounter:not(.kuon) .giftRow .giftItem strong{font-size:14px}
   .encounter .conversation{font-size:clamp(14px,2vw,18px);height:auto;min-height:22%;line-height:1.5;padding:16px 18px 24px}
   .encounter .conversation span{bottom:4px;font-size:12px}
   .awakeningCut>i{inset:0;margin:auto;width:min(100vw,177.7778dvh);max-width:100%;height:auto;aspect-ratio:16/9;background-size:100% 100%}
@@ -409,23 +433,25 @@
 }
 
 @media (orientation:portrait) and (max-width:700px){
-  .encounter.kuze{background-position:42% 40px}
-  .encounter:has(.conversation)>header,.encounter.kuze .giftPanel>header{justify-content:center}
+  .encounter.kuze:has(>.conversation){background-position:42% 40px}
+  .encounter:has(.conversation)>header,.encounter:not(.kuon) .giftPanel>header{justify-content:center}
   .encounter header .line{min-width:0;flex:1}
   .encounter header button{padding-inline:3px}
   @media (max-width:400px){
-    main .encounter.kuze header{font-size:11px;gap:2px;padding-inline:3px}
-    .kuze .giftPanel header strong,.encounter.kuze header button{font-size:11px}
-    .encounter.kuze header .relicButton svg{display:none}
+    main .encounter header{font-size:11px;gap:2px;padding-inline:3px}
+    .encounter:not(.kuon) .giftPanel header strong,.encounter header button{font-size:11px}
+    .encounter header .relicButton svg{display:none}
   }
+  .encounter .conversation small{left:5%;max-width:90%;padding:.35em .8em}
+  .encounter.itome .conversation{font-size:16px;padding:24px 16px 32px}
   .encounter.kuze .conversation{font-size:16px;min-height:0;padding-block:22px 34px}
-  .kuze .giftPanel .giftRow{grid-template-columns:1fr;align-content:safe center;gap:12px}
-  .kuze .giftRow .giftItem{
+  .encounter:not(.kuon) .giftPanel .giftRow{grid-template-columns:1fr;align-content:safe center;gap:12px}
+  .encounter:not(.kuon) .giftRow .giftItem{
     grid-template-columns:36% 1fr;grid-template-rows:auto auto 34px;align-items:center;
     min-height:clamp(112px,21dvh,170px);padding:6px
   }
-  .kuze .giftItem .choiceArt{grid-row:1/4;width:100%;aspect-ratio:1.7}
-  .kuze .giftRow .giftItem>span{font-size:14px}
+  .encounter .giftItem :is(.choiceArt,.repairArt){grid-row:1/4;width:100%;aspect-ratio:1.7}
+  .encounter:not(.kuon) .giftRow .giftItem>span{font-size:14px}
   .summary:has(>.offers)>.offers{flex-wrap:nowrap;justify-content:flex-start;align-items:center}
   @media (max-height:720px){
     .summary.rxSummary:has(>.offers)>small{display:none}
@@ -449,7 +475,11 @@
   .battle>header .line{display:block;flex-basis:100%;height:0;margin-top:-3px}
   .battle>header :is(.supplyBadge,.awakeBadge){order:1}
   main .battle>header .location{flex-basis:100%}
-  .battle:has(>header .relicButton):has(.foe:nth-child(4)):has(.hand.twoRows)>.relicRail{display:none}
+  main .battle>header:has(.supplyBadge,.awakeBadge) .location{flex-basis:96px}
+  @media (min-width:350px){
+    .battle>header:has(.awakeBadge) .supplyBadge{order:-1}
+  }
+  .battle:has(>header .relicButton):has(.foe:nth-child(3)):has(.hand.twoRows)>.relicRail{display:none}
   .battle .field .enemies[data-count]{display:flex!important;flex-direction:column;align-items:center;
     width:49%!important;gap:4px!important;height:100%;justify-content:center}
   body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)){
@@ -470,8 +500,28 @@
     grid-area:1/1/3/2;inline-size:min(100%,21cqh);justify-self:center
   }
   .battle .field .foe .intent{justify-self:center}
-  body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)) .plate .tags:not(:empty){
-    position:static;width:100%;margin-top:2px
+  .battle .field .unit.hero .intent:empty{display:none}
+  @media (max-width:400px){
+    body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)){
+      width:54%!important
+    }
+    body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)) .foe{
+      grid-template-columns:30% 70%
+    }
+    .battle .field .enemies[data-group=true] .foe .intent{font-size:12px;gap:2px}
+    .battle .field .enemies[data-group=true] .foe .plate .tags{font-size:10px}
+    .battle .field .breathMeter{font-size:10px;gap:1px}
+  }
+  body:not(.partyBattle) main .battle[data-hero=yato] .field #unit-1{
+    --dial:min(26cqw,30cqh);max-height:calc(100% - var(--dial) - 8px);margin-top:calc(var(--dial) + 8px)
+  }
+  body:not(.partyBattle) main .battle .field #unit-1>.sprite,
+  body:not(.partyBattle) main .battle .field .foe:only-child>.sprite{flex-shrink:1;min-height:0}
+  .battle .field .unit>.plate{flex:none}
+  @container (max-height:265px){
+    main .battle .field .enemies[data-group=true] .foe .plate{padding-block:1px;line-height:1.1}
+    .battle .field .enemies .foe .plate .tags>:is(.notice,.mariaAmmo){padding-block:0;line-height:1.05}
+    .battle .field .enemies .foe .healthRow:not(:has(.blockShield)){margin:1px 0}
   }
   @container (max-height:155px){
     body:not(.partyBattle) main .battle .field .unit.hero .sprite{inline-size:min(32cqw,38cqh)}
@@ -484,6 +534,9 @@
   .battle .rack .hand{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:6px 4px;justify-items:center}
   main .battle .hand .card{width:min(100%,20vw);height:min(26vw,14dvh);margin:0!important}
   main .battle .hand.twoRows .card{height:min(22vw,11.5dvh)}
+  @media (max-height:610px){
+    main .battle:has(.foe:nth-child(3)) .hand.twoRows .card{height:9.5dvh}
+  }
   main .battle .hand .card .art{width:100%;height:auto;aspect-ratio:1;max-height:95%;top:0}
   main .battle .hand .card .cost{font:800 13px/16px Arial;width:19px;height:19px;top:-3px;left:-3px;border-width:1px}
   main .battle .hand .card:is(:hover,:not(:hover)) strong{
@@ -508,7 +561,7 @@
   .summary .offers .card{width:95%;min-height:clamp(98px,17dvh,146px);padding:7px 6px 7px 36%;justify-content:center}
   .summary .offers .card .art{position:absolute;left:1%;width:34%;top:50%;translate:0 -50%}
   .summary .offers .card :is(strong,.desc,small){text-align:left}
-  .encounter:has(.conversation){background-position:60% center}
+  .encounter:is(.amane,.kuon):has(>.conversation){background-position:60% 40px}
   .duetCut:before{width:100vw}
   body:not(.partyBattle) .battle[data-hero=kanade] .field{grid-template-columns:9% 37% 52%}
   body:not(.partyBattle) .battle[data-hero=kanade] .field .enemies{width:100%!important}
@@ -554,7 +607,32 @@
   main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]){
     width:68%;grid-template-rows:minmax(0,1fr);--art:min(12vw,100cqh - 65px);--label:11px
   }
-  .battle .field .enemies .foe .plate .tags:not(:empty){position:static;width:100%}
+  body:not(.partyBattle) main .battle .field .enemies[data-count]{
+    overflow-y:auto;overscroll-behavior:contain
+  }
+  body:not(.partyBattle) main .battle .field .enemies[data-count] .foe{
+    justify-content:safe center;min-width:0
+  }
+  body:not(.partyBattle) main .battle .field .enemies[data-count="2"] .foe{width:46%}
+  body:not(.partyBattle) main .battle .field .enemies[data-count] .foe>.sprite{min-height:22px}
+  body:not(.partyBattle) main .battle .field #unit-1:has(.breathMeter){width:min(33%,245px)}
+  body:not(.partyBattle) main .battle .field #unit-1>.sprite{flex-shrink:1;min-height:0}
+  @container (max-height:118px){
+    /* On very short screens give the device and its intent one shared row. */
+    main .battle .field .enemies[data-group=true] .foe.device{
+      display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:minmax(24px,1fr) auto
+    }
+    main .battle .field .enemies[data-group=true] .foe.device>.sprite{grid-area:1/1;width:24px;height:24px;margin:0}
+    main .battle .field .enemies[data-group=true] .foe.device>.intent{
+      grid-area:1/2;justify-self:center;gap:1px;padding:1px;font-size:clamp(10px,1.75vw,12px);line-height:1.1
+    }
+    main .battle .field .enemies[data-group=true] .foe.device>.plate{grid-column:1/-1}
+    body:not(.partyBattle) main .battle .field #unit-1:has(.breathMeter){
+      width:41%;flex:none
+    }
+    body:not(.partyBattle) main .battle .field #unit-1:has(.breathMeter) .plate{font-size:10px}
+    .battle .field .unit .breathHint{letter-spacing:-.04em}
+  }
   @container (max-height:100px){
     main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .foe>.sprite{
       margin:0;width:clamp(18px,100cqh - 59px,12vw);height:auto;max-height:none
@@ -571,6 +649,19 @@
     .battle .kgConsole:has(.kgAction) .kgState{margin-left:0}
   }
   .battle .rack{height:clamp(68px,29dvh,145px);gap:8px;padding:4px 8px}
+  @media (max-height:320px) and (max-width:840px){
+    .battle:has(.foe.device,.breathMeter) .rack{height:25dvh;min-height:68px}
+    main .battle:has(.foe.device,.breathMeter) .rack .hand .card{--w:min(12vw,15.5dvh)}
+    body:not(.partyBattle) main .battle[data-hero=yato] .field:has(.foe.device){padding-inline:14% 2%}
+    .battle .field .unit .plate{line-height:1.15}
+    .battle .field .unit .plate .tags>:is(.notice,.mariaAmmo){padding-block:0;line-height:1.05}
+    .battle .field .unit .plate .healthRow:not(:has(.blockShield)){margin:1px 0}
+    .battle .field .unit .plate .healthRow:has(.blockShield){margin-block:5px}
+    .battle .field .unit .blockShield{width:16px;height:16px}
+    .battle .field .unit .intent{padding-block:0;min-height:18px}
+    .battle .field .unit .breathMeter{font-size:10px;padding:1px}
+    .battle .field .unit .breathHint{line-height:1.1}
+  }
   .battle .rack .hand{flex:1;align-items:center;container-type:inline-size}
   .battle .rack .hand .card{
     --w:min(12vw,19dvh);width:var(--w);height:calc(var(--w)*1.39);
@@ -665,11 +756,12 @@
     .seaRoom .seaScene .seaOptions .seaChoice{grid-template-columns:30px minmax(0,1fr)}
     .seaRoom .seaScene .seaChoice>svg{display:none}
   }
-  .kuze .giftPanel .choiceArt{width:100%;max-width:max(96px,calc((100dvh - 215px)*1.8));justify-self:center}
+  .encounter.itome .itomePortrait{background-position:center top;background-size:auto 180%}
+  .encounter:not(.kuon) .giftPanel :is(.choiceArt,.repairArt){width:100%;max-width:max(96px,calc((100dvh - 215px)*1.8));justify-self:center}
   @media (max-height:300px){
-    .kuze .giftPanel .giftRow{margin:4px 1.5%}
-    .kuze .giftPanel h2{margin:3px 0 0;font-size:16px}
-    .kuze .giftRow .giftItem{gap:2px}
+    .encounter:not(.kuon) .giftPanel .giftRow{margin:4px 1.5%}
+    .encounter:not(.kuon) .giftPanel h2{margin:3px 0 0;font-size:16px}
+    .encounter:not(.kuon) .giftRow .giftItem{gap:2px}
   }
   .battle[data-hero=yato] .field .yaGauge{top:50%;translate:0 -50%;width:min(13cqw,100cqh - 46px)}
   .battle[data-hero=yato] .field .yaMemory{margin-top:0}

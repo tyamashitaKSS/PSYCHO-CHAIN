@@ -303,7 +303,10 @@ const finale=(()=>{
    const stage=key==='elias'&&g.elias?eliasKit.miraStage(g.elias.strength):1;
    const cues=audioCues(key,speed,stage),stops=[];
    let frame,start,beat,nextCue=0,lastTime=0,closed=false,lastPaint=-Infinity;
-   let maxUnits=90,sampleStart=0,samples=0;
+   // Bound the software canvas on high-DPI phones. The dialogue and HUD are DOM elements.
+   const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)').matches;
+   const minUnits=mobile?32:60;
+   let maxUnits=mobile?54:90,sampleStart=0,samples=0;
    const valid=()=>game?.key===key&&cleared(game)&&main.querySelector('.thirdClear');
    function resize(){resized=true;samples=0}
    function fitCanvas(){
@@ -320,8 +323,8 @@ const finale=(()=>{
      if(samples++===0)sampleStart=now;
      if(samples<13)return;
      const elapsed=now-sampleStart;
-     if(elapsed>300&&elapsed<1100&&canvas.width>960){
-       maxUnits=Math.max(60,Math.floor(canvas.width/16*.8));
+     if(elapsed>(mobile?480:300)&&elapsed<(mobile?2400:1100)&&canvas.width>minUnits*16){
+       maxUnits=Math.max(minUnits,Math.floor(canvas.width/16*.8));
        resized=true;
      }
      samples=0;
@@ -404,7 +407,7 @@ const finale=(()=>{
      if(changed)samples=0;
      if(!step&&t>=8.45)sampleAction(now);
      if(resized)fitCanvas();
-     const interval=step&&t>=1.55?1000/15:1000/60;
+     const interval=1000/(step&&t>=1.55?15:mobile?30:60);
      if(changed||now-lastPaint>=interval-1){
        paint(ctx,t,narrow.matches);
        lastPaint=now;
