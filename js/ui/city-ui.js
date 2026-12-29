@@ -320,10 +320,11 @@ function reizeiLine(g){
  return lastReizei.line;
 }
 function market(g){
- const scrollTop=main.querySelector(':scope > .market')?.scrollTop;
+ const scrollTop=main.querySelector(':scope > .market .marketStock')?.scrollTop;
  const hint=g.stock.some(s=>!s.sold&&cards[s.id].owner==='queen')?
    '専用札を選ぶと白札・黒札を確認できます':'商品を選んで詳細を確認';
  main.innerHTML=`<section class="market">${cityHeader(g)}
+ <div class="shopTable"><div class="marketStock">
  <div class="salon">
  <aside class="vendor">
  ${btn('reizei','<small>情報屋</small><strong>冷泉 規義</strong><span>人物紹介 '+icon('arrow')+'</span>')}
@@ -339,18 +340,28 @@ function market(g){
  }).join('')||'<span class="emptyShelf">異常物品は完売しました</span>'}</div>
  ${g.vials?vialUI.shelf(g):''}
  </div></div></div>
- <div class="shopTable">
  <div class="shelves" role="group" aria-label="販売カード">${g.stock.map((s,i)=>`<div class="${s.sold?'sold':s.price>g.gold?'poor':''}">
  ${tile(s.id,s.sold?'':'buy:'+i)}
  ${btn('buy:'+i,s.sold?'購入済み':icon('coin')+s.price+' G','cardPrice',s.sold||s.price>g.gold?'disabled':'')}</div>`).join('')}</div>
+ </div>
  <nav aria-label="ショップ操作">
+ <button type="button" class="shelfJump">販売カード ↓</button>
  ${g.stock.some(s=>!s.sold)?btn('offerUpgrades',icon('improve')+'強化後'):''}
  ${btn('purge',icon('snip')+(g.removed?'削除済み':'カード削除 <b>'+g.removalCost+' G</b>'),'',(g.removed||g.gold<g.removalCost||g.deck.length<=5?'disabled ':'')+'title="カード削除は1回まで"')}
  <span role="status" class="${g.note?'receipt':''}">${g.note||hint}</span>
  ${btn('leave','マップへ戻る '+icon('arrow'),'primary')}</nav>
  </div></section>`;
  // Keep the same part of the counter in view after a purchase or co-op redraw.
- if(scrollTop)main.firstElementChild.scrollTop=scrollTop;
+ const shop=main.firstElementChild,stock=shop.querySelector('.marketStock'),jump=shop.querySelector('.shelfJump');
+ const atCards=()=>stock.scrollTop>(stock.scrollHeight-stock.clientHeight)/2;
+ function updateJump(){
+   const label=atCards()?'商品棚 ↑':'販売カード ↓';
+   if(jump.textContent!==label)jump.textContent=label;
+ }
+ jump.onclick=()=>{stock.scrollTop=atCards()?0:stock.scrollHeight};
+ stock.addEventListener('scroll',updateJump,{passive:true});
+ if(scrollTop)stock.scrollTop=scrollTop;
+ updateJump();
 }
 function upgradeToggle(){
  return '<label class="upgradeToggle"><input type="checkbox">強化済み確認</label>';

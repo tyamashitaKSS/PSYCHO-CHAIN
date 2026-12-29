@@ -29,10 +29,12 @@
 .market .rxRack .rxSlot{background:#100d12;border-radius:.3em;height:2.9cqw;width:2.55cqw}
 .market .rxRack .rxSlot.empty{color:#dec19378}
 .market header .line{min-width:0}
-.market header:has(.supplyBadge,.awakeBadge,.rxSlot:nth-child(6)){font-size:.93cqw;gap:.45cqw}
-.market header:has(.rxSlot:nth-child(7)) .rxRack{display:grid;grid-template-columns:repeat(5,auto);gap:1px}
-.market header:has(.rxSlot:nth-child(7)) .rxSlot{width:2cqw;height:1.9cqw}
-.market header:has(.rxSlot:nth-child(7)) .rxFlask{width:1.7cqw;height:1.8cqw}
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+ .market header:has(.supplyBadge,.awakeBadge,.rxSlot:nth-child(6)){font-size:.93cqw;gap:.45cqw}
+ .market header:has(.rxSlot:nth-child(7)) .rxRack{display:grid;grid-template-columns:repeat(5,auto);gap:1px}
+ .market header:has(.rxSlot:nth-child(7)) .rxSlot{width:2cqw;height:1.9cqw}
+ .market header:has(.rxSlot:nth-child(7)) .rxFlask{width:1.7cqw;height:1.8cqw}
+}
 
 /* The transparent portrait also serves as the drop target for 賄賂. */
 .salon{
@@ -131,9 +133,10 @@
 /* Keep all seven illustrations at their full shop size. */
 main:has(>.market)+dialog .catalog:has([data-do^="offerUpgrades:"]){overflow-x:clip}
 .shopTable{
- min-height:31.05cqw;
- background:linear-gradient(#10090b05,#0c03082e 72%,#0d040858),
-   var(--salon) center bottom / 100% 237% no-repeat;
+ --table-height:31.05cqw;
+ min-height:calc(20.85cqw + var(--table-height));
+ background:linear-gradient(#10090b05,#0c03082e 72%,#0d040858) center bottom / 100% var(--table-height) no-repeat,
+   var(--salon) center bottom / 100% calc(var(--table-height) * 2.37) no-repeat;
 }
 .market .shelves{
  display:flex;align-items:start;justify-content:space-evenly;
@@ -172,6 +175,7 @@ main:has(>.market)+dialog .catalog:has([data-do^="offerUpgrades:"]){overflow-x:c
  background:linear-gradient(#3c2724,#1d1215);box-shadow:0 .22em .48em #160a0cb0,inset 0 0 0 2px #150d13;
 }
 .market nav button svg{color:#efc07b;stroke-width:1.65}
+.market nav .shelfJump{display:none}
 .market nav button b{padding-left:.75em;margin-left:.75em;border-left:1px solid #cb9e6166}
 .market nav .primary{
  min-width:17.4cqw;letter-spacing:.1em;font-size:1.18cqw;
@@ -229,14 +233,16 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
 /* Small and touch screens: retain the full-size controls and allow vertical
    scrolling. Never scale down a full desktop dialog to fit a phone. */
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
- .market{font-size:13px;scroll-padding-block:6px 72px}
- main .market header,main .market header:has(.rxRack,.supplyBadge,.awakeBadge){
-  height:auto;min-height:38px;padding:4px 6px;gap:4px;font-size:12px;
-  flex-wrap:wrap;justify-content:space-evenly;
+ .market{display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:13px}
+ main .market header{
+  z-index:18;min-height:41px;height:auto;padding:2px 6px;gap:3px 4px;
+  font-size:12px;flex-wrap:wrap;justify-content:center;
  }
- main .market header button:not(.rxSlot){padding:5px 6px;min-height:32px}
- .market header .gold{font-size:14px;padding:0 .5em}
- main .market header .rxRack{gap:2px}
+ .market header strong{font-size:inherit;letter-spacing:0}
+ .market header :is(.supplyBadge,.awakeBadge){order:1}
+ main .market header button:not(.rxSlot){padding:4px 6px;min-height:36px;min-width:36px}
+ .market header .gold{font-size:13px;padding:0 .3em}
+ main .market header .rxRack{gap:2px;flex-wrap:wrap;max-width:100%}
  main .market header .rxRack .rxSlot{width:30px;height:30px}
  main .market header .rxRack .rxSlot.empty{width:21px;height:26px}
  main .market header .rxRack .rxFlask{width:26px;height:26px}
@@ -244,8 +250,12 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  .market .goodsItem b,.market nav button b{font-size:15px}
  .market .goodsItem:disabled b,.market .soldVial,.market .sold .cardPrice:disabled{font-size:12px}
  .market .cardPrice{width:95%;font-size:16px;min-height:34px;margin-top:5px}
+ /* Only the goods scroll. The header and footer can grow with their contents. */
+ .market .shopTable{display:contents}
+ .market .marketStock{overflow:auto;overscroll-behavior:contain;min-width:0;scrollbar-width:thin}
+ .market .shelves{background:linear-gradient(#10090b05,#0d040858),var(--salon) center bottom / cover no-repeat}
  .market nav{
-  position:sticky;bottom:0;z-index:8;gap:6px;margin:0;min-height:48px;
+  position:relative;z-index:8;gap:6px;margin:0;min-height:48px;
   background:linear-gradient(#271a18fa,#120e11);padding:5px 8px max(5px,env(safe-area-inset-bottom));
   border-top:1px solid var(--edge);justify-content:space-between;
  }
@@ -261,8 +271,8 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  main:has(>.market)+dialog:has(.detailRelic,.detailVial) nav:last-child{margin-bottom:0}
 }
 @media (orientation:portrait) and (max-width:700px), (orientation:portrait) and (pointer:coarse) and (max-width:1100px){
- .market header .line{flex-basis:100%;height:0;margin-top:-4px}
- .market header .line+b{font-size:11px;white-space:normal;text-align:center}
+ .market header .line{flex-basis:100%;height:0;margin-top:-3px}
+ .market header .line+b{font-size:11px;margin-right:auto}
  main .market header button:not(.rxSlot){padding:4px}
  .market header button:not(.tool) svg{display:none}
  .market header button.tool{min-width:31px}
@@ -302,7 +312,6 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  .goodsItem small::before{display:none}
  .goodsItem b{grid-area:1/3;font-size:14px}
  .goodsItem.soldVial,.emptyShelf{display:flex;align-items:center;justify-content:center;grid-column:1}
- .shopTable{background-size:cover,auto 237%;background-position:center,center bottom}
  .market .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 3cqw;padding:20px 3cqw 16px}
  .market .shelves .card{zoom:3.84;margin:auto}
  .market .shelves>div:nth-child(odd) .card{transform-origin:left bottom}
@@ -322,9 +331,12 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
 }
 @keyframes salonNote{to{opacity:0}}
 @media (max-width:370px) and (orientation:portrait){
+ main .market header{font-size:11px;gap:2px;padding-inline:4px}
+ .market header .gold{padding-inline:2px;font-size:12px}
+ .market header .gold svg{display:none}
+ main .market header .rxRack .rxSlot.empty{width:16px}
  main .market header button:not(.rxSlot){padding:3px;font-size:11px}
- .market header .line+b{max-width:5.6em}
- .market header button.tool{min-width:26px}
+ main .market header button.tool{min-width:30px}
  .market nav button svg{display:none}
  .market nav button b{font-size:13px}
  .market .goodsItem{padding-inline:4px;column-gap:3px}
@@ -341,8 +353,9 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  .market .shelves>div:nth-child(3n) .card{transform-origin:right bottom}
 }
 @media (orientation:landscape) and (max-width:700px), (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
- .market{display:flex;flex-direction:column}
- .market header,.market .shopTable{flex:none}
+ .market .marketStock{display:flex;flex-direction:column}
+ .market .shelves{flex:none}
+ .market header:has(.supplyBadge,.awakeBadge) button:not(.tool) svg{display:none}
  .salon{height:auto;min-height:max(21cqw,161px);flex:1 0 auto;grid-template-columns:28% minmax(0,1fr);background-size:cover,100% max(200%,43cqw)}
  .vendor{padding:0 1.2cqw 7px;mask-image:linear-gradient(90deg,black 93%,transparent);background-size:cover,min(27cqw,49dvh) auto;background-position:center,center 3%}
  .vendor strong{font-size:clamp(14px,1.75cqw,18px)}
@@ -361,9 +374,24 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  .goodsItem b{grid-area:1/3}
  .goodsItem small{letter-spacing:0}
  .goodsItem.soldVial{display:flex}
- .market .shelves{padding-bottom:9px}
- .market nav{position:relative;padding-inline:2cqw}
+ .market .shelves{padding-block:10px 6px;align-items:center}
+ .market nav{padding-inline:2cqw}
  .market nav [role=status]{font-size:11px}
+ @media (max-height:500px){
+  .market .marketStock{container-type:size;scroll-snap-type:y proximity}
+  .market .salon,.market .shelves{min-height:100%;scroll-snap-align:start}
+  @container (max-height:165px){
+   .market .store h2{min-height:29px}
+   .market .goodsItem{min-height:46px}
+  }
+  .market .shelves{container-type:inline-size;align-self:center;width:clamp(min(100%,520px),calc((100cqh - 55px) / .188),100%)}
+  .market nav .shelfJump{display:inline-flex;min-width:8em;color:#ffe6ac;border-color:var(--gilt)}
+  .market nav [role=status]:not(.receipt){display:none}
+  .market nav .receipt{
+   position:absolute;bottom:100%;left:50%;translate:-50% 0;background:#1d1315f5;padding:5px 10px;
+   max-width:92%;width:max-content;pointer-events:none;animation:salonNote .25s 2s forwards
+  }
+ }
 }
 @media (orientation:landscape) and (max-width:760px){
  main .market header button:not(.rxSlot){font-size:11px;padding:4px}
@@ -379,7 +407,8 @@ main:has(>.market)+dialog:has(.detailRelic,.detailVial,.purchase) button:not(.ca
  .market nav [role=status]:not(.receipt){display:none}
 }
 @media (orientation:landscape) and (max-width:635px){
- .market header .line{flex-basis:100%;height:0;margin-top:-4px}
+ .market header .line{flex-basis:100%;height:0;margin-top:-3px}
+ .market header :is(strong,.life,.gold,.rxRack,.routeProgress){order:-1}
  .market .vendor span{font-size:10px}
  .market .goodsItem:disabled b{font-size:10px}
  .market .cardPrice{font-size:14px}
@@ -419,6 +448,14 @@ dialog:has(.marketPayment) .card.framed .desc,.market .shelves .card.framed .des
  .marketPayment>div{font-size:13px;gap:6px;padding-bottom:8px}
 }
 @media (orientation:landscape) and (max-width:700px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ main:has(>.market)+dialog:has(.marketPayment){
+   width:min(96vw,220dvh);max-height:96dvh;padding:8px 12px
+ }
+ dialog:has(.marketPayment)>nav:first-child{margin-bottom:4px}
+ main:has(>.market)+dialog:has(.marketPayment) :is(.detailRelic,.detailVial){
+   margin:6px 0;padding:6px 10px;line-height:1.4
+ }
+ .marketPayment>div{padding-bottom:6px}
  dialog:has(.marketPayment) .purchase{padding:0;gap:1em}
  dialog:has(.marketPayment) .purchase>.card{zoom:1.7}
  dialog:has(.marketPayment) .purchase .marketPayment{font-size:13px}

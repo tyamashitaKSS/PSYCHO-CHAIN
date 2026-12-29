@@ -121,11 +121,20 @@
   /* Preserve the battlefield and hand coordinates used for drag targeting. */
   main:has(>.battle){width:min(100vw,calc((100dvh - 92px) / .46))}
   .battle{display:flex;flex-direction:column}
-  main .battle header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
-  .battle header>*{flex:none}
-  .battle header .line{flex:1}
-  .turnNumber:before{font-size:10px}
-  .battle header .location{order:1;font-size:11px;white-space:nowrap}
+  /* Keep the turn and actions together. Let the location use the leftover space. */
+  main .battle>header,main .battle>header:has(.supplyBadge){
+    flex:none;flex-wrap:wrap;justify-content:center;gap:3px 4px;
+    min-height:39px;padding:2px 5px;font-size:12px
+  }
+  .battle>header>*{flex:none}
+  .battle>header .line{display:none}
+  .battle>header .turnNumber{font-size:12px;text-align:center;white-space:nowrap;letter-spacing:.03em}
+  .battle>header .turnNumber:before{display:block;font-size:10px;margin:0}
+  main .battle>header .location{
+    order:2;flex:1 1 154px;font-size:11px;line-height:1.3;white-space:normal;
+    text-align:center;border:0;padding:0;margin:0;text-wrap:balance
+  }
+  .battle>header .rxRack{max-width:100%;flex-wrap:wrap;justify-content:center}
   .battle .relicRail{top:48px}
   .battle .field{flex:1 0 27cqw}
   .battle .controls{height:auto;min-height:44px;padding:0 1cqw;font-size:12px;gap:6px}
@@ -202,9 +211,6 @@
   .city .destination:not(.startRoute){flex-basis:100%}
   .city .legend{width:100%;justify-content:center}
   .city .inkTools{display:grid;grid-template-columns:repeat(5,auto);justify-items:center}
-  main .battle header{flex-wrap:wrap;justify-content:center;flex:none}
-  .battle .location{width:100%;text-align:center}
-  .battle header .line{display:none}
   body:not(.partyBattle) .battle .field{padding:0 4cqw}
   body:not(.partyBattle) .battle .field .unit{zoom:1.38}
   body:not(.partyBattle) .battle .enemies{width:57cqw}
@@ -253,8 +259,14 @@
   main:has(>.battle,>.market),main:has(>.encounter .conversation){
     width:100%;height:100dvh;aspect-ratio:auto
   }
-  main .battle header{gap:4px;min-height:35px;padding:2px 5px;font-size:12px}
-  main .battle header button:not(.rxSlot){min-height:32px;min-width:32px;padding:4px;font-size:12px}
+  main .battle>header button:not(.rxSlot){min-height:32px;min-width:32px;padding:4px;font-size:12px}
+  @media (max-width:760px){
+    .battle>header button:not(.tool)>svg{display:none}
+  }
+  @media (max-height:500px),(max-width:700px) and (max-height:700px){
+    /* The header button still opens every relic, including its counters. */
+    .battle:has(>header .relicButton)>.relicRail{display:none}
+  }
   main header .rxRack{gap:3px}
   main header .rxRack .rxSlot{width:34px;height:34px;min-height:0;min-width:0;padding:0;border-radius:6px}
   main header .rxRack .rxSlot.empty{width:18px;height:25px}
@@ -268,7 +280,8 @@
   .battle .controls,.battle .rack,.battle header{flex:none}
   .battle .controls{padding:2px 6px;min-height:38px}
   .battle .controls button,.battle .pile{min-height:34px}
-  .battle .prompt .jfBar{min-height:25px}
+  .battle .controls .prompt:has(.jfBar){max-height:none}
+  .battle .prompt .jfBar{min-height:34px}
   .battle .rack .hand{zoom:1;margin:0;min-width:0}
   .battle .hand :is(.jfOrdinary,.jfArsenal){display:contents}
   /* The desktop group frame would otherwise expand to the entire battle. */
@@ -350,8 +363,16 @@
 }
 
 @media (orientation:portrait) and (max-width:700px){
+  .battle>header :is([data-do^="foe:"],.rxRack,.turnNumber){order:-1}
+  .battle>header .line{display:block;flex-basis:100%;height:0;margin-top:-3px}
+  .battle>header :is(.supplyBadge,.awakeBadge){order:1}
+  main .battle>header .location{flex-basis:100%}
+  .battle:has(>header .relicButton):has(.foe:nth-child(4)):has(.hand.twoRows)>.relicRail{display:none}
   .battle .field .enemies[data-count]{display:flex!important;flex-direction:column;align-items:center;
     width:49%!important;gap:4px!important;height:100%;justify-content:center}
+  body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)){
+    overflow-y:auto;justify-content:safe center;overscroll-behavior:contain
+  }
   body:not(.partyBattle) main .battle .field .unit:is(.hero,.foe){
     zoom:1!important;width:42cqw;height:auto;min-height:0;max-height:100%;justify-content:center
   }
@@ -361,12 +382,19 @@
   }
   body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)) .foe{
     display:grid;grid-template-columns:38% 62%;grid-template-rows:auto auto;align-content:center;
-    width:100%;height:auto;flex:0 1 auto;gap:2px 0
+    width:100%;height:auto;flex:none;max-height:none;gap:2px 0
   }
   body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)) .foe .sprite{
     grid-area:1/1/3/2;inline-size:min(100%,21cqh);justify-self:center
   }
   .battle .field .foe .intent{justify-self:center}
+  body:not(.partyBattle) main .battle .field .enemies:has(.foe:nth-child(2)) .plate .tags:not(:empty){
+    position:static;width:100%;margin-top:2px
+  }
+  @container (max-height:155px){
+    body:not(.partyBattle) main .battle .field .unit.hero .sprite{inline-size:min(32cqw,38cqh)}
+    body:not(.partyBattle) main .battle .field .foe:only-child .sprite{inline-size:min(32cqw,40cqh)}
+  }
   .battle .field .unit .plate{white-space:normal}
   .battle .field .unit .plate>div:first-child{flex-wrap:wrap;gap:2px}
   .battle .field .unit .plate>div:first-child>*{font-size:11px}
@@ -421,16 +449,44 @@
 }
 @media (orientation:landscape) and (max-width:700px),
        (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+  .battle>header:has(.supplyBadge,.awakeBadge) button:not(.tool)>svg{display:none}
+  .battle>header :is(.supplyBadge,.awakeBadge){order:1}
   .battle .field{padding:0 5%;align-items:center}
-  .battle .field .enemies[data-count]{width:60%;gap:1vw;align-items:center}
+  .battle .field .enemies[data-count]{width:60%;height:100%;gap:1vw;align-items:center}
   .battle .field .unit:is(.hero,.foe){width:18cqw;height:100%;justify-content:center}
   .battle .field .unit .sprite{width:min(16cqw,100cqh - 60px);height:auto;aspect-ratio:1;flex:none}
+  /* Character art has desktop width overrides. Reserve room for intent and HP. */
+  body:not(.partyBattle) main .battle[data-hero=koga] .field .hero .kgSprite,
+  body:not(.partyBattle) main .battle[data-hero=eye] #unit-1 .sprite{
+    width:min(22cqw,max(32px,100cqh - 52px));height:auto;aspect-ratio:1;margin-top:0
+  }
+  .battle .field .enemies[data-count="1"] .unit.foe{width:clamp(150px,23cqw,240px)}
+  body:not(.partyBattle) .battle .field .unit.hero .plate{min-width:min(152px,25vw)}
+  .battle .field .enemies .unit.foe>.sprite{flex-shrink:1;min-height:0;max-height:calc(100cqh - 62px)}
+  .battle .field .unit>:is(.plate,.intent){flex-shrink:0}
+  .battle .field .unit .plate>div:first-child{white-space:normal}
   .battle .field .unit.hero .intent{display:none}
   .battle .field .unit .plate>div:first-child{flex-wrap:wrap}
   .battle .field .unit .sprite.alFighter{scale:1}
   .battle .field .duetStatus{left:24vw}
-  .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]){
-    --art:min(12vw,100cqh - 65px);--label:11px
+  main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]){
+    width:68%;grid-template-rows:minmax(0,1fr);--art:min(12vw,100cqh - 65px);--label:11px
+  }
+  .battle .field .enemies .foe .plate .tags:not(:empty){position:static;width:100%}
+  @container (max-height:100px){
+    main .battle .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .foe>.sprite{
+      margin:0;width:clamp(18px,100cqh - 59px,12vw);height:auto;max-height:none
+    }
+    .battle .field .enemies .foe .plate .tags>*{padding-block:0;line-height:1.15}
+    .battle .field .enemies .foe .plate .healthRow:not(:has(.blockShield)){margin:1px 0}
+  }
+  @media (max-width:700px){
+    body:not(.partyBattle) .battle[data-hero=koga] .field .unit.hero{width:31%}
+    .battle .field .enemies[data-group=true] .foe .intent{font-size:11px;padding:1px 2px;gap:1px}
+    .battle .field .enemies .foe .plate .tags{font-size:10px}
+    .battle .kgConsole:has(.kgAction) .kgGauge{gap:.4em;padding-inline:4px 12px}
+    .battle .kgConsole:has(.kgAction) .kgMax{display:none}
+    .battle .kgConsole:has(.kgAction) .kgState{margin-left:0}
   }
   .battle .rack{height:clamp(68px,29dvh,145px);gap:8px;padding:4px 8px}
   .battle .rack .hand{flex:1;align-items:center;container-type:inline-size}
