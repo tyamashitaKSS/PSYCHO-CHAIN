@@ -26,8 +26,8 @@ const cityIcons={
 function cityHeader(g,onMap=g.phase==='map'){
  return `<header><strong style="color:${g.hero.color}">${g.hero.name}</strong>
  <b class="life">♥　${g.hp} / ${g.max}</b><b class="gold">${icon('coin')}${g.gold} G</b>
- <span class="line"></span><b>${g.sector?'第'+g.sector+'面　':''}地点　${g.floor} / ${g.floorCount}</b>
- ${onMap?'':btn('peek',icon('map')+'マップ')}
+ <span class="line"></span><b class="routeProgress">${g.sector?'第'+g.sector+'面':''}<span>${g.sector?'　':''}地点　</span>${g.floor} / ${g.floorCount}</b>
+ ${onMap?'<button class="mapToolsToggle" aria-expanded="false" aria-label="ツール（ボス情報・凡例・ペン）">'+icon('map')+'ツール</button>':btn('peek',icon('map')+'マップ')}
  ${journey.badges(g)}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${toolbar()}</header>`;
 }
 function nodeName(node){
@@ -126,6 +126,14 @@ function cityMap(g,host=main){
  ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回　次のイベント戦闘率 '+g.eventRisk+'％</span>':''}<span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
  routeInk.mount(host,g);
+ const toggle=host.querySelector('.mapToolsToggle');
+ // A map reopened after drawing in the preview can already be in pen mode.
+ toggle.setAttribute('aria-expanded',!!host.querySelector('.chart.inking'));
+ toggle.onclick=()=>{
+   const open=toggle.getAttribute('aria-expanded')==='true';
+   if(open)host.querySelector('[data-ink="select"]').click();
+   toggle.setAttribute('aria-expanded',!open);
+ };
  if(host!==main){
    if(g.vials)vialUI.rack(g,host.querySelector('header'));
    return;
@@ -379,7 +387,7 @@ function showDeck(g,selectedIndex){
    'カードを選ぶと強化前後の性能を比較できます。専用札は白札・黒札の効果も確認できます。':
    'カードを選ぶと、強化前後の性能を比較できます。';
  modal('デッキ　'+g.deck.length+' 枚',list?
-   '<p>'+hint+'</p><div class="list catalog">'+list+'</div>':'<p>カードはありません</p>');
+   '<p>'+hint+'</p><div class="list catalog deckList">'+list+'</div>':'<p>カードはありません</p>');
  if(Number.isInteger(selectedIndex))dialog.querySelector('[data-do="deckCard:'+selectedIndex+'"]')?.focus();
 }
 function upgradeComparison(c){
