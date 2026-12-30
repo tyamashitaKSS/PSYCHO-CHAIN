@@ -2243,6 +2243,32 @@ function fadeDefeated(flight){
  return finish;
 }
 function effectSpeed(){return (game?.lab&&!game.queenTrial&&!game.yatoTrial?window.lab?.speed==="2":fastMotion)?2:1}
+// The first submitted mobile frame can still carry the timestamp from
+// before the hand was laid out. Start the opening petals, hit cues and
+// audio together on a fresh frame. The hand and turn timer stay live even
+// if the compositor stops entirely. A new board supersedes the old cast.
+function openingRose(flight,cast,actor,events,cardId){
+ const stage=main.querySelector('.battle'),start=performance.now();
+ let frame=requestAnimationFrame(present),frames=0;
+ document.addEventListener('visibilitychange',stop);
+ function stop(){
+   cancelAnimationFrame(frame);
+   document.removeEventListener('visibilitychange',stop);
+ }
+ function present(now){
+   if(!stage?.isConnected||game!==actor||actor.phase!=='battle'||actor.turn!==1||actor.played!==1||document.hidden||!motion)return stop();
+   // A callback runs before paint. Give the new hand one actual paint
+   // before arming its effects, plus one retry for an old frame timestamp.
+   frames++;
+   if(frames===1||frames===2&&(now<start||performance.now()-now>100)){
+     frame=requestAnimationFrame(present);
+     return;
+   }
+   stop();
+   animate(flight,cast,actor,main,events,cardId);
+ }
+ return flight.rose.ms;
+}
 function resolveAction(cardId,target,performer,poker,side,events=game.events){
  // A new battlefield can still be waiting for its first frame. If the
  // compositor has fallen behind, the attack can otherwise expire unseen.
@@ -2291,7 +2317,10 @@ function playAction(cardId,target,performer,poker,side,events){
  const chord=flight?.card?.lastChord;
  const rite=!busy&&!removed&&!chord?render(false,flight?.card?.jeff?Math.max(0,flight.card.ms-95):0):0;
  const attack=combat.attack(main.querySelector("#unit-1"),game,events,flight,cardId,performer);
- const triggerTime=animate(flight,cast,game,main,events,cardId);
+ const opening=!busy&&!removed&&flight?.rose&&!flight.rose.compact&&game.first&&game.turn===1&&game.played===1&&
+   !document.hidden&&!game.coop&&!window.online?.duo&&phoneBattle.mobile.matches&&!game.foe?.rematch&&
+   !events.some(e=>e[2]==='queen'&&e[1]!=='forgeRose');
+ const triggerTime=opening?openingRose(flight,cast,game,events,cardId):animate(flight,cast,game,main,events,cardId);
  const fadeEnd=removed?fadeDefeated(flight):0;
  if(chord){
    const supply=main.querySelector('.lcSupply');

@@ -99,6 +99,12 @@ const sumireFX=(()=>{
     }
     if(b?.round)files.add('fx/atlas/bust').add('fx/atlas/stand');
     if(typeof battleArt!=='undefined'){
+      // Build the common sheet timelines while their art is being warmed.
+      // Prize graphics, fireworks and chips reuse these grids.
+      for(const id of ['bet2','win-1','coin-fountain']){
+        const [cols,rows,frames]=atlas[id];
+        sequence(cols,rows,frames);
+      }
       const url=f=>'sumire/'+f+'.webp';
       if(natural){
         const next=['fx/atlas/win-1','cutins/cut-1'];
@@ -121,18 +127,27 @@ const sumireFX=(()=>{
     if(remove)anim.onfinish=anim.oncancel=()=>el.remove();
     return anim;
   }
-  function sheet(el,cols,rows,frames,w,h,ms,delay,delays){
-    el.style.aspectRatio=w+'/'+h;
-    el.style.backgroundSize=100*cols+'% '+100*rows+'%';
+  // All uniform sheets of a given grid share the same positions. Poses
+  // keep their individual cel lengths, including the fast return throw.
+  const grids=new Map();
+  function sequence(cols,rows,frames,delays,ms){
+    const grid=cols+'x'+rows+'/'+frames;
+    if(!delays&&grids.has(grid))return grids.get(grid);
     let clock=0;
     const keys=Array.from({length:frames},(_,k)=>{
       const x=k%cols/Math.max(1,cols-1)*100,y=Math.floor(k/cols)/Math.max(1,rows-1)*100;
-      const offset=clock/ms;
-      clock+=delays?delays[k]:ms/frames;
+      const offset=delays?clock/ms:k/frames;
+      if(delays)clock+=delays[k];
       return {backgroundPosition:x+'% '+y+'%',offset:Math.min(1,offset),easing:'steps(1,end)'};
     });
     keys.push({...keys.at(-1),offset:1});
-    tween(el,keys,ms,delay);
+    if(!delays)grids.set(grid,keys);
+    return keys;
+  }
+  function sheet(el,cols,rows,frames,w,h,ms,delay,delays){
+    el.style.aspectRatio=w+'/'+h;
+    el.style.backgroundSize=100*cols+'% '+100*rows+'%';
+    tween(el,sequence(cols,rows,frames,delays,ms),ms,delay);
   }
   function effect(parent,id,cls,time,delay=0){
     const [cols,rows,frames,w,h,total]=atlas[id];
@@ -233,34 +248,34 @@ const sumireFX=(()=>{
     const sound=(name,at=0,rate=1)=>cue(name,delay+at,rate,parent);
     const art=prize(chain,grand);
     if(grand){
-      flash(node,'scenes/scene-4',time);
-      effect(node,'reels','bjFull',time*.47);
+      flash(node,'scenes/scene-4',time,delay);
+      effect(node,'reels','bjFull',time*.47,delay);
       sound('lever');sound('reel-triple',205);sound('jackpot',350);sound('cheer',435);
     }else{
       sound(first?'twenty-one':'chain',0,Math.min(1.21,1+.045*(chain-1)));
       if(chain>1)sound('cheer',120);
     }
+    // Set the final delay at creation. Querying the entire subtree here
+    // forces a style flush and a second timing pass over every flying chip.
     const start=grand?time*.23:0;
-    flash(node,'cutins/cut-'+(grand?4:first?2:3),time*.65,start);
-    if(!first||grand)effect(node,'chain-fireworks','bjFull',time*.84,start*.45);
-    effect(node,'coin-fountain','bjFull',time*.86,start*.4);
-    effect(node,'confetti','bjFull',time*.78,time*.15);
-    effect(node,art,'bjPrize',time*.76,time*.13+start*.4);
-    if(win.jackpot&&!grand)effect(node,'bonus'+win.jackpot,'bjBonus',time*.67,time*.24);
-    if(grand||chain>1)effect(node,'coin-rain','bjFull',time*.77,time*.19);
+    flash(node,'cutins/cut-'+(grand?4:first?2:3),time*.65,delay+start);
+    if(!first||grand)effect(node,'chain-fireworks','bjFull',time*.84,delay+start*.45);
+    effect(node,'coin-fountain','bjFull',time*.86,delay+start*.4);
+    effect(node,'confetti','bjFull',time*.78,delay+time*.15);
+    effect(node,art,'bjPrize',time*.76,delay+time*.13+start*.4);
+    if(win.jackpot&&!grand)effect(node,'bonus'+win.jackpot,'bjBonus',time*.67,delay+time*.24);
+    if(grand||chain>1)effect(node,'coin-rain','bjFull',time*.77,delay+time*.19);
     if(grand){
       const marquee=layer(node,'bjLetters','fx/type/jackpot');
-      tween(marquee,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.68},{opacity:0}],time*.31);
+      tween(marquee,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.68},{opacity:0}],time*.31,delay);
     }
     const label=layer(node,'bjWinText');
     label.innerHTML='<b>'+chain+' 連勝</b><span>'+(win.method==='swap'?'すり替え':'自力')+' 21</span><strong>'+win.power+'</strong>'+
       (win.jackpot?'<em>JACKPOT ＋'+win.jackpot+'</em>':'');
     tween(label,[{opacity:0,transform:'translateY(14%) scale(.85)'},{opacity:1,transform:'translateY(0) scale(1.08)',offset:.19},
-      {opacity:1,transform:'translateY(0) scale(1)',offset:.34},{opacity:1,offset:.87},{opacity:0}],time*.74,time*.2,'linear',false);
-    coins(layer(node,'bjCoinLayer'),grand?30:first?10:18,time*.72,time*.17);
+      {opacity:1,transform:'translateY(0) scale(1)',offset:.34},{opacity:1,offset:.87},{opacity:0}],time*.74,delay+time*.2,'linear',false);
+    coins(layer(node,'bjCoinLayer'),grand?30:first?10:18,time*.72,delay+time*.17);
     sound('coins',Math.floor(time*.18));
-    // A later natural in this same action may use a separate, delayed group.
-    if(delay)for(const anim of node.getAnimations({subtree:true}))anim.effect.updateTiming({delay:anim.effect.getTiming().delay+delay});
     tween(node,[{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.79},{opacity:0}],time,delay);
     return time+delay;
   }
@@ -432,37 +447,40 @@ const sumireFX=(()=>{
     const view=layer(field,'bjVisual');
     if(wins.length)view.classList.add('bjAward');
     if(paid&&events.some(e=>e[0]>=0&&e[2]==='strength'))view.classList.add('bjCashLow');
+    // A win replaces the pose in this same task. Avoid starting a throw
+    // or a charge that would be removed before the first paint.
+    const move=(name,timing)=>{if(!wins.length)pose(sprite,name,timing)};
     const key=card?.bj;
     let time=660;
     if(card){
       if(card.bossPower||key===58){
         flash(view,card.bossPower?'cutins/cut-4':'cutins/forge-cut',650);
         effect(view,card.bossPower?'reels':'bonus77','bjFull',650);
-        pose(sprite,'charge');cue(card.bossPower?'lever':'gleam');
+        move('charge');cue(card.bossPower?'lever':'gleam');
       }else if(key===41){
-        effect(view,'payout-coin','bjCoin',520);pose(sprite,'throw');cue('gleam');
+        effect(view,'payout-coin','bjCoin',520);move('throw');cue('gleam');
       }else if(card.preHit){
         effect(view,'switch-token','bjCoin',410);
-        pose(sprite,'throw');cue('swift');
+        move('throw');cue('swift');
       }else if(card.type==='攻撃'){
-        pose(sprite,attackPose(key));
+        move(attackPose(key));
         effect(view,'pierce','bjFull',460);
       }else if(card.type==='パワー'){
-        pose(sprite,'charge');effect(view,'violet-bloom','bjCoin',520);cue('gleam');
-      }else{pose(sprite,'parry');effect(view,'guard','bjCoin',395);cue('flip')}
+        move('charge');effect(view,'violet-bloom','bjCoin',520);cue('gleam');
+      }else{move('parry');effect(view,'guard','bjCoin',395);cue('flip')}
     }
     for(const [,name,,data] of list){
       switch(name){
         case 'bet':
-          pose(sprite,'throw');cue('bet-'+data.bet);
+          move('throw');cue('bet-'+data.bet);
           if(!wins.length){effect(view,'bet'+data.bet,'bjCoin',530);effect(view,'card-sweep','bjFull',380)}
           break;
         case 'reserve':cue('shuffle',130);break;
-        case 'allIn':cue('roll');pose(sprite,'charge');if(!wins.length)effect(view,'all-in','bjMinorFx',560);break;
+        case 'allIn':cue('roll');move('charge');if(!wins.length)effect(view,'all-in','bjMinorFx',560);break;
         case 'hit':case 'redraw':cue('flip');if(!wins.length)effect(view,'hit','bjMinorFx',355);break;
         case 'exchange':
           cue('swap');if(!wins.length){
-            pose(sprite,'throw');effect(view,'exchange','bjFull',430);
+            move('throw');effect(view,'exchange','bjFull',430);
             effect(view,'hand-return','bjMinorFx',380,70);
           }
           break;
@@ -470,11 +488,11 @@ const sumireFX=(()=>{
         case 'cash':case 'stand':
           if(data.cash||data.cashEnd){
             time=cashPayout(view,data,!!wins.length);
-            pose(sprite,data.cashEnd?'finale':'throw',data.cashEnd?null:toss);
+            move(data.cashEnd?'finale':'throw',data.cashEnd?null:toss);
           }else{
             cue('stand');
             if(data.power>0){
-              pose(sprite,'throw',toss);
+              move('throw',toss);
               const seal=layer(view,'bjStandSeal');
               const mark=layer(seal,'bjStandType','fx/type/stand');
               mark.textContent=data.sum;

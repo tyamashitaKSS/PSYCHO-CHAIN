@@ -174,6 +174,28 @@ const steamFX=(()=>{
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const along=(p,r,a=0)=>({x:p.x+cos(a)*r,y:p.y+sin(a)*r});
  const arc=(p,q,t,lift)=>({x:lerp(p.x,q.x,t),y:lerp(p.y,q.y,t)-lift*4*t*(1-t)});
+ // Lay out the fixed teeth and the inner dial once in their 100-unit
+ // coordinate system. Only the two races rotate relative to each other.
+ let dialPaths;
+ function makeDial(){
+  const teeth=new Path2D(),brass=new Path2D(),marks=new Path2D();
+  const tooth=new Path2D('M88 -7L100 -5 100 5 88 7Z');
+  const mark=new Path2D('M63 0H84');
+  for(let i=0;i<24;i++){
+   const angle=new DOMMatrix().rotate((i+1)*15);
+   (i%3?teeth:brass).addPath(tooth,angle);
+   if(i%3===0)marks.addPath(mark,angle);
+  }
+  const outer=new Path2D(),inner=new Path2D(),arrows=new Path2D();
+  const arrow=new Path2D('M46 0L61 -5 60 5Z');
+  for(let i=1;i<=4;i++){
+   const a=i*pi/2;
+   outer.moveTo(77*cos(a+.12),77*sin(a+.12));outer.arc(0,0,77,a+.12,a+1.17);
+   inner.moveTo(69*cos(a+.34),69*sin(a+.34));inner.arc(0,0,69,a+.34,a+1.28);
+   arrows.addPath(arrow,new DOMMatrix().rotate(i*90));
+  }
+  return {teeth,brass,marks,outer,inner,arrows};
+ }
  function renderer(c,images,home,w,h,cinema=false){
   const [poses,gear]=art.map(file=>images.get(file));
   // Keep weapon space even against the front row of a three-enemy formation.
@@ -224,19 +246,17 @@ const steamFX=(()=>{
   // Teeth, brass register marks and independently turning inner race.
   function dial(p,r,t,color,alpha=1,tilt=1){
    if(alpha<=.005||r<=0)return;
+   const paths=dialPaths??=makeDial();
    at(p,0,alpha);c.scale(tilt,1);c.rotate(t);
    const s=r/100;c.scale(s,s);
    ring(94,'#411d19',7);ring(96,gold,2.6);ring(89,ivory,1);
-   for(let i=0;i<24;i++){
-    c.rotate(tau/24);
-    polygon([88,-7,100,-5,100,5,88,7],i%3?'#d98637':'#ffe5a5');
-    if(i%3===0)line(63,0,84,0,color,3.5);
-   }
+   c.fillStyle='#d98637';c.fill(paths.teeth);
+   c.fillStyle='#ffe5a5';c.fill(paths.brass);
+   c.lineWidth=3.5;c.strokeStyle=color;c.stroke(paths.marks);
    c.rotate(-2.4*t);c.globalCompositeOperation='lighter';
-   for(let i=0;i<4;i++){
-    c.rotate(pi/2);ring(77,color,3.7,.12,1.17);ring(69,ivory,1.3,.34,1.28);
-    polygon([46,0,61,-5,60,5],ivory);
-   }
+   c.lineWidth=3.7;c.stroke(paths.outer);
+   c.lineWidth=1.3;c.strokeStyle=ivory;c.stroke(paths.inner);
+   c.fillStyle=ivory;c.fill(paths.arrows);
    c.restore();
   }
   function shock(p,r,t,color,tilt=.42){
@@ -861,6 +881,7 @@ const steamFX=(()=>{
    glow(muzzle,H*(.173+.16*power),teal,power);
    glint(muzzle,H*.47,ivory,power**3,-.12);
   }
+  let beamLight;
   function beam(muzzle,target,t,power){
    if(power<=0)return;
    const a=dir(muzzle,target),d=dist(muzzle,target),len=d+(tall?H*.97:w*.73);
@@ -870,9 +891,11 @@ const steamFX=(()=>{
    const nose=Math.min(front*.65,r*2.65);
    c.save();
    polygon([0,-r*2.15,front-nose,-r*1.9,front,-r*.05,front-nose,r*1.9,0,r*2.15]);c.clip();
-   const g=c.createLinearGradient(0,-r*1.91,0,r*1.91);
-   for(const [p,tone] of [[0,'#007c7500'],[.21,'#00fdbbbe'],[.31,'#4bfff2'],[.44,'#f7fff7'],[.5,'#fffdee'],[.6,'#f2ffdf'],[.72,'#83ffd8'],[.8,'#25f9be92'],[1,'#0bffd900']])g.addColorStop(p,tone);
-   c.fillStyle=g;c.fillRect(0,-r*1.91,len,3.82*r);
+   if(!beamLight){
+    beamLight=c.createLinearGradient(0,-1,0,1);
+    for(const [p,tone] of [[0,'#007c7500'],[.21,'#00fdbbbe'],[.31,'#4bfff2'],[.44,'#f7fff7'],[.5,'#fffdee'],[.6,'#f2ffdf'],[.72,'#83ffd8'],[.8,'#25f9be92'],[1,'#0bffd900']])beamLight.addColorStop(p,tone);
+   }
+   c.save();c.scale(1,r*1.91);c.fillStyle=beamLight;c.fillRect(0,-1,len,2);c.restore();
    c.globalCompositeOperation='lighter';
    for(const s of [-1,1]){
     for(let j=0;j<4;j++){

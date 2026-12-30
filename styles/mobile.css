@@ -967,3 +967,33 @@
     .zenRoom #zenith-solo .stage{height:clamp(112px,100dvh - 180px,260px)}
   }
 }
+
+/* Only used for brief, native paint passes on touch devices. Keep the
+   covered region separate from the stage, the hand and all hit targets. */
+.combatPrep{position:fixed;inset:0 auto auto 0;width:104px;height:104px;z-index:-2;contain:strict;overflow:hidden;pointer-events:none;font-size:12px}
+.combatPrep>div{width:100%;height:100%;position:relative;isolation:isolate}
+.combatPrep::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#040410,#040410)}
+.combatPrep .miniFrame{display:block;width:64px;height:80px;top:8px;left:8px;border-radius:4px}
+.combatPrep .miniFrame.skill{transform:perspective(240px) rotateY(17deg);will-change:transform}
+.combatPrep .art,.combatPrep .prepFoe{background-size:300% 200%}
+.combatPrep .cost{top:0;left:-4px;width:21px;height:21px;font:bold 14px/16px Arial}
+.combatPrep .prepFoe{position:absolute;inset:6px;filter:drop-shadow(0 0 .6vw #ff467e);will-change:transform}
+.combatPrep .plate{display:block;top:64px;font:700 12px Arial;width:84px;box-shadow:0 0 .7em #ff467e77}
+.combatPrep .health,.combatPrep .health i{display:block;height:5px}
+.combatPrep .health i{width:65%;background:linear-gradient(90deg,#b41946,#f47a79)}
+.combatPrep .rqChair{inset:6px;filter:drop-shadow(0 .25vw .5vw #100825)}
+.combatPrep .rqSword{left:8%;will-change:transform}
+.combatPrep .rqSword.black{left:42%}
+.combatPrep .qfRose .qfBud{width:48px;margin:8px}
+.combatPrep .stJet{left:77%;top:44%}
+.combatPrep .stIgnition{inset:77% 5% auto}
+.combatPrep .stReuse{position:absolute;inset:9px;filter:drop-shadow(0 .2vw .56vw #100716)}
+.combatPrep .stReuse .elVeil{position:absolute;inset:0;margin:0;width:100%;border-radius:50%;will-change:transform}
+.combatPrep .stRest{position:absolute;inset:6px -47px 6px 10px;background-size:100% 100%;filter:drop-shadow(0 .1vw .15vw #130e18) drop-shadow(0 0 .43vw #428e80)}
+.combatPrep .elGift{position:absolute;left:15%;top:47%;margin:0;width:70%;font-size:11px}
+.combatPrep :is(.stHeart,.stPipe,.stBlast,.bjCertScore,.bjCertSweep,.bjCertArc){position:absolute}
+.combatPrep .stBlast{left:10%;top:46%}
+.combatPrep :is(.stHeart,.stBlast,.stPipe){mix-blend-mode:screen}
+.combatPrep .bjCertScore{font-size:48px}
+.combatPrep .bjCertArc{width:64px;top:50%;left:50%}
+.combatPrep :is(.stIgnition,.stJet,.stHeart,.stBlast,.stPipe,.bjCertScore,.bjCertSweep,.bjCertArc,.rqHalo){will-change:transform}

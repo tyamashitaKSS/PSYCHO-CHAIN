@@ -82,12 +82,20 @@ const queenRose=(()=>{
    c.drawImage(image,a*scale,b*scale,r*scale,s*scale,-w/2,-h/2,w,h);
    c.restore();
   }
+  // Colours repeat across every contact. Stretch the same gradient along
+  // each ray; the width, spin and additive blend still follow its own beat.
+  const rays=new Map();
   function ray(x,y,angle,length,thick,ink,a){
-   if(a<=0)return;
-   c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=clamp(a);c.globalCompositeOperation='lighter';
-   const g=c.createLinearGradient(-length,0,length,0);
-   g.addColorStop(0,ink+'00');g.addColorStop(.32,ink);g.addColorStop(.5,'#fffbe2');g.addColorStop(.68,ink);g.addColorStop(1,ink+'00');
-   c.fillStyle=g;c.beginPath();c.moveTo(-length,0);c.lineTo(0,-thick);c.lineTo(length,0);c.lineTo(0,thick);c.fill();
+   if(a<=0||!length||!thick)return;
+   let g=rays.get(ink);
+   if(!g){
+    g=c.createLinearGradient(-1,0,1,0);
+    g.addColorStop(0,ink+'00');g.addColorStop(.32,ink);g.addColorStop(.5,'#fffbe2');g.addColorStop(.68,ink);g.addColorStop(1,ink+'00');
+    rays.set(ink,g);
+   }
+   c.save();c.translate(x,y);c.rotate(angle);c.scale(length,thick);
+   c.globalAlpha*=clamp(a);c.globalCompositeOperation='lighter';
+   c.fillStyle=g;c.beginPath();c.moveTo(-1,0);c.lineTo(0,-1);c.lineTo(1,0);c.lineTo(0,1);c.fill();
    c.restore();
   }
   // Thorns and petals are projected individually. Angular drag, spin and

@@ -124,20 +124,31 @@ const queenFX=(()=>{
   }
   c.restore();
  }
+ // The 72 ticks and their diamonds are rigid. Store their vector outlines
+ // at a common radius and apply the live rotation, aspect and stroke width.
+ let clockFace;
+ function clockPaths(){
+  const ticks=new Path2D(),diamonds=new Path2D();
+  const long=new Path2D(),short=new Path2D();
+  long.rect(-.5,-99,1,19);short.rect(-.2,-99,.4,4.4);
+  const diamond=new Path2D('M0 -104.4L-3.2 -93.4 0 -80 3.2 -93.4Z');
+  for(let i=0;i<72;i++){
+   const rotation=new DOMMatrix().rotate((i+1)*5),major=i%6===0;
+   ticks.addPath(major?long:short,rotation);
+   if(major)diamonds.addPath(diamond,rotation);
+  }
+  return {ticks,diamonds};
+ }
  function circle(c,x,y,r,spin,color,alpha,stretch=1){
+  if(alpha<=0||r<=0)return;
   c.save();c.translate(x,y);c.scale(1,stretch);c.rotate(spin);
   c.globalAlpha=alpha;c.strokeStyle=c.fillStyle=color;c.lineWidth=Math.max(1,r*.004);
   for(const k of [.87,.91,1]){
    c.beginPath();c.arc(0,0,r*k,0,Math.PI*2);c.stroke();
   }
-  for(let i=0;i<72;i++){
-   c.rotate(Math.PI/36);
-   const p=i%6===0;
-   c.fillRect(-r*(p?.005:.002),-r*.99,r*(p?.01:.004),r*(p?.19:.044));
-   if(p){
-    c.beginPath();c.moveTo(0,-r*1.044);c.lineTo(-r*.032,-r*.934);c.lineTo(0,-r*.8);c.lineTo(r*.032,-r*.934);c.closePath();c.stroke();
-   }
-  }
+  const {ticks,diamonds}=clockFace??=clockPaths();
+  c.scale(r/100,r/100);c.lineWidth*=100/r;
+  c.fill(ticks);c.stroke(diamonds);
   c.restore();
  }
  function flash(c,w,h,x,y,strength,color){

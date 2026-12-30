@@ -516,6 +516,7 @@ const battleArt=(()=>{
  function warmBattle(run){
    firstBattle(run).then(()=>{
      if(game!==run||!motion||saveData()||!['alice','aliceCards','map'].includes(run.phase))return;
+     battlePaint.prime(run);
      prepareActor(run);
      if(window.online?.duo)for(const ally of online.allies)prepareActor(ally);
    });
@@ -624,6 +625,7 @@ const battleArt=(()=>{
       (run.ascent<10||run.secondBoss!=null))finale.preload(run.key);
  }
  function upcoming(run){
+   if(run.phase!=='map'&&run.phase!=='alice'&&run.phase!=='aliceCards')battlePaint.finish();
    const opening=!run.floor&&(!run.sector||run.sector===1);
    if(run.phase==='alice'||run.phase==='aliceCards'){
      const cover=load('alice-opening.png','high');
@@ -740,6 +742,76 @@ const battlePaint=(()=>{
  const supported=!touch&&typeof ResizeObserver==='function'&&
    typeof globalThis.HTMLCanvasElement?.prototype?.requestPaint==='function'&&
    typeof globalThis.CanvasRenderingContext2D?.prototype?.drawElementImage==='function';
+ // Warm the native compositor after the opening art has decoded. A small
+ // sample uses the same CSS and URLs as the live layers. No game state,
+ // interactive controls or extra copies of the bitmaps are needed.
+ const primed=new Set();
+ let priming;
+ function finish(){priming?.stop()}
+ function prime(run){
+   if(!touch||!motion||document.hidden||navigator.connection?.saveData||priming?.run===run||
+      matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches)return;
+   finish();
+   const key=run.key,parts=[];
+   const add=(name,markup)=>{if(!primed.has(name))parts.push({name,markup})};
+   const fighters=battleArt.source('fighters.png');
+   add('hand','<i class="miniFrame framed attack basic"><i class="art" style="background-image:url('+fighters+')"></i><i class="cost">1</i></i>');
+   add('field','<i class="prepFoe" style="background-image:url('+fighters+')"></i><i class="plate">HP<i class="health"><i></i></i></i>');
+   add('guard','<i class="miniFrame framed skill basic"><i class="art" style="background-image:url('+fighters+')"></i><i class="sigil"></i><i class="cost">2</i></i>');
+   if(key==='queen'){
+     add('halo','<i class="rqHalo"></i><i class="rqChair"></i>');
+     add('swords','<i class="rqSword white"></i><i class="rqSword black"></i>');
+     if(run.queenRules==='forge')add('bud','<i class="qfRose"><i class="qfBud"></i></i>');
+   }else if(key==='steam'){
+     add('jet','<i class="stJet" data-st-trigger="block"></i><i class="stIgnition" data-st-trigger="block"></i>');
+     add('brass','<i class="stReuse" data-st-trigger="block"><i class="elVeil"></i><i class="elGift">1</i></i>');
+     add('armor','<i class="stRest" style="background-image:url('+battleArt.source('steam/battle.webp')+')"></i>');
+     add('core','<i class="stHeart"></i><i class="stBlast"></i><i class="stPipe"></i>');
+   }else if(key==='sumire'){
+     add('chips','<i class="bjFace">A</i><i class="bjCertScore">21</i>');
+     add('bet','<i class="bjCertArc"></i><i class="bjCertSweep"></i>');
+   }
+   if(!parts.length)return;
+   const box=document.createElement('div'),panel=document.createElement('div');
+   box.className='combatPrep';
+   box.setAttribute('aria-hidden','true');
+   box.inert=true;
+   box.append(panel);
+   let frame,timer;
+   function stop(){
+     cancelAnimationFrame(frame);
+     clearTimeout(timer);
+     box.remove();
+     document.removeEventListener('visibilitychange',stop);
+     document.removeEventListener('pointerdown',stop,true);
+     if(priming?.stop===stop)priming=null;
+   }
+   function active(){
+     return game===run&&motion&&!document.hidden&&!navigator.connection?.saveData&&
+       (run.phase==='alice'||run.phase==='aliceCards'||run.phase==='map');
+   }
+   // Submit one layer, then leave the next frame to input and navigation.
+   // Slow paints naturally space the next job out. Never wait for these
+   // passes in the battle, the travel timer or a co-op command.
+   function paint(){
+     if(!active())return stop();
+     const {name,markup}=parts.shift();
+     panel.innerHTML=markup;
+     if(!box.isConnected)document.body.prepend(box);
+     const started=performance.now();
+     frame=requestAnimationFrame(()=>{
+       if(!active())return stop();
+       primed.add(name);
+       if(!parts.length)return stop();
+       const pause=Math.min(180,Math.max(42,performance.now()-started));
+       timer=setTimeout(()=>{frame=requestAnimationFrame(paint)},pause);
+     });
+   }
+   priming={run,stop};
+   document.addEventListener('visibilitychange',stop);
+   document.addEventListener('pointerdown',stop,{capture:true,passive:true});
+   frame=requestAnimationFrame(paint);
+ }
  function layer(host,name,bleed,fill){
    if(!supported||!host)return;
    const canvas=document.createElement('canvas');
@@ -836,5 +908,5 @@ const battlePaint=(()=>{
    const box=layer(el,'stPaint','2cqw');
    if(box)box.append(document.createElement('div'));
  }
- return {setup,glow,shield,dial,brass};
+ return {prime,finish,setup,glow,shield,dial,brass};
 })();
