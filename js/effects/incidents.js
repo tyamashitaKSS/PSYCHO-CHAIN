@@ -513,7 +513,7 @@ const incidentFX=(()=>{
    previous=now;
    const before=same&&s.n===prev.n?prev:null;
    if(g.phase==='event')scene(g,s,root,before,now,from);
-   else battle(g,s,root,before,now);
+   else if(!g.coop)battle(g,s,root,before,now);
  }
  // Three portholes on the rescue sub and three locks on the vault door line
  // up with the wide backdrops. All game information remains in the normal HUD.

@@ -28,10 +28,38 @@ function difficultyLabel(key){
 function difficultyMeter(key){
  return `<span class="heroDifficulty" role="img" aria-label="${difficultyLabel(key)}">操作難易度<i class="heroStars" aria-hidden="true">${difficultyStars(key)}</i></span>`;
 }
+function rosterStartingDeck(card,returnTo){
+ const root=main.querySelector('.roster'),key=root?.dataset.style;
+ if(!key||!heroes[key]?.initial)return;
+ const action='startingDeck';
+ const h=heroes[key],ids=h.initial.slice();
+ if(Number(root.querySelector('#level')?.value)>=5)ids.push('ascentCurse');
+ const face=(id,cmd='')=>tile(id,cmd,'',catalogCard(id,key));
+ if(card&&ids.includes(card)){
+   const c=cards[card];
+   const preview=c.upgrade?
+     '<div class="compare"><div>初期状態'+face(card)+'</div>'+icon('arrow')+'<div>強化後'+face(c.upgrade)+'</div></div>':
+     '<div class="purchase">'+face(card)+'<p>このカードは強化できません。</p></div>';
+   modal('初期デッキ　／　'+c.name,preview+'<nav class="upgrade-actions">'+btn(action,'‹ 初期デッキに戻る','','data-return-card="'+card+'"')+'</nav>');
+   return dialog.querySelector('[data-return-card]').focus({preventScroll:true});
+ }
+ const counts=new Map();
+ for(const id of ids)counts.set(id,(counts.get(id)||0)+1);
+ const list=[...counts].map(([id,n])=>'<div>'+face(id,action+':'+id)+'<b>'+n+'枚</b></div>').join('');
+ modal('初期デッキ　／　'+h.skill+'　'+ids.length+'枚',
+   '<p>カードを選ぶと、強化前後の性能を比較できます。</p><div class="list catalog starterList">'+list+'</div>');
+ dialog.querySelector('[data-do="'+action+':'+(returnTo||ids[0])+'"]')?.focus({preventScroll:!returnTo});
+}
+function rosterActions(key,confirm){
+ return '<div class="rosterActions">'+confirm+
+   btn('startingDeck',icon('deck')+'初期デッキ','','aria-haspopup="dialog"')+
+   (key==='yato'?btn('ytLobby','ビルドを試す','ytEntry'):'')+'</div>';
+}
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
  const family={steam:'elias',sumire:'violette',queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
  const starter=key==='koga'?'blood':key==='queen'?'queenForge':key;
+ const switchFocus=root.querySelector('.yaSwitch')?.contains(document.activeElement);
  battleArt.select(key);
  root.dataset.style=key;
  root.style.setProperty('--accent',h.color);
@@ -40,7 +68,8 @@ function selectHero(key){
    <article>${['eye','blood','kanade','ice','violette','elias'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
    <div class="heroStats"><span><b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}</span>${difficultyMeter(key)}</div>
    <h3>初期レリック　<span data-relic="starter_${starter}" data-hint="">${relics["starter_"+starter].name}</span></h3><p>${terms(h.hint,key,key==='queen'?{qf:true}:undefined)}</p>
-   ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}${key==='yato'?btn('ytLobby','ビルドを試す','ytEntry'):''}</article>`;
+   ${rosterActions(key,btn('hero:'+key,'決定　'+icon('arrow'),'primary'))}</article>`;
+ if(switchFocus)root.querySelector('.yaSwitch [aria-pressed=true]')?.focus({preventScroll:true});
  for(const tile of root.querySelectorAll('.heroIcons button')){
    const slot=tile.dataset.do.split(':')[1];
    const style=family===slot?key:slot;

@@ -1,6 +1,152 @@
 'use strict';
+// The public and local clients both replace the whole battle when painting.
+// A press owns its DOM node, and choice callbacks own the Run they opened on.
+function partyCanContinue(room,i,shownSeq){
+ const p=room?.players[i].state;
+ return game?.coop&&game.phase==='battle'&&p?.phase==='battle'&&p.hp&&!room.done[i]&&
+   shownSeq===room.seq[i]&&game.sector===p.sector&&game.path.at(-1)===p.path.at(-1)&&
+   game.stage===p.stage&&game.turn===p.turn&&
+   game.hand.length===p.hand.length&&game.hand.every((id,j)=>id===p.hand[j]&&game.handKeys[j]===p.handKeys[j]);
+}
+function partyChoosing(){
+ return cardCast.active||dialog.open||selected>=0||handSelection||
+   (game.elias||game.steam)&&eliasUI.showing(game)||main.querySelector('button:active,[data-pad-holding]');
+}
+function partyInputActive(continuing,finished){
+ return routeInk.active||busy||document.body.classList.contains('aiming')||
+   continuing&&partyChoosing()||finished&&main.querySelector('.cancelEnd:is(:active,[data-pad-holding])');
+}
+function partyPreview(room,i,shownSeq){
+ if(!partyCanContinue(room,i,shownSeq))return null;
+ return {player:Run.restore(room.players[i]),allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
+}
+// Both transports paint the committed hand first. Only an in-progress input
+// can hold a refresh. Effects live outside the controls and never own busy.
+const partyColors=['#72e6ff','#ffad67','#86ef94','#ff91cc'];
+function partyBattleControls(g){
+ const {paused,finished}=online;
+ if(!paused&&!finished&&g.hp)return;
+ for(const b of main.querySelectorAll('.hand button,.kgAction,.zenUse,.lcChord,.rqJudge,.qfStrip [data-do=qfSwing],.bjAction,[data-do=redraw]'))b.disabled=true;
+ const end=main.querySelector('[data-do=end]');
+ if(!end)return;
+ const cancel=!paused&&finished&&g.canCancelEnd();
+ end.disabled=!cancel;
+ end.classList.remove('readyEnd');
+ end.classList.toggle('cancelEnd',!!cancel);
+ end.textContent=cancel?'終了を取り消す':!g.hp?'戦闘不能':paused?'再接続待ち':'仲間の行動待ち';
+ if(cancel)end.title='仲間がターンを終了するまで取り消せます';
+}
+function partyVoteMarks(room,i){
+ const count=room.votes.filter(v=>v!=null).length;
+ const voted=room.votes[i]!=null;
+ const title=main.querySelector('.directions > div > b');
+ if(title)title.textContent=(voted?'投票済み（変更可）':game.floor?'次の行き先を選択':'出発地点を選択')+'　'+count+' / '+room.votes.length;
+ for(const button of main.querySelectorAll('[data-do^="visit:"]')){
+   const id=Number(button.dataset.do.split(':')[1]);
+   button.setAttribute('aria-pressed',room.votes[i]===id);
+   button.querySelector('.votes')?.remove();
+   const list=document.createElement('span');
+   list.className='votes';
+   room.votes.forEach((v,j)=>{
+     if(v!==id)return;
+     const mark=document.createElement('b');
+     mark.style.setProperty('--seat',partyColors[j]);
+     mark.textContent=(j+1)+'P';list.append(mark);
+   });
+   if(list.childElementCount)button.append(list);
+ }
+}
+function partyFeedback(previous,room,i){
+ const layer=document.getElementById('effects');
+ const before=previous?.players[i].state,now=room.players[i].state;
+ if(!before||before.phase!=='battle'||now.phase!=='battle'||before.floor!==now.floor||
+    before.sector!==now.sector||before.stage!==now.stage){
+   layer.querySelectorAll('.partyAction,.partyDelta').forEach(node=>node.remove());
+   return;
+ }
+ const entries=(room.effects||[]).filter(e=>e.id>(previous.effectId||0));
+ const round=[],plays=new Map();
+ for(const entry of entries){
+   const actor=room.players[entry.i].state;
+   if(entry.events.some(ev=>['enemyAction','infinityRevive','roundEnd'].includes(ev[2]))){
+     round.push({actor,events:entry.events});
+   }else{
+     // The server already committed these plays. Animate the latest pose
+     // per seat, with one sound clock and no input lock on the other seats.
+     gameAudio.action(actor.key,entry.events);
+     if(entry.card)plays.set(entry.i,entry);
+   }
+ }
+ if(round.length)combat.quickRound(round,now.stage);
+ if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const unit=j=>main.querySelector(j===i?'#unit-1':'[data-seat="'+j+'"]');
+ // One short cue per actor and one net change per unit, even after a burst
+ // of simultaneous attacks. New cues replace old ones in the same spot.
+ function cue(sprite,key,label,color,card=false){
+   const r=sprite.getBoundingClientRect();
+   layer.querySelector('[data-party-cue="'+key+'"]')?.remove();
+   const el=document.createElement('span');
+   el.className=card?'partyAction':'partyDelta';
+   el.dataset.partyCue=key;
+   el.style.cssText='--seat:'+color+';left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*(card ? .17 : .52))+'px';
+   el.textContent=label;layer.append(el);
+   const anim=el.animate([{opacity:1,translate:'-50% 0'},{opacity:1,offset:.63},{opacity:0,translate:'-50% -1.5em'}],
+     {duration:(card?760:520)/effectSpeed(),easing:'ease-out'});
+   anim.onfinish=anim.oncancel=()=>el.remove();
+ }
+ function change(sprite,key,a,b){
+   if(!sprite||!a||!b)return;
+   const hp=b.hp-a.hp,block=b.block-a.block;
+   if(!hp&&!(block>0))return;
+   const label=hp?(hp>0?'＋'+hp:'−'+(-hp)):'◆ ＋'+block;
+   cue(sprite,key,label,hp<0?'#ff9c99':hp>0?'#95ffac':'#8eeaff');
+   sprite.animate([{filter:'brightness(1.65)'},{filter:'brightness(1)'}],180/effectSpeed());
+ }
+ for(const [j,entry] of plays){
+   const sprite=unit(j)?.querySelector('.sprite');
+   if(!sprite)continue;
+   const card=cards[entry.card];
+   const name=entry.side!=null?yatoKit.faces[card.raw||entry.card][entry.side].name:
+     entry.card===concertKit.lastChord.id?concertKit.lastChord.name:card?.name||'マックスへの命令';
+   cue(sprite,'card'+j,(j+1)+'P　'+name,partyColors[j],true);
+   sprite.animate([{translate:'0'},{translate:'5% 0',offset:.35},{translate:'0'}],190/effectSpeed());
+ }
+ room.players.forEach(({state},j)=>change(unit(j)?.querySelector('.sprite'),'player'+j,previous.players[j].state,state));
+ now.enemies.forEach((e,j)=>change(main.querySelector('#unit'+j+' .sprite'),'enemy'+j,before.enemies[j],e));
+}
+function partyPaint(room,i,previous,continuing){
+ const old=game,save=room.players[i];
+ // A teammate voting from the map must not reset another player's shop,
+ // reward picker, minigame or support dialogue.
+ const unchanged=old?.coop&&old.phase!=='battle'&&previous&&(old.phase==='map'||previous.seq[i]===room.seq[i])&&
+   JSON.stringify(previous.players[i])===JSON.stringify(save);
+ if(!unchanged){
+   game=Run.restore(save);
+   if(old?.phase!==game.phase||old?.phase==='battle'&&!continuing&&dialog.open)dialog.close();
+   render(game.phase==='battle');
+   if(old?.phase==='event')showEventCard(game,old.deck.length);
+ }
+ if(game.phase==='map')partyVoteMarks(room,i);
+ partyFeedback(previous,room,i);
+}
+async function pasteInviteCode(input,notice){
+ let code;
+ try{
+   code=(await navigator.clipboard.readText()).trim();
+ }catch{
+   if(!input.isConnected||!dialog.open)return;
+   input.focus();
+   input.select();
+   return notice('クリップボードを読み取れません。招待コード欄に直接貼り付けてください。');
+ }
+ if(!input.isConnected||!dialog.open)return;
+ if(!/^[0-9a-f]{12}$/i.test(code))return notice('12桁の招待コードをコピーしてください。');
+ input.value=input.id==='invite'?code.toUpperCase():code.toLowerCase();
+ notice('招待コードを貼り付けました。');
+}
 window.addEventListener('DOMContentLoaded',()=>{
  if(window.online||window.lab||!/^https?:$/.test(location.protocol))return;
+ const local=['localhost','127.0.0.1'].includes(location.hostname)&&window.localParty;
  const host='znyyanfyllcecwabxpir.supabase.co';
  const publishable='sb_publishable_Rey10satxUWgAodSyNhmIw_L83SF187';
  const el=s=>document.querySelector(s);
@@ -8,16 +154,21 @@ window.addEventListener('DOMContentLoaded',()=>{
  const bar=document.createElement('aside');
  bar.id='party';document.body.append(bar);
  let deferred=null;
- let state=null,token,socket,joined=false,ref=0,pending=false,timer,session=0,queued=false,end,painting=false;
+ let state=null,token,socket,joined=false,ref=0,pending=false,timer,session=0,queued=false,end;
+ let shownSeq,paintTimer,painted;
  const titleButton=()=>button('open','協力プレイ　2〜4人','primary');
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
+ function memberPortrait(key){
+   return ['steam','sumire','queen','yato','koga','concert'].includes(key)?
+     selectionPortrait(key,true):portrait(key);
+ }
  function menu(){
    modal('協力プレイ　／　2〜4人','<article id="partyMenu"><p>スタイルとキャラクターを選び、ゲスト名を入力してください。</p>'+
     '<div class="partySelection"><div class="partyStyles" role="group" aria-label="スタイル">'+
     '<button type="button" value="normal">通常</button><button type="button" value="another">アナザー</button></div>'+
     '<select id="partyHero" aria-label="キャラクター"></select><div class="partyDifficulty" aria-live="polite"></div></div>'+
     '<nav><input id="guest" placeholder="ゲスト名" maxlength="16">'+button('create','ルーム作成','primary')+'</nav>'+
-    '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12">'+button('join','参加する')+'</nav>'+
+    '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12"><span class="inviteActions">'+button('paste','招待コードを貼り付け')+button('join','参加する')+'</span></nav>'+
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
    const select=el('#partyHero'),styles=dialog.querySelectorAll('.partyStyles button');
@@ -47,7 +198,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const {members,code,i,connected}=state;
    main.innerHTML='<section class="partyLobby"><small>PSYCHO CHAIN　 /　 ONLINE</small><h2>メンバー募集中　'+members.length+' / 4</h2>'+
     '<div>招待コード　<code>'+code+'</code>　'+button('copy','コピー')+'</div><div class="seats">'+
-    Array.from({length:4},(_,j)=>{const m=members[j];return '<div>'+(m?'<span style="'+(m.key==='steam'||m.key==='sumire'||m.key==='queen'||m.key==='yato'||m.key==='koga'||m.key==='concert'?selectionPortrait(m.key,true):portrait(m.key))+'"></span><b>'+(j+1)+'P　'+m.name+'</b>'+heroes[m.key].name+'<small>'+(!connected[j]?'再接続待ち':j===0?'ホスト':'参加済み')+(j===i?'　／　あなた':'')+'</small>':'空席')+'</div>'}).join('')+
+    Array.from({length:4},(_,j)=>{const m=members[j];return '<div>'+(m?'<span style="'+memberPortrait(m.key)+'"></span><b>'+(j+1)+'P　'+m.name+'</b>'+heroes[m.key].name+'<small>'+(!connected[j]?'再接続待ち':j===0?'ホスト':'参加済み')+(j===i?'　／　あなた':'')+'</small>':'空席')+'</div>'}).join('')+
     '</div><p>進路は多数決。同票ならホスト優先。生存者全員がターンを終えると敵が行動します。</p><nav>'+
     button('pause','中断')+(i?'ホストの開始を待っています':members.length>1&&connected.every(Boolean)?button('start','出撃する','primary'):'仲間の参加を待っています')+'</nav><output id="partyNotice"></output></section>';
  }
@@ -63,9 +214,8 @@ window.addEventListener('DOMContentLoaded',()=>{
     (game.phase==='battle'?game.enemies.map((e,k)=>button('pin-'+k,'◆ '+e.name)).join('')+game.hand.map((id,k)=>button('cardPin-'+k,'◆ '+(game.yato?game.handCard(k).name:cards[id].name))).join(''):'')+
     '<p>'+room.log.slice(-10).reverse().join('<br>')+'</p></article>');
  }
- const colors=['#72e6ff','#ffad67','#86ef94','#ff91cc'];
+ const colors=partyColors;
  const seat=j=>'[data-seat="'+j+'"]';
- let seen=0;
  function formation(){
    if(!state?.room)return;
    const {room,i,members}=state,field=el('.field');
@@ -98,16 +248,6 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
    }
  }
- function voteMarks(){
-   state.room.votes.forEach((v,j)=>{
-     if(v==null)return;
-     for(const b of main.querySelectorAll('[data-do="visit:'+v+'"]')){
-       let list=b.querySelector('.votes');
-       if(!list){list=document.createElement('span');list.className='votes';b.append(list)}
-       list.insertAdjacentHTML('beforeend','<b style="--seat:'+colors[j]+'">'+(j+1)+'P</b>');
-     }
-   });
- }
  function status(p,j){
    if(!state.connected[j])return '切断';
    if(p.zen?.vote!=null)return '投票済み';
@@ -118,53 +258,6 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(state.room.votes[j]!=null)return '投票済み';
    const choice=state.room.choices?.[j];
    return (p.phase==='map'&&choice?'✓ ':'')+(choice||({amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',rematch:'再戦の投票中',duelWon:'再戦勝利',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
- }
- function announce(entry){
-   const actor=el(seat(entry.i));
-   if(!actor||!entry.card)return;
-   const rect=actor.querySelector('.sprite').getBoundingClientRect();
-   const note=document.createElement('div');
-   note.className='partyAction';note.dataset.actor=entry.i;
-   note.style.cssText='--seat:'+colors[entry.i]+';left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+rect.height*.17)+'px';
-   note.textContent=(entry.i+1)+'P　'+(entry.side!=null?yatoKit.faces[cards[entry.card].raw||entry.card][entry.side].name:entry.card===concertKit.lastChord.id?concertKit.lastChord.name:cards[entry.card]?.name||(entry.events.some(e=>e[2]==='koga')?'マックスへの命令':'カード'));
-   document.querySelector('#effects').append(note);
-   if(motion)note.animate([{opacity:0,translate:'-50% 5px'},{opacity:1,translate:'-50% -10px',offset:.18},{opacity:1,translate:'-50% -19px',offset:.78},{opacity:0,translate:'-50% -30px'}],{duration:1050});
-   setTimeout(()=>note.remove(),1050);
- }
- function replay(entries,mine){
-   const {room,i}=state;
-   let finish=0;
-   entries.forEach((entry,k)=>{
-     const selector=seat(entry.i),actor=el(selector);
-     if(!actor)return;
-     const events=entry.events,player=room.players[entry.i].state;
-     const cast=entry.i===i&&capturePower(events);
-     const flight=motion&&throwFX.play(events,selector,entry.card,entry.target,player,entry.side,entry.poker);
-     finish=Math.max(finish,combat.attack(actor,player,events,flight,entry.card,entry.performer));
-     const delay=Math.min(k*70,280);
-     if(flight?.card?.violette)finish=Math.max(finish,delay+(mine.phase==='battle'?flight.card.ms:flight.card.end));
-     if(flight?.card?.reiji&&!flight.card.quick)finish=Math.max(finish,delay+flight.card.ms);
-     if(flight)finish=Math.max(finish,(flight.rose?.ms||flight.impact)+delay);
-     if(motion&&player.key==='queen')for(const e of events){
-       if(e[2]==='queen')finish=Math.max(finish,queenFX.duration(e[1],e[3])+delay);
-     }
-     if(motion&&player.key==='steam')finish=Math.max(finish,steamUI.duration(events,flight)+delay);
-     if(motion&&events.some(eliasUI.isTrigger))finish=Math.max(finish,eliasUI.triggerDuration(events,flight)+delay);
-     if(motion&&events.some(jeffUI.isRevival))finish=Math.max(finish,(flight?.impact||0)+delay+jeffUI.revivalTime+100);
-     const active=session;
-     const run=()=>{
-       if(active!==session||!state||game?.floor!==mine.floor||game?.phase!=='battle')return;
-       const root=el(selector);
-       if(root){
-         if(entry.i===i)announce(entry);
-         const hold=animate(flight,cast,player,root,events,entry.card);
-         if(player.key==='sumire'&&mine.phase!=='battle'&&hold)
-           finish=Math.max(finish,hold/effectSpeed());
-       }
-     };
-     if(delay||mine.phase==='battle')setTimeout(run,flight?.card?.reiji?delay/effectSpeed():delay);else run();
-   });
-   return finish;
  }
  // Cursor packets are ephemeral, use their own topic and never trigger a game sync.
  const pointers=new Map();
@@ -225,98 +318,30 @@ window.addEventListener('DOMContentLoaded',()=>{
  },400);
  function paint(){
    if(!state)return;
-   if(routeInk.active||busy||document.body.classList.contains('aiming')){
-     if(!painting){painting=true;setTimeout(()=>{painting=false;paint()},50)}
+   const {i,members,room,connected}=state;
+   const waiting=!connected.every(Boolean);
+   const continuing=!waiting&&partyCanContinue(room,i,shownSeq);
+   clearTimeout(paintTimer);
+   if(partyInputActive(continuing,room?.done[i])){
+     paintTimer=setTimeout(paint,40);
      return;
    }
-   const {i,members,room,connected}=state;
    if(!room)return lobby();
    document.body.classList.add('inParty');
-   const old=game,mine=Run.restore(room.players[i]);
-   const keep=selected>=0&&mine.hand?.[selected]===old?.hand?.[selected]&&mine.turn===old?.turn?selected:-1;
-   const entries=(room.effects||[]).filter(e=>e.id>seen);
-   // Keep later actions queued until both casts have finished.
-   if(motion&&old?.phase==='battle'&&old.floor===mine.floor){
-     const copy=entries.findIndex(e=>e.card&&e.events.some(ev=>ev[3]==='apollo'));
-     if(copy>=0){
-       const entry=entries[copy],active=session;
-       seen=entry.id;
-       busy=true;
-       const delay=replay(entries.slice(0,copy),mine);
-       setTimeout(async()=>{
-         if(active!==session)return;
-         try{
-           if(entry.i===i)announce(entry);
-           await jeffUI.playApollo(jeffUI.apolloParts(entry.events),room.players[entry.i].state,
-             seat(entry.i),entry.card,entry.target,entry.i===i&&capturePower(entry.events),()=>active===session);
-         }finally{if(active===session){busy=false;paint();flushEnd()}}
-       },delay/effectSpeed());
-       return;
-     }
-   }
-   seen=Math.max(seen,room.effectId||0);
-   if(old?.phase==='battle'&&old.floor===mine.floor&&entries.length){
-     const round=entries.filter(e=>e.events.some(ev=>ev[2]==='enemyAction'||ev[2]==='infinityRevive'));
-     const duration=replay(entries.filter(e=>!round.includes(e)),mine);
-     if(round.length&&!motion)combat.quickRound(round.map(e=>({actor:room.players[e.i].state,events:e.events})),mine.stage);
-     if(round.length&&motion){
-       const streams=round.map(e=>({
-         events:e.events,actor:room.players[e.i].state,root:el(seat(e.i)),
-         status:bar.querySelector('[data-party="member-'+e.i+'"] .partyVitals')
-       })).filter(s=>s.root);
-       busy=true;
-       notice('敵の行動中');
-       const active=session;
-       setTimeout(async()=>{
-         if(kogaFX.cutFinished)await kogaFX.cutFinished;
-         if(active!==session)return;
-         busy=false;combat.round(streams,mine,paint);
-       },duration/effectSpeed());
-       return;
-     }
-     if(duration&&mine.phase==='battle'){
-       busy=true;
-       setTimeout(()=>{busy=false;paint();flushEnd()},duration/effectSpeed());
-       return;
-     }
-     if(mine.phase!=='battle'&&motion){
-       busy=true;
-       const active=session;
-       const fade=mine.phase==='lost'?380:combat.fadeDuration/effectSpeed();
-       if(mine.phase!=='lost')for(const foe of main.querySelectorAll('.foe'))foe.animate([{opacity:1},{opacity:0}],{duration:fade,delay:duration,fill:'forwards'});
-       setTimeout(async()=>{
-         if(kogaFX.cutFinished)await kogaFX.cutFinished;
-         if(active===session){busy=false;paint()}
-       },duration+fade);
-       return;
-     }
-   }
-   if(old?.phase!==mine.phase||old?.turn!==mine.turn)clearPointers();
+   const mine=room.players[i].state;
+   if(game?.phase!==mine.phase||game?.turn!==mine.turn)clearPointers();
    for(const [j,item] of pointers)if(!connected[j])item.node.hidden=true;
-   game=mine;
-   if(old?.phase!==mine.phase)dialog.close();
    document.body.classList.toggle('partyBattle',mine.phase==='battle');
-   render(!old&&mine.phase==='battle');
-   if(old?.phase==='event')showEventCard(mine,old.deck.length);
-   if(old?.phase==='map'&&mine.phase==='battle'){
-     combat.opening(room.players.map(({state:actor},j)=>({root:el(seat(j)),actor})));
-   }
-   if(mine.phase==='map')voteMarks();
-   if(keep>=0&&mine.phase==='battle'&&!room.done[i]){
-     const card=cards[mine.hand[keep]];
-     if(card.targetMode!=='single'||mine.enemies[old.target]?.hp){
-       if(card.targetMode==='single')mine.target=old.target;
-       selected=keep;battle();
-     }
-   }
-   const waiting=!connected.every(Boolean);
+   const previous=painted;
+   painted=room;shownSeq=room.seq[i];
+   partyPaint(room,i,previous,continuing);
    const compactVitals=phoneBattle.portrait.matches||
      phoneBattle.mobile.matches&&(game.bj||game.queenForge||game.queen||game.yato||game.koga||game.concert);
    bar.innerHTML=members.map((m,j)=>{
      const p=room.players[j].state;
      const text=status(p,j);
      const vitals=compactVitals?'♥'+p.hp+' '+text:'♥ '+p.hp+'　'+text;
-     return button('member-'+j,'<span style="'+(m.key==='steam'||m.key==='sumire'||m.key==='queen'||m.key==='yato'||m.key==='koga'||m.key==='concert'?selectionPortrait(m.key,true):portrait(m.key))+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">'+vitals+'</output>',i===j?'self':'');
+     return button('member-'+j,'<span style="'+memberPortrait(m.key)+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">'+vitals+'</output>',i===j?'self':'');
    }).join('')+'<output id="partyLog"></output>'+button('pause','中断');
    members.forEach((_,j)=>{
      const b=bar.querySelector('[data-party="member-'+j+'"]');
@@ -328,12 +353,8 @@ window.addEventListener('DOMContentLoaded',()=>{
    const last=room.log.at(-1)||'';
    const signal=/^\dP　(?:注目　|よろしく！|攻撃します|待って！|防御します|ありがとう！|準備OK)/.test(last);
    notice(waiting?'一時停止 ／ 再接続待ち':mine.phase!=='battle'||signal||last.startsWith((i+1)+'P　')?last||'全員で進路を投票':'');
-   if(mine.phase==='battle'&&(waiting||room.done[i]||!mine.hp)){
-     for(const b of main.querySelectorAll('.hand button,[data-do=end],.kgAction,.zenUse,.lcChord,.rqJudge,.bjAction'))b.disabled=true;
-     const end=main.querySelector('[data-do=end]');if(end)end.textContent=mine.hp?'仲間の行動待ち':'戦闘不能';
-   }
    if(!waiting&&mine.phase==='battle'&&mine.hp&&!room.done[i]&&mine.queenForge?.closing&&!dialog.open){
-     pendingEnd={run:mine,turn:mine.turn};
+     pendingEnd={run:game,turn:mine.turn};
      flushEnd();
    }
  }
@@ -343,7 +364,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  function broadcast(){emit('broadcast',{type:'broadcast',event:'update',payload:{}})}
  function connect(){
-   const ws=socket=new WebSocket('wss://'+host+'/realtime/v1/websocket?apikey='+publishable+'&vsn=1.0.0');
+   const ws=socket=new WebSocket(local?local.socket:'wss://'+host+'/realtime/v1/websocket?apikey='+publishable+'&vsn=1.0.0');
    ws.onopen=()=>{if(socket===ws)emit('phx_join',{config:{broadcast:{self:false},presence:{enabled:false},postgres_changes:[]}})};
    ws.onmessage=e=>{
      if(ws!==socket)return;
@@ -366,7 +387,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  // restore rooms served by the previous rules during a staged rollout.
  let protocol=3;
  async function api(op,extra={},retry=true){
-   const res=await fetch('https://'+host+'/functions/v1/psycho-chain',{method:'POST',headers:{'Content-Type':'application/json'},
+   const res=await fetch(local?local.api:'https://'+host+'/functions/v1/psycho-chain',{method:'POST',headers:{'Content-Type':'application/json'},
     signal:AbortSignal.timeout(12000),body:JSON.stringify({op,version:protocol,token,code:state?.code,rev:state?.rev,...extra})});
    if(!res.ok)throw Error('通信できません。再試行してください');
    const result=await res.json();
@@ -387,9 +408,17 @@ window.addEventListener('DOMContentLoaded',()=>{
    pending=op;
    if(op==='act')notice('送信中…');
    try{
+     // A play queued behind sync must use the snapshot that just arrived.
+     const action=extra.action;
+     if(action?.op==='play'){
+       const save=state.room.players[state.i];
+       if(save.state.phase==='battle'&&!save.state.enemies[action.target]?.hp)
+         action.target=Run.restore(save).partyTarget(action);
+     }
      const result=await api(op,extra);
      if(current!==session)return;
      if(result.error){
+       if(op==='act')end=null;
        notice(result.error);
        if(state&&op!=='sync')queued=true;
        return;
@@ -404,12 +433,16 @@ window.addEventListener('DOMContentLoaded',()=>{
      if(!socket)connect();
      if(result.changed&&joined)broadcast();
      if(refresh){
-       if(document.body.classList.contains('aiming'))document.dispatchEvent(new Event('party-update'));
+       if(local)local.update(state);
+       if(cardCast.active)document.dispatchEvent(new Event('party-update'));
        paint();
      }
      else if(op==='sync'&&el('#partyLog')?.textContent.includes('通信エラー'))notice('接続しました');
    }catch(e){
-     if(current===session){notice('通信エラー。'+(state?'再接続中…':'再試行してください'));queued=!!state&&op!=='sync'}
+     if(current===session){
+       if(op==='act')end=null;
+       notice('通信エラー。'+(state?'再接続中…':'再試行してください'));queued=!!state&&op!=='sync';
+     }
    }finally{
      if(current===session){
        pending=false;
@@ -425,7 +458,8 @@ window.addEventListener('DOMContentLoaded',()=>{
      const ws=socket,topic='realtime:'+state.topic;
      api('pause').then(()=>{if(ws?.readyState===1)ws.send(JSON.stringify({topic,event:'broadcast',payload:{type:'broadcast',event:'update',payload:{}},ref:'exit'}))}).catch(()=>{}).finally(()=>ws?.close());
    }
-   clearPointers();seen=0;document.body.classList.remove('partyBattle');
+   clearPointers();document.body.classList.remove('partyBattle');
+   clearTimeout(paintTimer);painted=shownSeq=null;
    session++;state=socket=end=deferred=null;joined=pending=queued=false;clearTimeout(timer);
    document.body.classList.remove('inParty');bar.innerHTML='';dialog.close();title();
  }
@@ -448,6 +482,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(op==='open')return menu();
    if(op==='pause')return leave();
    if(op==='member')return partner(+arg);
+   if(op==='paste')return pasteInviteCode(el('#invite'),notice);
    if(op==='copy')return navigator.clipboard.writeText(state.code).then(()=>notice('コピーしました')).catch(()=>notice('招待コードを選択してコピーしてください'));
    if(['pin','cardPin','say'].includes(op)){send(op,+arg);dialog.close();return}
    if(op==='start')return request('start');
@@ -463,11 +498,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('online',()=>{if(state)request('sync')});
  function previewParty(){
    const {room,i,connected}=state;
-   if(!room||!connected.every(Boolean)||room.done[i])return null;
-   const player=Run.restore(room.players[i]);
-   if(!player.hp||player.phase!=='battle'||player.floor!==game.floor||player.turn!==game.turn)return null;
-   return {player,allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
+   return connected.every(Boolean)?partyPreview(room,i,shownSeq):null;
  }
- window.online={get concertBusy(){return !!(pending||painting||!state?.connected.every(Boolean))},get seats(){return state?.room?.players.map(p=>p.state)},get seatIndex(){return state?.i},get finished(){return state?.room?.done[state.i]},get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
+ window.online={get concertBusy(){return !!(pending&&pending!=='sync'||deferred||!state?.connected.every(Boolean)||shownSeq!==state.room?.seq[state.i])},get seats(){return state?.room?.players.map(p=>p.state)},get seatIndex(){return state?.i},get paused(){return !state?.connected.every(Boolean)},get finished(){return state?.room?.done[state.i]},get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
+ if(local)window.online.prefix=local.prefix;
  if(el('.title'))title();
+ if(local?.code){
+   token=journal.read('pc.party.token','');
+   menu();
+   request('sync',{code:local.code});
+ }
 });

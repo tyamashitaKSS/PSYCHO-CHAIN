@@ -227,13 +227,14 @@ const cardCast=(()=>{
  }
  document.addEventListener('party-update',()=>{
    const d=drag;
-   if(!d?.layer)return;
-   if(!d.pad)return preview(d);
+   if(!d)return;
    // Party renders are deferred while aiming. A teammate can defeat a
    // target or change a hand before the old controls disappear.
    const p=window.online?.previewParty?.()?.player;
    if(!p||p[d.pile]?.[d.index]!==d.id||
       d.pile==='hand'&&p.handKeys[d.index]!==d.sourceKey)return finish(false);
+   if(!d.layer)return;
+   if(!d.pad)return preview(d);
    if(d.mode==='single'){
      d.targets=d.targets.filter(el=>validTarget(d,el,p));
      if(!d.targets.includes(d.target))return finish(false);
@@ -327,7 +328,7 @@ const cardCast=(()=>{
      !d.card.returnFrom&&typeof reijiStyle!=='undefined'&&reijiStyle.supports(d.card);
    function done(){
      main.classList.remove('lineAim');
-     if(reiji&&!d.touch&&!d.pad&&!matchMedia('(prefers-reduced-motion: reduce)').matches)castFX.releaseCard(d);
+     if(reiji&&!game.coop&&!d.touch&&!d.pad&&!matchMedia('(prefers-reduced-motion: reduce)').matches)castFX.releaseCard(d);
      else d.layer.remove();
      d.source.classList.remove('castSource');
      if(!valid)return;
@@ -340,8 +341,8 @@ const cardCast=(()=>{
      else useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
-   // Touch releases must resolve before the next tap, even on a slow frame.
-   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   // Submit a party action immediately, before another seat changes the target.
+   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(game.coop||d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    castFX.fly(d,dest,valid,done);
  }
  function selection(source){
@@ -355,7 +356,7 @@ const cardCast=(()=>{
    const wager=source.dataset.bjBet;
    const mode=wager?'single':reuse?eliasUI.targetMode(game,card):pile==='discard'?'discard':selected>=0?'self':
      card.flip&&!card.chosen?'self':card.playingPrelude||card.flip||card.breakColor||card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id);
-   return {source,reuse,held,index,pile,card,returning,wager,id:game.elias?game[pile][index]:card.id,material:selected,mode};
+   return {source,reuse,held,index,pile,card,returning,wager,id:game.elias?game[pile][index]:card.id,sourceKey:game.handKeys[index],material:selected,mode};
  }
  function select(source,clickAim=false){
    if(!source||source.disabled||window.online?.finished||combat.playing||document.body.classList.contains('aiming'))return;
@@ -371,7 +372,7 @@ const cardCast=(()=>{
    const targets=d.mode==='single'?units.filter(el=>validTarget(d,el,game)):
      [main.querySelector(d.mode==='area'?'.enemies':d.mode==='discard'?'[data-do=draw]':'#unit-1')];
    if(!targets[0])return;
-   drag=Object.assign(d,{pad:true,clickAim,targets,sourceKey:game.handKeys[d.index]});
+   drag=Object.assign(d,{pad:true,clickAim,targets});
    begin(d);
    // The viewport center can be over the last enemy on a portrait phone.
    if(clickAim&&phoneBattle.mobile.matches)d.hint.style.top=center(main.querySelector('.battle .controls')).y+'px';
@@ -541,5 +542,5 @@ const cardCast=(()=>{
      ev.preventDefault();ev.stopImmediatePropagation();
    }
  },true);
- return {select,choose,startTouch,get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
+ return {select,choose,startTouch,get active(){return !!drag},get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
 })();

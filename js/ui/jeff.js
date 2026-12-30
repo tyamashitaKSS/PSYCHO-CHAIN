@@ -344,10 +344,10 @@ const jeffUI=(()=>{
   const win=g.phase==='duelWon';
   const ready=battleArt.load(win?'awakening/kuon-portrait.webp':'jeff/faceoff.png','high');
   if(!win)battleArt.follow(g,ready,()=>{
-    if(motion)jeffClash.preload();
+    if(motion&&!g.coop)jeffClash.preload();
     else battleArt.load('jeff/kuon1.png');
   });
-  const facing=win?'':'<div class="jfFacing'+(motion?' jfLive':'')+'" style="--jf-tempo:'+effectSpeed()+'" aria-hidden="true">'+
+  const facing=win?'':'<div class="jfFacing'+(motion&&!g.coop?' jfLive':'')+'" style="--jf-tempo:'+effectSpeed()+'" aria-hidden="true">'+
     '<div class="jfFaceoff"><i class="jfGleam"></i></div>'+
     '<div class="jfBlades"><i>'+image(0)+'</i><i>'+image(12)+'<b class="jfGleam"></b></i></div></div>';
   main.innerHTML='<section class="jfDuel '+(win?'':'jfMeeting')+'">'+facing+'<article><small>第3層　／　八神久遠 ＆ ハーディス</small><h1>'+(win?'果たされた決着':'もう一度、君と')+'</h1>'+

@@ -334,7 +334,7 @@ const vialUI=(()=>{
    flushEnd();
   }
   if(fly)busy=true;
-  if(!motion||a&&!fly)return done();
+  if(!motion||a&&(game.coop||!fly))return done();
   castFX.fly(d,fly?d.dest:d.origin,!!fly,done);
  }
  function cancel(){finish(false)}

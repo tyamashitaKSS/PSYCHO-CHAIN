@@ -81,6 +81,8 @@ function routeChart(g,preview=false){
  return '<div class="chart"><svg class="edges" aria-hidden="true" '+(g.sector===3?'viewBox="0 0 100 100" preserveAspectRatio="none"':'')+'>'+lines.join('')+'</svg>'+nodes.join('')+'</div>';
 }
 async function selectDestination(city,arg){
+ // Travel starts with the group's decision. A ballot can still be changed.
+ if(window.online?.duo)return online.command('visit',arg);
  const duration=motion?480/effectSpeed():0;
  const chosen=city.querySelectorAll('[data-do="visit:'+arg+'"]');
  const road=city.querySelector('.now[data-to="'+arg+'"]');
@@ -89,16 +91,13 @@ async function selectDestination(city,arg){
  for(const button of chosen)button.classList.add('chosen');
  road?.classList.add('chosen');
  busy=true;
- // Send the vote immediately. Online paint waits until busy clears.
- const onlineVote=window.online?.duo;
- if(onlineVote)online.command('visit',arg);
- // Overlap decoding with the normal travel animation. Never delay a party vote.
+ // Overlap decoding with the normal travel animation.
  const opening=!game.floor&&!(game.sector>1);
  const ready=opening&&battleArt.firstBattle(game,'high');
- if(!opening&&!onlineVote)battleArt.destination(game,game.map[arg],'high');
+ if(!opening)battleArt.destination(game,game.map[arg],'high');
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  if(duration)await delay(duration);
- if(ready&&!onlineVote&&city.isConnected){
+ if(ready&&city.isConnected){
    const notice=setTimeout(()=>{
      const label=city.querySelector('.directions b');
      if(label)label.textContent='戦闘準備中…';
@@ -110,14 +109,13 @@ async function selectDestination(city,arg){
  city.classList.remove('traveling');
  for(const button of chosen)button.classList.remove('chosen');
  road?.classList.remove('chosen');
- if(!onlineVote&&city.isConnected)cityCommand(game,'visit',arg);
+ if(city.isConnected)cityCommand(game,'visit',arg);
 }
 function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
 }
 function sectorName(g){return ['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
 function cityMap(g,host=main){
- const waiting=g.coop&&!g.floor&&window.online?.allies?.some(p=>p.phase!=='map');
  const choices=g.options.map(id=>{
    const n=g.map[id],[label,symbol,color,desc]=routeTypes[n.type];
    if(!g.floor&&g.options.length>1)return btn('visit:'+id,icon(symbol)+'ルート '+(n.lane+1),'destination startRoute','style="--tone:'+color+'"');
@@ -128,7 +126,7 @@ function cityMap(g,host=main){
  <div class="map-title"><h2>${sectorName(g)}</h2>${g.bossStages(g.map.at(-1).stage).map((id,i,ids)=>btn('foe:'+id,icon('boss')+(ids.length===2?'第'+(i+1)+'戦　':g.sector<3?'エリアボス　':'最終ボス　')+encounters[id].name,'bossIntel')).join('')}${legend()}</div>
  ${routeChart(g)}
  ${seaUI.mapNote(g)}
- <div class="directions"><div><b>${waiting?(g.sector>1?'仲間の準備を待っています':'仲間が贈り物を選択中'):g.floor?'次の行き先を選択':'出発地点を選択'}</b>
+ <div class="directions"><div><b>${g.floor?'次の行き先を選択':'出発地点を選択'}</b>
  ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回　次のイベント戦闘率 '+g.eventRisk+'％</span>':''}<span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
  routeInk.mount(host,g);
@@ -152,7 +150,6 @@ function cityMap(g,host=main){
    main.querySelector('.city').append(banner);
    setTimeout(()=>banner.remove(),2100);
  }
- if(waiting)for(const b of main.querySelectorAll('[data-do^="visit:"]'))b.disabled=true;
 }
 function scene(g,frame,title,story,options){
  main.innerHTML=`<section class="venue ${g.phase}">${cityHeader(g)}<div class="scene">

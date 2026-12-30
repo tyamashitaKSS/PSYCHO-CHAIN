@@ -373,7 +373,7 @@ function inspectCard(id,mode){
  if(cards[id]?.owner==='yato')return yatoUI.inspect(id);
  if(id==='fatalStrike')return modal('致命の一撃',tile(id)+'<p>ガイウスの体勢を崩すと獲得。防御を無視し、体勢崩壊の補正で基本15→22ダメージ。追撃ターン終了時に廃棄。</p>');
  const c=catalogCard(id,mode),key=c.shared?'shared':c.owner,h=libraries[key];
- if(id==='sluice')return modal('水門操作',tile(id)+'<p>水門の守護者戦限定。干潮では使用不可。通常排水は自然に干潮に戻ると再使用可能。緊急排水は戦闘中1回で、以後は水門を操作できない。協力戦では全員で使用回数を共有。</p>');
+ if(c.sluice)return modal('水門操作',tile(id)+'<p>水門の守護者戦限定。干潮では使用不可。通常排水は自然に干潮に戻ると再使用可能。緊急排水は戦闘中1回で、以後は水門を操作できない。協力戦では全員で使用回数を共有。</p>');
  if(id==='surface')return modal('水面への浮上',tile(id)+'<p>満潮の初日に手札に加わり、干潮で消滅。使用直後に呼吸が5なら全員が次のターンに浮上する。今の攻撃と呼吸消費、終末の洗礼は残る。</p>');
  if(id==='sonar')return modal('アクティブソナー',tile(id)+'<p>増水時に手札に加わり、浮上時に消滅。潜航ごとに全員で1回。捕捉してから与えたHPダメージを合算し、魚雷を全破壊すると誘爆する。</p>');
  if(id==='moonRead')return modal('月詠み',tile(id)+'<p>月蝕女王ルナ戦限定。次の月相を飛ばし、その次の月相へ進む。飛ばした行動と戦場効果は発生しない。協力戦では全員で1回。</p>');
@@ -567,7 +567,7 @@ function tile(id,cmd='',css='',c=cards[id],forceDisabled=false,prize){
  if((c.sea||c.zen)&&c.keep)effect='保留。'+effect;
  if(inHand&&c.zenOnce&&game.zenBattle?.sun)effect='この戦闘では使用済み。';
  if(inHand&&id==='sonar'&&game.enemies[0].located)effect='味方が捕捉済み。浮上時に消滅。';
- if(inHand&&id==='sluice'){
+ if(inHand&&c.sluice){
    const gate=game.enemies[0];
    effect=gate.gateSpent?'緊急排水済み':gate.drainTurn===game.turn?'このターンは操作済み':
      !game.tide?'保留。増水・満潮時に水位を下げる。':gate.drained?'緊急排水のみ。干潮にして敵ブロックを全解除。廃棄。':'保留。水位−1、または緊急排水で干潮にする。';
@@ -1224,6 +1224,9 @@ function battleSupply(g,showChord){
 function battle(skipDeal=false,inlineChoice=null){
  sectorSkin(game);
  const g=game, c=cards[g.hand[selected]],old=handFX.capture();
+ // Co-op renders can also originate from local choices or a layout change.
+ // Never let a deal or fusion disable the new hand during another seat's play.
+ if(g.coop)skipDeal=true;
  const formation=(g.foe.genesis||g.foe.infinity||g.foe.justice||g.foe.maria||g.foe.drive||g.foe.command||g.foe.poles||g.foe.wings||g.foe.brood)&&g.enemies.length===3?[g.enemies[1],g.enemies[0],g.enemies[2]]:g.enemies;
  const focus=g.enemies[g.target]?.stage??g.stage, spec=encounters[focus];
  const unlinked=g.enemies[0].stage!=null&&spec.sector===3&&!g.enemies.some(e=>e.hp&&e.owner===(g.enemies[g.target]?.owner??g.target));
@@ -1336,8 +1339,10 @@ function battle(skipDeal=false,inlineChoice=null){
  if(breath!=null)for(const a of main.querySelector('#unit-1 .sprite').getAnimations())if(a.animationName==='breathe')a.currentTime=breath;
  if(g.key==='ice')iceFX.sync(oldSpears);
  if(g.coop)window.online?.formation?.();
- finalBossFX.reveal(g,old.stage);
- sectorBossFX.reveal(g,old.stage);
+ if(!g.coop){
+   finalBossFX.reveal(g,old.stage);
+   sectorBossFX.reveal(g,old.stage);
+ }
  if(previousLines){
    seals.guide(g,previousLines);
    seals.revealLines(previousLines);
@@ -1349,6 +1354,7 @@ function battle(skipDeal=false,inlineChoice=null){
  else handSelection=null;
  if(g.violette)violetteUI.bindRanks(g);
  if(g.bj)sumireUI.mount(g);
+ if(g.coop&&window.online?.duo)partyBattleControls(g);
  if(motion&&g.alcor&&!skipDeal){
    const from=old.stage?.querySelector('.alNeedle')?.style.transform;
    const needle=main.querySelector('.alNeedle');
@@ -1417,7 +1423,7 @@ function render(skipDeal=false,jeffDelay=0){
  if(game?.phase==='battle'&&game.concert)concertUI.sync(game);
  if(game.phase==='map'&&previousRoom?.matches('.aliceGifts'))showAliceUpgrades(game);
  if(typeof incidentFX!=='undefined')incidentFX.render(game,previousRoom,main.firstElementChild);
- if(awakening&&game.awake)journey.cut(game,awakening);
+ if(awakening&&game.awake&&!game.coop)journey.cut(game,awakening);
  if(game?.phase==='battle'){
    // Steam burials also occur in event fights and the second boss battle.
    if(game.steam&&!game.coop&&!skipDeal&&game.turn===1&&!previousRoom?.matches('.battle')){
@@ -1428,11 +1434,11 @@ function render(skipDeal=false,jeffDelay=0){
      battle.dataset.kuon=game.enemies[0].form;
      battle.style.setProperty('--kuon-sky',battleArt.scene('jeff/battlement.png','../'));
    }
-   if(opening&&game.foe.rematch){
+   if(!game.coop&&opening&&game.foe.rematch){
      const seat=game.key==='jeff'?'#unit-1':'[data-seat="'+window.online?.seats?.findIndex(p=>p.key==='jeff')+'"]';
      jeffUI.clash(main.querySelector(seat));
    }
-   if(game.jeff&&count!=null){
+   if(!game.coop&&game.jeff&&count!=null){
      const full=+count<12&&game.pillars.length===12,transform=game.jeff.mega&&!wasMega;
      if(full||transform)rite=jeffStyle.ceremony(game,full,transform,jeffDelay);
    }
@@ -1474,7 +1480,7 @@ function renderRoom(skipDeal=false){
  if(g.phase==='aliceCards')return aliceGifts(g);
  if(['map','rest','event','shop'].includes(g.phase))return cityRoom(g);
  const fromBattle=!!main.querySelector('.battle');
- const showDefeat=g.phase==='lost'&&fromBattle;
+ const playResult=fromBattle&&motion&&!g.coop;
  const reward=g.phase==='reward', win=g.phase==='won';
  if((reward||win)&&fromBattle)victoryUnlockAt=performance.now()+300;
  // Lab and party runs do not enter the solo archive.
@@ -1494,10 +1500,10 @@ function renderRoom(skipDeal=false){
  `<p>${g.hero.name}　／　${g.victories} 勝（強敵 ${g.elites}）　／　${g.gold} G${g.unlockedAscent?'　<b class="gold">A'+g.unlockedAscent+' 解放</b>':''}</p><div class="stats">${['到達地点','戦闘ターン数','累計ダメージ',...g.hero.labels].map((s,i)=>'<div>'+s+'<b>'+results[i]+'</b></div>').join('')}</div>`}
  <nav>${btn('peek',icon('map')+'マップ')}${btn('deck',icon('deck')+(reward?'デッキ確認':'最終デッキ'))}${relicButton()}
  ${reward?(g.key==='queen'?queenUI.offerButton(g):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ '+icon('arrow')):g.queenJourney?btn('home','タイトル')+btn('qfJourney','鍛造の冒険へ '+icon('arrow'),'primary'):btn('home','タイトル')+btn('records','戦績')+btn('start','キャラクター選択')+btn('hero:'+g.key,'再挑戦 '+icon('arrow'),'primary')}</nav></section>`;
- if(!g.queenJourney&&finale.cleared(g))finale.result(main.querySelector('.summary'),g,fromBattle&&motion,effectSpeed());
+ if(!g.queenJourney&&finale.cleared(g))finale.result(main.querySelector('.summary'),g,playResult,effectSpeed());
  if(g.phase==='lost'){
    defeatFX.result(main.querySelector('.summary'),g);
-   if(showDefeat&&motion)defeatFX.play(g,effectSpeed());
+   if(playResult)defeatFX.play(g,effectSpeed());
  }
  // Keep the original deadline across party updates, independent of animation speed.
  const remaining=victoryUnlockAt-performance.now();
@@ -2106,7 +2112,7 @@ function pickCards(card,{slots,kind,max,min,ids,variants},onPick){
  };
 }
 function chooseDrain(index){
- const turn=game.turn,key=game.handKeys[index],gate=game.enemies[0];
+ const turn=game.turn,key=game.handKeys[index],id=game.hand[index],gate=game.enemies[0];
  const option=(mode,label,detail)=>{
    const sim=game.previewPlay(index,0,false,mode);
    let result=mode==='normal'&&gate.drained?'自然に干潮へ戻るまで使用不可':'エネルギー不足';
@@ -2123,8 +2129,8 @@ function chooseDrain(index){
  for(const b of dialog.querySelectorAll('[data-drain]'))b.onclick=()=>{
    dialog.close();
    const mode=b.dataset.drain;
-   if(game.phase==='battle'&&game.turn===turn&&game.handKeys[index]===key&&game.hand[index]==='sluice'&&game.canPlay(index,false,mode))
-     commitCard(index,'sluice',false,mode);
+   if(game.phase==='battle'&&game.turn===turn&&game.handKeys[index]===key&&game.hand[index]===id&&game.canPlay(index,false,mode))
+     commitCard(index,id,false,mode);
  };
 }
 function useCard(index,held=false){
@@ -2137,7 +2143,7 @@ function useCard(index,held=false){
  if(!choosing&&card.owner==='yato'&&!card.bossPower)return yatoUI.use(index,held);
  if(!choosing&&card.el!=null)return eliasUI.choose(index,card);
  if(!choosing&&card.vId!=null)return violetteUI.choose(index,card);
- if(!choosing&&!held&&id==='sluice')return chooseDrain(index);
+ if(!choosing&&!held&&card.sluice)return chooseDrain(index);
  if(!choosing&&held&&id===duetKit.finale&&game.duet.form!=null)
    return commitCard(arg,id,true,{actor:game.duet.form});
  if(!choosing&&!held&&game.handCard(index).pick)return selectShared(index,card);
@@ -2170,6 +2176,15 @@ function commitCard(arg,id,held,material,confirmed=false){
  }
 }
 function requestEnd(button){
+ if(button.classList.contains('cancelEnd')){
+   if(!busy&&!button.disabled&&game?.phase==='battle'&&Number(button.dataset.turn)===game.turn&&
+      window.online?.finished&&game.canCancelEnd()){
+     gameAudio.play('confirm');
+     online.send('cancelEnd');
+   }
+   return;
+ }
+ if(game?.coop&&window.online?.finished)return;
  if(game?.bj?.pending||game?.bj?.round)return;
  if(game?.queen?.choices.length||game?.elias&&eliasUI.picking(game)||game?.wheelPending||handSelection||main.querySelector('.dealing')||button.disabled||combat.playing||document.body.classList.contains('aiming')||pendingEnd||game?.phase!=='battle'||Number(button.dataset.turn)!==game.turn)return;
  gameAudio.play('confirm');
@@ -2463,6 +2478,7 @@ document.addEventListener('click',ev=>{
  case 'yaHelp':yatoUI.help(game);break;
  case 'yaOffer':modal('返し刃　／　表技と裏技',yatoUI.compare(arg)+btn('choose:'+arg,'獲得','primary')+btn('close','戻る'));break;
  case 'focusHero':selectHero(arg);break;
+ case 'startingDeck':rosterStartingDeck(arg,b.dataset.returnCard);break;
  case 'start':roster();break;
  case 'opening':opening(+arg);break;
  case 'gift':game.takeGift(arg);render();break;

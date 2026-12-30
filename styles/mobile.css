@@ -1042,3 +1042,9 @@
 .combatPrep .bjCertScore{font-size:48px}
 .combatPrep .bjCertArc{width:64px;top:50%;left:50%}
 .combatPrep :is(.stIgnition,.stJet,.stHeart,.stBlast,.stPipe,.bjCertScore,.bjCertSweep,.bjCertArc,.rqHalo){will-change:transform}
+@media (max-width:700px) and (orientation:portrait){
+ .roster .heroDetails .rosterActions{margin-top:8px;gap:6px}
+ .roster .heroDetails .rosterActions button{min-height:42px}
+ .rosterActions:has(.ytEntry) button{font-size:clamp(11px,3.25vw,14px)}
+ .starterList>div>b{margin:0}
+}

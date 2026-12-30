@@ -20,6 +20,13 @@
 .heroDetails h3{margin:1.8cqw 0 .3cqw;border-top:1px solid #ffffff48;padding-top:1.2cqw}
 .heroDetails p{margin:0;min-height:8cqw;font-size:1.25cqw}
 .heroDetails .primary{width:18cqw;border-color:var(--accent)}
+.rosterActions{display:flex;gap:.55em;align-items:stretch}
+.roster .heroDetails .rosterActions button{flex:1;width:auto;min-width:0;padding-inline:.25em;margin:0;white-space:nowrap}
+.rosterActions [data-do=startingDeck]{border-color:var(--accent);color:var(--accent)}
+.rosterActions:has(.ytEntry){font-size:.9em}
+.starterList>div{text-align:center}
+.starterList>div>b{display:block;color:#ffde92;margin-top:.55em}
+.starterList .card:focus-visible{outline:2px solid #ffde92;outline-offset:3px}
 .heroDetails h1 small{font-size:1.4cqw;white-space:nowrap;letter-spacing:normal}
 .heroIcons span{position:relative}
 .heroIcons span small:not(:empty){position:absolute;bottom:0;right:0;background:#080b19df;color:var(--tone);font-size:1cqw;line-height:1.6}

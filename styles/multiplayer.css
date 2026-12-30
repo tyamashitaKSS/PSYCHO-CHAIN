@@ -27,6 +27,7 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 @container (max-width:29em){
  .partySelection{grid-template-columns:100%}
 }
+.inviteActions{display:flex;gap:inherit}
 .partyLobby{background:linear-gradient(#07061ad9,#110c2eee),var(--art-city,url(../assets/images/web/city.webp)) center/cover;display:grid;justify-items:center;align-content:center;gap:1.6em}
 .partyLobby h2{font-size:2em;margin:0}
 .partyLobby small{color:#ccb3ff;letter-spacing:.17em}
@@ -65,11 +66,20 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 .partyPointer{left:0;top:0;width:0;height:0}
 .cursorMark{position:absolute;left:0;top:0;transition:transform 85ms linear;width:0;height:0}
 .partyPointer svg{position:absolute;width:1.55em;height:1.8em;fill:var(--seat);stroke:#120d22;stroke-width:1.6;filter:drop-shadow(0 1px 2px #110822)}
-.partyAction{position:absolute;white-space:nowrap;padding:.22em .55em;border:1px solid var(--seat);background:#0d0a21ed;border-radius:.42em;box-shadow:0 .15em .55em #000a}
-.partyAction{position:fixed;translate:-50% -50%;font-weight:800}
+.partyAction{white-space:nowrap;padding:.22em .55em;border:1px solid var(--seat);background:#0d0a21ed;border-radius:.42em;box-shadow:0 .15em .55em #000a;translate:-50% -50%;font-weight:800}
+.partyDelta{position:fixed;pointer-events:none;z-index:35;white-space:nowrap;font-size:clamp(16px,1.8vw,30px);font-weight:900;color:var(--seat);text-shadow:0 1px 3px #08051e,0 0 6px #08051e;paint-order:stroke fill;-webkit-text-stroke:.12em #100c24}
+.battle .controls .primary.cancelEnd{background:linear-gradient(135deg,#4b3562,#2a234d);border-color:#efc488;color:#ffeac3}
+.battle .controls .primary.cancelEnd:hover{border-color:#fff4cf;filter:brightness(1.2)}
+.city [data-do^="visit:"][aria-pressed=true]{outline:2px solid #ffe58d;outline-offset:3px}
 .votes{display:flex;gap:.25em;pointer-events:none}
-.stop .votes{position:absolute;bottom:108%;left:50%;transform:translateX(-50%);z-index:6}
-.votes b{color:var(--seat);background:#0c0923;border:1px solid currentColor;padding:.12em .3em;border-radius:.4em;font-size:.85cqw}
+.stop .votes{position:absolute;top:0;left:50%;transform:translate(-50%,-60%);z-index:6}
+.city .stop.boss .votes{top:auto;bottom:130%;transform:translateX(-50%)}
+@media (min-width:701px) and (pointer:fine), (min-width:1101px){
+ .city .stop:not(.boss) .votes{top:50%;left:115%;transform:translate(-50%,-50%);flex-direction:column;gap:1px;line-height:1.1}
+}
+.city .votes b{color:var(--seat);background:#0c0923;border:1px solid currentColor;padding:.12em .3em;border-radius:.4em;font-size:max(10px,.85cqw)}
+.city .destination[aria-pressed]{position:relative}
+.city .destination .votes{position:absolute;right:.25em;top:0;translate:0 -50%}
 
 .partyBattle #party button:has(span) span{width:2em;height:2em;margin-right:.32em}
 .partyBattle .ally .seatLabel{white-space:nowrap;pointer-events:none}

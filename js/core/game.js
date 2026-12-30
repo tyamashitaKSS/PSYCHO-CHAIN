@@ -22,7 +22,7 @@ card('pole','電柱引き抜き',0,7,'電柱を1枚生成。10ブロックを得
 card('box','重量物徴収',1,8,'コンテナを 1 枚生成');
 card('big','大地震',2,15,'全体に 10 ダメージ。瓦礫を 3 枚生成');
 card('lift','再浮遊',1,5,'直近の廃棄物体を最大 3 枚回収');
-card('power','念動加速',1,10,'戦闘中、投擲威力 +3',false,true);
+card('power','念動加速',1,10,'戦闘中、投擲威力＋5',false,true);
 card('iron','鉄鎖',1,13,'拘束 5',true);
 card('tight','締め上げ',1,2,'5 ＋ 拘束 × 2 ダメージ',true);
 card('jail','鎖の檻',2,11,'敵全体に拘束 4');
@@ -30,7 +30,7 @@ card('double','重圧',2,10,'拘束を 2 倍にする',true,true);
 card('echo','鎖の共鳴',1,13,'戦闘中、拘束の継続ダメージ +2',false,true);
 card('repel','鎖槍',1,13,'威力5の鎖槍。1枚引く',true);
 card('reverse','速射鎖槍',0,2,'威力3の鎖槍',true,true);
-card('wall','鎖の防壁',1,13,'7 ブロック、拘束 2',true);
+card('wall','鎖の防壁',1,13,'10ブロック、拘束3。',true);
 card('armor','螺旋鎖槍',2,11,'威力10の鎖槍',true);
 card('release','穿孔鎖槍',1,10,'威力7の鎖槍',true);
 card('perfect','多重展開',1,12,'連射＋2。1枚引く',false,true);
@@ -195,7 +195,7 @@ for(const c of Object.values(cards)){
 }
 
 for(const [id,text] of Object.entries({
- power:'拘束中の敵に投擲＋2',repeat:'再演後に保留中の氷弾が1段階成長'
+ power:'拘束中の敵にはさらに＋2。',repeat:'再演後に保留中の氷弾が1段階成長'
 }))for(const key of [id,id+'+'])cards[key].desc+='。'+text;
 const alcorKit=(typeof module!=='undefined'?require('./alcor.js'):createAlcor)(heroes,cards);
 const duetKit=(typeof module!=='undefined'?require('./kanade.js'):createDuet)(heroes,cards);
@@ -214,7 +214,7 @@ cards.surface={id:'surface',name:'水面への浮上',type:'スキル',rarity:'b
 cards.sonar={id:'sonar',name:'アクティブソナー',type:'スキル',rarity:'basic',cost:1,art:0,
   targetMode:'self',target:false,tune:{cost:1},
   desc:'潜航中の装甲を解除し魚雷1発を破壊。以降、浮上までHPを15削るごとにさらに1発破壊。'};
-cards.sluice={id:'sluice',name:'水門操作',type:'スキル',rarity:'basic',cost:1,art:0,
+cards.sluice={id:'sluice',sluice:true,name:'水門操作',type:'スキル',rarity:'basic',cost:1,art:0,
   targetMode:'self',target:false,keep:true,tune:{cost:1},
   desc:'保留。通常排水で水位−1。緊急排水は2コストで干潮にし、敵ブロックを全解除して廃棄。'};
 cards.moonRead={id:'moonRead',name:'月詠み',type:'スキル',rarity:'basic',cost:1,art:0,
@@ -688,6 +688,8 @@ class Run extends routeRules.CityRoute {
     g.handKeys??=(g.hand||[]).map(()=>-(++g.cardSerial));
     g.frail??=0;g.difficulty??=0;g.hero=g.legacyQueenPetalsReplay?queenForgeKit.priorHero:g.key==='queen'?queenForgeKit.rules(g.queenRules):heroes[g.key];g.randomOrder=seededOrder(g.rng);
     if(g.stage!=null)g.foe=enemyRules.encounters[g.stage];
+    // Older saves may have drained an already empty gate with a temporary copy.
+    if(g.phase==='battle'&&g.tide<0&&g.foe?.sluice){g.tide=0;g.extended=false}
     if(g.phase==='battle'&&!g.seaFight)g.seaFight={meal:[],uses:{},later:[],amber:{},types:[],hammer:0,bonus:0};
     if(g.foe?.dagon&&g.phase==='battle'&&g.enemies[0].majesty==null){
       g.enemies[0].majesty=3;
@@ -962,7 +964,20 @@ class Run extends routeRules.CityRoute {
     this.target=0;this.received=0;this.selfLoss=0;this.breakdown=[];
     if(this.owns('s1_force')){
       this.hp=Math.max(0,this.hp-3);
-      if(!this.hp){this.phase='lost';this.note='力の契約書の代償';return}
+      if(!this.hp&&!this.coop){this.phase='lost';this.note='力の契約書の代償';return}
+    }
+    this.finishBattleSetup();
+  }
+  finishBattleSetup(){
+    // The party settles defeat after every seat has paid its opening cost.
+    if(this.coop&&!this.hp){
+      const source=this.revivalSource();
+      if(source){
+        this.revivePlayer(source);
+        this.fullCarry=!!this.block; // Keep the device's block through the first turn reset.
+      }else{
+        this.energy=this.played=0;this.history=[];this.discounts=[];
+      }
     }
     const opening=[];
     if(this.priority!=null){
@@ -995,7 +1010,7 @@ class Run extends routeRules.CityRoute {
     if(this.awake==='alcor0'){this.alcor.invasion=60;this.alcor.ashCount=4}
     if(this.key==='jeff'){
       jeffKit.start(this);
-      if(this.awake==='jeff2'){
+      if(this.hp&&this.awake==='jeff2'){
         this.jeff.selected=0;
         const options=this.draw.map((id,i)=>cards[id].type==='パワー'?i:-1).filter(i=>i>=0);
         if(options.length){this.jeff.choices.push({kind:'opening',options});return}
@@ -2044,6 +2059,12 @@ class Run extends routeRules.CityRoute {
   }
   justiceForced(){
     return !!this.foe?.justice&&this.enemies[0].justiceCards>=this.enemies[0].justiceLimit;
+  }
+  canCancelEnd(){
+    // A card or an enemy can force the turn to close. Older room saves may
+    // also have already spent a stamp or resolved a decree before waiting.
+    return this.coop&&this.phase==='battle'&&this.hp>0&&!this.justiceForced()&&
+      !this.concert?.closing&&!this.queenForge?.closing&&!this.queenForge?.settled&&!this.seaFight?.stamp;
   }
   justiceShield(){
     const core=this.enemies[0];
@@ -3900,7 +3921,7 @@ class Run extends routeRules.CityRoute {
     if(this.turn<=3&&this.played===2&&!cards[id].xCost&&this.owns('s3_hand'))return 0;
     if(this.jeff?.auto||this.jeff&&!held&&jeffKit.freeIndex(this,i)>=0)return 0;
     if(!held&&!cards[id]?.sword&&this.vortexFree?.includes(this.handKeys[i]))return 0;
-    const emergency=id==='sluice'&&(mode==='emergency'||mode===undefined&&this.enemies[0].drained);
+    const emergency=cards[id]?.sluice&&(mode==='emergency'||mode===undefined&&this.enemies[0].drained);
     if(this.itome==='gravity'&&!this.played)return 0;
     if(this.awake==='alcor2'&&cards[id].fused)return 0;
     if(this.queenForge&&cards[id]?.sword)return this.free?0:queenForgeKit.price(this,i,mode,drawId);
@@ -3928,6 +3949,12 @@ class Run extends routeRules.CityRoute {
   }
   queenBlockStatus(){return queenKit.blockStatus(this)}
   canPlay(i,held=false,mode){
+    const card=cards[(held?this.reserve:this.hand)?.[i]];
+    if(card?.sluice){
+      const e=this.enemies[0];
+      if(held||!this.foe?.sluice||!(this.tide>0)||!e||e.gateSpent||e.drainTurn===this.turn||
+        mode==='normal'&&e.drained||mode!==undefined&&mode!=='normal'&&mode!=='emergency')return false;
+    }
     if(this.citySwap||this.queen?.choices.length)return false;
     if(this.queenForge&&(this.queenForge.closing||this.queenForge.settled||this.queenForge.orderResolved||
        this.played>=this.queenForge.stopAfter))return false;
@@ -3940,7 +3967,7 @@ class Run extends routeRules.CityRoute {
     }
     if(this.concert?.closing)return false;
     if(this.violette?.pending.length||this.wheelPending||this.justiceForced()||(!held&&this.chainSpent&&this.genesisBound(i)))return false;
-    const c=queenForgeKit.printed(this,cards[(held?this.reserve:this.hand)[i]]);
+    const c=queenForgeKit.printed(this,card);
     if(!c||c.vId!=null&&!this.violette||c.unusable||(!held&&ailments.sealed(this,i)))return false;
     if(c.owner==='steam'&&(!this.steam||held||c.steam?.flash!=null&&!this.steam.best))return false;
     if(this.enemies[0]?.infinityRevive&&c.targetMode!=='self'&&!(c.sword&&mode?.kind==='shatter'))return false;
@@ -3955,11 +3982,6 @@ class Run extends routeRules.CityRoute {
     if(c.id==='fatalStrike'&&(this.stage!==17||this.enemies[0].brokenOn==null))return false;
     if(c.id==='surface'&&(held||!this.foe.nereis||this.tide!==2||this.surfaceUsed))return false;
     if(c.id==='sonar'&&(held||!this.foe.submarine||this.tide!==1||this.enemies[0].located))return false;
-    if(c.id==='sluice'){
-      const e=this.enemies[0];
-      if(held||!this.foe.sluice||!this.tide||e.gateSpent||e.drainTurn===this.turn||
-        mode==='normal'&&e.drained||mode!==undefined&&mode!=='normal'&&mode!=='emergency')return false;
-    }
     const short=this.cost(i,held,mode)-this.energy;
     if(short>0&&(this.bossPower!=='BERSERK'||this.berserkUsed||this.hp<=short*3))return false;
     if(c.owner==='yato'&&(!this.yato||held!==!!c.ultimate))return false;
@@ -4054,6 +4076,21 @@ class Run extends routeRules.CityRoute {
     if(mode==='history')return this.history.slice(-cards[id].tune.replays).some(k=>cards[k].targetMode==='single')?'single':'area';
     return mode;
   }
+  // Every co-op play carries the current aim, even when the player didn't
+  // pick an enemy. Only those untargeted plays can follow a changed aim.
+  partyTarget({arg,held,id,material,target}){
+    const enemy=this.enemies[target];
+    if(!enemy||enemy.hp||enemy.infinityRevive||!this.enemies[this.target]?.hp||
+       !id||(held?this.reserve:this.hand)[arg]!==id)return target;
+    const c=cards[id];
+    if(c.sword&&material?.kind==='cross')return target;
+    const face=c.flip?yatoKit.face(this,c,material?.side):
+      c.actor===2?duetKit.perform(c,material?.actor):
+      c.prelude?(this.usesPrelude(arg,material)?concertKit.face(c):c):
+      held?this.heldCard(arg):this.handCard(arg);
+    const mode=face.targetMode==='history'?this.targetMode(id):face.targetMode;
+    return ['self','area','material'].includes(mode)?this.target:target;
+  }
   // Preview only the card, never journal actions, settle rewards or advance the live RNG.
   previewBattle(target){
     // Avoid object-rest copying the entire Run for every card and target.
@@ -4070,7 +4107,7 @@ class Run extends routeRules.CityRoute {
   previewPlay(index,target,held=false,material,yatoInspect=false){
     const card=cards[(held?this.reserve:this.hand)?.[index]];
     if(this.phase!=='battle'||(!this.enemies[target]?.hp&&!this.enemies[target]?.infinityRevive)||!card||
-       (card.base||card.raw||card.id)==='merge'||!this.canPlay(index,held,card.owner==='concert'||card.sword?material:undefined))return null;
+       (card.base||card.raw||card.id)==='merge'||!this.canPlay(index,held,card.owner==='concert'||card.sword||card.sluice?material:undefined))return null;
     const sim=this.previewBattle(target);
     if(sim.koga&&card.owner==='koga'&&material===undefined)material=kogaKit.defaults(sim,card,index);
     if(sim.yato&&card.owner==='yato'){
@@ -4116,7 +4153,7 @@ class Run extends routeRules.CityRoute {
     const cardId=pile[i],e=this.enemies[this.target];
     let c=queenForgeKit.printed(this,cards[cardId]);
     if(this.concert?.queue&&!this.concert.running)return false;
-    if(cardId==='sluice'&&material===undefined)material='normal';
+    if(c?.sluice&&material===undefined)material='normal';
     if(this.phase!=='battle'||!this.canPlay(i,held,material))return false;
     if(this.legacyQueenCardsReplay&&c.qf)c=queenForgeKit.replayCard(c);
     if(this.legacyForgeReplay&&c.qf&&c.tune.hit)c={...c,type:'スキル',target:false,targetMode:'self'};
@@ -4292,7 +4329,7 @@ class Run extends routeRules.CityRoute {
       e.drainTurn=this.turn;
       if(emergency){e.gateSpent=true;e.block=0}
       else e.drained=true;
-      this.tide=emergency?0:this.tide-1;
+      this.tide=emergency?0:Math.max(0,this.tide-1);
       this.extended=false;
       this.events.push([0,(emergency?'緊急排水':'通常排水')+' → '+(this.tide?'増水':'干潮'),'down']);
     }
@@ -4372,7 +4409,6 @@ class Run extends routeRules.CityRoute {
         break;
       case 'double':this.chain(e,e.bind*(v.bindScale-1));break;
       case 'echo':this.echo+=v.echo;break;
-      case 'wall':this.gainBlock(v.block);this.chain(e,v.bind);break;
       case 'focus':this.take(v.draw);break;
       case 'unlock':this.energy+=v.energy;this.lose(v.self,true);break;
     }
@@ -4710,7 +4746,7 @@ class Run extends routeRules.CityRoute {
         if(id==='s2rope'||cards[id].echo||p.vortexLocked?.some(slot=>slot.i===j))return;
         if(id==='sonar')return;
         if(id==='moonRead'&&p.enemies[0].moonUsed)return;
-        if(id==='sluice'&&p.enemies[0].gateSpent)return;
+        if(cards[id].sluice&&p.enemies[0].gateSpent)return;
         if(fixed(j)&&id!=='ascentCurse')p.fixedSlots.push(keep.length);
         if(keepCard(id,j)){
           // Jeff's end-of-turn attacks can destroy a device and remove seals from the hand.
@@ -5223,6 +5259,14 @@ class Run extends routeRules.CityRoute {
     if(id)this.deck.push(id);
     return this.finishReward(id);
   }
+  meetsAmane(){
+    if(!this.coop)return this.randomOrder.random()<.5;
+    // A room saved during the transition may already have shown the host
+    // to one player under the old rules. Keep that encounter for the rest.
+    const arrived=queenKit.party(this).find(p=>p!==this&&p.sector===2&&(p.lessons||p.supplies));
+    if(arrived)return !!arrived.lessons;
+    return seededOrder({state:this.seed^0x414d414e}).random()<.5;
+  }
   finishReward(id){
     if(this.phase==='reward'&&this.node?.type==='boss'&&this.sector<3){
       this.advanceSector();
@@ -5230,7 +5274,7 @@ class Run extends routeRules.CityRoute {
         this.phase=this.sector===2?'kuze':'kuon';
         // The campaign seed is shared by the party, but each player's offers use their own RNG.
         if(this.sector===3&&!this.legacyKuon&&seededOrder({state:this.seed^0x49544f4d}).random()<.5)this.startItome();
-        else if(this.sector===2&&!this.legacyKuze&&this.randomOrder.random()<.5)this.startAmane();
+        else if(this.sector===2&&!this.legacyKuze&&this.meetsAmane())this.startAmane();
         else if(this.sector===2){
           const kinds=['erase','copy','priority','revive','redraw','repair'];
           if(this.expandedSupport)kinds.push('plate','discharge','beacon');

@@ -109,6 +109,7 @@
    hints();
  }
  function stopEnd(){
+   if(ending)delete ending.button.dataset.padHolding;
    ending=null;bar.style.removeProperty('--hold');
  }
  function release(abort=false){
@@ -355,6 +356,7 @@
        const finish=main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled');
        if(!finish||combat.playing)return;
        if(picking)return mark(finish);
+       finish.dataset.padHolding='';
        ending={button:finish,at:performance.now()};return;
      }
    }
@@ -402,7 +404,7 @@
        add(battlefield()?detail:x,alternatives(focus)?'選び直す':'詳細');
      }
      if(playing){
-       if(!game?.bj?.round&&!game?.bj?.pending&&(!picking||main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled')))add(y,picking?'決定へ':'長押しで終了');
+       if(!game?.bj?.round&&!game?.bj?.pending&&(!picking||main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled')))add(y,picking?'決定へ':main.querySelector('.cancelEnd')?'長押しで取消':'長押しで終了');
      }else if(level)add(lb+' / '+rb,'アセンション A'+level.value);
      else if(root?.matches('dialog')||notes)add('右スティック','スクロール');
      else add(lt+' / '+rt,'前後');
