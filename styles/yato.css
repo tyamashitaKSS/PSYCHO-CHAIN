@@ -170,7 +170,7 @@ select[data-yato-style][hidden]{display:none}
 /* Keep all four seat buttons in the header on phones. Their desktop column
    otherwise covers the next set of marks and shrinks to a few pixels. */
 .partyBattle .ally[data-hero=yato] .sprite{pointer-events:auto}
-@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+@media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (min-width:701px) and (max-width:1100px){
  body.partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen],[data-lineup])){
    --team-height:42px;grid-template-rows:var(--team-height) minmax(0,1fr);
  }
@@ -189,34 +189,22 @@ select[data-yato-style][hidden]{display:none}
  .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .ally .seatLabel{font-size:10px}
 }
 @media (max-width:700px) and (orientation:portrait){
- body.partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen],[data-lineup])){--team-height:58px}
- .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen],[data-lineup])) #partyLog{flex:0 0 100%;height:15px;line-height:15px;order:2;text-align:center}
- .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen],[data-lineup])) #party button:has(span) span{display:none}
- .partyBattle:has(.battle:is([data-hero=yato],[data-hero=queen],[data-lineup])) .partyVitals{display:block;font:600 10px/1.35 Arial,sans-serif;letter-spacing:-.02em;word-spacing:-.12em}
- .partyBattle .battle[data-hero=yato] .yaGauge{width:auto;top:1%;left:2%;font-size:12px}
- .partyBattle .battle[data-hero=yato] .yaGauge>:is(svg,.yaDial){width:min(21cqw,24cqh);flex:none}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) #unit-1{
-   left:4%;top:50%;transform:translateY(-50%);width:42cqw;height:auto;min-height:0;justify-content:center
+ .partyBattle .battle .field .yaGauge{
+   display:flex;justify-content:center;gap:5px;width:100%;font-size:12px
  }
- .partyBattle .battle[data-hero=yato] #unit-1 .sprite{
-   width:min(49cqw,62cqh);height:auto;aspect-ratio:1.5;margin-left:13cqw;flex:none
+ .partyBattle .battle .yaGauge>:is(svg,.yaDial){width:min(21cqw,24cqh);flex:none}
+ .partyBattle .yaGauge .yaMemory{font-size:11px;margin:0}
+ .partyBattle main .battle[data-hero=yato] .field #unit-1>.sprite{
+   aspect-ratio:1.5;height:min(31cqw,45cqh)
  }
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .hero::before{display:none}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .ally{
-   left:var(--guest-x)!important;top:auto!important;bottom:1%;transform:translateX(-50%)!important;
-   height:min(20cqw,22cqh);width:15cqw;justify-content:end
- }
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .ally .sprite{width:min(15cqw,18cqh);height:auto;aspect-ratio:1}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .ally[data-hero=yato] .sprite{width:min(20cqw,26cqh);aspect-ratio:1.5;margin-left:6cqw}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .ally .seatLabel{left:auto;right:2%;top:-3%;padding:0 .2em}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .field .foe{width:42cqw;height:auto;min-height:0;max-height:100%;justify-content:center}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .field .foe .sprite{width:min(38cqw,54cqh);height:auto;aspect-ratio:1;flex:none}
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .field .enemies:has(.foe:nth-child(2)) .foe{
-   display:grid;grid-template-columns:38% 62%;grid-template-rows:auto auto;align-content:center;
-   width:100%;height:auto;flex:0 1 auto;gap:2px 0
- }
- .partyBattle .battle:is([data-hero=yato],[data-hero=queen],[data-lineup]) .field .enemies:has(.foe:nth-child(2)) .sprite{
-   grid-area:1/1/3/2;width:min(100%,21cqh);justify-self:center
+ .partyBattle main .field .ally[data-hero=yato] .sprite{aspect-ratio:1.5}
+ @container (max-height:320px){
+   .partyBattle .battle .yaGauge>:is(svg,.yaDial){width:min(14cqw,18cqh)}
+   .partyBattle .battle .yaGauge .yaMemory{
+     font-size:clamp(10px,2.8cqw,12px);grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;gap:2px;width:100%
+   }
+   .partyBattle .battle .yaGauge .yaMemory .yaMark{width:1.1em;height:1.1em}
+   .partyBattle .battle .yaGauge .yaComing{max-width:100%}
  }
 }
 @media (max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){

@@ -1,6 +1,7 @@
 'use strict';
 const phoneBattle=(()=>{
  const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)');
+ const portrait=matchMedia('(max-width:700px) and (orientation:portrait)');
  function close(){
    const panel=document.querySelector('.phonePreview');
    if(panel?.source?.isConnected&&game?.steam)steamUI.preview(null);
@@ -29,7 +30,7 @@ const phoneBattle=(()=>{
    tap=null;
    if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
-   if(e.target.closest('.phonePreview [data-steam-term]'))return;
+   if(e.target.closest('.field>.phonePreview,.phonePreview [data-steam-term]'))return;
    const same=document.querySelector('.phonePreview')?.source===card;
    close();
    if(!card||same||busy||selected>=0||handSelection||game?.wheelPending||card.closest('.picking,.dealing'))return;
@@ -78,9 +79,15 @@ const phoneBattle=(()=>{
        note.append(name,queenLexicon.meaning(word));preview.append(note);
      }
    }
-   card.closest('.battle').append(preview);
+   const battle=card.closest('.battle');
+   const field=portrait.matches&&battle.closest('.partyBattle')&&battle.querySelector('.field');
+   if(field){
+     // In the party column a long description scrolls. Dismiss on tap, not touch-down.
+     preview.onclick=e=>{if(!e.target.closest('[data-steam-term]'))close()};
+     field.append(preview);
+   }else battle.append(preview);
    if(game?.steam)steamUI.inspect(card,game);
  }
  window.addEventListener('resize',()=>{tap=null;close()});
- return {layout,mobile,show,close};
+ return {layout,mobile,portrait,show,close};
 })();

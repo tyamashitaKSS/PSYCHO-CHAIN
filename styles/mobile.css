@@ -256,10 +256,14 @@
   .duetHud .response{font-size:1.12cqw}
   .duetHud .duetFace{width:3.3cqw}
   .duetMarks i{width:2.6cqw}
+}
+
+/* Give the portrait hand its own row at every width that uses the card grid. */
+@media (max-width:700px) and (orientation:portrait){
   .battle .controls{flex-wrap:wrap;justify-content:space-between;padding:6px}
   .battle .prompt{order:1;width:100%;max-height:none}
-  .battle .rack{height:auto;flex-wrap:wrap;padding:8px;gap:8px}
-  .battle .rack .hand{order:-1;width:100%;zoom:1.22;margin:2cqw 0}
+  .battle .rack{height:auto;flex-wrap:wrap}
+  .battle .rack .hand{order:-1;width:100%}
   .battle .rack>div:last-child{display:flex;gap:8px}
   .battle .pile{width:auto;min-width:72px}
   .battle .pile br{display:none}
@@ -572,12 +576,53 @@
   .battle .controls .prompt:has(.choiceCount){order:1;flex:1 0 100%;justify-content:center}
   .battle .pile{min-height:32px;padding:3px}
   .phonePreview{top:22%;width:45%}
-  dialog .list>.card{zoom:2.35}
-  dialog .deckList>.card{zoom:3.3}
-  dialog .compare .card{zoom:3.6}
+  /* Use the dialog width directly instead of zooming cqw-sized desktop faces.
+     Keep the artwork proportional and let longer effects extend the row. */
+  dialog[open] .list:not(.rqCompare):has(>.card,>div>.card){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+    gap:14px 12px;padding:8px 5px;min-height:0
+  }
+  @media (min-width:540px){
+    dialog[open] .list:not(.rqCompare):has(>.card,>div>.card){grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  dialog[open] .compare{align-items:stretch;gap:5px;padding:4px}
+  dialog[open] .compare>svg{flex:none;align-self:center;width:16px;height:16px}
+  dialog[open] .compare>div,dialog[open] .list.catalog>div:has(>.card){
+    display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;gap:8px
+  }
+  dialog[open] .compare>div>.card,dialog[open] .list.catalog>div>.card{flex:auto;margin:0}
+  dialog[open] .detail:has(>.card){flex-direction:column}
+  dialog[open] .detail:has(>.card) article{width:100%;font-size:14px}
+  dialog[open] .purchase{flex-wrap:wrap}
+  dialog[open] .purchase.aliceUpgrades .card{width:46%}
+  .market .shelves>div{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+  .market .shelves>div>.card{flex:1 0 auto}
+  .market .shelves>div>.card,dialog[open]>.card,
+  dialog[open] :is(.list:not(.rqCompare),.compare,.purchase,.detail,.yaCompare,.yaChoices,.yaInspect) .card{
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    width:100%;max-width:215px;height:auto;min-width:0;min-height:min(55vw,255px);
+    zoom:1!important;padding:0 0 10px;border-radius:8px;text-align:center;white-space:normal;
+    margin-inline:auto;overflow-wrap:anywhere;
+    &>.art{position:relative;inset:auto;flex:none;height:auto;aspect-ratio:150/140;margin-bottom:-32%}
+    &>.cost{top:-5px;left:-5px;width:28px;height:28px;font:800 17px/24px Arial}
+    &>.sigil{top:27px}
+    &>:is(.yaMarks,.yaSeal,.kgBadge,.qfPayment,.rqSeal){font-size:12px}
+    &>.kgBadge:has(em){font-size:10px}
+    &>.kgBadge:has(em) .kgMark::before{display:none}
+    &>.clockMark{left:26px;font-size:11px}
+    &>.enchantBadge{translate:-15% -50%}
+    &>:is(small,strong,.desc){position:relative;inset:auto;letter-spacing:0;white-space:normal;line-height:1.35}
+    &>small{align-self:flex-end;margin-right:4%;max-width:92%;font-size:11px}
+    &>strong{font-size:15px;margin:5px 0 3px;padding:0 4px}
+    &>.desc{width:100%;padding:0 6px;font-size:14px;text-wrap:pretty}
+    &>.desc .stWhen{white-space:normal}
+  }
+  dialog[open]:has(>.compare) .upgrade-actions{
+    position:sticky;bottom:-12px;background:#111027;z-index:6;margin-top:10px;padding:8px 0
+  }
+  dialog[open]:has(>.compare) :is(.change,.upgrade-note){margin:10px 0;text-wrap:balance}
   dialog:has(.catalog)>nav:first-child{position:sticky;top:0;z-index:8;background:#111027}
   dialog .purchase{padding:6px;gap:8px}
-  dialog .purchase>.card{zoom:3.7}
   dialog .list{justify-content:center;gap:12px}
   .summary .offers{flex-direction:column;align-items:center;gap:9px}
   .summary .offers .card{width:95%;min-height:clamp(98px,17dvh,146px);padding:7px 6px 7px 36%;justify-content:center}

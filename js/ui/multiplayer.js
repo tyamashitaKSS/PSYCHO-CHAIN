@@ -86,7 +86,6 @@ window.addEventListener('DOMContentLoaded',()=>{
        (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
        '<span class="seatLabel">'+(j+1)+'P</span>'+
        '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
-     unit.style.setProperty('--guest-x',(n+.5)*48/others.length+'%');
      field.append(unit);
      if(p.key==='ice')iceFX.sync([],unit,p);
    }
@@ -311,10 +310,12 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
    }
    const waiting=!connected.every(Boolean);
+   const compactVitals=phoneBattle.portrait.matches||
+     phoneBattle.mobile.matches&&(game.bj||game.queenForge||game.queen||game.yato||game.koga||game.concert);
    bar.innerHTML=members.map((m,j)=>{
      const p=room.players[j].state;
      const text=status(p,j);
-     const vitals=phoneBattle.mobile.matches&&(game.bj||game.queenForge||game.queen||game.yato||game.koga||game.concert)?'♥'+p.hp+' '+text:'♥ '+p.hp+'　'+text;
+     const vitals=compactVitals?'♥'+p.hp+' '+text:'♥ '+p.hp+'　'+text;
      return button('member-'+j,'<span style="'+(m.key==='steam'||m.key==='sumire'||m.key==='queen'||m.key==='yato'||m.key==='koga'||m.key==='concert'?selectionPortrait(m.key,true):portrait(m.key))+'"></span><b>'+(j+1)+'P '+m.name+'</b><output class="partyVitals">'+vitals+'</output>',i===j?'self':'');
    }).join('')+'<output id="partyLog"></output>'+button('pause','中断');
    members.forEach((_,j)=>{

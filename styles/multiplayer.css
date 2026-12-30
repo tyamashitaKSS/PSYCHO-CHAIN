@@ -73,3 +73,160 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 
 .partyBattle #party button:has(span) span{width:2em;height:2em;margin-right:.32em}
 .partyBattle .ally .seatLabel{white-space:nowrap;pointer-events:none}
+
+/* A portrait party uses a real header row, including on the map and at rest. */
+@media (max-width:700px) and (orientation:portrait){
+ body.inParty:has(#party .self){grid-template-rows:auto minmax(0,1fr)}
+ body.inParty:has(#party .self) main:has(>.battle,>.city,>.venue,>.market,>.encounter,>.summary,>.treasureRoom){
+   width:100%;height:100%;aspect-ratio:auto
+ }
+ body.inParty #party:has(.self){
+   width:100%;gap:3px;padding:3px 2px;flex-wrap:wrap;font-size:11px
+ }
+ body.inParty #party:has(.self) button{min-height:34px;margin:0;padding:2px 5px}
+ body.inParty #party:has(.self) button:has(span){
+   position:static;flex:1 1 0;min-width:0;padding:1px 2px 4px;
+   font-size:11px;line-height:1.25;white-space:nowrap
+ }
+ body.inParty #party button span,body.inParty #partyLog:empty{display:none}
+ body.inParty #party .partyVitals{
+   display:block;font:600 10px/1.35 Arial,sans-serif;letter-spacing:-.02em;word-spacing:-.12em;
+   overflow:hidden;text-overflow:ellipsis
+ }
+ body.inParty #partyLog{flex:0 0 100%;order:1;line-height:15px;text-align:center;padding:0}
+ body.partyBattle #party .partyVitals{white-space:normal}
+
+ /* The left half has a gauge, the local player, then one to three teammates.
+    Keep the enemy column independent of all three rows and of the hand. */
+ body.partyBattle main .battle[data-hero] .field{
+   display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 51%;
+   grid-template-rows:auto minmax(0,1fr) auto;gap:3px 0;
+   padding:4px;align-items:stretch;overflow:auto;overscroll-behavior:contain
+ }
+ .partyBattle main .battle .field{
+   &>.hero{position:relative;width:100%;min-width:0}
+   &>.hero::before,&>.hero>.intent,&>.hero>.seatReady{display:none}
+   /* Tapping a card temporarily uses the player column. Keep enemy targets,
+      the turn controls and every card in the hand in their original places. */
+   &:has(>.phonePreview)>:is(.hero,.yaGauge,.taiji,.bloodSeal,.iceStatus,.duetStatus){visibility:hidden}
+   &>.phonePreview{
+     grid-area:1/1/4/7;position:absolute;inset:0;width:100%;
+     padding:5px;overflow:auto;overscroll-behavior:contain;align-content:safe center
+   }
+   &>.phonePreview .card .art{width:min(100%,60cqh);margin-bottom:-12%}
+   &>:is(.yaGauge,.taiji,.bloodSeal,.iceStatus,.duetStatus){
+     position:relative;inset:auto;transform:none;translate:none;grid-area:1/1/2/7;justify-self:center;
+     max-width:100%;min-width:0
+   }
+   &>#unit-1{
+     grid-area:2/1/3/7;inset:auto;transform:none;height:auto;min-height:0;justify-content:safe center;
+     overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain
+   }
+   &>#unit-1>.sprite,& .foe:only-child>.sprite{
+     flex:0 1 auto;height:min(40cqw,53cqh);width:auto;max-width:100%;min-height:40px;
+     margin:0;aspect-ratio:1
+   }
+   &>.ally{
+     /* Desktop positions are set on the element by formation(). */
+     inset:auto!important;transform:none!important;
+     grid-row:3;grid-column:span 2;height:clamp(44px,21cqh,80px);
+     display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);justify-items:center
+   }
+   &:not(:has(.ally ~ .ally ~ .ally))>.ally{grid-column:span 3}
+   &:not(:has(.ally ~ .ally))>.ally{grid-column:span 6}
+   &>.ally>.sprite{grid-area:1/1;height:100%;min-height:0;width:auto;max-width:100%;aspect-ratio:1;margin:0}
+   &>.ally .seatLabel{font-size:10px;inset:0 2px auto auto;padding:0 2px;z-index:4}
+   &>.ally .elStrength{display:none}
+   &>.ally .allyVitals{position:static;grid-area:2/1;width:min(95%,62px);padding:1px 3px}
+   &>.ally .healthRow{margin-block:3px}
+   &>.ally .healthRow:has(.blockShield){margin:6px 0 6px 14px}
+   &>.ally .blockShield{width:16px;height:16px}
+   &>.enemies[data-count]{
+     grid-area:1/7/-1/-1;width:100%!important;height:100%;min-height:0;
+     padding:2px 2px 2px 5px;overflow:auto;overscroll-behavior:contain;justify-content:safe center
+   }
+   & .enemies[data-count]>.unit.foe{height:auto;width:100%;flex:none;min-height:0;justify-content:safe center}
+   & .enemies[data-count]>.unit.foe:only-child{height:100%}
+   & .enemies>.foe:not(:only-child){
+     display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:auto auto;gap:2px 0;align-content:center
+   }
+   & .enemies>.foe:not(:only-child)>.sprite{grid-area:1/1/3/2;width:min(100%,21cqh);height:auto;aspect-ratio:1;justify-self:center}
+   & .unit .plate{min-width:0;overflow-wrap:anywhere;line-height:1.25;font-size:11px}
+   & .unit .tags:empty{display:none}
+   & .unit :is(.tags,.powerRow):not(:empty){
+     position:static;transform:none;width:100%;margin:3px 0 1px;gap:3px;
+     flex-wrap:wrap;line-height:1.2;white-space:normal
+   }
+   & .unit .tags>b{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:1px 3px}
+   & .hero .plate:has(>.powerRow)>:is(.tags,.powerRow):not(:empty){
+     display:inline-flex;vertical-align:middle;width:auto;max-width:100%
+   }
+   & .unit :is(.statusIcon,.powerToken){width:18px;flex:none;margin:1px 2px}
+   & .unit :is(.statusIcon,.powerToken) :is(i,sup){font-size:9px}
+   & .unit .tags:has(.eyeStatus){font-size:11px}
+   & .unit .tags .eyeStatus{font-size:11px;height:18px}
+   & .unit .eyeStatus img{width:18px;height:12px}
+   &>.iceStatus{width:auto;font-size:11px;line-height:1.3;padding:3px 6px;text-align:center}
+   & .taiji{width:auto;padding-bottom:6px}
+   & .taiji .wheel{width:clamp(44px,19cqh,66px)}
+   & .taiji .half b{font-size:10px}
+   & .taiji .orb{font-size:15px}
+   & .duetStatus{width:90%}
+   & .musicMeter{display:flex;align-items:center;gap:4px;font-size:12px}
+   & .musicMeter .spectrum{height:16px;flex:1}
+   & #unit-1 .elStrength{left:50%;translate:-50% 0}
+   & .hero .jfSprite>.jfMan{scale:1}
+   & .ally .sprite{pointer-events:auto;overflow:clip}
+ }
+ .partyBattle main .battle[data-hero=violette] #unit-1 .sprite{scale:1}
+ .partyBattle main .battle[data-hero=queen] .field #unit-1 .sprite{flex-shrink:1}
+ /* The court gauge spans both columns. The betting table adds a row below
+    the formation, so neither panel takes space from a target or a control. */
+ .partyBattle main .battle[data-hero=queen] .field:has(>.rqGauge){
+   &>.rqGauge{grid-area:1/1/2/-1;position:static;transform:none;width:100%}
+   &>.enemies[data-count],&>.phonePreview{grid-row-start:2}
+ }
+ .partyBattle main .battle[data-hero=sumire] .field:has(>.bjTable){
+   padding-bottom:4px!important;
+   &>.bjTable{grid-area:4/1/5/-1;position:static;transform:none;width:100%;min-height:0;padding:5px 7px}
+   &>.hero{padding-bottom:0}
+   &>#unit-1>.sprite,& .foe:only-child>.sprite{min-height:26px}
+   @container (max-height:265px){
+     &>.bjTable{grid-template-columns:46% 54%;gap:1px 0}
+     & .bjTop,& .bjAim{font-size:10px;line-height:1.2}
+     & .bjAim{flex-wrap:nowrap}
+     & .bjAim span{min-width:0}
+     & .bjAdvice{font-size:11px;line-height:1.25}
+     & .bjScore{gap:4px;margin:0 auto}
+     & .bjScore strong{font-size:23px}
+     & .bjPips .bjPip{width:29px}
+   }
+ }
+ .partyBattle .battle .controls .trait{white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-wrap:balance}
+ @media (max-width:370px){
+   body.inParty #party:has(button:nth-child(4) .partyVitals) .partyVitals{
+     font-size:9px;letter-spacing:-.04em;word-spacing:-.2em
+   }
+   .partyBattle main .battle>header button.supplyBadge:has(.emblem){
+     order:-1;font-size:0;padding:3px
+   }
+   .partyBattle main .battle>header .supplyBadge .emblem{width:24px;margin:0}
+   .partyBattle .battle .controls [data-do=end]{font-size:14px;padding:5px 8px}
+   .partyBattle .battle .controls .trait{font-size:11px}
+ }
+ @media (max-height:610px){
+   .partyBattle main .battle .rack .hand.twoRows .card{height:9.5dvh}
+   .partyBattle main .battle .field .unit .plate{padding-block:1px;font-size:10px}
+   .partyBattle main .battle .field .unit .plate .healthRow:has(.blockShield){margin-block:5px}
+   .partyBattle main .battle .field .unit .plate .blockShield{width:16px;height:16px}
+ }
+ @container (max-height:245px){
+   .partyBattle main .battle .field .kuonMoveName{flex-basis:auto}
+ }
+ @container (max-height:210px){
+   .partyBattle main .battle .field #unit-1>.sprite,
+   .partyBattle main .battle .field .foe:only-child>.sprite{min-height:26px}
+   .partyBattle main .battle .field .unit .tags:not(:empty){gap:2px;font-size:10px}
+ }
+ .partyBattle .battle:has(>header .relicButton)>.relicRail{display:none}
+}
