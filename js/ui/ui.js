@@ -287,7 +287,7 @@ function title(){
  ${!window.lab&&journal.read('pc19.queenForge.journey.1',null)?.save?btn('qfJourney','鍛造の冒険へ','qfEntry'):''}
  ${btn('help',icon('help')+' 遊び方','plain')}
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
- </div><footer><a href="patch-notes.html?v=20261230-styles" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ </div><footer><a href="patch-notes.html?v=20261230-touch" style="color:#81f2df;font-size:1.15em">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
