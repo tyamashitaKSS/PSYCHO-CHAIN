@@ -370,6 +370,14 @@
     overflow:visible;font-size:14px;letter-spacing:0
   }
   :is(.phonePreview,.summary .offers) .card strong{font-size:15px}
+  :is(.phonePreview,.summary .offers) .card.bossPower strong{font-size:16px}
+  main .battle .rack .hand .card.framed.sharedBoss strong{
+    font-size:clamp(7px,min(2.2vw,2.1dvh),10px);letter-spacing:-.045em
+  }
+  :is(.phonePreview,.summary .offers) .card.bossPower .desc.dense{font-size:13px;line-height:1.25}
+  :is(.phonePreview,.summary .offers) .card.bossPower .art{
+    aspect-ratio:1;width:min(90%,110px);margin:0;clip-path:circle(49%);background-size:cover!important
+  }
   :is(.phonePreview,.summary .offers) .card small{font-size:11px}
   :is(.phonePreview,.summary .offers) .card .cost{top:-5px;left:-5px;width:26px;height:26px;font:800 17px/22px Arial}
   .summary .offers .card :is(.rim,.sigil,.gem),.phonePreview .card .rim{display:none}
@@ -574,6 +582,7 @@
   .summary .offers{flex-direction:column;align-items:center;gap:9px}
   .summary .offers .card{width:95%;min-height:clamp(98px,17dvh,146px);padding:7px 6px 7px 36%;justify-content:center}
   .summary .offers .card .art{position:absolute;left:1%;width:34%;top:50%;translate:0 -50%}
+  .summary .offers .card.bossPower .art{left:3%;width:min(30%,14dvh)}
   .summary .offers .card :is(strong,.desc,small){text-align:left}
   .encounter:is(.amane,.kuon):has(>.conversation){background-position:60% 40px}
   .duetCut:before{width:100vw}
@@ -725,6 +734,12 @@
   .summary .offers .card{width:min(29%,245px);gap:1px}
   .summary .offers .card .desc{font-size:13px}
   .summary .offers .card .art{width:min(100%,max(54px,100dvh - 226px))}
+  @media (max-height:500px){
+    .summary .offers .card.bossPower .art{width:clamp(54px,18dvh,90px)}
+    .summary .offers .card.bossPower .desc.dense{font-size:12px;line-height:1.18}
+    .summary .offers .card.bossPower .desc.dense br{display:none}
+    .summary .offers .card.bossPower .desc.dense i:after{content:"。"}
+  }
   .summary.rxSummary nav button{min-height:34px}
   .treasureRoom .chestReward{
     display:grid;grid-template-columns:35% minmax(0,1fr);width:min(94%,760px);

@@ -9,7 +9,7 @@ const battleArt=(()=>{
  const variable=file=>'--art-'+name(file).replaceAll('/','-');
  // Some newer sets ship as WebP only. Their full-size backup sits in web/,
  // not beside the source PNGs. A bad small sheet must not make a pose vanish.
- const fullWeb=/^(?:yato|koga|eye|blood|duet|ice|reiji|alcor|boss-fx)\//;
+ const fullWeb=/^(?:steam|sumire|concert|yato|koga|eye|blood|duet|ice|reiji|alcor|boss-fx)\//;
  const original=file=>root+(file==='elias/starter.webp'?'elias/cards-atlas.webp':
    fullWeb.test(file)&&file.endsWith('.webp')?'web/'+file:file.replace(/^thumb\//,''));
  const narrow=matchMedia('(max-width:700px)').matches;
@@ -26,11 +26,13 @@ const battleArt=(()=>{
  const stagePixels=Math.min(globalThis.innerWidth||Infinity,(globalThis.innerHeight||Infinity)*16/9)*(globalThis.devicePixelRatio||1);
  const fittedSheets=[
    /^(?:fighters|deck-concert1|concert\/(?:poses|shion))\.png$/,
+   /^concert\/basics\.webp$/,
    /^yato\/(?:stance|edge|charge|parry)\.webp$/,
    /^koga\/(?:rage-)?(?:stance|ready|attack|guard|hurt|power|whistle|lunge|finish)\.webp$/,
-   /^queen\/(?:stance|swords|basic|cleave-(?:petals|feathers|(?:black|white)-[123]))\.webp$/
+   /^queen\/(?:stance|swords|basic|rose-basics|cleave-(?:petals|feathers|(?:black|white)-[123]))\.webp$/
  ];
  function reduced(file){
+   if(file.startsWith('steam/')||file.startsWith('sumire/')||file.includes('sumire'))return false;
    if(file==='title.png')return narrow;
    if(stagePixels<=1440&&small.has(file)&&fittedSheets.some(pattern=>pattern.test(file)))return true;
    return compact&&(small.has(file)||/^(?:select-|foes-|elite-|final-|finale\/|rare-|shared-(?!relic)|awakening\/[\w-]+\d\.webp$)/.test(file));
@@ -42,7 +44,7 @@ const battleArt=(()=>{
      file==='violette/battle/flush.webp'?'?v=vtPalm1':
      /^jeff\/(?:tenth|thirteenth)\.png$/.test(file)?'?v=grip5':
      /^yato\/card-7[6-9]\.webp$/.test(file)?'?v=yaArt2':
-     /^koga\/card-[0-6]\.webp$/.test(file)?'?v=kgBasic1':'';
+     /^(?:koga\/card-[0-6]|yato\/card-[0-7]|sumire\/cards\/card-[0-5])\.webp$/.test(file)?'?v=basicInk1':'';
    return root+'web/'+(reduced(file)?'small/':'')+name(file)+'.webp'+revision;
  }
  function element(file){
@@ -58,16 +60,18 @@ const battleArt=(()=>{
    chain:[],blood:['heroes.png','heart.png'],ice:['heroes.png'],
    concert:['concert/poses.png','concert/shion.png'],
    koga:['heart.png','koga/order-3.webp'],
-   yato:['yato/stance.webp'],
+   steam:['steam/battle.webp'],sumire:['sumire/battle/stance.webp'],yato:['yato/stance.webp'],
    eye:['eye/guard.webp','yato-dragons.png','yato-eye-anime.png'],
    alcor:['aurora-sword.png'],kanade:['kanade-idle.png'],
    jeff:['jeff/normal.png','jeff/03-athena.png'],violette:['violette-right.png'],
    elias:['elias/battle/E11.webp','elias/battle/M11.webp']
  };
  const decks={
-   queen:['queen/basic.webp'],
+   queen:['queen/rose-basics.webp'],
    chain:['deck-chain1.jpg','cards.png'],blood:['deck-blood1.jpg','deck-mixed.jpg'],
-   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],yato:[],koga:[],concert:['deck-concert1.png','thumb/deck-concert4.png'],
+   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],steam:['steam/basics.webp','steam/cards-ink.webp'],
+   sumire:Array.from({length:6},(_,i)=>'sumire/cards/card-'+i+'.webp'),yato:[],koga:[],
+   concert:['concert/basics.webp','thumb/deck-concert4.png'],
    alcor:['deck-alcor-blade.png','deck-alcor-support.png'],kanade:['deck-kanade1.jpg'],
    jeff:['jeff/basic.png','jeff/relics.png'],elias:['elias/starter.webp'],
    violette:[0,1,2,3,54,55].map(id=>'violette/cards/vt'+id+'.png')
@@ -87,7 +91,8 @@ const battleArt=(()=>{
    ...['blood','eye','alcor','kanade','violette','elias'].flatMap(key=>fighters[key])]);
  for(const group of ['chain','eye','blood','ice','kanade'])small.add('deck-'+group+'2.jpg');
  for(const sector of [2,3])for(const room of ['map','battle'])small.add('sector-'+sector+'-'+room+'.png');
- for(const file of ['awaken','collapse','skyline','vertical','towers','barrage','strike','ascend','chaincast'])small.add('reiji/'+file+'.webp');
+ for(const file of ['awaken','collapse','skyline','vertical','towers','barrage','strike','ascend','chaincast',
+   'roundhouse','relay','anchor','arsenal','salvage'])small.add('reiji/'+file+'.webp');
  small.delete('heart.png');
  small.delete('yato-eye-anime.png');
  small.add('eye/guard.webp');
@@ -108,15 +113,16 @@ const battleArt=(()=>{
  function card(style){
    return style.replace(/url\((\.\.\/)?assets\/images\/([-\w/.]+\.(?:png|jpg|webp))\)/g,(url,prefix,file)=>{
      // The three single-panel concert cards are already small WebPs.
-     if(file.startsWith('kanade-')||file.startsWith('events/'))return url;
+     if(file.startsWith('web/')||file.startsWith('kanade-')||file.startsWith('events/'))return url;
      return scene(file,prefix);
    });
  }
  function portrait(key){
-   return key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+(key==='jeff'?'jeff-lightning':key)+'.png';
+   return key==='steam'?'steam/select.webp':key==='sumire'?'sumire/select.webp':key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+(key==='jeff'?'jeff-lightning':key)+'.png';
  }
  // Portraits omit the action index. On the battlefield use the announced move.
  const cityPoses={radio:{3:'radio-live'},boxer:{1:'boxer-windup'},safe:{2:'safe-shield'}};
+ const memberArt=e=>e.device?sectorArt.file(e.device):['egg','larva','fry'].includes(e.role)?'levia-brood.png':foe(e.stage);
  function foe(id,step,stunned=false){
    if(typeof encounters!=='undefined'&&encounters[id]?.zen)return 'events/s3-enemies.webp';
    if(['hermit','ferryman','wreck'].includes(id))return 'events/s2-'+id+'.webp';
@@ -264,38 +270,65 @@ const battleArt=(()=>{
  }
  // Visible artwork always goes directly through load(). Only speculative FX
  // wait here, with bounded concurrency and a chance to paint between decodes.
- const waiting=new Map(),active=new Map();
+ const waiting=new Map(),active=new Map(),prepared=new WeakMap();
+ const imminent=new Set(),limit=compact?2:3;
  const idle=fn=>globalThis.requestIdleCallback?requestIdleCallback(fn,{timeout:160}):setTimeout(fn,12);
  let scheduled=false;
- function pump(){
-   if(scheduled||!waiting.size||active.size>=(compact?2:3))return;
-   scheduled=true;
-   idle(()=>{
-     scheduled=false;
-     for(const [file,job] of waiting){
-       waiting.delete(file);
-       if(!job.valid())continue;
-       active.set(file,job);
-       load(file).then(()=>{
-         const current=active.get(file);
-         if(current.canvas&&current.valid())return cacheTexture(file);
-       }).finally(()=>{active.delete(file);pump()});
-       break;
-     }
-     pump();
-   });
+ function begin(file){
+   const job=waiting.get(file);
+   waiting.delete(file);
+   if(!job.valid())return false;
+   active.set(file,job);
+   load(file).then(()=>{
+     const current=active.get(file);
+     if(!current.valid())return;
+     if(current.canvas)return cacheTexture(file);
+     if(inUse.get(file)?.image.naturalWidth)current.done.add(file);
+   }).finally(()=>{active.delete(file);pump()});
+   return true;
  }
- function warm(files,canvas=true){
+ function pump(idleTime=false){
+   // First-use sheets share the normal decode budget, but can take a
+   // free slot without waiting for idle time during the opening deal.
+   if(active.size>=limit)return;
+   for(const file of imminent){
+     imminent.delete(file);
+     if(begin(file)&&active.size>=limit)return;
+   }
+   if(idleTime)for(const file of waiting.keys())if(begin(file))break;
+   if(scheduled||!waiting.size||active.size>=limit)return;
+   scheduled=true;
+   idle(()=>{scheduled=false;pump(true)});
+ }
+ function warm(files,canvas=true,priority='idle'){
    const run=typeof game==='undefined'?null:game;
    if(!run||!motion)return;
+   // A large payout can evict a previously decoded CSS sheet from the
+   // pixel cache. Don't push it back through decode on every hand change.
+   // Keep just names for this encounter. Visible art always bypasses this.
+   let room=prepared.get(run);
+   if(!room||room.floor!==run.floor||room.sector!==run.sector||room.stage!==run.stage){
+     room={floor:run.floor,sector:run.sector,stage:run.stage,done:new Set()};
+     prepared.set(run,room);
+   }
    const valid=()=>game===run&&motion&&['alice','aliceCards','map','battle'].includes(run.phase);
    for(const file of files){
      if(!file||textures.has(file))continue;
-     if(!canvas&&inUse.has(file))continue;
+     if(!canvas){
+       if(room.done.has(file))continue;
+       // A sheet can already be resident because it finished on the map.
+       // Count a successful reuse in this room as well, even after eviction.
+       const cached=inUse.get(file);
+       if(cached&&!active.has(file)&&cached.image.complete&&cached.image.naturalWidth){
+         room.done.add(file);
+         continue;
+       }
+     }
      // A co-op update replaces the local Run while an identical sheet may
      // still be decoding. Transfer the request to the latest consumer.
      const queue=active.has(file)?active:waiting;
-     queue.set(file,{canvas:canvas||queue.get(file)?.canvas,valid});
+     queue.set(file,{canvas:canvas||queue.get(file)?.canvas,valid,done:room.done});
+     if(priority==='next'&&queue===waiting)imminent.add(file);
    }
    pump();
  }
@@ -331,9 +364,20 @@ const battleArt=(()=>{
  function prepareActor(actor){
    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const saving=saveData(),hand=actor.hand||[],reserve=actor.reserve||[];
-   if(reducedMotion&&['alcor','queen','koga'].includes(actor.key))return;
+   if(reducedMotion&&['alcor','queen','koga','chain'].includes(actor.key))return;
    const ids=saving?hand:[...hand,...(actor.deck||[])];
-   if(actor.key==='koga'){
+   if(actor.key==='sumire'&&!reducedMotion&&typeof sumireFX!=='undefined'){
+     sumireFX.warm(actor);
+   }else if(actor.key==='steam'&&!reducedMotion&&typeof steamFX!=='undefined'){
+     // Each sheet is ~1.57 MP. Retain the common pair, then weapons
+     // playable now (including discard chains) before future draws.
+     const ready=steamFX.sheets([...hand,...(actor.discard||[])]);
+     const sheets=saving?ready:[...new Set([...ready,...steamFX.sheets(actor.deck||[])])];
+     const count=compact?5:sheets.length;
+     warm(sheets.slice(0,2),true,'next');
+     warm(sheets.slice(2,count));
+     warm(sheets.slice(count),false);
+   }else if(actor.key==='koga'){
      const rage=enraged(actor);
      prepare(rage?'koga-rage':'koga');
      if(rage||!saving&&(actor.hp<=actor.max*.68||ids.some(id=>cards[id]?.code==='R11'))){
@@ -342,13 +386,32 @@ const battleArt=(()=>{
      }
      if(!saving)warm([0,1,2].map(i=>'koga/order-'+i+'.webp'),false);
    }else if(actor.key==='queen'){
-     const form=actor.queen?queenKit.stage(actor.queen,actor.sector):1;
+     const form=actor.queenForge?queenForgeKit.stage(actor.queenForge):actor.queen?queenKit.stage(actor.queen,actor.sector):1;
      warm(['queen/stance.webp','queen/swords.webp','queen/regalia.webp']);
-     warm(queenFX.stripsFor(form));
-     if(!saving){
+     const audience=actor.queenTrial?.build==='audience';
+     // The forge object is created on entering combat. On the map only
+     // queenRules identifies the new deck. Both sheets are canvas sources.
+     const forge=actor.queenForge||actor.queenRules==='forge';
+     if(forge){
+       warm(['queen/rose-effects.webp','queen/rose-impact.webp'],true,'next');
+       if(ids.some(id=>cards[id]?.code==='D08')){
+         const ready=hand.some(id=>cards[id]?.code==='D08');
+         warm(['queen/rose-palace.webp'],ready,ready?'next':'idle');
+       }
+       if(actor.awake==='queenForge0')warm(['queen/red-sword.webp','queen/red.webp']);
+     }
+     if(audience)warm(['queen/gaze.webp']);
+     else warm(queenFX.stripsFor(form));
+     if(!saving&&!audience){
        warm(['queen/black.webp','queen/white.webp'],false);
-       if(ids.some(id=>cards[id]?.law))warm(['queen/gaze.webp'],false);
-       if(form===3)warm(['queen/revoke.webp','queen/pardon.webp','queen/court'+(innerWidth<innerHeight?'-tall':'')+'.webp']);
+       if(!forge&&ids.some(id=>cards[id]?.law))warm(['queen/gaze.webp'],false);
+       if(forge){
+         // Cost can change after a draw, an awakening or a relic discount.
+         // Avoid pulling the large crossing cut-in into an unrelated attack.
+         const i=hand.indexOf(queenForgeKit.swords.white);
+         const cross=i>=0&&actor.queenForge&&queenForgeKit.cross(actor,i);
+         if(cross&&actor.cost(i,false,cross)<=actor.energy)warm(['queen/revoke.webp'],false);
+       }else if(form===3)warm(['queen/revoke.webp','queen/pardon.webp','queen/court'+(innerWidth<innerHeight?'-tall':'')+'.webp']);
      }
    }else prepare(actor.key);
    if(actor.key==='blood'&&!reducedMotion){
@@ -368,6 +431,7 @@ const battleArt=(()=>{
    }
    if(actor.key==='concert'){
      if(actor.energy>=6||ids.some(id=>cards[id]?.cost>=9))prepare('concert-stage');
+     if(!saving&&!reducedMotion&&hand.some(id=>cards[id]?.score?.duet))warm(['concert/limit-duet.webp'],false);
      if(actor.energy>=15)prepare('concert-solo');
    }
    if(!saving&&['chain','ice','eye','alcor','kanade','jeff','yato','concert','violette','blood'].includes(actor.key)){
@@ -424,12 +488,18 @@ const battleArt=(()=>{
  }
  function select(key){
    load(portrait(key),'high');
-   load('thumb/'+portrait(key),'auto');
+   if(key!=='sumire'&&key!=='steam')load('thumb/'+portrait(key),'auto');
    roster();
    if(!saveData())load('alice-opening.png');
  }
  function firstBattle(run,priority='low'){
-   const files=['city.png','fighters.png',...combatants(run),...decks[run.key]];
+   const deck=run.key==='queen'&&run.queenRules!=='forge'?['queen/basic.webp']:decks[run.key];
+   const files=['city.png','fighters.png',...combatants(run),...deck];
+   // These visible controls have a single resolution, even on phones.
+   if(run.queenRules==='forge')files.push('queen/rose-buds.webp');
+   if(run.key==='steam')files.push('steam/heart.webp');
+   if(run.key==='sumire')files.push('sumire/scenes/scene-1.webp','sumire/icons/stock.webp',
+     'sumire/table/chips/bet2.webp','sumire/invitation.webp');
    // A restored first fight can have a much larger deck than its opening hand.
    if(run.key==='koga'||run.key==='yato'){
      const ids=run.phase==='battle'?run.hand:run.deck;
@@ -515,6 +585,11 @@ const battleArt=(()=>{
    // An event can still resolve as an ambush or a shop. In data-saving mode
    // wait for visit() to resolve it before requesting any artwork.
    if(node.type==='event'&&saveData())return;
+   if(run.formationVersion&&node.type==='fight'){
+     const id=node.lineup||formationRules.peek(run);
+     const units=formationRules.sets[id].members;
+     return batch([world(run,'battle'),...units.map(memberArt)],priority);
+   }
    const files=node.stage==null?roomFiles(run,node.type):battleFiles(run,node.stage);
    return batch(files,priority);
  }
@@ -605,6 +680,7 @@ const battleArt=(()=>{
      // On resume the map has not warmed these files. Defer effects until the
      // visible combatants are decoded, even if the city was already cached.
      const files=(run.foe.kind==='boss'||run.city?.fighting||run.sea?.fighting||run.zen?.fighting)&&run.turn===1?battleFiles(run,run.stage):[world(run,'battle')];
+     if(run.lineup)for(const e of run.enemies)if(e.hp)files.push(memberArt(e));
      if(run.key==='chain')files.push('fighters.png');
      else if(!run.elias&&!run.jeff)files.push(...combatants(run));
      if(run.alcor?.fire)files.push('aurora-fire.png');
@@ -658,15 +734,15 @@ const battleArt=(()=>{
 // schedules another paint only when its HTML, images or styles have changed.
 // Transforms and fades still run on their original compositor layers.
 const battlePaint=(()=>{
- // On touch devices keep the original SVG and CSS. Replacing these
- // decorations with drawable canvases during aiming or a shield effect
- // can stall mobile compositing, even when the browser exposes the API.
+ // Keep aiming, shields and the hand native on touch screens. The small
+ // noninteractive gears and sparks are independent of those layers.
  const touch=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)')?.matches;
- const supported=!touch&&typeof ResizeObserver==='function'&&
+ const drawable=typeof ResizeObserver==='function'&&
    typeof globalThis.HTMLCanvasElement?.prototype?.requestPaint==='function'&&
    typeof globalThis.CanvasRenderingContext2D?.prototype?.drawElementImage==='function';
+ const supported=drawable&&!touch;
  function layer(host,name,bleed,fill){
-   if(!supported||!host)return;
+   if(!host||!drawable||touch&&name!=='stPaint'&&name!=='rqHaloPaint')return;
    const canvas=document.createElement('canvas');
    canvas.setAttribute('content','drawable');
    if(canvas.content!=='drawable'||!('onpaint' in canvas))return;
@@ -692,7 +768,8 @@ const battlePaint=(()=>{
        // mobile emulation. Never allocate below the page's effective DPR.
        const size=entry.devicePixelContentBoxSize?.[0];
        // The emblems rotate on the cards and enlarge on focus.
-       const density=devicePixelRatio*(name==='rqEmblemPaint'||name==='yaDialPaint'?1.5:1);
+       const density=name==='stPaint'?Math.max(2,devicePixelRatio):
+         devicePixelRatio*(name==='rqEmblemPaint'||name==='yaDialPaint'?1.5:1);
        const w=Math.max(size?.inlineSize||0,Math.round(entry.contentRect.width*density));
        const h=Math.max(size?.blockSize||0,Math.round(entry.contentRect.height*density));
        if(!w||!h)return;
@@ -728,19 +805,20 @@ const battlePaint=(()=>{
    if(!layer(holder,'yaDialPaint','20px',svg))holder.replaceWith(svg);
  }
  function setup(stage,key){
-   if(!supported||!stage)return;
+   if(!drawable||!stage)return;
    if(key==='yato')dial(stage);
-   if(key==='queen'&&!stage.closest('.still')){
+   if(key==='queen'&&(!touch||stage.hasAttribute('data-forge'))&&!stage.closest('.still')){
      // Only the decoration moves. Text, controls and term targets keep
      // their native rendering and hit areas, including in landscape.
      for(const el of stage.querySelectorAll('.rqHalo'))layer(el,'rqHaloPaint','1px');
+     if(touch)return;
      for(const el of stage.querySelectorAll('.hand .rqWrit,.rqBar .rqCrest'))layer(el,'rqEmblemPaint','1.5em');
      for(const el of stage.querySelectorAll('.rqPair .rqJudge,.rqLimit'))layer(el,'rqDetailPaint','0px');
      layer(stage.querySelector('.rqGem'),'rqGemPaint','1em')?.append(document.createElement('div'));
      layer(stage.querySelector('.rqGauge'),'rqDialPaint','2.5em');
      layer(stage.querySelector('.rqBar .rq-revoke'),'rqMetalPaint','0px');
    }
-   if(key==='concert'){
+   if(supported&&key==='concert'){
      for(const card of stage.querySelectorAll('.hand .lcCard.basic.framed:not(.stopActive)')){
        layer(card,'framePaint','14px');
        if(!card.classList.contains('lcIntro'))layer(card.querySelector('.cost'),'costPaint','13px');
@@ -754,5 +832,11 @@ const battlePaint=(()=>{
    const box=layer(el,'shieldPaint','2.5em');
    if(box)box.append(document.createElement('div'));
  }
- return {setup,glow,shield,dial};
+ // Each link rotates the same static gear and stretches two light trails.
+ // Leave their clocks, transforms and trigger colours on the original nodes.
+ function brass(el){
+   const box=layer(el,'stPaint','2cqw');
+   if(box)box.append(document.createElement('div'));
+ }
+ return {setup,glow,shield,dial,brass};
 })();

@@ -244,11 +244,15 @@ const throwFX=(()=>{
 
  // Snapshot the units before a lethal hit removes one or shifts the other.
  function play(events,selector='.hero',cardId,targetIndex,actor=game,side,poker){
+   if(actor?.key==='steam'&&typeof steamFX!=='undefined'){
+     const flight=steamFX.plan(events,cardId,targetIndex);
+     if(flight)return steamFX.capture(flight,actor);
+   }
    if(actor?.key==='violette'&&cardId&&typeof violetteTable!=='undefined'){
      const flight=violetteTable.play(events,selector,cardId,targetIndex,actor,poker);
      if(flight)return flight;
    }
-   if(actor?.key==='chain'&&cardId&&typeof reijiStyle!=='undefined'){
+   if(actor?.key==='chain'&&typeof reijiStyle!=='undefined'&&(cardId||events.some(ev=>ev[2]==='chain'))){
      const flight=reijiStyle.play(events,selector,cardId,targetIndex,actor,paint);
      if(flight)return flight;
    }
@@ -263,6 +267,7 @@ const throwFX=(()=>{
      const live=concertFX.play(events,selector,cardId===concertKit.lastChord.id?concertKit.lastChord:cards[cardId],actor);
      if(live)return live;
    }
+   const stand=actor.key==='sumire'&&typeof sumireFX!=='undefined'&&sumireFX.stand(events);
    const bolts=events.filter(ev=>ev[2]==='hit'&&ev[4]==='lightning');
    const directHit=events.some(ev=>ev[0]>=0&&ev[2]==='hit'&&ev[4]!=='lightning');
    // The last weapon may end Megalos before the hand is redrawn.
@@ -285,14 +290,17 @@ const throwFX=(()=>{
    const waves=1+Math.max(0,...events.filter(ev=>ev[2]==='lanceFX').map(ev=>ev[1]));
    const intensity=Math.min(5,waves);
    const volleys=events.filter(ev=>ev[2]==='throw');
-   if(!spec&&!bolts.length&&!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
+   if(!stand&&!spec&&!bolts.length&&!volleys.length&&!events.some(ev=>ev[2]==='lanceFX'||ev[2]==='iceShot'||ev[2]==='strike'||ev[2]==='bloodFX'||(ev[2]==='hit'&&ev[3]>0)))return null;
    const rect=main.getBoundingClientRect(),scale=rect.width/1280;
    const piercing=events.some(ev=>ev[2]==='deathPoint');
    const point=el=>{
-     const b=el.querySelector('.sprite').getBoundingClientRect();
+     const b=(el.querySelector('.sprite')||el).getBoundingClientRect();
      return {size:b.height/scale,x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*(piercing ? .42 : .54)-rect.top)/scale};
    };
-   const from=point(main.querySelector(selector));from.x+=60;
+   // The local two-player HUD represents the partner with a portrait.
+   const source=main.querySelector(selector)||(stand&&document.querySelector(selector));
+   if(!source)return null;
+   const from=point(source);if(!stand)from.x+=60;
    const units=[...main.querySelectorAll('.foe')].map(el=>({...point(el),i:Number(el.id.slice(4))}));
    const lanceJobs=[],lances=new Set(),jobs=[],bursts=[],strikes=[],bloodJobs=[],delays=new Map();
    let n=0,impact=piercing?yatoFX.thrustHit:0;
@@ -377,6 +385,7 @@ const throwFX=(()=>{
      flight.impact=230;
      for(const ev of events)if(ev[2]==='hit'&&ev[0]>=0)delays.set(ev,flight.impact);
    }
+   const drawStand=stand&&sumireFX.castStand(stand,flight,from,units,rect);
    const drawCard=elias?eliasStyle.live(elias,selector,events,units,flight,rect):
      duet?duetFX.live(duet,selector,units,flight,rect):
      spec?.alcor?alcorStyle.live(spec,events,targetIndex,units,flight,selector,actor,rect):
@@ -399,9 +408,10 @@ const throwFX=(()=>{
    }
    let canvas=document.createElement('canvas');
    if(spec)canvas.dataset.card=spec.id;
+   if(drawStand)canvas.dataset.bjStand=stand.data.sum;
    if(spec?.bloodArt)canvas.dataset.blood=spec.bloodArt;
    let foreground=!!spec?.cutMs||!!(spec?.alcor&&(spec.notice||spec.focus)&&!spec.reduced);
-   const height=elias||duet||spec?.jeff||spec?.form!=null||spec?.eye||spec?.ice||spec?.alcor||spec?.bloodArt?Math.round(rect.height/scale):720;
+   const height=drawStand||elias||duet||spec?.jeff||spec?.form!=null||spec?.eye||spec?.ice||spec?.alcor||spec?.bloodArt?Math.round(rect.height/scale):720;
    // The ninth cut reads the completed lake twice through rotating clips.
    // Keep both surfaces on the same backend, as in the ending sequence.
    const split=actor.key==='yato'&&spec?.form===4;
@@ -449,6 +459,7 @@ const throwFX=(()=>{
 
      if(drawCard)drawCard(c,elapsed);
      else for(const hit of flight.hits)if(!hit.lightning)hitFX.draw(c,hit,units,elapsed);
+     if(drawStand)drawStand(c,elapsed);
      if(resolution!==1)c.restore();
      requestAnimationFrame(frame);
    }

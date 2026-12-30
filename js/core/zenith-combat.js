@@ -15,7 +15,7 @@ function createZenithCombat(cards,encounters,city,zen,enemyRules){
  function removeDraw(g,j){
    const k=j-(g.draw.length-g.prepared.length);
    if(k>=0)g.prepared.splice(k,1);
-   return g.draw.splice(j,1)[0];
+   return g.removePileCard('draw',j);
  }
  function init(g){
    delete g.zenBattle;
@@ -185,7 +185,7 @@ function createZenithCombat(cards,encounters,city,zen,enemyRules){
      const i=g[pile].findIndex(id=>{const p=cards[id];return p.mod===8&&p.imprint===k&&p.type===opposite&&!p.temp});
      if(i<0)continue;
      if(g.hand.length>=g.handLimit)return;
-     const id=pile==='draw'?removeDraw(g,i):g.discard.splice(i,1)[0];
+     const id=pile==='draw'?removeDraw(g,i):g.removePileCard('discard',i);
      grant(g,id);b.links[k]=true;msg(g,'連結 ・ '+cards[id].name);return;
    }
  }

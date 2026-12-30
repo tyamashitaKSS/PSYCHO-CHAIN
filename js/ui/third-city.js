@@ -16,12 +16,15 @@ const zenUI=(()=>{
    const r=relics[id],extra=hint(id);
    return '<span class="relicIcon emblem zenRelic rare" style="'+atlas('relics',r.art,4,3)+'" data-relic="'+id+'" data-hint="'+extra+'" role="img" aria-label="天頂管理区画限定　'+r.name+'　'+r.desc+extra+'"></span>';
  }
- function thumb(g,c){
+ function choicePrize(g,c){
    const w=c.op==='hood'?zenKit.wish(g,c.data):{};
    const id=c.preview||c.card||w.card||(c.op==='card'?c.data:null);
-   if(id)return cardThumbnail(cards[id],'seaThumb');
+   if(id)return cards[id];
    const item=c.relic||w.relic||(c.op==='get'?'s3_'+c.data:c.op==='pick'&&c.data==='book'?'s3_bookmark':null);
-   if(item)return relicIcon(item);
+   return relics[item];
+ }
+ function thumb(c,prize){
+   if(prize)return prize.type?cardThumbnail(prize,'seaThumb'):relicIcon(prize.id);
    const sym=({cash:'coin',grow:'rest',dusk:'rest',fight:'elite',panel:'elite',pick:'deck',books:'deck',proof:'deck',
      freeBox:'relic',box:'relic',crystals:'coin',phone:'deck',commit:'check',reserve:'check',hood:'map',stitch:'rest',sew:'rest'})[c.op]||'arrow';
    return '<i class="seaSign">'+icon(sym)+'</i>';
@@ -31,10 +34,12 @@ const zenUI=(()=>{
    const badge=c.order?'<b class="zenOrder">'+c.order+'</b>':icon(selected?'check':'arrow');
    const name=c.op==='slot'?'<em>'+String(c.data+1).padStart(2,'0')+'</em> '+c.label:c.label;
    const title=(s.vote===i?'投票済み　':'')+name;
-   const description=c.op==='result'?'':c.why||terms(c.desc);
-   return btn('respond:'+i,thumb(g,c)+'<span><strong>'+title+'</strong><small>'+description+'</small></span>'+badge,
+   const prize=choicePrize(g,c);
+   const names=c.op==='books'?s.offers.map(id=>cards[id]):c.op==='freeBox'?s.boxes.filter(Boolean).map(id=>relics[id]):prize?[prize]:[];
+   const description=c.op==='result'?'':c.why||prizeText(c.desc,true,names);
+   return btn('respond:'+i,thumb(c,prize)+'<span><strong>'+title+'</strong><small>'+description+'</small></span>'+badge,
      'seaChoice zenOption '+(c.op==='card'?'seaCardOption':c.op)+(selected?' chosen':'')+(c.why?' reserved':''),
-     (locked?' disabled':'')+(c.order!=null?' aria-pressed="'+selected+'"':''));
+     (locked?' disabled':'')+(c.order!=null?' aria-pressed="'+selected+'"':'')+(prize?' '+prizeAttrs(prize):''));
  }
  function status(g){
    const s=g.zen;
@@ -67,7 +72,7 @@ const zenUI=(()=>{
    main.innerHTML='<section class="venue event seaRoom zenRoom" data-zen="'+key+'" data-step="'+s.step+'">'+cityHeader(g)+
     '<div class="seaScene'+(wide?' wide':'')+'"><div class="seaArt"><img src="assets/images/'+battleArt.eventPicture(3,s)+'" fetchpriority="high" alt=""></div>'+
     '<article><div class="seaCaption">天頂管理区画　／　'+String(s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
-    '<h2>'+s.title+'</h2><p>'+s.story+'</p>'+(notice?'<div class="zenInfo" role="status">'+notice+'</div>':'')+mini+
+    '<h2>'+s.title+'</h2><p>'+prizeText(s.story)+'</p>'+(notice?'<div class="zenInfo" role="status">'+notice+'</div>':'')+mini+
     (list?'<div class="seaOptions'+(dense?' compact':'')+'">'+list+'</div>':'')+
     (bar?'<div class="zenBar">'+bar+'</div>':'')+'</article></div></section>';
    if(offset)main.querySelector('.seaOptions').scrollTop=offset;

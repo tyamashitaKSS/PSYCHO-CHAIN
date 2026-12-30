@@ -133,6 +133,18 @@ const defeatFX=(()=>{
      ['シオン、消えないで。', '目を閉じて。そこにいる。'],
      ['……静かになったね。', 'しっ。まだ余韻がある。']
    ],
+   sumire:[
+     '……今夜は、ここまでですわ。',
+     'あと一枚だけ。そう思ったのが運の尽き。',
+     'まあ、二十二。ひとつ余りましたわ。',
+     'その七は、わたくしの袖にあったはず……。',
+     '仮面はそのままに。顔が熱いの。',
+     'お上手ですこと。お名前を伺っても？',
+     '勝ち逃げの機会を、逃しましたわね。',
+     'ふふっ、久しぶりに手が震えましたわ。',
+     'あら……予備の札まで、お見通し？',
+     'お勘定は、次の大当たりで。'
+   ],
    violette:[
      '……フォールド。お見事ですわ。',
      'あら、袖の中までお見通し？',
@@ -144,6 +156,18 @@ const defeatFX=(()=>{
      'ふふっ。拍手くらい、いただけるかしら？',
      'まあ。わたくしから笑顔を盗むなんて。',
      '零時の鐘……逃げ損ねましたわ。'
+   ],
+   steam:[
+     'ミラ、赤い弁を……ゆっくり閉じて。',
+     '一拍、足りなかったか。',
+     'ああ、まだ君の手は温かいね。',
+     'それは私の息だよ。取っておいてくれ。',
+     '歯車の音が、こんなにも遠い。',
+     '眼鏡が曇って……君の顔が見えないな。',
+     'その拳で、今度は私の胸を叩いてくれ。',
+     '白衣のポケットに、替えの針がある。',
+     '夜明けには、もう一度火を入れよう。',
+     '聞こえるよ、ミラ。……もう一度だけ。'
    ],
    elias:[
      'ミラ、もう踊らなくていい。',
@@ -173,12 +197,13 @@ const defeatFX=(()=>{
    return chosen;
  }
  const sheets=new Map();
+ const isSumire=key=>key==='violette'||key==='sumire';
  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function preload(key,clear=false){
    if(lines[key]&&!reduced())return sheet(key,clear);
  }
  function sheet(key,clear=false){
-   // Kanade and Shion share their collapse sequence with the third-sector clear.
+   // After Kosuke's gravity attack, both Sumire styles and Steam Elias use their defeat sequence.
    if(key==='queen'&&clear)key='queenWin';
    if(key==='yato'&&clear)key='yatoWin';
    if(key==='koga'&&clear)key='kogaWin';
@@ -188,8 +213,11 @@ const defeatFX=(()=>{
      image.src=key==='queen'||key==='queenWin'?'assets/images/queen/'+(clear?'victory':'defeat')+'.webp':
        key==='concert'?'assets/images/web/concert/defeat.webp?v=liveHands1':
        key==='koga'||key==='kogaWin'?'assets/images/web/koga/'+(clear?'victory':'defeat')+'.webp':
+       key==='steam'?'assets/images/web/steam/defeat-sequence.webp':
+       key==='sumire'?'assets/images/web/sumire/defeat.webp':
        key==='yatoWin'?'assets/images/web/yato/victory.webp':'assets/images/defeat/'+key+'.webp';
      // Defeat always uses the same sequence of three close-ups, including Another Yato.
+     if(key==='steam')image.onerror=()=>{image.onerror=null;image.src='assets/images/web/steam/defeat.webp'};
      image.decode?.().catch(()=>{});
      sheets.set(key,image);
    }
@@ -394,6 +422,18 @@ const defeatFX=(()=>{
        c.fill();
      }
      break;
+    case 'sumire':
+     if(t<1.84)for(let j=0;j<12;j++){
+       const s=clamp((t-.044*j)/1.29);
+       if(!s||s===1)continue;
+       c.save();
+       c.translate(355+(j-5.5)*73*s,445-(490+j%4*83)*s+1060*s*s);
+       c.rotate(j+.28*s);c.scale(Math.cos(s*(8+j)),1);
+       c.globalCompositeOperation='source-over';c.fillStyle=j%2?'#533079':'#f6bd4a';
+       c.beginPath();c.arc(0,0,25,0,Math.PI*2);c.fill();c.strokeStyle='#ffedac';ring(c,0,0,20,3);
+       c.fillStyle='#fff3da';c.font='bold 24px Georgia';c.textAlign='center';c.fillText('7',0,8);c.restore();
+     }
+     break;
     case 'violette':
      c.globalCompositeOperation='source-over';
      for(let i=0;i<4;i++){
@@ -427,21 +467,71 @@ const defeatFX=(()=>{
    c.restore();
  }
 
+ // In image coordinates, so each pulse stays under Mira's fingers during
+ // the recoil, the change of pose and the final camera push.
+ function steamHeart(c,t,frame){
+   const [x,y,mx,my]=[[325,316,460,376],[320,345,505,396],[338,372,454,396]][frame];
+   const wave=(start,duration)=>Math.sin(Math.PI*clamp((t-start)/duration));
+   const beat=at=>wave(at,.24)+.57*wave(at+.185,.21);
+   const heat=.98*(1-clamp(t/.55))+.42*beat(.49)+.86*beat(1.14)+.2*beat(2.22);
+   c.save();
+   c.translate(-360,-360);
+   // The last embers in the glass fade to black. The brooch answers once.
+   if(frame===2){
+     const mask=c.createRadialGradient(x,y,1,x,y,29);
+     mask.addColorStop(0,'#100b16');mask.addColorStop(1,'#100b1600');
+     c.globalAlpha=.97*clamp((t-1.49)/.74);
+     c.fillStyle=mask;c.fillRect(x-29,y-29,58,58);
+   }
+   c.globalCompositeOperation='lighter';
+   function light(a,b,r,power,color){
+     if(power<.002)return;
+     c.globalAlpha=clamp(power);
+     const fill=c.createRadialGradient(a,b,0,a,b,r);
+     fill.addColorStop(0,'#fff2bb');fill.addColorStop(.17,color);fill.addColorStop(1,color+'00');
+     c.fillStyle=fill;c.fillRect(a-r,b-r,2*r,2*r);
+   }
+   light(x,y,76+heat*55,heat*.78,'#ff4826');
+   light(mx,my,42,.65*beat(1.82),'#ff3150');
+   for(const at of [.02,.49,1.14]){
+     const u=clamp((t-at)/.59);
+     if(!u||u===1)continue;
+     c.globalAlpha=.6*(1-u)**2;c.strokeStyle='#ff7048';
+     ring(c,x,y,25+88*u,2.5-u);
+   }
+   // Splinters arc away from the boiler. The second pose catches the
+   // escaping vapour, which thins before the two foreheads meet.
+   for(let i=0;i<34;i++){
+     const d=t-i%6*.035;
+     if(d<=0||d>.98)continue;
+     const a=-2.57+(i*13%37)/37*2.87,s=104+(i*57%293);
+     const point=u=>[326+Math.cos(a)*u*s,310+Math.sin(a)*s*u+242*u*u];
+     c.globalAlpha=.95*(1-d)**1.3;c.strokeStyle=i%3?'#ffa350':'#fff7b2';
+     stroke(c,[point(d),point(Math.max(0,d-.03))],i%3+1);
+   }
+   for(let i=0;i<13;i++){
+     const u=clamp((t-i*.035)/1.14);
+     light(345+u*126+22*Math.sin(i*2+u*6),324-u*(155+i*4),13+u*51,.105*Math.sin(u*Math.PI),'#8eacc3');
+   }
+   c.restore();
+ }
+
  function draw(c,image,key,t,color,light){
    const size=image.naturalHeight;
-   const pack=key==='koga',clear=image.naturalWidth===size;
+   const pack=key==='koga',single=image.naturalWidth===size;
    const frame=pack?(t<handDown?0:t<rest?1:2):(t<.42?0:t<1.08?1:2);
-   const recoil=pack&&clear?0:1-clamp(t/.33);
-   const impact=pack&&!clear&&t>=handDown?Math.sin((t-handDown)*32)*(1-clamp((t-handDown)/.34))**2:0;
+   const cards=isSumire(key);
+   const recoil=pack&&single?0:1-clamp(t/.33);
+   const impact=pack&&!single&&t>=handDown?Math.sin((t-handDown)*32)*(1-clamp((t-handDown)/.34))**2:0;
    const zoom=1.02+.075*recoil+.045*clamp(t/3.3);
    c.save();
    c.translate(360+5*recoil*Math.sin(t*88),360+11*impact+4*recoil*Math.cos(t*63));
-   // Only Sumire faces left in the solo source art. Keep the duet as drawn.
    c.scale(key==='violette'?-zoom:zoom,zoom);
-   if((key==='queen'||key==='yato'||key==='koga')&&image.naturalWidth===size){
-     // The victory illustration is a single square.
+   if((key==='queen'||key==='yato'||key==='koga'||key==='steam')&&single){
+     // Single portraits include Steam Elias's still fallback if the strip is missing.
      c.drawImage(image,-360,-360,720,720);
    }else c.drawImage(image,size*frame+4,4,size-8,size-8,-360,-360,720,720);
+   if(key==='steam')steamHeart(c,t,single?2:frame);
    c.restore();
    c.save();
    c.fillStyle=color;
@@ -449,7 +539,9 @@ const defeatFX=(()=>{
    c.fillStyle='#060317';
    c.globalAlpha=.25*clamp((t-1.1)/1.6);c.fillRect(0,0,720,720);
    c.restore();
-   if(pack)return packWeather(c,t,clear);
+   if(pack)return packWeather(c,t,single);
+   if(cards&&typeof sumireScenes!=='undefined')return sumireScenes.portrait(c,key,t);
+   if(key==='steam')return;
    if(t>=(effectEnd[key]??2.55))return;
    if(light){
      light.clearRect(0,0,720,720);
@@ -492,10 +584,12 @@ const defeatFX=(()=>{
    const canvas=stage.querySelector('canvas');
    const c=canvas.getContext('2d',{willReadFrequently:true});
    if(!c)return;
-   const light=g.key==='koga'?null:lightLayer(),title=stage.querySelector('.epilogue');
+   const cards=isSumire(g.key)&&typeof sumireScenes!=='undefined';
+   if(cards)sumireScenes.prepare(g.key);
+   const light=g.key==='koga'||g.key==='steam'||cards?null:lightLayer(),title=stage.querySelector('.epilogue');
    const name=title.querySelector('b'),quote=title.querySelector('p'),reply=title.querySelector('.reply');
    function reveal(t){
-     const opacity=clear?clamp(t/.2):1;
+     const opacity=clear&&g.key!=='steam'&&!isSumire(g.key)?clamp(t/.2):1;
      if(canvas.style.opacity!==String(opacity))canvas.style.opacity=opacity;
      const enter=clamp((t-.28)/.46);
      title.style.opacity=enter;
@@ -535,9 +629,15 @@ const defeatFX=(()=>{
    return showPose;
  }
 
- // Match the recoil and changes of pose at .42 and 1.08 s. The closing
- // illustration uses a single frame, so only the final glint remains.
+ // Steam Elias shares the timing of the impact, heartbeats and final flicker in both scenes.
  function audioCues(key,clear=false){
+   if(key==='steam')return [
+     {at:0,id:'st-slam',rate:.83},{at:.08,id:'st-jet',rate:.72},{at:.42,id:'st-lock',rate:.76},
+     {at:.49,id:'stHeartbeat',rate:1.03},{at:1.14,id:'stHeartbeat',rate:.86},
+     {at:1.82,id:'elPulse',rate:.88},{at:2.22,id:'stFalter',rate:.75}
+   ];
+   if(key==='violette')return [{at:0,id:'vt-ward',rate:.84},{at:.42,id:'vt-flick',rate:.76},{at:1.08,id:'vt-deal',rate:.71}];
+   if(key==='sumire')return [{at:0,id:'bj-stop',rate:.91},{at:.42,id:'bj-chips',rate:.75},{at:1.07,id:'bj-burst',rate:.85}];
    if(key!=='queen')return [];
    return clear?[{at:0,id:'rqHush',rate:.83},{at:1.02,id:'rqWrit',rate:.76}]:
      [{at:0,id:'rqThrone',rate:.87},{at:.40,id:'rqFracture',rate:.80},

@@ -22,17 +22,22 @@ const seaUI=(()=>{
    const {name,desc,art}=relics[id],tip=hint(id),count=tip.match(/[0-9]+/)?.[0];
    return '<span class="relicIcon emblem seaRelic rare" style="'+treasure(art)+'" data-relic="'+id+'" data-hint="'+tip+'" role="img" aria-label="水没地下都市限定　'+name+'　'+desc+tip+'">'+(count?'<i>'+count+'</i>':'')+'</span>';
  }
- function thumb(c,g){
+ function choicePrize(c,g){
    const d=c.data;
    const id=c.preview||(c.op==='card'?d:['slot','stake'].includes(c.op)?g.deck[d]:null);
-   if(id)return cardThumbnail(cards[id],'seaThumb');
+   if(id)return cards[id];
    const obj=c.op==='get'?'s2_'+d:c.op==='oath'?'s2_'+seaKit.oathItems[d]:['trade','item','loot'].includes(c.op)?d:null;
-   if(obj)return relicIcon(obj);
+   if(obj)return relics[obj];
    if(c.op==='hood'&&d!=='route'){
      const repeat=g.sea.previous===d;
-     if(d==='get')return relicIcon(repeat?'s2_reverse':'s1_coin');
-     return '<i class="seaThumb" style="'+illustration(cards[repeat?'s2double':'s1shift'],true)+'"></i>';
+     if(d==='get')return relics[repeat?'s2_reverse':'s1_coin'];
+     return cards[repeat?'s2double':'s1shift'];
    }
+   if(c.op==='confirm')return relics[g.sea.target?.id];
+ }
+ function thumb(c,prize){
+   const d=c.data;
+   if(prize)return prize.type?cardThumbnail(prize,'seaThumb'):relicIcon(prize.id);
    if(c.op==='auction')return relicIcon('s2_hammer');
    if(c.op==='carry')return '<i class="seaThumb" style="'+illustration(cards.s2shoal,true)+'"></i>';
    if(c.op==='sacrifice'&&d==='coral')return relicIcon('s2_coral');
@@ -46,15 +51,16 @@ const seaUI=(()=>{
    const s=g.sea;
    return g.choices.map((c,i)=>{
      const picked=s.vote===i||c.op==='top'&&s.tops.includes(c.data)||c.op==='stake'&&s.slots.includes(c.data);
-     const off=s.vote!=null||!g.allowed(c);
-     return btn('respond:'+i,thumb(c,g)+'<span><strong>'+(s.vote===i?'投票済み　':'')+c.label+'</strong><small>'+terms(c.desc)+'</small></span>'+icon(picked?'check':'arrow'),
-       'seaChoice '+(c.op==='card'?'seaCardOption':c.op)+(picked?' chosen':''),off?'disabled':['top','stake'].includes(c.op)?'aria-pressed="'+!!picked+'"':'');
+     const off=s.vote!=null||!g.allowed(c),prize=choicePrize(c,g);
+     const attrs=off?'disabled':['top','stake'].includes(c.op)?'aria-pressed="'+!!picked+'"':'';
+     return btn('respond:'+i,thumb(c,prize)+'<span><strong>'+(s.vote===i?'投票済み　':'')+c.label+'</strong><small>'+prizeText(c.desc,true,prize?[prize]:[])+'</small></span>'+icon(picked?'check':'arrow'),
+       'seaChoice '+(c.op==='card'?'seaCardOption':c.op)+(picked?' chosen':''),attrs+(prize?' '+prizeAttrs(prize):''));
    }).join('');
  }
  function stakes(s,g){
    return '<div class="seaStakes">'+tides.map((name,i)=>{
      const c=cards[s.stake?.[i]||g.deck[s.slots[i]]];
-     return '<div class="'+(g.phase==='battle'&&g.tide===i?'active':'')+'"><b>'+name+'　'+['12','6×2','22'][i]+'</b><strong>'+(c?.name||'未選択')+'</strong><small>'+(c?seaKit.effect(c.type)+' ・ '+(c.upgrade?'強化':'30G'):'預け札 '+(i+1))+'</small></div>';
+     return '<div class="'+(g.phase==='battle'&&g.tide===i?'active':'')+'"><b>'+name+'　'+['12','6×2','22'][i]+'</b><strong>'+(c?prizeName(c):'未選択')+'</strong><small>'+(c?seaKit.effect(c.type)+' ・ '+(c.upgrade?'強化':'30G'):'預け札 '+(i+1))+'</small></div>';
    }).join('')+'</div>';
  }
  function auction(s){
@@ -63,7 +69,7 @@ const seaUI=(()=>{
      const obj=!i?cards[key]:i===1?relics[key]:relics['s2_'+key],r=a.results[i];
      const badge=r?(r.who<0?'不成立':games.bidders[r.who]+'　'+r.cost+'G'):i===n&&a.price?'最高額　'+a.price+'G':'開始　'+games.starts[i]+'G';
      const detail=i===2&&key==='tiara'?'現在の効果　敏捷＋'+(1+a.results.slice(0,2).filter(x=>x.who>0).length)+'。ほかの客が落札するたび＋1。':!i?obj.cost+'コスト　'+obj.desc+(obj.exile?' 廃棄':''):obj?.desc||'代わりに100Gを受け取る。';
-     return '<div class="'+(r?'finished':i===n&&s.step==='bid'?'active':'')+'"><b>'+badge+'</b><strong>'+(obj?.name||'レア異常物品なし')+'</strong><small>'+detail+'</small></div>';
+     return '<div class="'+(r?'finished':i===n&&s.step==='bid'?'active':'')+'"'+(obj?' tabindex="0" '+prizeAttrs(obj):'')+'><b>'+badge+'</b><strong>'+(obj?.name||'レア異常物品なし')+'</strong><small>'+detail+'</small></div>';
    }).join('');
    const info=s.step==='main'?'入札は10Gずつ。品ごとに降りられる。血判は不足10Gごとに最大HP−1。':'血判 '+(a.loss?'使用済み　最大HP−'+a.loss:'未使用　不足10Gごとに最大HP−1');
    return '<div class="seaStakes seaLots">'+lots+'</div><div class="seaBidders">'+a.cash.map((v,i)=>'<b>'+games.bidders[i]+'　'+v+'G</b>').join('')+'</div><small>'+info+'</small>'+
@@ -87,7 +93,7 @@ const seaUI=(()=>{
    main.innerHTML='<section class="venue event seaRoom" data-sea="'+key+'">'+cityHeader(g)+
      '<div class="seaScene'+(wide?' wide':'')+'"><div class="seaArt"><img src="assets/images/'+battleArt.eventPicture(2,s)+'" fetchpriority="high" alt=""></div>'+
      '<article><div class="seaCaption">水没地下都市　／　'+String(s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
-     '<h2>'+s.title+'</h2><p>'+s.story+'</p>'+extra+mini+
+     '<h2>'+s.title+'</h2><p>'+prizeText(s.story,false,s.step==='loot'?[cards[g.deck.at(-1)]]:[])+'</p>'+extra+mini+
      (optionsList?'<div class="seaOptions'+(g.choices.length>6?' compact':'')+'">'+optionsList+'</div>':'')+'</article></div></section>';
    if(offset)main.querySelector('.seaOptions').scrollTop=offset;
    if(mini)seaPlay.mount(main.firstElementChild,s);

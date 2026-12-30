@@ -106,7 +106,6 @@
 }
 .lcChord.ready[data-lc-show]:not([data-lc-show="0"])::before,
 .lcChord.ready[data-lc-show]:not([data-lc-show="0"])::after{background:var(--lc-trim)}
-.lcSoloHead[data-lc-show]::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--lc-trim,transparent)}
 .lcChord.ready small{color:#fff3ab;font-weight:700}
 .lcChord.ready::before,.lcChord.ready::after{
  content:"";position:absolute;top:15%;left:-.4em;width:1em;height:1em;background:#ffedbc;
@@ -131,29 +130,6 @@
 }
 @media (max-width:360px){
  .battle .controls:has(.lcChord) .primary{padding-inline:6px;font-size:13px}
-}
-dialog:has(.lcTargets){width:min(92vw,34em);padding:1.35em;border-color:#bf72b5}
-.lcSoloHead{
- position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(108deg,#351c53,#160e2c);
- padding:1em;line-height:1.5;font-size:.92em;border-radius:.55em;color:#dad3ec
-}
-.lcSoloHead div{
- position:absolute;inset:0 0 0 auto;width:52%;z-index:-1;background-size:200% auto;
- background-position:100% 15%;mask-image:linear-gradient(105deg,transparent,#000 38%)
-}
-.lcSoloHead small{display:block;font-weight:bold;color:#ffb1f7;font-size:1em;text-shadow:0 1px 4px #120617}
-.lcSoloHead b{display:block;font-size:1.65em;color:#ffe48f;text-shadow:0 1px 4px #120617}
-.lcSoloHead+p{font-size:.94em;line-height:1.6;color:#ddd8ef}
-.lcTargets{display:grid;gap:.5em}
-.lcTargets button{display:flex;align-items:center;justify-content:space-between;gap:1em;text-align:left;white-space:normal;padding:.8em 1em}
-.lcTargets button:is(:hover,:focus-visible){border-color:#ffbbe5}
-.lcTargets small{display:block;color:#c5c0e7;margin-top:.25em}
-.lcTargets b{font-size:1.35em;color:#ffb1e3;white-space:nowrap}
-.lcCancel{display:flex;margin-top:1em;justify-content:center}
-.lcCancel button{font-size:.96em;min-height:40px;padding:.5em 2em}
-@media (max-width:500px){
- dialog:has(.lcTargets){padding:14px;font-size:14px}
- .lcSoloHead div{width:55%;background-size:auto 204%;background-position:100% top}
 }
 .lcCard .art{background-color:#080c2e}
 .card.lcIntro:not(:disabled) .cost{border-color:#a8ffff;background:#075168;box-shadow:0 0 .6em #68e9ff}
@@ -184,6 +160,7 @@ dialog:has(.lcModes){width:min(92vw,43em)}
  .battle .prompt .lcGauge{font-size:12px;padding:3px 6px;gap:.7em;min-height:32px}
  .lcBeats{gap:.12em}
  .hand .lcRibbon i{display:inline}
+ .hand .lcIntro.basic .lcRibbon{top:-3px;right:-1px;padding:.06em .3em}
  .lcBeats em{padding:.22em .35em}
  .lcNumbers{padding-left:.55em;gap:.5em}
  .lcRibbon{font-size:10px}
@@ -214,4 +191,94 @@ dialog:has(.lcModes){width:min(92vw,43em)}
  .lcHeat,.lcNumbers{gap:.25em}
  .lcNumbers{display:block;padding-left:.5em}
  .lcNumbers b{display:block}
+}
+/* 三つの演奏法 */
+.battle .prompt .lcLive{display:flex;justify-content:center;gap:1em;white-space:normal;line-height:1.2}
+.battle .prompt .lcLive b{color:#ffdc92}
+.lcLive small{font-size:.94em}
+.lcForecast{padding:.6em .7em;border:1px solid #e1ac5d80;background:linear-gradient(100deg,#7a405245,#974cb141);color:#ffdea0;border-radius:8px;font-weight:700;justify-content:center}
+@media(max-width:600px){
+ .battle .prompt .lcLive{gap:.4em}
+ .lcLive small{font-size:.86em}
+}
+/* Reservation mode keeps the actual hand, targets and battle visible. */
+.battle .controls.lcOrdering{
+ display:flex;align-items:center;justify-content:space-between;gap:.6cqw;padding:0 1.6cqw;
+ background:linear-gradient(100deg,#100e29f7,#112440f5 53%,#181034fa);
+ border-block:1px solid #76e1fc66;position:relative;z-index:6;
+}
+.lcOrdering .energy{width:auto;flex:none;font-size:2.1cqw}
+.lcOrdering .energy small{display:none}
+.battle .lcOrdering button,.lcOrdering select{
+ font-size:1.03cqw;min-height:0;padding:.55em .77em;flex:none;touch-action:manipulation;
+}
+.battle .lcOrdering button.primary{font-size:1.24cqw}
+.lcOrdering button:disabled{opacity:.45}
+.lcOrdering .lcArrangement{min-width:0;flex:1;line-height:1.15;font-size:1.06cqw}
+.lcScoreLine,.lcScoreTools,.lcNotes{display:flex;align-items:center;gap:.65em;white-space:nowrap}
+.lcScoreLine{min-height:1.75em}
+.lcScoreLine .choiceCount{font-weight:900;color:#99fbf4;letter-spacing:.04em}
+.lcScoreLine strong{font-weight:600;color:#faf8ff}
+.lcScoreLine small,.lcScoreTools small{font-size:.94em;color:#d1daf7}
+.lcScoreLine .lcShort{color:#ffaaa8}
+.lcNotes{gap:.28em}
+.lcNotes i{
+ min-width:1.54em;height:1.54em;display:inline-flex;justify-content:center;align-items:center;
+ font-weight:bold;font-style:normal;border-radius:.38em;color:#092444;background:#91ffef;
+}
+.lcNotes sub{font-size:.67em;margin:.65em .12em 0;color:inherit}
+.lcNotes .lcRest{border:1px dashed #d9beff;background:#302058;color:#f0e7ff}
+.lcNotes .lcShort{background:#62283e;border-color:#ff809e}
+.lcScoreTools{gap:.32em;color:#c9c2ee;margin-top:.18em;min-height:1.95em}
+.lcScoreTools .lcLatest{margin-left:auto;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lcPicking .card[aria-pressed=true] .lcRibbon{display:none}
+.battle .lcScoreTools button,.battle .lcScoreTools select{color:#e1e6ff;border:1px solid #8275c3a1;background:#282245;padding:.24em .65em;border-radius:.48em;font-size:.97em;height:1.9em;line-height:1}
+.battle .lcScoreTools button:is(:hover,.lcNext,[aria-pressed=true]){background:#154654;color:#a8fff6;border-color:#79f5ed}
+.battle .lcScoreTools select{min-width:5.3em;max-width:17em;flex:0 1 auto;margin-left:.25em}
+.battle .lcScoreTools button[data-blank]{min-width:2em}
+body:not(.aiming) .battle .rack .lcPicking .card{cursor:pointer;touch-action:manipulation}
+body:not(.aiming) .battle .rack .lcPicking .card.lcSelectable{filter:none;opacity:1;border-color:#89fff2;box-shadow:0 0 .65em #43ebd174}
+body:not(.aiming) .battle .rack .lcPicking .card[aria-pressed=true]{opacity:1;filter:none;outline:2px solid #74f9dd}
+.lcScoreLine .lcGoldHint{color:#ffe184;font-weight:800}
+body:not(.aiming) .battle .rack .lcPicking .card.lcSelectable.lcCrescendo{
+ border-color:#fff3a9;outline:2px solid #ffd04f;box-shadow:0 0 .45em #ffdb56,0 0 1.15em #ffa126b8;
+}
+.battle .rack .lcPicking .card.lcCrescendo .cost{
+ background:#ffe283;border-color:#fff6bc;color:#402000;text-shadow:none;box-shadow:0 0 .55em #ffc138;
+}
+.battle .rack .lcPicking .card.lcCrescendo .cost::after{
+ content:"↗";position:absolute;bottom:-.32em;right:-.45em;border:1px solid #ffe68b;border-radius:50%;
+ font-size:.68em;line-height:1.12;width:1.12em;text-align:center;color:#fff6b5;background:#673600;
+}
+body:not(.aiming) .battle .rack .lcPicking .card:disabled:not([aria-pressed=true]){opacity:.4;cursor:default}
+body:not(.aiming) .battle .rack .lcPicking .card:hover{transform:translateY(-.45cqw) scale(1.035)}
+body:not(.aiming) .battle .rack .lcPicking .card[aria-pressed=true]::after{
+ content:attr(data-pick-label);top:2%;left:50%;right:auto;bottom:auto;transform:translateX(-50%);font-size:clamp(10px,1cqw,17px);padding:.18em .4em;
+ border-radius:.42em;background:#88ffea;color:#071e34;line-height:1.18;z-index:10;white-space:nowrap;width:max-content;
+}
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+ .battle .controls.lcOrdering{height:auto;min-height:0;gap:5px;padding:5px 7px;flex-wrap:wrap}
+ .battle .lcOrdering .energy{font-size:19px}
+ .battle .lcOrdering .lcArrangement{flex:1 0 100%;order:-1;font-size:13px}
+ .battle .lcOrdering button,.battle .lcOrdering button.primary{min-height:35px;font-size:13px;padding:5px 9px}
+ .battle .lcOrdering button.primary{font-size:14px;flex:1}
+ .battle .lcScoreLine{min-height:24px;gap:6px;flex-wrap:wrap}
+ .battle .lcNotes{gap:3px}
+ .battle .lcNotes i{min-width:1.42em}
+ .battle .lcScoreTools{min-height:32px;gap:4px;margin-top:3px}
+ .battle .lcScoreTools button,.battle .lcScoreTools select{height:32px;min-height:32px;font-size:13px;padding:3px 6px}
+ .battle .lcScoreTools button[data-blank]{padding:3px;min-width:0;flex:1;max-width:38px}
+ .battle .lcScoreTools select{max-width:10em;min-width:4.2em;margin-left:auto}
+ .battle .lcScoreTools small{font-size:12px}
+ .battle .lcScoreTools:has([data-blank]) .lcLatest,.battle .lcScoreTools:has(select) .lcLatest{display:none}
+ body:not(.aiming) .battle .rack .lcPicking .card[aria-pressed=true]::after{top:23%;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:510px){
+ .battle .controls.lcOrdering{flex-wrap:nowrap;gap:4px;padding:2px 4px}
+ .battle .lcOrdering .lcArrangement{order:0;flex:1;font-size:11px}
+ .battle .lcOrdering button,.battle .lcOrdering button.primary{font-size:11px;padding:3px 6px;flex:0 0 auto}
+ .battle .lcScoreLine{min-height:18px;gap:4px}
+ .battle .lcScoreTools{min-height:24px;margin-top:2px}
+ .battle .lcScoreTools button,.battle .lcScoreTools select{height:25px;min-height:25px;font-size:11px}
+ .battle .lcScoreTools button[data-blank]{flex:0 1 28px}
 }

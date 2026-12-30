@@ -3,10 +3,10 @@
 .roster[data-style=queen] .yaSwitch [aria-pressed=true] {background:linear-gradient(140deg,#672041,#371738);color:#ffe9bc;border-color:#d4ab72}
 .roster[data-style=queen] .primary {background:linear-gradient(110deg,#732342,#462149);border-color:#edc88c;color:#fff3d7}
 .battle[data-hero=queen]{--rq-gold:#f1cf94;--rq-ink:#120f21}
-.battle[data-hero=queen] .field{position:relative}
+.battle[data-hero=queen]:not([data-forge]) .field{position:relative}
 .battle[data-hero=queen] .hero .plate{background:linear-gradient(113deg,#231525fa,#0d0b19fa);border-color:#a4825c}
-.battle[data-hero=queen] .energy,.battle[data-hero=queen] .prompt>b{color:#f7dcab}
-.battle[data-hero=queen] .energy svg{fill:#f0b678}
+.battle[data-hero=queen]:not([data-forge]) .energy,.battle[data-hero=queen]:not([data-forge]) .prompt>b{color:#f7dcab}
+.battle[data-hero=queen]:not([data-forge]) .energy svg{fill:#f0b678}
 body:not(.partyBattle) .battle[data-hero=queen] .field{padding-left:15cqw}
 .rqSprite.sprite{position:relative;overflow:visible;isolation:isolate;
  background:none;animation:none;filter:none}
@@ -260,6 +260,8 @@ body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contras
 .rqBar .rq-revoke.rqLocked small{grid-column:2/-1;justify-self:center}
 .rqBar .rq-revoke.rqLong{column-gap:.28em}
 .rqBar .rq-revoke.rqLong b{font-size:1.05em}
+.rqBar .rq-revoke.rqLong.rqAmplify{grid-template-columns:0 auto auto}
+.rqBar .rq-revoke.rqLong.rqAmplify .rqCrest{display:none}
 .rqBar .rqJudge:disabled{opacity:.71;cursor:default;filter:saturate(.53)}
 .rqBar .rqJudge.rqLocked{opacity:.77;filter:saturate(.44)}
 .rqBar .rqJudge:enabled:hover,.rqBar .rqJudge:focus-visible{filter:brightness(1.17);transform:translateY(-.09em)}
@@ -319,7 +321,7 @@ body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contras
 .partyBattle .rqGauge{left:.3cqw;width:8cqw;font-size:.93cqw}
 .partyBattle .rqRead{display:none}
 @media(max-width:700px),(pointer:coarse) and (max-width:1100px){
- .battle[data-hero=queen] .controls .prompt{overflow:visible;max-height:none}
+ .battle[data-hero=queen]:not([data-forge]) .controls .prompt{overflow:visible;max-height:none}
  .battle[data-hero=queen] .controls .rqBar{font-size:clamp(10px,1.45cqw,13px);gap:.95cqw;min-width:0}
  .battle[data-hero=queen] .controls .rqBar button{font-size:inherit}
  .rqBar .rqRead{display:none}
@@ -375,7 +377,7 @@ body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contras
  .partyBattle .rqGauge strong{position:absolute;right:.8em;top:.38em;line-height:1.3}
  .partyBattle .rqGauge em{font-size:1.2em}
  .partyBattle .rqGauge small{text-align:left}
- .battle[data-hero=queen] .controls{position:relative;z-index:7}
+ .battle[data-hero=queen]:not([data-forge]) .controls{position:relative;z-index:7}
 }
 @media(max-width:700px) and (orientation:portrait){
  body.partyBattle .battle[data-hero=queen] .field{padding:42px 3cqw 0 0}
@@ -437,9 +439,9 @@ body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contras
  .rqBar .rqLimit{height:1.64em;font-size:1em;gap:.7em}
  .rqLimit svg{width:4.4em}
  .rqBar .rqDivider{display:none}
- .battle[data-hero=queen] .controls .energy{grid-row:2;grid-column:1}
+ .battle[data-hero=queen]:not([data-forge]) .controls .energy{grid-row:2;grid-column:1}
  .battle[data-hero=queen] .controls .rq-revoke{grid-row:2;grid-column:2;justify-self:center;width:min(100%,13em);height:100%}
- .battle[data-hero=queen] .controls [data-do=end]{grid-row:2;grid-column:3}
+ .battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]{grid-row:2;grid-column:3}
  .battle[data-hero=queen] .powerRow:has(:nth-child(8)){width:170%;left:-35%}
 }
 /* Reserve room for all four intents on short portrait displays. */
@@ -478,18 +480,10 @@ body.still .battle[data-hero=queen] .hand .rqWrit{filter:brightness(1.2) contras
  main .battle[data-hero=queen] .field #unit-1 .intent{display:none}
  main .battle[data-hero=queen] .field .unit.hero:not(.ally) .rqSprite{inline-size:min(32cqw,47cqh)}
  main .battle[data-hero=queen] .controls:has(.rqBar){min-height:77px;gap:3px;padding:3px 5px}
- main .battle[data-hero=queen] .controls button{min-height:32px}
- main .battle[data-hero=queen] .controls [data-do=end]{font-size:13px;padding:5px 8px}
+ main .battle[data-hero=queen]:not([data-forge]) .controls button{min-height:32px}
+ main .battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]{font-size:13px;padding:5px 8px}
  main .battle[data-hero=queen] .rack .hand.twoRows .card{height:min(20vw,9.5dvh)}
 }
-/* Reward candidates only open a preview. The acquire control belongs to the original card. */
-.offers .card[data-do^="rqOffer:"]:after{
- content:"白札・黒札を確認　›";position:absolute;inset:calc(100% + .48em) 0 auto;
- font:700 .87cqw/1.55 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:.05em;
- text-align:center;color:#ffdfac;border:1px solid #ce9a68ab;border-radius:.22em;
- background:linear-gradient(115deg,#431427,#211122 55%,#3a0e22);box-shadow:inset 0 0 0 .14em #13091b
-}
-.offers .card[data-do^="rqOffer:"]:is(:hover,:focus-visible):after{border-color:#ffd689;color:#fff6dd}
 dialog:has(.rqReview){width:min(83vw,140dvh,1240px);max-height:94dvh;padding:0 1.65em 1.1em}
 dialog:has(.rqReview)>nav:first-child{padding:.64em 0;margin-bottom:.73em}
 dialog:has(.rqReview)>nav:first-child h3{font-size:1.29em;letter-spacing:.065em}
@@ -556,12 +550,6 @@ dialog:has(.rqReview) .rqTake{
 .market .shelves .poor .rqCard[data-do^="buy:"]{cursor:pointer;filter:saturate(.78)}
 .market .shelves .poor .rqCard[data-do^="buy:"]:is(:hover,:focus-visible){filter:none}
 @media(max-width:700px),(pointer:coarse) and (max-width:1100px){
- .summary .offers .card[data-do^="rqOffer:"]:after{
-  position:static;display:block;font-size:11px;letter-spacing:.02em;line-height:1.36;
-  color:#ffdfa0;background:none;box-shadow:none;border:none;text-align:left
- }
- .summary .offers .card.rqCard.bossPower .desc.dense{font-size:13px;line-height:1.25}
- .summary .offers .card.rqCard.bossPower strong{font-size:16px}
  dialog:has(.rqReview){width:96vw;max-width:96vw;padding:0 12px 12px;font-size:14px}
  dialog:has(.rqReview)>nav:first-child h3{font-size:16px;letter-spacing:.025em}
  dialog:has(.rqReview)>nav:first-child{margin-bottom:7px;padding:5px 0}
@@ -625,9 +613,6 @@ dialog:has(.rqReview) .rqTake{
  .rqReview .rqGloss summary{min-height:30px;padding:1px 8px}
  dialog:has(.rqReview) .rqTake{padding:5px 0}
  .rqTake button{min-height:34px;padding-block:4px}
- .summary .offers .card.rqCard.bossPower .desc.dense{font-size:12px;line-height:1.18}
- .summary .offers .card.rqCard.bossPower .desc.dense br{display:none}
- .summary .offers .card.rqCard.bossPower .desc.dense i:after{content:"。"}
 }
 /* Keep all three faces and the action row readable on landscape phones. */
 @media(max-height:500px) and (min-width:720px) and (min-height:376px) and (orientation:landscape){
@@ -699,19 +684,20 @@ dialog:has(.rqReview) .rqTake{
  box-shadow:inset 0 0 0 2px #0b081097,inset 0 0 0 3px #ffdf9421,0 .22em .42em #09051469
 }
 .battle[data-hero=queen] :is(header button:not(.rxSlot),.pile):enabled:hover{border-color:#f7d391;filter:brightness(1.23)}
-.battle[data-hero=queen] .controls{
+/* The verdict bar is exclusive to the earlier deck. Forge uses the shared battle controls. */
+.battle[data-hero=queen]:not([data-forge]) .controls{
  background:radial-gradient(ellipse at 50% -120%,#80304a85,transparent 80%),linear-gradient(90deg,#120c19f7,#2c101cf5 42%,#180d20f2);
  border-image:linear-gradient(90deg,#89502e,#ffe5a6 25%,#a16938 46%,#fff0c1 72%,#844829) 1;
  box-shadow:inset 0 3px #110b17,inset 0 4px #f8d18635,inset 0 -3px #110b17,inset 0 -4px #f8d18630
 }
-.battle[data-hero=queen] .controls .energy{font-family:Georgia,serif;text-shadow:0 0 .52em #ff996788}
-.battle[data-hero=queen] .energy small{color:#dabaa4}
-.battle[data-hero=queen] .controls [data-do=end]{
+.battle[data-hero=queen]:not([data-forge]) .controls .energy{font-family:Georgia,serif;text-shadow:0 0 .52em #ff996788}
+.battle[data-hero=queen]:not([data-forge]) .energy small{color:#dabaa4}
+.battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]{
  background:linear-gradient(106deg,#490b26,#8c1937,#460c26);
  color:#ffe9c1;border:1px solid #ebbd7c;box-shadow:inset 0 0 0 2px #361022,inset 0 0 0 3px #ffd28b70,0 .2em .8em #05020f;
  font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:800;letter-spacing:.09em
 }
-.battle[data-hero=queen] .controls [data-do=end]:enabled:hover{filter:brightness(1.24)}
+.battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]:enabled:hover{filter:brightness(1.24)}
 .battle[data-hero=queen] .rack{
  background:
   radial-gradient(ellipse 51% 144% at 50% 120%,#49233c8a,transparent),
@@ -823,7 +809,7 @@ dialog:has(.rqBook)>nav{
    max-height:4.6cqw;align-content:flex-start
  }
  body:not(.partyBattle) .battle[data-hero=queen]:has(.foe:nth-child(2)) #unit-1 .powerRow .powerToken{width:1.66cqw}
- body:not(.partyBattle) .battle[data-hero=queen]:has(.powerRow) .controls{display:flex}
+ body:not(.partyBattle) .battle[data-hero=queen]:not([data-forge]):has(.powerRow) .controls{display:flex}
 }
 /* Landscape phones use the field height in place of the desktop aspect ratio. */
 @media(max-width:700px) and (orientation:landscape),(pointer:coarse) and (max-width:1100px) and (orientation:landscape){
@@ -858,7 +844,7 @@ dialog:has(.rqBook)>nav{
 /* Party powers live in the Queen's plate. Reserve the same rail even after a law is enacted. */
 @media(min-width:701px) and (pointer:fine),(min-width:1101px){
  .partyBattle .battle[data-hero=queen] .rqGauge:before{display:none}
- .partyBattle .battle[data-hero=queen]:has(.powerRow) .controls{display:flex}
+ .partyBattle .battle[data-hero=queen]:not([data-forge]):has(.powerRow) .controls{display:flex}
  .partyBattle .battle[data-hero=queen] #unit-1 .plate:has(.powerRow){flex:none}
  .partyBattle .battle[data-hero=queen] #unit-1 .powerRow{
    position:relative;inset:auto;margin:.31cqw 0 0;width:100%;gap:.25cqw;justify-content:center
@@ -942,7 +928,7 @@ dialog:has(.rqBook)>nav{
  .battle[data-hero=queen] .rack .hand .card{--w:min(12vw,19dvh,96px)}
 }
 @media(max-width:740px) and (orientation:landscape){
- main .battle[data-hero=queen] .controls [data-do=end]{font-size:13px;padding:6px 9px;letter-spacing:.01em}
+ main .battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]{font-size:13px;padding:6px 9px;letter-spacing:.01em}
  main .battle[data-hero=queen] .controls .rqBar{gap:5px}
  main .battle[data-hero=queen] .controls .rqPair .rqCrest{display:none}
  main .battle[data-hero=queen] .controls .rqPair small{font-size:1em}
@@ -956,13 +942,16 @@ dialog:has(.rqBook)>nav{
  main .battle[data-hero=queen] .field .enemies:has(.foe:nth-child(3)) .foe .tags b{padding:1px 2px}
 }
 @media(max-width:620px) and (orientation:landscape){
- main .battle[data-hero=queen] .controls{gap:4px;padding-inline:4px}
- main .battle[data-hero=queen] .controls [data-do=end]{padding-inline:6px;font-size:12px;letter-spacing:0}
- main .battle[data-hero=queen] .controls [data-do=end] svg,
+ main .battle[data-hero=queen]:not([data-forge]) .controls{gap:4px;padding-inline:4px}
+ main .battle[data-hero=queen]:not([data-forge]) .controls [data-do=end]{padding-inline:6px;font-size:12px;letter-spacing:0}
+ main .battle[data-hero=queen]:not([data-forge]) .controls [data-do=end] svg,
  .battle[data-hero=queen] .controls .rq-revoke .rqCrest{display:none}
  main .battle[data-hero=queen] .controls .rq-revoke{
   grid-template-columns:0 auto auto;column-gap:.22em;width:8.4em;padding-inline:3px
  }
+ /* Keep the full damage visible. The court record and accessible label include the multiplier. */
+ .rqBar .rq-revoke.rqLong.rqAmplify small{display:none}
+ .rqBar .rq-revoke.rqLong.rqAmplify b{grid-column:2/-1;justify-self:center}
  main .battle[data-hero=queen] .controls .rqBar{gap:4px}
  .battle[data-hero=queen] .controls .rqLimit{flex-basis:9.75em;padding-inline:.4em}
  .battle[data-hero=queen] .controls .rqDecision{--diag:.67em}
@@ -972,8 +961,8 @@ dialog:has(.rqBook)>nav{
  .battle[data-hero=queen] .rqPair .rqLong .rqResult{font-size:.8em}
 }
 @media(max-width:520px) and (orientation:landscape){
- .battle[data-hero=queen] .controls .energy{font-size:16px}
- .battle[data-hero=queen] .controls .energy small{font-size:10px}
+ .battle[data-hero=queen]:not([data-forge]) .controls .energy{font-size:16px}
+ .battle[data-hero=queen]:not([data-forge]) .controls .energy small{font-size:10px}
  main .battle[data-hero=queen] .controls .rq-revoke{width:7.4em}
  main .battle[data-hero=queen] .controls .rq-revoke .rqCrest,
  main .battle[data-hero=queen] .controls .rq-revoke svg,

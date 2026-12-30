@@ -19,7 +19,7 @@ const hitFX=(()=>{
    const i=Number(unit.id.slice(4)),seal=i===0&&bossSeals[game.stage];
    const eliteColor=eliteColors[game.stage]?.[i];
    const color=flight.piercing?'#ff1343':blade?'#63eaff':accents[hero]||'#fff2ce';
-   if((flight.card?.alcor||flight.card?.jeff)&&flight.card.reduced||flight.card?.violette&&flight.card.compact){
+   if(flight.rose?.compact||flight.reijiRecoil?.has(i)||(flight.card?.alcor||flight.card?.jeff)&&flight.card.reduced||flight.card?.violette&&flight.card.compact){
      flight.hits.push({i,delay});
      return;
    }

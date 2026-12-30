@@ -10,18 +10,27 @@ const violetteUI=(()=>{
    const part=(a,changed)=>'<span class="'+(changed?'vtChanged':'')+'">'+a+'</span>';
    return '<b class="vtRank '+gem(x.s)+'">'+part(x.s,x.s!==c.vSuit)+part(ranks[x.r-7],x.r!==c.vRank)+'</b>';
  }
+ const fanIcon='<svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">'+
+   '<path d="m7.2 6-4.8 1.8a1.5 1.5 0 0 0-.9 2L6 21l2.5-.9M20.8 6l4.8 1.8a1.5 1.5 0 0 1 .9 2L22 21l-2.5-.9"/>'+
+   '<rect x="8" y="2" width="12" height="18" rx="2"/><path fill="currentColor" stroke="none" d="m14 6 3.4 5-3.4 5-3.4-5z"/></svg>';
  function strip(list,original=list){
    return Array.from({length:5},(_,i)=>{
      const x=list[i],changed=face(x)!==face(original[i])||x?.joker!==original[i]?.joker;
-     const mark=x?.joker?'<small class="vtWild '+x.joker+'">'+(x.joker==='red'?'赤':'黒')+'JK</small>':'';
-     return '<b class="vtTile '+(x?gem(x.s):'vtBlank')+(changed?' vtGhost':'')+'">'+mark+(face(x)||'·')+'</b>';
+     const wild=x?.joker==='red'?'赤':x?.joker==='black'?'黒':'';
+     const mark=wild?'<small class="vtWild '+x.joker+'">'+wild+'JK</small>':'';
+     const label=(i+1)+'枚目　'+(changed?'予告　':'')+(wild?wild+'ジョーカー　':'')+(face(x)||'空き');
+     const printed=x?'<span>'+x.s+'</span>'+ranks[x.r-7]:'';
+     return '<b role="img" aria-label="'+label+'" class="vtTile '+(x?gem(x.s):'vtBlank')+(changed?' vtGhost':'')+'">'+mark+printed+'</b>';
    }).join('');
  }
  function panel(v){
    const notice=v.noticeBonus?'<strong title="犯行声明">＋'+v.noticeBonus+'</strong>':'';
    const times=violetteKit.repeatCount(v);
    const sleight=v.sleight?'<strong title="次の数字付きカードを追加記録">早業＋'+v.sleight+'</strong>':'';
-   return '<div class="vtPanel">'+sleight+notice+(times>1?'<strong>×'+times+'</strong>':'')+'<div class="vtSlots">'+strip(v.record)+'</div><button data-vt="guide">役一覧</button><output aria-live="polite"></output></div>';
+   const perks=sleight+notice+(times>1?'<strong title="役の発動回数">×'+times+'</strong>':'');
+   return '<div class="vtPanel">'+(perks?'<div class="vtPerks">'+perks+'</div>':'')+
+     '<div class="vtSlots" role="group" aria-label="場の札">'+strip(v.record)+'</div>'+
+     '<button data-vt="guide" class="vtGuideBtn" aria-haspopup="dialog">'+fanIcon+'役一覧</button><output aria-live="polite"></output></div>';
  }
  function handChoice(g){
    const q=g.violette.pending[0];
@@ -138,8 +147,18 @@ const violetteUI=(()=>{
    const maps=Number(v.gap||0);
    const conditions=v.fourFlush?{4:'5枚中4枚以上が同じスート',7:'連番5枚のうち4枚以上が同じスート',8:'10〜Aの5枚のうち4枚以上が同じスート',10:'フルハウスのうち4枚以上が同じスート',11:'同じ数字5枚のうち4枚以上が同じスート'}:{};
    if(maps)conditions[3]='連番5枚。裏路地の地図×'+maps+'で成立時にエネルギー＋'+maps+'、'+maps+'枚引く。';
-   modal('怪盗ヴィオレット ／ 役一覧','<p>新たに揃った役は下位役も含めて敵全体に発動。✓ はこの組で発動済み。5枚でリセット。</p>'+names.map((name,i)=>
-     '<details class="vtGuide"><summary>'+(v.fired.includes(i)?'✓ ':'')+name+'<span>'+examples[i].split(' ').map(x=>'<b class="'+gem(x[0])+'">'+x+'</b>').join(' ')+'</span><strong>'+damage(i,v)+'</strong></summary>'+(conditions[i]??rules[i])+(v.gap&&[3,7].includes(i)?'（1つ抜けても可）':'')+'　基本 '+damage(i)+' → 全体 '+damage(i,v)+'</details>').join(''));
+   const rows=names.map((name,i)=>{
+     const done=v.fired.includes(i),points=damage(i,v);
+     const example=examples[i].split(' ').map(x=>'<b class="'+gem(x[0])+'">'+x+'</b>').join('');
+     const rule=(conditions[i]??rules[i])+(v.gap&&[3,7].includes(i)?'（1つ抜けても可）':'');
+     return '<details class="vtGuide'+(done?' vtFired':'')+'"><summary>'+
+       '<span class="vtGuideName">'+(done?'<i aria-label="発動済み" role="img">✓</i>':'')+
+       name.replace('ロイヤル','ロイヤル<wbr>').replace('ストレートフラッシュ','ストレート<wbr>フラッシュ')+'</span>'+
+       '<span class="vtExample">'+example+'</span><strong>'+points+'</strong></summary>'+
+       '<div class="vtCondition">'+rule+'<span>基本 '+damage(i)+' → 全体 '+points+'</span></div></details>';
+   }).join('');
+   modal('怪盗ヴィオレット ／ 役一覧','<section class="vtBook"><p>揃った役は下位の役も含めて敵全体に発動。5枚で場がリセットされます。</p>'+
+     '<div class="vtColumns"><span>役名　<i>✓ 発動済み</i></span><span>組み合わせ例</span><span>全体</span></div>'+rows+'</section>');
  }
  let detail='';
  function preview(sim){

@@ -41,7 +41,7 @@ const vialUI=(()=>{
   ].join('');
   const heading=g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利';
   main.innerHTML='<section class="summary rxSummary"><header><b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
-    '<small>'+sectorName(g)+'　／　'+g.foe.name+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択':heading)+'</h2>'+
+    '<small>'+sectorName(g)+'　／　'+(g.formationInfo?.title||g.foe.name)+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択':heading)+'</h2>'+
     (picking?'<div class="offers">'+g.offers.map(rewardCard).join('')+'</div><nav>'+button('back','戻る')+(g.key==='queen'?queenUI.offerButton(g):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
     '<div class="rxRows">'+rows+'</div><nav>'+(rows?'<small>残した報酬は失われます</small>'+button('next','次へ　›'):'')+'</nav>')+'</section>';
   const root=main.firstElementChild;
@@ -196,7 +196,7 @@ const vialUI=(()=>{
    const content=document.createElement('div');
    panel.append(content);
    const bottles=[...main.querySelectorAll('.rxSlot[data-slot]')].map(vialActions).filter(Boolean);
-   const locked=game.wheelPending||game.queen?.choices.length||window.online?.finished||!game.hp||pendingEnd;
+   const locked=game.wheelPending||game.queen?.choices.length||game.queenForge?.closing||game.queenForge?.settled||window.online?.finished||!game.hp||pendingEnd;
    function show(title,html){
      panel.querySelector('h3').textContent=title;
      panel.setAttribute('aria-label',title);

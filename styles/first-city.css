@@ -30,6 +30,13 @@ main .battle[data-city-stage]{
  position:relative;height:21cqw;margin:1cqw 0;border:1px solid #ad83da;border-radius:.7cqw;overflow:hidden;
  background:#201939 url(../assets/images/events/s1-arcade.webp) center/100% 100% no-repeat
 }
+.event [data-prize]:not(button){cursor:help}
+@media(any-pointer:coarse){
+ [data-prize]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+}
+.event .seaChoice[data-prize]:disabled{pointer-events:auto}
+.event :is(.prize span,.seaGoals [data-prize],.seaLots [data-prize] strong){text-decoration:underline dotted;text-underline-offset:.17em}
+.event :is(.prize,.seaGoals [data-prize],.seaLots [data-prize]):is(:hover,:focus-visible){outline:2px solid #ffdb93;outline-offset:2px}
 .prize{
  position:absolute;transform:translate(-50%,-50%);border:1.5px dashed currentColor;border-radius:.4cqw;display:grid;
  place-items:center;color:#75efba;background:#13484185;box-shadow:0 0 .8cqw #1fc3aa40,inset 0 0 1cqw #03101f80

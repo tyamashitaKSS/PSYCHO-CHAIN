@@ -12,6 +12,7 @@ const queenSwing=(()=>{
      a[3]+Math.atan2(Math.sin(turn),Math.cos(turn))*p];
  };
  function point(tone,form,length,angle){
+   if(tone==='red')return [-Math.sin(angle)*length*.775,Math.cos(angle)*length*.775];
    const [i,j]=tips[tone][form-1],x=i*length/620,y=(j/620-.22)*length;
    return [x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle)];
  }
@@ -58,7 +59,7 @@ const queenSwing=(()=>{
      axis:Math.atan2(ty-py,tx-px),span:Math.hypot(tx-px,ty-py)};
  })]));
  const celName=(tone,form)=>'cleave-'+tone+'-'+form;
- const burstName=tone=>tone==='black'?'cleave-petals':'cleave-feathers';
+ const burstName=tone=>tone==='white'?'cleave-feathers':'cleave-petals';
  // Key drawings 0, 4 and 8 surround six in-betweens. Hold the impact drawing
  // throughout hitstop. Expose the same timing to the frame-by-frame viewer.
  const beats=[0,.33,.61,.84,1];
@@ -103,7 +104,11 @@ const queenSwing=(()=>{
  function plan(kind,n){
    const power=Number(n)||0;
    let score,title,first=960;
-   if(kind==='white'){
+   if(kind==='forgeWhite'){title='白の巨剣';score=['rise']}
+   else if(kind==='forgeBlack'){title='黒の巨剣';score=['cleave']}
+   else if(kind==='forgeCross'){title='交差斬り';score=['cross'];first=1110}
+   else if(kind==='forgeRed'){title='紅の巨剣';score=['sweep'];first=1110}
+   else if(kind==='white'){
      if(power>=260){title='三重結界';score=['ward','mantle','ward']}
      else if(power>=55){title='双月の護り';score=['mantle','ward']}
      else{title='白銀の弧';score=['ward']}
@@ -124,7 +129,7 @@ const queenSwing=(()=>{
    score.forEach((style,i)=>{
      const last=i===score.length-1;
      if(i)hit+=last?345:284;
-     const tone=guard||quick||kind==='revoke'&&i%2===1?'white':'black';
+     const tone=kind==='forgeRed'?'red':kind==='forgeWhite'||guard||quick||kind==='revoke'&&i%2===1?'white':'black';
      const add=(tone,style)=>cuts.push({at:hit,style,tone,i,last,
        pre:i?104:quick?126:184,stop:last&&!quick?54:27,post:last&&!quick?202:94});
      if(style==='cross'){add('white','rise');add('black','cleave')}
@@ -144,7 +149,9 @@ const queenSwing=(()=>{
    const [t,bend,sweep,tilt,dir]=styles[cut.style];
    const a=u*sweep*dir,dx=cut.radius*Math.sin(a),dy=bend*cut.radius*(1-Math.cos(a));
    const x=cut.x+dx*Math.cos(t)-dy*Math.sin(t),y=cut.y+dx*Math.sin(t)+dy*Math.cos(t);
-   const angle=t-(bend>0?Math.PI:0)+tilt+bend*a*(cut.style==='ward'||cut.style==='mantle'?.89:1.16);
+   // Roll the hilt up as the white edge passes a close target, clear of the throne.
+   const roll=(cut.narrow||0)*(.54+.3*u);
+   const angle=t-(bend>0?Math.PI:0)+tilt+roll+bend*a*(cut.style==='ward'||cut.style==='mantle'?.89:1.16);
    return [x,y,angle];
  }
  function pose(cut,u){
@@ -162,12 +169,12 @@ const queenSwing=(()=>{
      if(now< -cut.pre){
        const settle=cut.at-cut.pre-(previous===home?60:0);
        const u=ease((time-release)/(settle-release));
-       return mix(previous,pose(cut,-1),u,cut.length*(previous===home?.27:.07));
+       return mix(previous,pose(cut,-1),u,cut.length*(previous===home?.27+.46*(cut.narrow||0):.07));
      }
      if(now<=cut.post)return pose(cut,phase(cut,now));
      previous=pose(cut,1);release=cut.at+cut.post;
    }
-   return mix(previous,home,ease((time-release)/(end-release)),home[2]*.18);
+   return mix(previous,home,ease((time-release)/(end-release)),home[2]*(.18+.42*(track.at(-1)?.narrow||0)));
  }
  return {plan,point,styles,arc,pose,phase,sample,celName,burstName,celTime,celIndex,framePose,exposure};
 })();

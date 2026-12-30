@@ -35,6 +35,8 @@ const battleIcons=(()=>{
  def_相転移障壁:['ffe4a2','da4700',shield+at(10,10,.7,bolt)],
  弱体:['ffdb49','ff5100',path('M5 12Q17 12 35 3L24 23 34 27 20 40 26 56Q6 44 5 12ZM43 7L59 12Q58 45 32 60L29 43 45 24 34 20Z')+line('M10 17L25 12M44 13L53 16 51 29',white)+path('M12 25L20 30 16 36ZM35 44L51 29 36 50Z','#dc3800',0)],
  脱力:['f9dcff','8740fa',path('M6 53L20 39 26 45 12 59 5 60Z','#a873ef')+path('M16 35L33 18 32 27 43 28 27 45Z M39 13L59 4 52 23 46 21 40 23Z')+line('M23 34L29 28M44 14L53 9')+path('M8 34L13 30 34 51 30 56Z',gold)+dot(36,11,2,white,0)],
+ 結界:['c6f9ff','8864ed',path('M32 2L58 17V47L32 62 6 47V17Z')+line('M32 10L51 21V43L32 54 13 43V21Z',white)+at(13,13,.6,star)],
+ プレート:['ffe68e','ee821a',path('M9 31H55V48L32 61 9 48Z')+path('M7 19H57V36L32 49 7 36Z')+path('M5 6H59V24L32 37 5 24Z')+line('M12 13H52M12 20L32 30 52 20')],
  拘束:['ffffff','897dc6',chain],
  傷:['ff5961','ca0033',slash],
  筋力:['ffda70','ff6618',path('M7 12L19 9 20 5H33L45 8 57 15V35L48 48V59H15V48L6 35Z')+line('M19 10V27M32 7V25M45 10V29M10 28H34L32 37H22M32 37L47 32',ink,3)+line('M11 15V22M25 11V19M37 13V21')],
@@ -56,6 +58,7 @@ const battleIcons=(()=>{
  yaU20:['ffe6b2','c26dd9',moon+at(2,2,.45,ice)+at(30,18,.49,star)],
  yaR01:['e8feff','276baf',shield+at(11,9,.66,ice)],
  yaR02:['fff6ce','dba133',moon+at(26,2,.58,star)],
+ yaR14:['fff0fa','f0448c',Array.from({length:5},(_,i)=>turn(72*i,path('M32 33C22 30 15 9 26 3L32 10 38 3C49 9 42 30 32 33Z'))).join('')+dot(32,32,8,gold)+dot(30,30,3,white,0)],
  // Max's left, central and right heads share the fang motif.
  kgU17:['fff1ba','ff8758',shield+at(13,14,.58,paw)],
  kgU18:['ffb5c9','bd1152',paw+at(27,25,.56,heart)],
@@ -71,7 +74,9 @@ const battleIcons=(()=>{
  lcU17:['a3fcff','1e56dd',path('M9 7L36 4 45 24 17 35Z')+path('M16 35L46 23 61 55 6 59Z',blue)+at(18,16,.56,star)],
  lcU18:['fff4fb','ef3abd',at(0,5,.81,note)+line('M42 22Q54 32 42 43M49 13Q68 33 49 52',white,4)],
  lcU19:['ffc3a8','e74861',line('M5 17H59M5 51H59',red,6)+line('M3 34H17L24 22 33 47 42 29 46 34H61',gold,5)],
- lcR11:['ffd47f','e85a27',ray+at(9,11,.73,heart)+at(26,27,.4,star)],
+ lcU21:['fff090','33bbff',path('M7 18H57L53 40H11Z')+line('M32 40V54M17 58L32 51L47 58',gold,4)+line('M14 26H49M14 32H49',ink,2)+at(23,0,.38,star)],
+ lcU23:['ffc1ea','e14087',at(5,3,.81,heart)+line('M4 34H20L26 20L34 45L41 29L46 34H59',white,4)],
+ lcU25:['ed71ff','5726a5',path('M4 4H30Q26 31 11 38L24 60H4ZM60 4H34Q38 31 53 38L40 60H60Z')+at(18,19,.44,star)+line('M4 37H16M48 37H60',gold,4)],
  lcR12:['fadfff','7c3aff',dot(32,32,28,'url(#paint)')+dot(23,23,20,ink)+at(0,0,.7,note)],
  FORTISSIMO:['edfcff','18b0fc',turn(-16,at(-1,0,.91,note))+at(20,19,.72,star)+at(42,2,.31,star)],
  REQUIEM:['d1fff7','13cbb7',note+at(0,0,.45,star)],
@@ -137,6 +142,13 @@ const battleIcons=(()=>{
  ['el9','el10','el11','el12','el20','el44','el48','el49','el50','NECROMANCY','el37'].forEach((id,i)=>{
    status[id]=['afffdf','135448',dot(32,32,28,'url(#paint)')+[ray,moon,star,waves,slash,heart,chain,hand,flame,eye,turn(90,chain)][i]];
  });
+ status.stGuard=['a9f9dd','286a60',path('M32 3Q45 13 58 12Q57 47 32 61Q7 47 6 12Q20 13 32 3Z')+dot(32,29,15,ink)+line('M24 27l7 7 10-11',mint,5)];
+ status.stTwin=['ffb886','e31b3b',at(0,0,.72,heart)+at(18,17,.72,heart)+line('M8 32h13l4-9 7 20 5-11h17',white,3)];
+ status.stVigil=['b6ffff','009b92',path('M23 14V9a9 9 0 0 1 18 0v5H54L48 52h4v7H12v-7h4l-6-38Z',gold)+path('M17 20h30l-5 31H22Z',ink)+at(15,18,.53,flame)];
+ status.stWaltz=['9bffed','257995',dot(32,32,29,'url(#paint)')+dot(32,32,21,ink)+[0,120,240].map(a=>turn(a,dot(32,9,7,gold))).join('')+at(11,11,.66,star)];
+ status.stBelt=['fff09b','ce6824',turn(25,[14,32,50].map((x,i)=>at(x-8,i===1?4:11,.85,path('M2 50V14L9 1 16 14V50Z')+line('M3 15H15M2 44H16',ink)+line('M7 20V37',white,2))).join(''))];
+ status.stVow=['ffbfdc','b71660',heart+turn(45,at(7,7,.78,chain))+line('M6 8L17 19M5 20L12 23M58 9L48 19',gold,4)];
+ status.AFTERGLOW=['ffdc91','a95023',dot(32,32,30,'url(#paint)')+dot(32,32,24,ink)+path('M32 49C29 46 10 33 16 22Q22 12 32 22Q42 12 48 22C54 33 35 46 32 49Z',red)+line('M15 31h10l5-6 5 13 4-7h11',white,3)];
  status.el53=['afffdf','135448',dot(32,32,28,'url(#paint)')+path('M14 48h36v6H14zM19 48V28a13 13 0 0 1 26 0v20Z',ink)+line('M32 22v18m-7-12h14',mint)];
  status.el54=['afffdf','135448',path('M32 3Q43 12 57 12Q56 48 32 61Q8 48 7 12Q21 12 32 3Z')+line('M18 20l14 10 14-10M18 31l14 10 14-10M32 13v38')];
  status.el55=['fff6ab','aa670e',dot(32,32,28,'url(#paint)')+dot(32,32,22,ink)+path('M31 52C5 40 39 27 30 13Q45 20 42 34L49 29Q50 47 31 52Z',mint)];
@@ -163,11 +175,35 @@ const battleIcons=(()=>{
    const id=i===13?'XIII':i===12?'rqThrone':'rqL'+String(i+1).padStart(2,'0');
    status[id]=['ffe7a5','c68b49',dot(32,32,30,'url(#paint)')+dot(32,32,26,i===13?'#803358':enamel)+s];
  });
+ // The suit and rank inside each poker chip identify the active source.
+ const bjPowers={bj12:'♠7',bj16:'♠J',bj18:'♠K',bj28:'♣10',bj30:'♣Q',bj38:'♦7',bj39:'♦8',bj43:'♦Q',bj50:'♥6',bj56:'♥Q',bj57:'♥K',JACKPOT:'777'};
+ for(const [id,face] of Object.entries(bjPowers)){
+   const paint=/[♥♦]/.test(face)?'#9c164c':id==='JACKPOT'?'#883410':'#421876';
+   status[id]=['fff2b5','dda15e',dot(32,32,30,'url(#paint)')+
+     Array.from({length:12},(_,k)=>turn(k*30,line('M32 4V11',paint,5))).join('')+dot(32,32,22,paint)+
+     '<text x="32" y="40" font-family="Georgia,serif" font-size="'+(face.length>2?22:26)+'" text-anchor="middle" font-weight="bold" fill="'+white+'">'+face+'</text>'];
+ }
  function image([light,dark,art]){
    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="paint" x2=".35" y2="1"><stop stop-color="#${light}"/><stop offset=".55" stop-color="#${dark}"/><stop offset="1" stop-color="#${light}"/></linearGradient></defs>${art}</svg>`;
    return 'data:image/svg+xml,'+encodeURIComponent(svg);
  }
- return Object.fromEntries(Object.entries(status).map(([id,art])=>[id,image(art)]));
+ const icons=Object.fromEntries(Object.entries(status).map(([id,art])=>[id,image(art)]));
+ Object.defineProperty(icons,'OMNISCIENCE',{value:image(['ffffff','95969f',dot(32,32,29,'#fff')+dot(32,32,25,ink)+path('M3 32Q32 4 61 32Q32 60 3 32Z')+dot(32,32,12,ink)+path('M32 21L35 29 43 32 35 35 32 43 29 35 21 32 29 29Z','#fff',0)])});
+ // A saved battle may still have the retired opening power in play.
+ Object.defineProperty(icons,'lcR11',{value:image(['ffd47f','e85a27',ray+at(9,11,.73,heart)+at(26,27,.4,star)])});
+ // Forge ids are non-enumerable, just like the rest of the queen's card set.
+ const feather=path('M13 52L18 29Q26 9 53 9L48 25L37 30H45L36 41L23 44Z',white)+line('M12 55L42 20',enamel,4);
+ Object.defineProperty(icons,'qfH08',{value:image(['ffe7a5','c68b49',dot(32,32,30,'url(#paint)')+dot(32,32,26,enamel)+feather])});
+ const bloom=Array.from({length:6},(_,j)=>turn(j*60,
+   path('M30 34C6 27 16 4 30 9Q44 2 48 19Q36 14 30 34Z','#c20b40',1.6)+
+   line('M22 13Q33 5 42 12','#ffbba8',2.1))).join('');
+ const bud=dot(32,32,15,'#98052d')+line('M44 27C30 11 10 35 31 43C50 46 49 25 35 25C24 24 25 37 34 34','#ffbc8c',3.1);
+ Object.defineProperty(icons,'SCARRED',{value:image(['ffe8ee','db1248',turn(-42,blade)+turn(42,blade)+at(8,8,.75,bud)])});
+ Object.defineProperty(icons,'qfU21',{value:image(['ffe9a0','a87029',dot(32,32,31,'url(#paint)')+dot(32,32,27,enamel)+bloom+bud])});
+ for(const [code,art] of Object.entries({U06:'01',U12:'02',U16:'03',U19:'04',D05:'05',D09:'09',D10:'10',D12:'12'})){
+   Object.defineProperty(icons,'qf'+code,{value:icons['rqL'+art]});
+ }
+ return icons;
 })();
 
 function powerIcons(g){
@@ -192,7 +228,12 @@ function powerIcons(g){
    if(copies[0].owner==='queen'){
      const c=copies[0],number=c.law&&c.law<13?'第'+c.law+'条　':'';
      const title=number+cards[id].name+'　×'+n;
-     const hint=id==='XIII'?(g.queen?.xiii?'次の自ターンから全十二条を重ねて制定。':'全十二条を制定済み。'):c.desc;
+     const hint=id==='SCARRED'?(g.bossPower===id?'毎ターン開始時に':'次のターンから毎ターン開始時に')+c.lines.slice(1).join(''):
+       id==='qfH08'?'白の巨剣の発動ごとに'+sum('amount')+'ブロックを得る。':
+       id==='qfU21'?'カードを1枚使うたびに花弁を'+sum('petalsOnPlay')+'枚得る。':
+       id==='qfD10'?'毎ターン開始時に花弁を'+sum('amount')+'枚得る。':
+       id==='qfD09'?'支払った花弁1枚につき次の単独斬りの威力＋'+sum('amount')+'。交差斬りでは消費しない。':
+       id==='XIII'?(g.queen?.xiii?'次の自ターンから全十二条を重ねて制定。':'全十二条を制定済み。'):c.desc;
      return '<span class="powerToken rqToken" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'">'+
        '<img alt="" draggable="false" src="'+battleIcons[id]+'">'+(n>1?'<sup>×'+n+'</sup>':'')+'</span>';
    }
@@ -244,8 +285,19 @@ function powerIcons(g){
    else if(values[0].autoSelect){const count=sum('autoSelect');text='毎ターン開始時、'+count+'枚引いてから手札'+count+'枚を選んで廃棄。このドローは時間加速の対象'}
    else if(values[0].exhaustShield){badge=sum('exhaustShield');text='カードを1枚廃棄するたび、'+badge+'ブロック'}
    else if(values[0].criticalWave){badge=g.played%3+'/3';text='各ターン3枚使うたび全体に'+sum('criticalWave')+'ダメージ'}
+   else if(copies[0].steam?.power){
+     const total=copies.reduce((s,c)=>s+c.steam.power.value,0);
+     badge=(id==='stWaltz'?'×':'+')+total;
+     if(id==='stGuard')text='捨て札からカードを使うたびブロック'+badge;
+     if(id==='stTwin')text='毎ターンの蘇生回数＋'+total+'。このターンは残り'+(g.steam?.channel??1+total)+'回';
+     if(id==='stVigil')text='埋葬が発動するたび、ミラの筋力が合計で＋'+total+'され、ミラが'+n+'回攻撃';
+     if(id==='stWaltz')text='3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×'+total+'ダメージ';
+     if(id==='stBelt')text='ミニガンの1発ごとのダメージ＋'+total+'。蘇生・再利用にも有効';
+     if(id==='stVow')text='ミラが攻撃するたび、その敵に弱体'+total+'と脱力'+total+'を付与';
+   }
    else if(cards[id].bossPower){
-     text=(g.bossPower===id?'':'次のターンから発動。')+cards[id].lines.join('');
+     const active=cards[id].shared?g.omniscience:g.bossPower===id;
+     text=(active?'':'次のターンから発動。')+cards[id].lines.join('').replace(/。$/,'');
      if(id==='BERSERK'&&g.bossPower===id)badge=g.berserkUsed?'済':'可';
    }
    else text=copies[0].desc.replace(/。$/,'');

@@ -93,6 +93,18 @@ const gravityStage=(()=>{
        ring(c,u+dx*q,v+dy*q,10+29*q,22+97*q,tone,5-j*.55,-.2);
      }
      line(c,u,v,u+dx*p,v+dy*p,tone,4);
+   }else if(key==='sumire'){
+     for(let n=0;n<6;n++){
+       const f=clamp(p-n*.042),h=Math.sin(f*Math.PI);
+       const px=u+dx*f,py=v+dy*f-(110+12*n)*h;
+       glow(c,px,py,43-4*n,n%2?'#b568fa':'#ffb837');
+       ring(c,px,py,9+n,4+n,ivory,2,f*9+n);
+     }
+     c.translate(u+dx*p,v+dy*p-110*Math.sin(p*Math.PI));c.rotate(p*6.28+sign*.33);
+     c.globalCompositeOperation='source-over';c.fillStyle='#fff9e5';c.fillRect(-23,-34,46,68);
+     c.strokeStyle='#fdb547';c.lineWidth=3;c.strokeRect(-23,-34,46,68);
+     c.fillStyle=i%2?'#b01e55':'#39145b';c.font='bold 33px Georgia,serif';c.textAlign='center';
+     c.fillText('7',0,-1);c.fillText('♠♦♣♥♠'[i],0,24);
    }else if(key==='violette'){
      const q=p*p;
      c.translate(u+q*dx,v+dy*q-110*Math.sin(q*Math.PI));
@@ -100,6 +112,13 @@ const gravityStage=(()=>{
      c.globalCompositeOperation='source-over';c.fillStyle='#2b114f';c.fillRect(-21,-32,42,64);
      c.strokeStyle='#f1d7ff';c.lineWidth=3;c.strokeRect(-21,-32,42,64);
      c.fillStyle='#fff3ff';c.font='33px serif';c.textAlign='center';c.fillText('♠♦♣♥♠'[i],0,11);
+   }else if(key==='steam'){
+     for(let j=0;j<5;j++){
+       const q=clamp(p-.04*j),x1=u+dx*q,y1=v+dy*q;
+       ring(c,x1,y1,7+q*10,24+q*34,j%2?'#ffb867':'#89ffd0',4-j*.5,-.18);
+     }
+     line(c,u,v,u+dx*p,v+dy*p,'#e99846',5);
+     glow(c,u+dx*p,v+dy*p,58,'#ff6c3d');
    }else if(key==='elias'){
      for(let j=-2;j<=2;j++){
        c.beginPath();c.moveTo(u-22,v+32);
@@ -444,11 +463,72 @@ const gravityStage=(()=>{
      }
    }
  }
- function draw(c,art,key,color,t,attacks,amounts,narrow,pack=false){
+ // Positions depend only on the finale clock so seeking, pausing and double speed agree.
+ function sevens(c,art,dt,home,target){
+   if(dt<-.47||dt>=1.06)return;
+   c.save();
+   for(const [i,face] of (art.sevens||[]).entries()){
+     if(!face.naturalWidth)continue;
+     const f=clamp((dt+.47-.082*i)/.31),arc=Math.sin(Math.PI*f);
+     c.save();c.globalAlpha=clamp(f*5)*(1-clamp((dt-.25)*3));
+     c.translate(home+100+(target-home-100+(i-1)*111)*f,369-140*f-124*arc);
+     c.rotate(6.28*f+(i-1)*.17);c.drawImage(face,-55,-77,110,154);c.restore();
+   }
+   if(dt>=0){
+     const tail=1-clamp((dt-.72)/.34);
+     if(art.win?.naturalWidth){
+       const k=Math.min(23,Math.floor(dt*24)),w=art.win.naturalWidth/4,h=art.win.naturalHeight/6;
+       c.globalAlpha=tail;c.drawImage(art.win,k%4*w,Math.floor(k/4)*h,w,h,219,6,840,472);
+     }
+     if(art.chip?.naturalWidth)for(let j=0;j<28;j++){
+       const a=dt-.018*(j%8);
+       if(a<=0)continue;
+       const vx=noise(j+82)*600,vy=-220-410*Math.abs(noise(j+85)),size=13+(j%5)*4;
+       c.save();c.globalAlpha=tail*clamp(a*12);
+       c.translate(target-65+a*vx,289+vy*a+884*a*a);c.rotate(j+a*5);
+       c.scale(.15+.85*Math.abs(Math.cos(j+a*11)),1);
+       c.drawImage(art.chip,-size,-size,size*2,size*2);c.restore();
+     }
+   }
+   c.restore();
+ }
+ // The other hand protects Mira during the fall. Keep the silhouettes
+ // pinned to the same point on the floor when the knee and palm land.
+ function fallingSteam(c,sheet,home,t){
+   const slam=t-19.55,impact=slam-.27;
+   const frame=slam<.13?0:impact<.48?1:2;
+   const lift=ease((t-17.74)/1.16)*(1-clamp(slam/.27)**2);
+   const slide=ease((t-17.74)/.83),settle=ease(impact/.38);
+   const x=home-54*slide+7*settle,y=floor-lift*135+Math.sin((t-17.74)*7)*5*lift;
+   const size=388,cell=sheet.naturalHeight;
+   ground(c,x,198-62*lift);
+   c.save();
+   c.translate(x,y);
+   c.rotate(lift*(-.18-.065*Math.sin(t*6))+.038*Math.sin(impact*35)*(1-settle)*Number(impact>0));
+   c.drawImage(sheet,frame*cell+3,1,cell-6,cell-2,-size*(frame?.57:.51),-size*(frame?.965:.91),size,size);
+   c.restore();
+   if(impact>=0){
+     const u=clamp(impact/.87);
+     c.save();c.globalCompositeOperation='lighter';
+     c.globalAlpha=(1-u)**2;
+     ring(c,x,floor,64+395*ease(u),6+46*ease(u),gold,3);
+     for(let i=0;i<22;i++){
+       const q=i*.73,dx=Math.sin(q)*(64+248*u),dy=(150+i%6*24)*4*u*(1-u);
+       spark(c,x+dx,floor-dy*(.27+.63*Math.abs(Math.cos(q))),3+i%9,i%2?ivory:'#ff7950');
+     }
+     const pulse=clamp(1-Math.abs(impact-.76)/.34);
+     c.globalAlpha=pulse*.84;
+     glow(c,x+size*.027,floor-size*.362,42,'#ff3939');
+     c.restore();
+   }
+ }
+ function draw(c,art,key,color,t,attacks,amounts,narrow,pack=false,projectile){
    const home=narrow?396:322,target=narrow?882:945;
    const throne=key==='queen'&&typeof queenFX!=='undefined';
    const duo=key==='concert'&&t>=17.64&&art['concert/gravity.png']?.naturalWidth;
    const dogs=key==='koga'&&t>=17.74&&art['koga/gravity.webp']?.naturalWidth;
+   const gambler=key==='sumire'&&t>=17.74&&typeof sumireScenes!=='undefined'&&art['sumire/battle/hurt.webp']?.naturalWidth;
+   const steam=key==='steam'&&t>=17.74&&art['steam/gravity.webp']?.naturalWidth;
    const a=attacks.findIndex(at=>t<=at+.24);
    const wind=a===-1?10:t-attacks[a];
    let last=attacks.length-1;
@@ -465,7 +545,7 @@ const gravityStage=(()=>{
    if(throne&&t>19.93){
      const z=1+(narrow?.16:.22)*ease((t-19.93)/1.38);
      c.translate(home,429);c.scale(z,z);c.translate(-home,-429);
-   }else if(dogs){
+   }else if(dogs||steam||gambler){
      const pan=ease((t-20.09)/1.13),z=1+(narrow ? .12 : .23)*pan;
      c.translate(home,525);c.scale(z,z);c.translate(-home,-525);
    }else if(duo){
@@ -484,7 +564,7 @@ const gravityStage=(()=>{
    pressure(c,t,false,home,target);
    const repel=ease((t-17.65)/1.8);
    const rise=repel*(1-clamp(slam/.24)**2);
-   const close=['blood','koga','eye','yato','alcor','violette'].includes(key);
+   const close=['blood','koga','eye','yato','alcor','violette','steam'].includes(key);
    const dash=clamp(1-Math.abs(wind+.012)/.245);
    const x=home+ease(dash)*(close?target-home-218:44)-34*repel;
    let pose=0;
@@ -502,10 +582,22 @@ const gravityStage=(()=>{
    if(slam>=.15)pose=4;
    if(slam>=.33)pose=5;
    const heroY=floor+7-94*rise-(close?41:8)*dash;
-   if(!duo&&!dogs&&!pack)ground(c,x,181-55*rise);
+   if(!duo&&!dogs&&!steam&&!pack)ground(c,x,181-55*rise);
    const h=pose===6?392:pose===5?377:pose>=3?353:337;
    if(throne)queenFX.throne(c,art,home,target,t,attacks,floor);
    else if(key==='queen')c.drawImage(art.hero,home-138,172,276,414);
+   else if(gambler)sumireScenes.landing(c,art,x,heroY,slam);
+   else if(steam)fallingSteam(c,art['steam/gravity.webp'],home,t);
+   else if(key==='steam'){
+     // Follow the seam between the resting coat and the extended piston.
+     const punch=(pose===2||pose===3||pose===6)&&t<17.7;
+     c.save();c.translate(x,heroY);c.scale(h/1024,h/1024);
+     if(slam>.11&&slam<.39)c.rotate(.48);
+     c.translate(punch?-1052:-355,-1024);c.beginPath();
+     c.moveTo(622,0);c.lineTo(622,471);c.lineTo(553,563);c.lineTo(553,1024);
+     c.lineTo(punch?1536:0,1024);c.lineTo(punch?1536:0,0);c.closePath();c.clip();
+     c.drawImage(art.hero,0,0,1536,1024);c.restore();
+   }
    else if(dogs)fallingPack(c,art['koga/gravity.webp'],home,t);
    else if(pack)packAttack(c,art,home,target,t,attacks);
    else if(duo)fallingPair(c,art['concert/gravity.png'],home,t);
@@ -517,10 +609,12 @@ const gravityStage=(()=>{
    const frame=t<17.77?0:t<18.36?1:t<18.98?2:t<19.55?3:t<20.58?4:t<21.16?5:0;
    sprite(c,art.boss,frame,target,floor+15,370,.55*(1-clamp(age/.14)));
    if(throne)queenFX.flourish(c,art,home,target,t,attacks,floor);
+   if(key==='sumire'&&!projectile&&end>=0)sevens(c,art,t-attacks[end],home,target);
    for(let i=0;i<attacks.length;i++){
      const dt=t-attacks[i],cy=351+(i%3-1)*42,cx=target+(i%2?-13:0);
      if(pack){packContact(c,i,dt,cx,cy,target,amounts[i],i===end);continue}
-     if(!throne)strike(c,key,i,dt,color,cx,cy,home,target);
+     if(typeof projectile==='function')projectile(c,i,dt,cx,cy,home);
+     else if(!throne)strike(c,key,i,dt,color,cx,cy,home,target);
      burst(c,cx,cy,dt/.40,color,i===end?1.38:.84);
      hitNumber(c,amounts[i],i,dt,color,target,i===end);
    }

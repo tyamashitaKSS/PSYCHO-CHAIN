@@ -81,7 +81,18 @@ const castFX=(()=>{
    const anim=d.ghost.animate(frames,{duration:(valid?170:145)/effectSpeed(),easing:'ease-out',fill:'forwards'});
    anim.onfinish=anim.oncancel=done;
  }
- return {distance,position,center,create,arrow,impact,fly};
+ // Collapse the spent card into a line during Reiji's first pose. The
+ // animation only owns the detached visual, never the play callback.
+ function releaseCard({ghost,layer}){
+   const start=ghost.style.transform;
+   const anim=ghost.animate([
+     {transform:start,opacity:1},
+     {transform:start+' translateY(-9%) rotate(-7deg) scale(.78,1.04)',opacity:.88,filter:'brightness(1.85)',offset:.33},
+     {transform:start+' translateY(-27%) rotate(6deg) scale(.015,.64)',opacity:0,filter:'brightness(3)'}
+   ],{duration:119/effectSpeed(),easing:'ease-out',fill:'forwards'});
+   anim.onfinish=anim.oncancel=()=>layer.remove();
+ }
+ return {distance,position,center,create,arrow,impact,fly,releaseCard};
 })();
 
 // Pointer and gamepad picks share card rules, previews and the commit path.
@@ -126,6 +137,10 @@ const cardCast=(()=>{
    if(game?.koga)kogaUI.preview(null);
    if(game?.concert)concertUI.preview(null);
    if(game?.violette)violetteUI.preview(null);
+   if(game?.steam){
+     steamUI.setChainCount(d.ghost,Number(d.source.dataset.stChainCount)||0);
+     steamUI.preview(null);
+   }
    seals.previewCuts(null);
    d.layer.querySelectorAll('.damageSlice').forEach(node=>node.remove());
    if(d.originalDesc){
@@ -136,6 +151,7 @@ const cardCast=(()=>{
  function preview(d){
    clearPreview(d);
    d.bonus='';d.cutPreview=false;
+   if(d.wager)return;
    if(d.checkCut)main.classList.remove('lineAim');
    if((!d.checkCut&&!d.target)||d.mode==='material'||d.card.flip&&!d.card.chosen)return;
    const party=window.online?.duo&&online.previewParty?online.previewParty():{player:game};
@@ -150,7 +166,9 @@ const cardCast=(()=>{
    const target=d.mode==="single"?Number(d.target.id.slice(4)):player.target;
    if(player[d.pile][d.index]!==d.id)return;
    const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
-   const sim=d.reuse?eliasUI.preview(player,d.index,target):player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
+   const sim=d.reuse?eliasUI.preview(player,d.index,target):
+     player.steam&&d.card.pick?steamUI.previewHand(player,d.index,target):
+     player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
    d.previewing=true;
    seals.preview(sim);
    if(player.yato){
@@ -162,6 +180,11 @@ const cardCast=(()=>{
    if(player.koga)kogaUI.preview(sim,d.card,player);
    if(player.concert)concertUI.preview(sim);
    if(player.violette)violetteUI.preview(sim);
+   if(player.steam&&sim){
+     steamUI.setChainCount(d.ghost,steamUI.hasReuse(sim)?sim.steam.last:0);
+     steamUI.preview(sim);
+     if(sim.steam.last)d.bonus+='　'+sim.steam.last+'連鎖';
+   }
    if(sim&&player.key==='eye'){
      seals.previewCuts(sim);
      d.cutPreview=!!main.querySelector('.eyeStatus em:not(:empty)');
@@ -172,7 +195,7 @@ const cardCast=(()=>{
    }
    if(d.returning==='reserve'&&sim)d.bonus='　'+(sim.hand.length-player.hand.length+1)+'枚ドロー';
    if(sim?.block>player.block)d.bonus+='　防御 ＋'+(sim.block-player.block);
-   if(d.mode==='self'||d.mode==='discard')return;
+   if(d.mode==='self'&&!(d.reuse&&player.steam)||d.mode==='discard')return;
    const rows=player.previewDamage(d.index,target,d.held,allies,sim);
    const desc=d.ghost.querySelector('.desc');
    if(desc&&rows.length){
@@ -257,9 +280,11 @@ const cardCast=(()=>{
    d.layer.classList.toggle('locked',!!target);
    d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
    const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?(d.pad?d.card.name:'上へ'):d.material>=0?'素材':'自分';
-   const action=d.card.flip&&!d.card.chosen?'表裏を選択':d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動';
-   const hint=target?label+d.bonus+'　／　'+(d.pad?'決定で':'離して')+action:
-     (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
+   const action=d.reuse&&game.steam?(d.card.steam.flash!=null?'フラッシュバック':'蘇生'):
+     d.wager?'BET '+d.wager+'で開始':d.card.flip&&!d.card.chosen?'表裏を選択':d.card.actor===2?'使用者を選択':d.id==='knFinal'&&d.card.form==null?'合体技を選択':(d.card.pick||d.card.owner==='kanade'&&d.card.n===19)?'カードを選択':d.mode==='material'?'物体選択':d.card.returnFrom==='reserve'?'氷弾選択':d.card.returnFrom&&!d.returning?'戻すカードを選択':'発動';
+   const hint=d.clickAim&&phoneBattle.mobile.matches?'敵を選んで攻撃':
+     target?label+d.bonus+'　／　'+(d.clickAim?'敵を選んで':d.pad?'決定で':'離して')+action:
+       (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
    if(d.hint.textContent!==hint)d.hint.textContent=hint;
    if(single)castFX.arrow(d,cx,cy,end);
  }
@@ -281,6 +306,13 @@ const cardCast=(()=>{
    d.target?.classList.remove('castTarget');
    clearPreview(d);
    d.path.remove();d.hint.remove();
+   if(d.wager){
+     d.layer.remove();
+     d.source.classList.remove('castSource');
+     if(commit&&target?.isConnected&&d.source.isConnected&&game?.hand[d.index]===d.id)
+       sumireUI.open(d.index,d.source,Number(target.id.slice(4)));
+     return;
+   }
    const valid=commit&&target?.isConnected&&d.source.isConnected&&!dialog.open&&game?.phase==='battle'&&selected===d.material&&
      (d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(target.id.slice(4))]))&&
      game[d.pile][d.index]===d.id&&(d.reuse?eliasUI.usable(game,d.index):game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held));
@@ -291,14 +323,17 @@ const cardCast=(()=>{
      if(!d.reuse&&d.mode==='single')game.aim(Number(target.id.slice(4)));
      busy=true;
    }
+   const reiji=valid&&motion&&game.key==='chain'&&d.mode!=='material'&&!d.returning&&!d.card.pick&&
+     !d.card.returnFrom&&typeof reijiStyle!=='undefined'&&reijiStyle.supports(d.card);
    function done(){
      main.classList.remove('lineAim');
-     d.layer.remove();
+     if(reiji&&!d.touch&&!d.pad&&!matchMedia('(prefers-reduced-motion: reduce)').matches)castFX.releaseCard(d);
+     else d.layer.remove();
      d.source.classList.remove('castSource');
      if(!valid)return;
      busy=false;
      if(!d.source.isConnected||selected!==d.material){flushEnd();return}
-     if(motion&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
+     if(motion&&!reiji&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
        castFX.impact(dest);
      }
      if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(target.id.slice(4)):undefined);
@@ -306,7 +341,7 @@ const cardCast=(()=>{
      flushEnd();
    }
    // Touch releases must resolve before the next tap, even on a slow frame.
-   if(!motion||d.touch||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    castFX.fly(d,dest,valid,done);
  }
  function selection(source){
@@ -317,14 +352,17 @@ const cardCast=(()=>{
    const pile=reuse||cmd==='return'?'discard':held?'reserve':'hand';
    const card=pile==='hand'?game.handCard(index):held?game.heldCard(index):cards[game[pile][index]],returning=selected>=0&&cards[game.hand[selected]].returnFrom;
    if(selected>=0&&(returning?pile!==returning||pile==='hand'&&index===selected:held||!card.atk))return;
-   const mode=reuse?card.targetMode:pile==='discard'?'discard':selected>=0?'self':
-     card.flip&&!card.chosen?'self':card.playingPrelude||card.flip||card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id);
-   return {source,reuse,held,index,pile,card,returning,id:game.elias?game[pile][index]:card.id,material:selected,mode};
+   const wager=source.dataset.bjBet;
+   const mode=wager?'single':reuse?eliasUI.targetMode(game,card):pile==='discard'?'discard':selected>=0?'self':
+     card.flip&&!card.chosen?'self':card.playingPrelude||card.flip||card.breakColor||card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id);
+   return {source,reuse,held,index,pile,card,returning,wager,id:game.elias?game[pile][index]:card.id,material:selected,mode};
  }
- function select(source){
-   if(source.disabled||window.online?.finished||combat.playing||document.body.classList.contains('aiming'))return;
+ function select(source,clickAim=false){
+   if(!source||source.disabled||window.online?.finished||combat.playing||document.body.classList.contains('aiming'))return;
    const d=selection(source);
    if(!d)return;
+   if(d.material<0&&d.pile==='hand'&&game.bj&&d.card.owner==='sumire')return sumireUI.open(d.index,source);
+   if(d.material<0&&d.card.sword&&queenForgeUI.bladeChoices(game,d.index))return queenForgeUI.select(d.index);
    if(d.material<0&&!d.reuse&&(d.card.flip&&!d.card.chosen||d.card.actor===2||
        d.id===duetKit.finale&&d.card.form==null||d.card.owner==='koga'&&kogaKit.choice(d.card))){
      return useCard(d.index,d.held);
@@ -333,8 +371,10 @@ const cardCast=(()=>{
    const targets=d.mode==='single'?units.filter(el=>validTarget(d,el,game)):
      [main.querySelector(d.mode==='area'?'.enemies':d.mode==='discard'?'[data-do=draw]':'#unit-1')];
    if(!targets[0])return;
-   drag=Object.assign(d,{pad:true,targets,sourceKey:game.handKeys[d.index]});
+   drag=Object.assign(d,{pad:true,clickAim,targets,sourceKey:game.handKeys[d.index]});
    begin(d);
+   // The viewport center can be over the last enemy on a portrait phone.
+   if(clickAim&&phoneBattle.mobile.matches)d.hint.style.top=center(main.querySelector('.battle .controls')).y+'px';
    const target=targets.find(el=>el.id==='unit'+game.target)||targets[0];
    showTarget(d,target,center(target));
  }
@@ -352,6 +392,15 @@ const cardCast=(()=>{
  document.addEventListener('pointerdown',ev=>{
    if(!ev.isPrimary||ev.button!==0)return;
    const touch=ev.pointerType==='touch';
+   // A click on a single-target blade can start aiming. The next press takes
+   // over the same cast so release, cancellation and hit tests stay shared.
+   if(drag?.clickAim){
+     if(!drag.source.isConnected||dialog.open)return finish(false);
+     Object.assign(drag,{clickAim:false,pad:false,touch,width:innerWidth,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY});
+     drag.source.setPointerCapture(ev.pointerId);
+     move(drag,ev);
+     return;
+   }
    if(touch&&drag?.touch)finish(false);
    if(drag)return;
    ignoreClick=false;
@@ -394,6 +443,20 @@ const cardCast=(()=>{
    if(!drag.layer&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>=distance)begin(drag);
    // Touch can end without a compatibility click after another card was dragged.
    // Resolve a stationary tap here and absorb any late click before it reaches the modal.
+   if(!drag.layer&&drag.touch&&game?.bj&&drag.card.owner==='sumire'&&drag.pile==='hand'){
+     const {source,index,id}=drag;
+     finish(false);
+     if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&game.hand[index]===id)
+       sumireUI.open(index,source);
+     return;
+   }
+   if(!drag.layer&&drag.touch&&drag.card.qf&&drag.pile==='hand'){
+     const {source,index,id}=drag;
+     finish(false);
+     if(source.isConnected&&selected<0&&!busy&&!pendingEnd&&!dialog.open&&game.phase==='battle'&&
+       game.hand[index]===id)queenForgeUI.select(index);
+     return;
+   }
    if(!drag.layer&&drag.touch&&game?.koga&&drag.card.owner==='koga'&&drag.pile==='hand'){
      const {source,index,id}=drag;
      finish(false);
@@ -415,7 +478,8 @@ const cardCast=(()=>{
    finish(true);
  }
  document.addEventListener('pointermove',ev=>{
-   if(drag&&drag.pointer===ev.pointerId)track(ev);
+   if(drag?.clickAim&&ev.pointerType==='mouse')move(drag,ev);
+   else if(drag&&drag.pointer===ev.pointerId)track(ev);
  });
  document.addEventListener('pointerup',ev=>{
    if(drag&&drag.pointer===ev.pointerId)release(ev);
@@ -466,7 +530,12 @@ const cardCast=(()=>{
  },true);
  for(const type of ['blur','contextmenu'])window.addEventListener(type,()=>finish(false));
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag?.touch)finish(false)});
- document.addEventListener('keydown',ev=>{if(ev.key==='Escape')finish(false)});
+ document.addEventListener('keydown',ev=>{
+   if(ev.key==='Escape')return finish(false);
+   if(!drag?.clickAim||ev.repeat)return;
+   const action={ArrowLeft:'left',ArrowRight:'right',Enter:'ok',' ':'ok'}[ev.key];
+   if(action){ev.preventDefault();choose(action)}
+ });
  document.addEventListener('click',ev=>{
    if(drag||ignoreClick&&ev.detail>0){
      ev.preventDefault();ev.stopImmediatePropagation();

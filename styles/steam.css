@@ -1,0 +1,332 @@
+/* 蒸気心臓 — red valves, brass pistons and the green breath carried by each card. */
+/* Leave both family names intact beside the style toggle. */
+.roster:is([data-style=elias],[data-style=steam]) .heroDetails h1{
+ clear:right;white-space:nowrap;line-height:1.3;letter-spacing:.015em
+}
+@media (min-width:701px),(orientation:landscape){
+ .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1{font-size:2.18cqw}
+ .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1 small{font-size:1.02cqw}
+ .roster:is([data-style=elias],[data-style=steam]) .heroDetails p{min-height:6.5cqw}
+ .roster:is([data-style=elias],[data-style=steam]) .heroDetails h3{margin-top:1.25cqw;padding-top:.9cqw}
+}
+@media (max-width:700px) and (orientation:portrait){
+ .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1{font-size:4.8cqw}
+}
+.card.stCard .desc{left:.37cqw;right:.37cqw;font-size:.91cqw;line-height:1.35;text-wrap:balance}
+.stCard .desc.dense{font-size:.84cqw;line-height:1.27}
+.stCard .desc [data-steam-term]{white-space:nowrap}
+.stCard .desc .stResult{display:inline-block;max-width:100%;vertical-align:top}
+.stRelic{background-position:center;background-size:cover;border-radius:50%;box-shadow:inset 0 0 0 1px #ffd997}
+.card.stCard:not(.rare){--color:#93d7c7;background:linear-gradient(152deg,#193737,#101628 70%)}
+.card.stCard.attack:not(.rare){--color:#efb77b}
+.card.stCard .desc i{font-style:normal;color:#89f1cc;font-weight:900}
+.stCard .art.individual{background-color:#101922}
+/* A colored word produces the event. Only the icon marks what a discarded card listens for. */
+[data-st-trigger=block]{--stColor:#7bcbff}
+[data-st-trigger=mira]{--stColor:#6af0ab}
+[data-st-trigger=down]{--stColor:#d5abff}
+[data-st-trigger=weak]{--stColor:#ff9398}
+.stTrigger,.stCause,.stTrigger u,.stCause u{color:var(--stColor)}
+.stTrigger{display:inline-flex;align-items:center;gap:.16em;vertical-align:middle;white-space:nowrap;font-weight:800;line-height:1.32}
+.stTrigger>svg{display:block;flex:none;width:1.22em;height:1.22em;pointer-events:none}
+.stTrigger.st-cause{margin-right:.2em}
+.stCause{white-space:nowrap;font-weight:700}
+.stTrigger.st-pocket{display:none}
+.stCard .stWhen{font-size:.97em;white-space:nowrap;color:#ddd9f2}
+.stCard .stWhen .stTrigger{vertical-align:-.22em;background:color-mix(in srgb,var(--stColor) 12%,#0b1021);padding:0 .18em;border-radius:.28em}
+.phonePreview .card.stCard [data-steam-term]{pointer-events:auto;cursor:help}
+.card.stCard .stWhen i{color:#bcebdc;font-weight:600}
+.stLegend,.stLookup{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.45em 1em}
+.stLookup{color:#d6cbe2;margin:.85em 0;font-size:clamp(12px,1cqw,18px)}
+article>.stLegend{justify-content:flex-start;margin:.5em 0}
+.stPanel .stLegend{flex-wrap:nowrap;justify-content:start;gap:.8em;line-height:1.35}
+.stAdvice{display:block;line-height:1.45}
+.detail .stWeapon{
+ display:inline-block;margin:.2em 0 .1em .55em;padding:.12em .57em;
+ border:1px solid #b4804d;border-radius:.26em;white-space:nowrap;
+ color:#ffe3ae;background:linear-gradient(#4a3027,#271b23);font-size:.88em;line-height:1.45
+}
+@media(max-width:700px) and (orientation:portrait){
+ .detail .stWeapon{display:block;width:max-content;margin:.4em 0 0}
+}
+.stGuide .stTrigger{color:var(--stColor)}
+/* Keep the blue revival border inside the gold light. Flashback stays green like Elias. */
+.battle[data-hero=steam] .card.stChainReady:enabled,.battle[data-hero=steam] .pile.stChainReady:enabled,.card.castGhost.stChainReady{
+ box-shadow:0 0 0 max(1.5px,.16cqw) #fff3a5,0 0 max(7px,.62cqw) max(1px,.16cqw) #ffbd24,
+  0 0 max(13px,1.3cqw) #ff970a9c,inset 0 0 max(7px,.85cqw) #ffca3875
+}
+.battle[data-hero=steam] .card.stChainReady:enabled:not(.elRevival),.card.castGhost.stChainReady:not(.elRevival),
+.battle[data-hero=steam] .pile.stChainReady:enabled{border-color:#ffe070}
+.battle[data-hero=steam] .pile.stChainReady:enabled{color:#fff4be;background:#462b0a}
+/* The upper right shows this play's chain, separate from the cost and rarity gem. */
+.card>.stChainCorner{
+ position:absolute;z-index:5;top:-.18em;right:-.16em;left:0;container:stCorner / inline-size;
+ font:900 clamp(14px,1.36cqw,26px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;
+ letter-spacing:0;white-space:nowrap;text-shadow:none;pointer-events:none
+}
+.stChainCorner>.stChainCount{
+ position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:.12em;
+ height:1.32em;min-width:1.32em;justify-content:center;padding:0 .28em;
+ background:linear-gradient(#ffface,#ffda68 63%,#efad36);color:#291804;
+ border:1px solid #6e400e;border-radius:.34em;box-shadow:0 0 0 1px #ffeda3,0 2px 5px #120b18cc
+}
+.stChainCount>span{font:800 .67em/1 "Yu Gothic UI",sans-serif}
+.card:disabled>.stChainCorner{display:none}
+.card.stChainReady>.gem{top:max(19px,15%);right:2%}
+/* In a fan, keep the count at the right edge of the visible part of each card. */
+@media (min-width:701px){
+ .hand>.card:not(:last-child,:hover,:focus-visible,.padFocus)>.stChainCorner{right:max(-.16em,calc(.62cqw - var(--gap)))}
+ .hand:has(>.card:nth-child(13))>.card.stChainReady:not(:last-child,:hover,:focus-visible,.padFocus)>.sigil{top:max(40px,26%)}
+}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle .hand .card>.stChainCorner{font-size:14px;top:-2px}
+ .battle .hand:has(>.card:nth-child(12)) .card.stChainReady>.sigil{top:40px}
+ @media (orientation:landscape){
+  .battle .hand .card:not(:last-child)>.stChainCorner{right:max(-2px,calc(var(--w) - (100cqw - var(--w))/var(--steps) + 2px))}
+ }
+}
+@container stCorner (width < 5.1em){
+ .stChainCount>span{display:none}
+}
+@container stCorner (width < 3.75em){
+ .stChainCorner>.stChainCount{font-size:.85em;padding:0 .14em}
+}
+@container stCorner (width < 3.1em){
+ .stChainCorner>.stChainCount{top:2.12em;font-size:clamp(10px,54cqw,.85em)}
+}
+/* Portrait phones use two rows instead of overlapping the cards. Leave the bottom
+   half of each short card free for its reuse condition and title. */
+@media (orientation:portrait) and (max-width:700px){
+ .battle .hand:has(>.card:nth-child(12)) .card.stChainReady>.sigil{top:18px}
+ .battle .hand:has(>.card:nth-child(13)) .card.stChainReady>.gem{top:2px;left:17px}
+ @container stCorner (width < 3.1em){
+  .stChainCorner>.stChainCount{font-size:10px;top:1.95em;padding:0 1px}
+ }
+}
+/* An unavailable card can still react to an event. Dim the art, but leave its trigger legible. */
+.battle .hand.elDiscardHand .card.stCard.elUnavailable:has(.stWhen){
+ filter:none;opacity:1;border-color:#68687d;background:#111321;color:#c1bfd0
+}
+.battle .hand.elDiscardHand .stCard.elUnavailable:has(.stWhen)>:is(.art,.rim,.gem,.sigil,.cost,small,strong,.enchantBadge){
+ filter:grayscale(1) brightness(.68)
+}
+.sprite.stSprite{
+ position:relative;background:none!important;isolation:isolate;overflow:visible;
+ pointer-events:none;filter:drop-shadow(0 .1cqw .15cqw #130e18) drop-shadow(0 0 .43cqw #428e80);
+}
+.stSprite img{position:absolute;top:0;height:100%;width:150%;max-width:none;object-fit:fill;pointer-events:none}
+.stActionLayer{position:fixed;pointer-events:none;z-index:8;contain:strict}
+#effects .fx.hit.elContact.stPellet{font-size:clamp(16px,1.84vw,32px);color:#fff1ac;z-index:90;
+ animation:stPellet 218ms ease-out both}
+@keyframes stPellet{
+ 0%{transform:translate(-50%,0) scale(.62);opacity:0}
+ 18%{transform:translate(-50%,-48%) scale(1.24);opacity:1}
+ 65%{transform:translate(-50%,-90%) scale(1);opacity:1}
+ 100%{transform:translate(-50%,-160%) scale(.85);opacity:0}
+}
+.stSprite.stMoving .stRest{opacity:var(--st-rest,0)}
+.stSprite.stMoving .stStrike,.stSprite.stMoving>i{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.still) .hero .stSprite:not(.stMoving) .stHeart{animation:stPulse 2.24s ease-out infinite}
+ body:not(.still) .hero .stSprite:not(.stMoving)::before,
+ body:not(.still) .hero .stSprite:not(.stMoving)::after{
+  content:"";position:absolute;left:28.4%;top:-8.8%;width:10%;height:17%;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 52% 77%,#e1fffdeb 0%,#78ffdf99 18%,transparent 46%),
+   radial-gradient(ellipse at 67% 49%,#adf5deae 0%,transparent 43%),
+   radial-gradient(ellipse at 31% 30%,#b5f9e39c 0%,transparent 39%);
+  transform-origin:50% 90%;mix-blend-mode:screen;animation:stVent 2.24s ease-out infinite;
+ }
+ body:not(.still) .hero .stSprite:not(.stMoving)::after{left:32.4%;animation-delay:-1.06s}
+}
+@keyframes stPulse{
+ 0%,30%,100%{opacity:.12;transform:scale(.54)}
+ 7%{opacity:.82;transform:scale(1.08)}
+ 12%{opacity:.23;transform:scale(.68)}
+ 17%{opacity:.62;transform:scale(.94)}
+}
+@keyframes stVent{
+ 0%,18%{opacity:0;transform:translate(0,0) scale(.18)}
+ 26%{opacity:.85;transform:translate(-12%,-12%) rotate(-7deg) scale(.65)}
+ 48%{opacity:.34;transform:translate(-47%,-49%) rotate(-16deg) scale(1)}
+ 80%,100%{opacity:0;transform:translate(-128%,-96%) rotate(-29deg) scale(1.58)}
+}
+.stRest{left:15%;clip-path:polygon(0 0,40.5% 0,40.5% 46%,36% 55%,36% 100%,0 100%)}
+.stStrike{opacity:0;left:-53%;clip-path:polygon(40.5% 0,100% 0,100% 100%,36% 100%,36% 55%,40.5% 46%)}
+.stSprite>i{position:absolute;display:block;opacity:0;mix-blend-mode:screen}
+.stHeart{inset:10% 35% 60% 35%;background:radial-gradient(circle,#fff6c1 0%,#ff522f 15%,#f122525e 42%,transparent 68%)}
+.stPipe{top:9%;left:33%;width:23%;height:17%;border:solid #fec172;border-width:0 0 .22cqw .22cqw;
+ border-radius:8% 0 8% 64%;box-shadow:-.14cqw .17cqw .34cqw #39ffb4,inset .12cqw -.09cqw .15cqw #a6ffdf;transform:rotate(8deg)}
+.stBlast{top:1%;left:80%;width:36%;height:36%;border-radius:50%;
+ background:radial-gradient(circle,#ffffed 0%,#ffd38b 9%,#e8941b3b 41%,transparent 65%),
+ repeating-conic-gradient(from 7deg,transparent 0 10deg,#ffb158 12deg,transparent 14deg 29deg);
+ mask:radial-gradient(circle,#000 0 24%,#0000 72%)}
+.stBeat{position:absolute;top:2%;left:118%;z-index:5;display:flex;align-items:center;gap:.42em;white-space:nowrap;
+ font-weight:900;font-size:clamp(12px,1.14cqw,25px);opacity:0;color:#c3ffec;padding:.24em .82em;
+ background:linear-gradient(90deg,#06192055,#05241ffa 13% 87%,#06192055);border-block:1px solid #86dab4}
+.stBeat b{font:italic 900 1.55em Georgia,serif;color:#ffdc93}
+.stBeat.stAuto{color:#ffe299;border-color:#ffd485;background:linear-gradient(90deg,#26090533,#731c18ed 12% 88%,#26090533)}
+.stBeat.stFlash{color:#bcffdb;border-color:#98ffbd;background:linear-gradient(90deg,transparent,#06362df5 10% 90%,transparent)}
+.stBeat.stExtra{color:#d5c6ff;border-color:#bea8ff;background:#18142ee6}
+.stBeat.stGain{top:29%;left:117%;font-size:clamp(11px,1cqw,22px);color:#ffe8ac;border-color:#d6a36f;background:#362113eb}
+.stBeat .stThumb{flex:none;display:inline-block;width:1.75em;aspect-ratio:1;border-radius:.32em;border:1px solid #d6a36f7a}
+/* The card and its brass escapement sit outside the weapon's path. */
+.elBurial.stReuse{left:var(--stDock,12%)!important;top:var(--stY,10%);scale:var(--stScale,1);transform-origin:50% 0;
+ filter:drop-shadow(0 .2cqw .56cqw #100716)}
+.elBurial.stReuse .elRite{
+ display:flex;justify-content:center;align-items:center;gap:.26em;letter-spacing:.02em;text-indent:0;
+ width:18cqw;margin:0 -3.15cqw .24cqw;line-height:1.1;color:var(--stColor);text-shadow:0 0 .5cqw #050716;
+ background:linear-gradient(90deg,transparent,#131326fa 12% 88%,transparent)}
+.stReuse .elRite b{display:flex;align-items:center;gap:.16em;color:#ffe199;font-size:1em;margin-left:.24em}
+.stReuse .elRite em{font:italic 900 2em/.99 Georgia,serif;text-shadow:0 0 .64cqw #e98230;color:#fff6bf}
+.stReuse .elRite .stTrigger{margin:0;font-size:1.15em}
+.stReuse .elGift{font-size:1.4cqw;line-height:1.82;width:21cqw;margin:.06cqw -4.65cqw 0;color:#fff5ce;
+ text-shadow:0 .09cqw .15cqw #140813;background:linear-gradient(90deg,transparent,#140c20fc 17% 83%,transparent)}
+.stReuse .elGift::before,.stReuse .elGift::after,.stChainStage::before,.stChainStage::after{
+ content:"";position:absolute;inset:0 5% auto;height:max(1px,.098cqw);
+ background:linear-gradient(90deg,transparent,#d2984a 26%,#fff1bd,#d2984a 74%,transparent)}
+.stReuse .elGift::after,.stChainStage::after{inset:auto 5% 0}
+.stReuse .card{border-color:var(--stColor);box-shadow:0 0 .76cqw color-mix(in srgb,var(--stColor) 66%,transparent)}
+.stReuse .elVeil,.stReuse .elVeil .stPaint [drawable]>div{
+ background:radial-gradient(closest-side,#1f1522 60%,#41221f 76%,#160e1b 87%,transparent 90%),
+ repeating-conic-gradient(#f9c477 0deg 3deg,#b77635 3deg 6deg,transparent 6deg 12deg);
+ border:.12cqw solid #f1c781;box-shadow:inset 0 0 .36cqw #ff8a35,0 0 1cqw #e47f2875}
+.stReuse :is(.elVeil,.elVeil .stPaint [drawable]>div)::after,.stReuse :is(.elVeil,.elVeil .stPaint [drawable]>div)::before{content:"";position:absolute;inset:8%;border-radius:50%;
+ border:.12cqw solid #cd9d5f;box-shadow:0 0 .54cqw #f99934}
+.stReuse :is(.elVeil,.elVeil .stPaint [drawable]>div)::after{inset:11%;border:.25cqw dashed var(--stColor);box-shadow:0 0 .6cqw var(--stColor)}
+.stIgnition{position:absolute;inset:auto -5% 2.38cqw;height:.36cqw;z-index:4}
+.stIgnition,.stIgnition .stPaint [drawable]>div{
+ background:linear-gradient(90deg,transparent,var(--stColor),white,var(--stColor),transparent);
+ filter:drop-shadow(0 0 .28cqw var(--stColor));border-radius:50%}
+.stJet{position:absolute;z-index:2;width:6.5cqw;height:.28cqw;margin:-.14cqw 0 0 -6.5cqw;transform-origin:right}
+.stJet,.stJet .stPaint [drawable]>div{
+ border-radius:50%;background:linear-gradient(90deg,transparent,var(--stColor) 78%,#fff);
+ filter:drop-shadow(0 0 .32cqw var(--stColor))}
+:is(.stJet,.stJet .stPaint [drawable]>div)::after{content:"";position:absolute;right:-.65cqw;top:50%;margin-top:-.76cqw;width:1.53cqw;aspect-ratio:1;
+ background:radial-gradient(closest-side,#fff 12%,var(--stColor) 32%,transparent)}
+.stPaint [drawable]>div{position:absolute;inset:var(--bleed);border-radius:50%}
+.stReuse .elVeil .stPaint [drawable]>div{inset:calc(var(--bleed) - .12cqw)}
+.stReuse .elVeil:has(>.stPaint),:is(.stJet,.stIgnition):has(>.stPaint){
+ background:none;box-shadow:none;border-color:transparent;filter:none
+}
+.stReuse .elVeil:has(>.stPaint)::before,.stReuse .elVeil:has(>.stPaint)::after,.stJet:has(>.stPaint)::after{display:none}
+.stBeat.stPursuit{font-size:clamp(12px,1.46cqw,26px);text-shadow:0 .12em .16em #26090c;
+ color:#fff6c5;box-shadow:inset 0 .16em .6em #ffa1444a}
+.stBeat.stPursuit .stTrigger{margin:0}
+.stChainStage{position:absolute;left:49.5%;top:29%;margin:-4.4cqw 0 0 -11.25cqw;width:22.5cqw;
+ text-align:center;isolation:isolate;color:#fff1c9;font-weight:900;font-size:2cqw;
+ background:linear-gradient(90deg,transparent,#261020e8 23% 77%,transparent);
+ text-shadow:0 .13em .15em #250a17,0 0 .5em #fa922c}
+.stChainStage b{display:inline-block;vertical-align:-.1em;margin-right:.11em;font:italic 900 5.7cqw/1 Georgia,serif;
+ color:#ffe590;text-shadow:0 .04em #af571d,0 0 .21em #ff922f}
+.stChainStage small{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:1.13cqw;margin:.1em 0 .45em}
+.stChainStage small i{font-size:.94em;color:#a1edff;font-style:normal}
+.stChainStage .stTrigger{margin:0}
+.stChainStage small>*+*::before{content:"";height:.1em;width:.44em;background:#dfa458;margin-right:.13em}
+@media (orientation:landscape){
+ .hero .stBeat.stGain{top:80%;left:112%}
+}
+@media (orientation:portrait){
+ .stChainStage{top:var(--stEndY,29%);scale:2.1}
+ .hero .stBeat.stFlash{top:-54%;left:117%}
+}
+@media (orientation:portrait) and (min-aspect-ratio:3/5){
+ .stChainStage{top:26%;scale:1.58}
+}
+.stPanel{display:flex;align-items:center;gap:1.2cqw;font-size:1.08cqw;font-variant-numeric:tabular-nums}
+.stPanel strong,.stPanel strong span,.stPanel small{color:#c8f3e7}
+.stPanel strong{font-size:1.08em}
+.stPanel small{display:block;font-size:.84em;color:#d5cbe5}
+.stPanel .stMeter strong,.stGuide em{color:#ffda95}
+.stGuide{border-left:1px solid #d4b18c4f;padding-left:1.25cqw;max-width:35cqw;font-size:.91em;
+ line-height:1.65;color:#e0dbef;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stGuide b{color:#90efd3}.stGuide em{font-style:normal;white-space:nowrap}
+.stGuide span{white-space:nowrap}
+.stNumbers,.stMeter{line-height:1.45;white-space:nowrap}
+.stPanel .stTrail{display:none}
+@media (min-width:701px) and (hover:hover){
+ /* Even the enlarged hand card should clear the second line of the forecast. */
+ body:not(.aiming) .battle[data-hero=steam] .rack .hand:not(.picking) .card:hover{transform:translateY(-.65cqw) scale(1.15)}
+}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle .hand .card.stCard>.stTrigger.st-pocket{
+  position:absolute;z-index:3;bottom:19px;left:50%;transform:translateX(-50%);display:inline-flex;
+  padding:1px 4px;line-height:1.24;border-radius:5px;font-size:clamp(9px,2.6vw,11px);
+  background:color-mix(in srgb,var(--stColor) 13%,#09091b);pointer-events:none
+ }
+ .battle .hand .card.stCard.stKept>.stTrigger.st-pocket{bottom:34px}
+ .battle .hand .card.stCard>.stTrigger.st-pocket svg{width:14px;height:14px}
+ @media (min-width:701px) and (orientation:portrait){
+  .battle .hand .card.stCard>.stTrigger.st-pocket{display:none}
+ }
+ :is(.phonePreview,.summary .offers) .card.stCard .stWhen{font-size:.93em;white-space:normal}
+ .stLookup,.stLookup .stLegend{gap:.45em .7em}
+ /* 通常版と同じ150×140の枠内に、上端から108の高さまでの絵を表示する。 */
+ :is(.phonePreview,.summary .offers) .card.framed.stCard:is(.basic,.common,.uncommon) .art{clip-path:inset(0 1% 23% round 6px)}
+ main .battle .rack .hand .card.stKept small{
+  display:block;position:absolute;inset:auto 0 19px;width:100%;padding:2px 0;
+  background:#081820eb;color:#e2fffa;text-align:center;font:700 9px/1.2 sans-serif;white-space:nowrap
+ }
+ .stPanel{font-size:12px;gap:10px;justify-content:center;flex:1}
+ .stPanel .stGuide{display:-webkit-box;max-width:36vw}
+ .stPanel .stGuide .stLegend{font-size:11px;gap:.55em}
+ .stPanel .stAdvice{white-space:nowrap}
+ .stPanel small{font-size:10px}
+ .stPanel strong{font-size:12px}
+ .stPanel .stNumbers,.stPanel .stMeter{line-height:1.3}
+ .stBeat{left:124%}
+}
+@media (max-width:700px) and (orientation:portrait){
+ .stPanel{gap:2cqw}
+ .stPanel .stNumbers span{display:none}
+ .battle[data-hero="steam"] .controls .energy{width:auto}
+ .battle[data-hero="steam"] .controls .primary{font-size:13px;padding:5px 8px}
+ .stBeat{top:-22%;left:76%}
+ .stBeat.stGain{top:11%;left:112%}
+}
+@media (max-width:700px) and (max-height:679px){
+ .stPanel .stGuide,.stPanel .stMeter:has(.stTrail) small{display:none}
+ .stPanel .stMeter{text-align:center}
+ .stPanel .stTrail{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:15px}
+ .stPanel .stTrail .stTrigger{color:var(--stColor)}
+}
+@media (orientation:landscape) and (max-width:1100px) and (max-height:379px){
+ .battle[data-hero=steam] .phonePreview{top:35px;width:min(35vw,218px)}
+ .battle .phonePreview .card.stCard{gap:2px}
+ .battle .phonePreview .card.stCard .art{width:min(100%,19dvh)}
+ .battle .phonePreview .card.stCard .desc{font-size:13px;line-height:1.23}
+}
+@media (max-width:380px) and (max-height:679px){
+ .stPanel .stNumbers small{display:none}
+ .stPanel .stMeter strong{font-size:11px}
+}
+@media (max-width:700px) and (orientation:portrait) and (min-height:680px){
+ .battle[data-hero=steam] .controls:has(.stPanel){position:relative;overflow:visible}
+ .aiming .battle[data-hero=steam] .prompt:has(.stForecast){visibility:visible}
+ .battle[data-hero=steam] .prompt:has(.stPanel){position:static;overflow:visible}
+ .stPanel .stMeter,.stPanel .stGuide{
+  display:flex;position:absolute;bottom:calc(100% + 7px);height:40px;background:#111929ec;
+  border-block:1px solid #82d4c24f;align-items:center;pointer-events:none;
+ }
+ .stPanel .stMeter{left:0;width:24%;flex-direction:column;justify-content:center}
+ .stPanel .stGuide{
+  justify-content:center;right:0;width:76%;max-width:none;padding:0 7px;
+  line-height:1.55;white-space:normal;font-size:11px;text-align:center;
+ }
+ .stPanel .stGuide:not(:has(.stLegend)){display:-webkit-box;align-content:center}
+ .stPanel .stGuide:has(.stLegend){flex-direction:column;gap:1px}
+ .stPanel .stGuide .stLegend{font-size:11px;gap:.7em}
+}
+.field .stPartner{
+ position:absolute;left:3%;top:24%;z-index:3;width:14%;height:59%;pointer-events:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse,#141529e6,transparent 74%);color:#b4fff1;
+}
+.stPartner>strong{font-size:clamp(11px,1.02cqw,20px);background:#101729eb;border:1px solid #76cbb8a0;border-radius:.35em;padding:.18em .75em}
+.field .stPartner .stSprite{position:relative;width:100%;height:78%;transform:none;margin:0;inset:auto}
+.stPartner .stBeat,.stPartner .stBeat.stGain{top:82%;left:52%}
+@media (max-width:700px) and (orientation:portrait){
+ .field .stPartner{width:54%;height:17%;left:23%;top:7%;background:none}
+ .field .stPartner .stSprite{height:1.5em;filter:none}
+ .stPartner .stSprite>img,.stPartner .stSprite>i{display:none}
+ .stPartner .stBeat,.stPartner .stBeat.stGain{top:10%;left:50%}
+}

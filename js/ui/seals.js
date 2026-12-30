@@ -113,18 +113,58 @@ const seals=(()=>{
    el49 el38 el47 el50 el9 el53
    el54 el55 el56 elSoul NECROMANCY amane_el0
  `.trim().split(/\s+/).map((id,i)=>[id,i]));
- function eliasPanel(id,thumbnail){
-   const cell=eliasCells.get(id),col=cell%6,row=Math.floor(cell/6);
+ function cardGrid(sheet,cols,rows,cell,thumbnail){
    const w=thumbnail?108:150,h=thumbnail?108:140;
-   const x=(col*150+(150-w)/2)/(900-w)*100,y=row*108/(1080-h)*100;
+   const width=cols*150,height=rows*108;
+   const x=width===w?0:(cell%cols*150+(150-w)/2)/(width-w)*100;
+   const y=rows===1?0:Math.floor(cell/cols)*108/(height-h)*100;
    // The mobile hand, shop and popover normally override the layer's height.
    // Their crops can differ, but the atlas origin must always use the rim's geometry.
    const layer=thumbnail?'':';aspect-ratio:150/140;height:auto;max-height:none';
+   return 'background:url(assets/images/'+sheet+'.webp) '+x+'% '+y+'% / '+width/w*100+'% auto no-repeat'+layer;
+ }
+ function eliasPanel(id,thumbnail){
+   const cell=eliasCells.get(id);
    // The starter strip is the first row at the same relative scale and origin.
-   const sheet=row===0&&typeof battleArt!=='undefined'?'starter':'cards-atlas';
-   return 'background:url(assets/images/elias/'+sheet+'.webp) '+x+'% '+y+'% / '+900/w*100+'% auto no-repeat'+layer;
+   const sheet=cell<6&&typeof battleArt!=='undefined'?'starter':'cards-atlas';
+   return cardGrid('elias/'+sheet,6,10,cell,thumbnail);
+ }
+ // Forged cards and older Queen cards can share a starter's art number.
+ // The new strips are keyed by printed ID, in left-to-right order.
+ const basicRows={
+   queen:['qfB01','qfB02','qfB03','qfB07','qfB08'],
+   concert:['lcB01','lcB02','lcB03','lcB04','lcB05','lcB06'],
+   steam:['stBolt','stCloth']
+ };
+ function basicArt(c,thumbnail){
+   const id=c.base||c.id;
+   const row=basicRows[c.owner],cell=row?.indexOf(id);
+   if(cell>=0){
+     const folder=c.owner==='concert'&&typeof battleArt!=='undefined'?'':'web/';
+     const sheet=c.owner==='queen'?'queen/rose-basics':folder+c.owner+'/basics';
+     return cardGrid(sheet,row.length,1,cell,thumbnail)+(c.owner==='queen'?';--rq-ratio:'+150/108:'');
+   }
+   if(!['koga','yato','sumire'].includes(c.owner)||id.startsWith('amane_'))return;
+   // Yato's two-sided cards share an ID but have different illustrations.
+   const file=c.owner==='sumire'?'sumire/cards/card-'+c.artIndex:c.owner+'/card-'+c.art;
+   const folder=typeof battleArt==='undefined'?'web/':'';
+   return cardGrid(folder+file,1,1,0,thumbnail);
  }
  function queenArt(c){
+   if(c.sword)return 'background:url(assets/images/queen/'+c.sword+'.webp) center 37% / cover no-repeat';
+   if(c.qf&&(c.code==='B06'||c.code==='B07'))return 'background:url(assets/images/queen/gaze.webp) center / cover no-repeat';
+   if(c.qf&&c.code==='U21')return 'background:url(assets/images/queen/everbloom.webp) center / cover no-repeat;--rq-ratio:1.42';
+   if(c.qf&&(c.cell!=null||['B01','B02','B08'].includes(c.code))){
+     const starter=c.rarity==='basic',rare=c.rarity==='rare';
+     const sheet=starter?'starters':rare?'rares':c.rarity+'s';
+     const cols=starter?2:rare?4:5,rows=starter?2:rare?3:4;
+     const at=starter?(c.id.startsWith('amane_')?3:{B01:0,B02:1,B08:2}[c.code]):c.cell;
+     const pos=(i,n)=>100*(i+.016)/(n-.968);
+     return 'background:url(assets/images/queen/rose-'+sheet+'.webp) '+pos(at%cols,cols)+'% '+pos(Math.floor(at/cols),rows)+'% / '+
+       (100*cols/.968)+'% '+(100*rows/.968)+'% no-repeat;--rq-ratio:'+(starter||rare?1:1672*rows/(941*cols));
+   }
+   if(c.qf&&c.code==='D05')c={...c,code:'Throne'};
+   else if(c.qf&&c.order)c={...c,rarity:'special',law:c.code==='Order12'?3:6};
    if(c.code==='XIII')return 'background:url(assets/images/queen/revoke.webp) center 40% / cover no-repeat';
    const basic=c.rarity==='basic'||c.code==='Throne',law=c.law>0;
    const name=basic?'basic':law?'edicts':c.rarity;
@@ -143,28 +183,49 @@ const seals=(()=>{
    // A variant's origin also identifies its gameplay effects. Only a distinct
    // source card denotes Amane's alternate art. Keep the current battle face.
    if(c.raw)c={...c,id:c.raw,origin:c.origin===(c.base||c.raw)?undefined:c.origin};
+   if(c.rarity==='basic'){
+     const print=basicArt(c,thumbnail);
+     if(print)return print;
+   }
    if(c.reijiArt){
      const folder=typeof battleArt==='undefined'?'web/':'';
      return 'background:url(assets/images/'+folder+'reiji/'+c.reijiArt+'.webp) '+(c.reijiArt==='awaken'?'50%':'47%')+(thumbnail?' 50% / auto 100%':' 9% / auto 77%')+' no-repeat';
    }
    if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
+   if(c.owner==='steam'){
+     // Keep the printed artwork when a starter changes tiers.
+     if(c.steam&&c.art>=2&&c.art<22){
+       const panel=cardGrid('web/steam/cards-ink',5,4,c.art-2,thumbnail);
+       // 逆巻く時計の矢印は反時計回りに見せる。文字盤に数字はない。
+       return (c.base||c.id)==='stClock'?panel+';scale:-1 1':panel;
+     }
+     if(c.steam&&c.art>=29&&c.art<54)return cardGrid('web/steam/cards-arsenal',5,5,c.art-29,thumbnail);
+     if(c.steam&&c.art>=54){
+       const n=c.art-54,x=100*(n%3+.014)/2.028,y=100*(Math.floor(n/3)+.014)/1.028;
+       return 'background:url(assets/images/web/steam/cards-powers.webp) '+x+'% '+y+'% / 308.4% 205.6% no-repeat';
+     }
+     const index=c.art,cell=index%12;
+     const x=(cell%4+.018)/3.036*100,y=(Math.floor(cell/4)+.018)/2.036*100;
+     return 'background:url(assets/images/web/steam/cards-'+Math.floor(index/12)+'.webp) '+x+'% '+y+'% / 415% 311.25% no-repeat';
+   }
+   if(c.owner==='sumire'){
+     const a=c.temporary==='reserve'?'table/faces/'+({'♠':'s','♦':'d','♣':'c','♥':'h'})[c.suit]+c.rank:
+       c.temporary==='token'?'table/switch-only/'+c.rank:'cards/card-'+c.artIndex;
+     return 'background:url(assets/images/web/sumire/'+a+'.webp) center / '+(c.unusable?'contain':'cover')+' no-repeat';
+   }
    if(c.owner==='queen')return queenArt(c);
    if(c.owner==='concert'){
-     if(c.rarity==='common'||c.rarity==='uncommon'){
+     if(c.customArt||c.rarity==='common'||c.rarity==='uncommon'){
        const file=(typeof battleArt==='undefined'?'web/':'')+'concert/card-'+c.code+'.webp';
        return 'background:url(assets/images/'+file+') center / cover no-repeat';
      }
      const i=c.origin==='lcB01'?57:c.art,slot=i%16,row=Math.floor(slot/4);
      return panelArt({cols:4,x:slot%4,top:row+.015,bottom:row+.985,height:4},thumbnail,'deck-concert'+(1+Math.floor(i/16))+'.png');
    }
-   if(c.owner==='koga'){
-     const path=(typeof battleArt==='undefined'?'web/':'')+'koga/card-'+c.art+'.webp';
-     return 'background:url(assets/images/'+path+') center / cover no-repeat';
-   }
-   if(c.owner==='yato'){
-     const image='yato/card-'+c.art+'.webp';
-     const path=(typeof battleArt==='undefined'?'web/':'')+image;
-     return 'background:url(assets/images/'+path+') center / cover no-repeat';
+   if(c.owner==='koga'||c.owner==='yato'){
+     const file=(typeof battleArt==='undefined'?'web/':'')+c.owner+'/card-'+c.art+'.webp';
+     const center=c.owner==='yato'&&!thumbnail?'50% 32%':'center';
+     return 'background:url(assets/images/'+file+') '+center+' / cover no-repeat';
    }
    const face=c.base||c.id;
    if(!c.bossPower&&eliasCells.has(face))return eliasPanel(face,thumbnail);
@@ -597,5 +658,5 @@ const seals=(()=>{
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
    eliasCell:id=>eliasCells.get(id),
-   hasPanel:c=>c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48:c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.owner==="steam"||c.owner==="sumire"||c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48:c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

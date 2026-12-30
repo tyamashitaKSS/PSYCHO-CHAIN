@@ -20,7 +20,7 @@ const yatoUI=(()=>{
        '<svg viewBox="-16 -16 32 32" aria-hidden="true">'+symbols[i]+'</svg></i>';
    }).join('');
  }
- const versions={ice:'queen',eye:'yato',blood:'koga',kanade:'concert'};
+ const versions={elias:'steam',violette:'sumire',ice:'queen',eye:'yato',blood:'koga',kanade:'concert'};
  function switcher(key){
    const base=Object.keys(versions).find(k=>k===key||versions[k]===key);
    return '<div class="yaSwitch" role="group" aria-label="'+heroes[base].name+'のスタイル">'+
@@ -40,7 +40,8 @@ const yatoUI=(()=>{
      styles.hidden=!Object.hasOwn(versions,base);
      if(!styles.hidden){
        styles.setAttribute('aria-label',heroes[base].name+'のスタイル');
-       styles.innerHTML='<option value="'+base+'">通常</option><option value="'+versions[base]+'">アナザー</option>';
+       const another=versions[base];
+       styles.innerHTML='<option value="'+base+'">通常</option><option value="'+another+'">アナザー'+heroBetaLabel(another)+'</option>';
      }
      showDifficulty();
    };
@@ -54,18 +55,25 @@ const yatoUI=(()=>{
  function printed(c){
    const [n,b,d]=c.values||[];
    switch(c.code){
+     case 'U01':return '敵1体のブロックを解除。'+n+'ブロック。雪が第一開眼なら印＋1。';
+     case 'U02':return n+'枚引き、うち1枚まで保留。月が第一開眼なら印＋1。';
+     case 'U03':return n+'ダメージ後、弱体1。花が第一開眼なら印＋1。';
+     case 'U15':return '残心先頭が雪なら1コスト。'+n+'ダメージ。雪4個以上でブロックの半分、さらに残心雪雪で全量加算（最大20）。その後'+b+'ブロック。';
+     case 'U16':return '残心先頭が月なら1コスト。'+n+'ダメージ。翌ターン追撃7。月4個以上で14、さらに残心月月で21。';
+     case 'U18':return n+'ダメージ×2。花4個目から1個ごとに＋1回。さらに残心花花で＋1回。最大5回。';
      case 'U20':return '毎ターン発動枚数分、4個目の印を3個未満の別の印に移せる。'+(c.base?'1枚引く。':'');
      case 'R13':return n+'ダメージ。手札の剣技の先頭の印を写す。秘剣使用後は最大2個。';
      case 'R13b':return n+'ブロック。手札の剣技の末尾の印を写す。秘剣使用後は最大2個。';
-     case 'R01':return '各ターン最初の奥義直前のブロックを最大'+n+'まで記憶。次ターンに同量を得る。';
-     case 'R02':return '毎ターン最初の奥義で山札の上から'+n+'枚を見る。1枚を手札に加え、残りは元の順に戻す。';
-     case 'R03':return '対象への月影・二夜月の追撃を全て前倒し。その後'+n+'ダメージ。';
+     case 'R01':return '雪だけの剣技は各敵への初撃にブロックの半分を加算。最大10。';
+     case 'R02':return '毎ターン最初に月だけの剣技で追撃を予約すると、同じ敵に8ダメージの追撃を追加。';
+     case 'R14':return '花だけの剣技の連撃＋1回。花4個以上なら＋2回。上限を超えて加算。';
+     case 'R03':return '対象への追撃を全て前倒し。その後'+n+'ダメージ。';
      case 'R05':return '全体に'+n+'ダメージ。攻撃予告の敵には脱力1、他の敵には弱体1。';
      case 'R06':return n+'ダメージ。今回第三開眼したら、第一開眼の印を1個追加。残心には含めない。';
-     case 'R07':return n+'ブロック。今ターン次の雪崩の加算分を他の全敵にも与える。最大25。';
-     case 'R08':return n+'ダメージ。今ターン次に撃つ月影の追撃時、1度だけ1枚引き、エネルギー＋1。';
+     case 'R07':return '全体に'+n+'＋ブロック（最大'+b+'）ダメージ。雪4個以上で加算1.5倍、さらに残心雪雪で2倍。';
+     case 'R08':return n+'ダメージ。翌ターンに追撃1＋対象の予約数（最大4発）。威力'+b+'、月4個以上で'+d+'、さらに残心月月で'+c.values[3]+'。';
      case 'R08b':return '全体に'+n+'ダメージ。今ターンの乱れ桜後、残る敵が1体なら追加で10ダメージ×2。';
-     case 'R09':return n+'ダメージ×3。未使用の奥義1種につき攻撃＋1回。今回の生成含め最大8回。';
+     case 'R09':return n+'ダメージ×花の数。花4個以上かつ残心花花で＋2回。最低3回、最大8回。';
      case 'R10':return '残心の先頭が月なら無料。'+n+'ダメージ。秘剣前は今'+b+'ブロック、使用後は次ターンに'+d+'ブロック。';
      case 'R11':return '残心の先頭が花なら無料。全体'+n+'ダメージ。山札の剣技1枚を無料で手札へ。秘剣前は今1コスト以下、後は次ターンに2以下。';
      case 'R12':return '残心の先頭が雪なら無料。'+n+'ダメージ×2。秘剣前はもう1撃、使用後は次ターン全体に'+d+'ダメージ。';
@@ -158,14 +166,14 @@ const yatoUI=(()=>{
    }
    return cells;
  }
- function medallion(i,ordinal){
+ function medallion(i,count,opened){
    const [x,y]=point(210+120*i,41);
-   return '<g transform="translate('+x+' '+y+')" class="yaGlyph'+(ordinal?' opened':'')+'" color="'+tones[i]+'">'+
+   return '<g transform="translate('+x+' '+y+')" class="yaGlyph'+(opened?' opened':'')+'" color="'+tones[i]+'">'+
      '<circle r="18.8" fill="#0e0a21" stroke="url(#@gold)" stroke-width="1.45"/>'+
      '<circle class="yaHalo" r="16.55"/>'+
      '<g class="yaSign">'+symbols[i]+'</g>'+
-     (ordinal?'<g transform="translate('+(i===1?-16:16)+' -12)"><circle r="9.4" fill="#170b23" stroke="url(#@gold)" stroke-width="1.7"/>'+
-       '<text class="yaOrdinal" y="5">'+ordinal+'</text></g>':'')+'</g>';
+     '<g transform="translate('+(i===1?-16:16)+' -12)"><circle r="9.4" fill="#170b23" stroke="url(#@gold)" stroke-width="1.7"/>'+
+       '<text class="yaCount" y="5"'+(count>=10?' textLength="14" lengthAdjust="spacingAndGlyphs"':'')+'>'+count+'</text></g></g>';
  }
  function pupil(ready){
    return '<g class="yaPupil" transform="translate(80 80)">'+
@@ -186,7 +194,7 @@ const yatoUI=(()=>{
    let arcs='',glyphs='';
    signs.forEach((s,i)=>{
      arcs+=stones(i,t.count[s],before?.count[s]??Infinity);
-     glyphs+=medallion(i,t.eyes.indexOf(s)+1);
+     glyphs+=medallion(i,t.count[s],t.eyes.includes(s));
    });
    const svg='<svg viewBox="0 0 160 160" aria-hidden="true" class="'+(ready?'ready':spent?'spent':'')+'">'+dialDefs+
      '<g transform="translate(80 80)">'+dialRim+
@@ -194,10 +202,12 @@ const yatoUI=(()=>{
      glyphs+pupil(ready)+'</svg>';
    return svg.replaceAll('@','yaDial'+(++dialSerial)+'-');
  }
+ const progress=t=>'剣技 '+(t.techniques?.length||0)+'/4';
+ const totals=t=>signs.map(s=>s+t.count[s]).join(' ');
  function status(g){
    const y=g.yato;
    if(!y)return '';
-   return '　印 '+signs.map(s=>s+y.turn.count[s]).join(' ')+
+   return '　印 '+totals(y.turn)+'　'+progress(y.turn)+
      '　開眼 '+(y.turn.eyes||'なし')+'　残心 '+(y.carry||'なし')+'　次 '+(y.next||'なし');
  }
  function handNames(g){
@@ -206,9 +216,13 @@ const yatoUI=(()=>{
  }
  function gauge(g,before){
    const y=g.yato,t=y.turn;
-   const label=signs.map(s=>s+t.count[s]).join('、')+'。開眼順 '+(t.eyes||'なし')+'。残心 '+(y.carry||'なし')+'。次の残心 '+(y.next||'なし');
+   const label=totals(t)+'。'+progress(t)+'。開眼順 '+(t.eyes||'なし')+'。残心 '+(y.carry||'なし')+'。次の残心 '+(y.next||'なし');
    const max=g.reserve.includes(yatoKit.ids[4])?'。九重雪月花が使用可能':t.used.includes(yatoKit.ids[4])?'。九重雪月花は使用済み':'';
-   return btn('yaHelp',dial(g,before)+'<span class="yaMemory"><span>残心 '+(marks(y.carry)||'―')+'</span><span>次 '+(marks(y.next)||'―')+'</span></span>',
+   const counts=signs.map((s,i)=>'<b style="color:'+tones[i]+'">'+s+t.count[s]+'</b>').join(' ');
+   const forecast=before?t.made.filter(id=>!before.made?.includes(id)).map(artName):[];
+   return btn('yaHelp',dial(g,before)+'<span class="yaMemory"><span class="yaCounts">'+counts+'</span><span>'+progress(t)+'</span>'+
+     '<span>残心 '+(marks(y.carry)||'―')+'</span><span>次 '+(marks(y.next)||'―')+'</span>'+
+     (forecast.length?'<span class="yaComing">'+forecast.join('・')+'</span>':'')+'</span>',
      'yaGauge','aria-label="'+label+max+'。詳細を表示"');
  }
  function preview(sim){
@@ -276,17 +290,18 @@ const yatoUI=(()=>{
    const y=g.yato,t=y.turn,b=y.bonus;
    const next=[b.block&&b.block+'ブロック',b.draw&&b.draw+'枚ドロー',b.energy&&'エネルギー＋'+b.energy,
      b.echo&&cards[b.echo].name,b.cards?.map(k=>cards[k].name).join('、'),b.all&&'全体に'+b.all+'ダメージ',
-     ...y.shots.map(h=>g.enemies[h.i]?.hp?g.enemies[h.i].name+'に'+h.damage+'ダメージ':'')].filter(Boolean);
+     ...y.shots.map(h=>yatoKit.sameTarget(h,g.enemies[h.i])?g.enemies[h.i].name+'に'+h.damage+'ダメージ':'')].filter(Boolean);
    modal('雪月花と魔眼', '<article class="yaGuide"><p>残心　'+(marks(y.carry)||'なし')+'　次の残心　'+(marks(y.next)||'なし')+
      '　開眼順　'+(marks(t.eyes)||'未開眼')+'</p><p>毎ターン、各魔眼は1回ずつ。複合印は左から判定。印の数は奥義を使っても減らない。</p>'+
-     '<p>外周の光は獲得した印、白い斜線は選択中のカードで増える印。中央の魔眼が開くと、終ノ太刀・九重雪月花を使えます。</p>'+
+     '<p>外周の光は各印の最初の3個、白い斜線は予告。数字は4個目以降も含む累計です。剣技自身の印や移動を反映して威力が決まります。</p>'+
+     '<p><b>'+progress(t)+'</b>　残心込みで雪・月・花を各3個以上集め、同じターンに印付きの剣技を4種類以上使うと九重雪月花が使えます。表裏は別の技。強化版や複製は同じ技です。奥義と追加発動は数えません。</p>'+
      '<table><thead><tr><th>累計</th><th>第一開眼</th><th>第二開眼</th><th>第三開眼</th></tr></thead><tbody>'+
      signs.map(s=>'<tr><th>'+marks(s)+s+' × '+t.count[s]+'</th>'+[1,2,3].map(k=>'<td>'+eyeText(yatoKit.eye(s,k,g.awake)).split('</b> ')[1]+'</td>').join('')+'</tr>').join('')+
      '</tbody></table><p>最後の剣技の印をすべて次の自ターンに得る。残心では魔眼は開かない。返し刃はタップか上へのドラッグで表裏を選ぶ。</p>'+
      (next.length?'<p>次のターン　'+next.join(' ／ ')+'</p>':'')+
      (g.owns('s1_encore')?'<p>アンコール　ターン最初の攻撃が奥義なら、その場でもう1回発動する。</p>':'')+
      '<h4>奥義は各1枚まで・0コスト・ターン終了時に消滅</h4>'+
-     yatoKit.ids.map((id,i)=>'<p>'+marks(['雪雪雪','月月月','花花花','雪月花','雪月花'][i])+(i===4?' 各3個':'')+'　<b>'+cards[id].name+'</b>　'+
+     yatoKit.ids.map((id,i)=>'<p>'+marks(['雪雪雪','月月月','花花花','雪月花','雪月花'][i])+(i===4?' 各3個＋剣技4種類':'')+'　<b>'+cards[id].name+'</b>　'+
        (t.used.includes(id)?'使用済み':g.reserve.includes(id)?'発動可能':'')+'<br>'+cards[id].desc+'</p>').join('')+'</article>');
  }
  function prediction(g,sim){
@@ -296,6 +311,7 @@ const yatoUI=(()=>{
    const arts=t.made.filter(id=>!now.made.includes(id)).map(artName);
    const power=g.activePowers.some(k=>cards[k].owner==='yato'&&cards[k].bossPower);
    return (eyes.length?'<div class="yaEyes">'+eyes.join('<br>')+'</div>':'')+
+     '<div>'+totals(t)+'　'+progress(t)+'</div>'+
      (arts.length?'<div>成立する奥義　<b>'+arts.join('・')+'</b></div>':'')+
      '<div class="yaNext">この剣技で終えた場合</div><div>次の残心　'+marks(next)+'</div>'+
      (power?'<div>BLOOM　'+artName(yatoKit.bloom(next))+'</div>':'');
@@ -354,7 +370,7 @@ const yatoUI=(()=>{
        const t=sim.yato.turn,arts=t.made.filter(id=>!game.yato.turn.made.includes(id));
        const text=sign?marks(shift.from)+' → '+marks(sign)+' '+sign+'に移す':'移さない';
        return '<button type="button" data-ya-shift="'+sign+'">'+text+'<br><small>'+
-         signs.map(s=>s+t.count[s]).join(' ・ ')+(arts.length?'<br>'+arts.map(artName).join('・'):'')+'</small></button>';
+         totals(t)+'　'+progress(t)+(arts.length?'<br>'+arts.map(artName).join('・'):'')+'</small></button>';
      });
      modal('三光の巡り　／　'+shift.from+'の4個目',
        '<p>印を1個移せます。残心と開眼順は変化しません。「移さない」を選ぶと回数を消費しません。</p>'+

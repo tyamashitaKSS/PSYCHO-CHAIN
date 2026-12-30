@@ -211,6 +211,22 @@ body:not(.still) .card.maxIce .iceRim:before{animation:iceReady 2s linear infini
 
 /* Reiji's animated poses share the exact base of the current sprite. */
 .sprite[data-reiji-cast]{visibility:hidden!important}
+.unit:has(.sprite[data-reiji-cast]) .chainGate{opacity:.22}
+#effects .fx.reijiContact{color:#fff0bf;animation-duration:.48s;font-variant-numeric:tabular-nums}
+#effects .fx.reijiLock{
+ --seal:#dca5ff;font-size:clamp(13px,1.55vw,26px);font-weight:900;line-height:1.2;
+ letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums;
+ background:linear-gradient(100deg,transparent,#210f38e8 15% 85%,transparent);
+ text-align:center;color:#fff6ff;border-block:1px solid var(--seal);padding:.1em .67em;
+ box-shadow:0 0 .54em #9e2dff55;animation:reijiLatch .48s ease-out both
+}
+#effects .fx.reijiLock[data-tier="2"],#effects .fx.reijiLock[data-tier="3"]{--seal:#ffce7d;color:#fff1be}
+@keyframes reijiLatch{
+ 0%{transform:translate(-50%,-38%) scale(1.22);opacity:0}
+ 9%{transform:translate(-50%,-50%) scale(1);opacity:1}
+ 54%{opacity:1}
+ 100%{transform:translate(-50%,-126%) scale(.95);opacity:0}
+}
 .chainGate.reijiAwake{stroke:#ffe6b5;filter:drop-shadow(0 0 .34cqw #ffa546) drop-shadow(0 0 .48cqw #bf4cff)}
 .chainGate.reijiAwake:nth-of-type(even){animation-direction:reverse;stroke:#f1c8ff}
 @media(prefers-reduced-motion:reduce){.chainGate{animation:none}}

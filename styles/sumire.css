@@ -1,0 +1,689 @@
+/* 銀城 菫 • Blackjack. Keep the common hand / targeting / inspection geometry. */
+.roster[data-style=sumire] .heroDetails{--accent:#c8a3ff}
+.roster[data-style=sumire] .heroImage{background-position:62% center!important}
+.bjRelic img{display:block;width:100%;height:100%;object-fit:contain;border-radius:22%}
+.card.bjCard.bjPre>small{color:#afffef}
+.card.bjCard.bjLong strong{font-size:.92cqw}
+.card.bjCard.bjLong .desc{font-size:.81cqw;line-height:1.21;line-break:strict}
+.battle .hand .bjCanSwap:not(:disabled){outline:2px solid #6dffdb;outline-offset:-1px;box-shadow:0 0 .8em #2feabd88}
+.battle .hand .bjCanSwap.bjPicked:not(:disabled){outline:.28em solid #ffdf83;outline-offset:-2px;box-shadow:0 0 1em #fabc4c}
+.bjPicked .bjFace{background:#7fffe1!important}
+.battle[data-hero=sumire] .field{position:relative}
+.battle[data-hero=sumire] #unit-1>.sprite{background-size:150% auto!important}
+/* The controls sit above the battlefield. Leave room for the icons below
+   the HP bar, including the extra height of a shielded character. */
+@media (min-width:701px) and (pointer:fine), (min-width:1101px){
+  .battle[data-hero=sumire] .field>.unit.hero{padding-bottom:2.55cqw}
+  .battle[data-hero=sumire] #unit-1>.sprite{background-size:auto 100%!important}
+}
+.battle[data-hero=sumire] .hero .sprite{filter:drop-shadow(0 2px 6px #100922) drop-shadow(0 0 9px #a369d666)}
+.battle[data-hero=sumire]:not([data-incident-stage]){
+  background:linear-gradient(to bottom,#0d081e5e,#1a0b2f14 33%,#0c081ced 71%),url(../assets/images/web/sumire/scenes/scene-1.webp) center top /cover no-repeat,#0e081a
+}
+.battle[data-hero=sumire][data-bet=active]:not([data-incident-stage]){
+  background:linear-gradient(#13092150,#13062432 32%,#100724eb 71%),url(../assets/images/web/sumire/scenes/scene-0.webp) center 52% / cover no-repeat,#0e081a
+}
+.battle[data-hero=sumire] .controls{background:linear-gradient(105deg,#100a20ed,#281335ed,#120922f2);
+  box-shadow:0 -1px 0 #ffdb9261,0 2px 0 #090514,inset 0 0 2.5em #0003;border-color:#cbab6d78;gap:.6cqw}
+.battle[data-hero=sumire] .controls .energy{width:auto;min-width:8cqw}
+.battle[data-hero=sumire] .controls .prompt{flex:1;justify-content:center;overflow:visible;max-height:none;min-width:0}
+.bjButtons,.bjControls,.bjAction,.bjTop,.bjPips,.bjAim,.bjAfter,.bjScore,.bjOptions,.bjBar,.bjTargets,.bjWallet,.bjWindow .bjPair{
+  display:flex;align-items:center;justify-content:center;gap:.56em
+}
+.bjControls{font-size:clamp(12px,1.12cqw,21px);gap:1.2em;max-width:100%;min-width:0}
+.bjControls .bjGuide{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;justify-content:center;line-height:1.22}
+.bjGuide b{font:700 1.06em Georgia,serif;color:#f9d78b!important;letter-spacing:.08em}
+.bjGuide span{font-size:1em!important;color:#f5e9ff!important}
+.bjGuide em{color:#ffdf87;font-size:.92em;font-style:normal}
+/* A stable button box keeps taps on the same target while the mode changes. */
+button.bjAction,button.vtGuideBtn{
+  --top:#51357a;--base:#281942;--edge:#ad91db;--light:#eadcff;--shade:#130925;
+  position:relative;min-height:2.7em;padding:.42em .95em;gap:.42em;isolation:isolate;
+  border:1px solid var(--edge);border-radius:.54em;
+  background:linear-gradient(115deg,#fff1,transparent 32%),linear-gradient(var(--top),var(--base));
+  color:#fff9ff;font-size:inherit;font-weight:700;line-height:1.24;
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 0 #11072435,0 2px 0 var(--shade),0 .18em .45em #09041c55;
+  white-space:nowrap;touch-action:manipulation;
+  transition:filter .14s ease,box-shadow .14s ease,border-color .14s ease
+}
+.bjAction b,.bjAction span{color:inherit!important;font-size:inherit!important}
+:is(.bjAction,.vtGuideBtn) svg{width:1.2em;height:1.2em;flex:none;margin:0;pointer-events:none;color:var(--light);stroke-width:1.85}
+:is(.bjAction,.vtGuideBtn):where(:not(:disabled)):hover{filter:brightness(1.12);border-color:var(--light)}
+:is(.bjAction,.vtGuideBtn):focus-visible{outline:2px solid #fff3be;outline-offset:2px}
+:is(.bjAction,.vtGuideBtn):not(:disabled):active{translate:0 1px;filter:brightness(.94);box-shadow:inset 0 2px 5px #14062666}
+.bjAction:disabled{opacity:.45;cursor:default}
+.bjAction.bjGold{
+  --top:#fff1bc;--base:#eeb14e;--edge:#ffedaa;--light:#713808;--shade:#71370d;
+  color:#371c09;text-shadow:0 1px #fff6
+}
+.bjAction.bjAll{--top:#963d85;--base:#531843;--edge:#ecb35e;--light:#ffe796;color:#ffedc0}
+.bjAction.bjMint{
+  --top:#adffed;--base:#4ed1b8;--edge:#c9fff4;--light:#005746;--shade:#105547;
+  color:#062e29;text-shadow:0 1px #ffffff4d
+}
+.bjAction.bjBust{
+  --top:#a43954;--base:#59102d;--edge:#ff9a9d;--light:#ffdbbc;--shade:#3b071b;
+  color:#fff4e8;letter-spacing:.035em;text-shadow:0 1px 2px #3e061d
+}
+.vtPanel .vtGuideBtn,.bjAction:is(.bjUnbet,.bjSkill,.bjTechnique,.bjKeep){
+  --top:#7650aa;--base:#3b226c;--edge:#e6bc79;--light:#ffe39f;
+  color:#fff7e6;text-shadow:0 1px 2px #25103a
+}
+.vtGuideBtn::before,.bjAction:is(.bjGold,.bjMint,.bjUnbet,.bjSkill,.bjBust,.bjAll,.bjTechnique,.bjStand)::before{
+  content:"";position:absolute;inset:2px;z-index:-1;border:1px solid #fff3;border-radius:calc(.54em - 3px);
+  pointer-events:none
+}
+.bjAction:is(.bjMinor,.bjRules,.bjStock){
+  --top:#302045;--base:#171026;--edge:#8269a5;--light:#d4baf5;color:#f0e4ff
+}
+.bjAction.bjStock{padding:.12em .7em .12em .24em;gap:.4em;color:#f1ecff}
+.bjAction.bjStock img{width:2.23em;height:2.23em;object-fit:contain}
+.bjAction.bjStock b{font:800 1.35em/1 Georgia,serif!important;color:#8affe2!important}
+.bjRescue{color:#8affe2!important;white-space:nowrap}
+@media (max-width:700px),(orientation:landscape) and (max-width:1100px){
+  .bjStock span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.bjAction.bjRules{font-size:clamp(12px,1.06cqw,20px)}
+.bjButtons>.bjAction>b{font-variant-numeric:tabular-nums;line-height:1.1}
+@media (min-width:701px){
+  .bjButtons>.bjAction>b{padding-left:.45em;border-left:1px solid currentColor;font-weight:900}
+  .bjAction.bjSkill{min-width:4.25em}
+}
+.bjTable{
+  position:absolute;box-sizing:border-box;z-index:5;top:50%;left:46%;transform:translate(-50%,-50%);
+  width:clamp(245px,25cqw,520px);border:1px solid #f4cc82;border-radius:1.15em;
+  padding:.68em 1em .7em;background:radial-gradient(ellipse at 50% 25%,#48265c,#20102ffb 60%,#10081dfb);
+  box-shadow:inset 0 0 0 3px #211026,inset 0 0 0 4px #ffde9f4f,0 .6em 1.8em #09031894;
+  text-shadow:0 2px 3px #18041d;font-size:clamp(12px,1.05cqw,22px);pointer-events:none
+}
+.bjTop{justify-content:space-between;color:#dacbec;font-weight:650;font-size:.9em;line-height:1.5}
+.bjTop b{font:bold 1.1em/1.2 Georgia,serif;color:#ffe09e;letter-spacing:.03em}
+.bjScore{margin:.64em auto .55em;column-gap:1.1em}
+.bjScore strong{font:700 3em/.96 Georgia,serif;color:#ffe9ae;text-align:center}
+.bjOver .bjScore strong{color:#ffa6b3}
+.bjScore strong small{display:block;font:600 .29em/1.3 "Yu Gothic UI",sans-serif;color:#dfcbe8;letter-spacing:.12em}
+.bjPips{gap:0;min-width:0;flex-shrink:1}
+.bjPip{display:inline-block;flex:none;width:4em;max-width:100%;aspect-ratio:5/7;line-height:0;position:relative;
+  border-radius:.32em;overflow:hidden;box-shadow:0 2px 6px #110317a6;vertical-align:middle}
+.bjPip img{height:100%;width:100%;object-fit:cover}
+.bjPips .bjPip{width:3.66em}
+.bjPips .bjPip+.bjPip{margin-left:clamp(-2.68em,calc(10.75em / var(--cards) - 4.22em),-.34em)}
+.bjPip.bjLatest{outline:2px solid #ffdc78;outline-offset:1px;transform:rotate(4deg) translateY(-.14em)}
+.bjAfter{color:#86ffe4;font:700 1.25em Georgia,serif}
+.bjAfter .bjPip{width:2.72em;outline:2px solid #85ffe9}
+.bjAfter b{font-size:1.88em}
+.bjPreview .bjPips{max-width:40%}
+.bjPreview .bjPips .bjPip{width:2.6em}
+.bjPreview .bjPips .bjPip+.bjPip{margin-left:clamp(-1.94em,calc(8em / var(--cards) - 3.16em),-.52em)}
+.bjPreview .bjScore{gap:.53em}
+.bjPreview .bjScore strong{font-size:2.3em}
+.bjPreview .bjPip.bjLatest{opacity:.6}
+.bjAdvice{font-weight:800;font-size:.99em;line-height:1.5;text-align:center;color:#fff1d8}
+.bjOver .bjAdvice{color:#ffb7c1}
+.bjPreview .bjAdvice{color:#90ffe6}
+.bjPerfect{border-color:#82ffdf;box-shadow:0 0 2em #35f3ac55,inset 0 0 1.8em #3dba8244}
+.bjAim,.bjExtra{font-size:.82em;line-height:1.35;color:#d3c3ec;text-align:center}
+.bjAim span{white-space:nowrap;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.bjAim b{white-space:nowrap;color:#ffe4c8}
+.bjExtra{margin-top:.3em;color:#ffda78}
+dialog:has(.bjWindow),dialog:has(.bjHelp){width:min(740px,93vw);max-width:94vw;max-height:92dvh;padding:clamp(12px,2vw,26px);
+  background:radial-gradient(ellipse at top left,#3f204e,#180e29 56%,#0d0919);border:1px solid #cca974;
+  box-shadow:inset 0 0 0 3px #211026,inset 0 0 0 4px #ffde9f3f,0 1.3em 5em #000b}
+dialog:has(.bjWindow)::backdrop{background:#0b0419b8}
+dialog:has(.bjWindow)>nav:first-child,dialog:has(.bjHelp)>nav:first-child{margin:0 0 .7em}
+dialog:has(.bjWindow)>nav h3{color:#ffe4a8;margin:0;line-height:1.3}
+.bjWindow,.bjHelp{font-size:clamp(14px,2.4cqw,18px)}
+.bjInspect{display:grid;grid-template-columns:34% 1fr;gap:4%;align-items:center}
+.bjCardView{display:grid;place-items:center}
+.bjCardView .card{zoom:2.68!important;pointer-events:none;margin:0!important}
+.bjWallet{justify-content:flex-start;color:#d4c6eb}
+.bjWallet b{font:700 1.44em Georgia,serif;color:#ffe2a3}
+.bjChoices{display:flex;flex-direction:column;gap:.64em}
+.bjChoices h4,.bjChoices p,.bjPending p{margin:0}
+.bjTarget,.bjChoices p:last-child,.bjPending p{color:#d5c6eb;line-height:1.56}
+.bjChoices p:last-child{font-size:.86em}
+.bjTargets{gap:.5em;flex-wrap:wrap}
+.bjMark{white-space:normal;flex:1 1 40%;display:flex;flex-direction:column;gap:.18em;padding:.56em;font-size:.86em}
+.bjMark b{font-size:.8em!important}
+.bjMark[aria-pressed=true],.bjPickOne[aria-pressed=true]{border-color:#ffdc86;box-shadow:inset 0 0 0 1px #ffdc86,0 0 15px #ffdc8633;color:#ffdc86}
+.bjTechnique{width:100%}
+
+.bjOptions{flex-wrap:wrap;gap:.7em;padding:1em 0}
+.bjOptions .bjPair{flex-wrap:wrap;gap:.6em;flex:0 1 44%;padding:.7em}
+.bjPair b{width:100%}
+.bjPickOne,.bjChoosePip{flex-direction:column;padding:.52em;white-space:normal}
+.bjPickOne small,.bjAdjust small{display:block;max-width:8em;font-size:.8em}
+.bjPickOne[data-position]:not([data-position=""])::after{content:attr(data-position);position:absolute;top:-.4em;right:-.4em;
+  display:grid;place-items:center;width:1.7em;height:1.7em;background:#ffdf8c;color:#582447;border-radius:50%}
+.bjChoosePip .bjPip{width:3em}
+.bjAdjust{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3em 1em;border:1px solid #976fb7;padding:.6em;border-radius:.6em}
+.bjAdjust>div{display:grid;grid-template-columns:auto auto;gap:.4em;grid-column:2;grid-row:1/3}
+.bjAdjust small{grid-column:1;grid-row:2}
+.bjShift{font-size:.9em;padding:.4em .76em}
+.bjHelp{line-height:1.68}
+.bjHelp h4{color:#ffdf99;margin:.8em 0 .28em}
+.bjHelp p{margin:.36em 0 .7em}
+.bjHelp table{width:100%;text-align:center;border-collapse:collapse}
+.bjHelp td,.bjHelp th{border-bottom:1px solid #7f68a460;padding:.23em}
+.bjHelp th{background:#3f2456;color:#ffe6b5}
+@media (orientation:portrait) and (max-width:700px){
+  main .battle[data-hero=sumire] .controls{padding:5px;gap:4px;flex-wrap:nowrap;min-height:52px}
+  main .battle[data-hero=sumire] .controls .prompt{flex:1;min-width:0;overflow:visible;max-height:none}
+  main .battle[data-hero=sumire] .controls .energy{font-size:17px;min-width:28px;white-space:nowrap}
+  main .battle[data-hero=sumire] .controls .energy small{display:none}
+  main .battle[data-hero=sumire] .controls [data-do=end]{font-size:12px;padding:4px 7px}
+  main .battle[data-hero=sumire] .controls .bjRules{display:none}
+  main .battle[data-hero=sumire] .controls .bjAction{min-height:38px;padding:4px 8px;font-size:13px}
+  main .battle[data-hero=sumire] .controls .bjStock{font-size:14px;padding:2px 6px;gap:3px}
+  .bjControls{gap:5px;flex:1;width:100%;font-size:12px}
+  .bjButtons{flex:1;gap:4px;flex-wrap:wrap}
+  .bjButtons>.bjAction{flex:1}
+  .bjButtons>.bjAction.bjMinor{flex:0 1 auto}
+  .bjStock img{width:24px;height:24px}
+  .bjGuide{min-width:0;text-align:left;gap:2px!important}
+  .bjGuide b{font-size:12px}
+  .bjGuide span,.bjGuide em{font-size:10px!important;text-align:center;line-height:1.4}
+  .bjGuide em:empty{display:none}
+  .battle[data-hero=sumire] .field:has(.bjTable){padding-bottom:clamp(131px,17dvh,144px)!important}
+  .battle[data-hero=sumire] .field .bjTable{top:auto;left:50%;bottom:5px;width:calc(100% - 18px);transform:translateX(-50%);
+    display:grid;grid-template-columns:54% 46%;align-items:center;padding:8px 10px;gap:2px 0;font-size:12px}
+  .bjScore{grid-area:1/1/5/2;margin:2px 0;gap:9px}
+  .bjScore strong{font-size:32px}
+  .bjPips .bjPip{width:38px}
+  .bjPips .bjPip+.bjPip{margin-left:clamp(-28px,calc(112px / var(--cards) - 41px),-4px)}
+  .bjTop,.bjAdvice,.bjExtra,.bjAim{grid-column:2}
+  .bjTop{font-size:10px;gap:2px;justify-content:center;flex-wrap:wrap}
+  .bjTop b{font-size:12px;margin-right:4px}
+  .bjTop span:last-child{font-size:10px;margin-left:4px}
+  .bjAdvice{font-size:12px;line-height:1.38}
+  .bjAim{flex-wrap:wrap;gap:1px 6px;font-size:10px}
+  .bjAim span{max-width:100%}
+  .bjPreview .bjScore{gap:5px;flex-wrap:wrap}
+  .bjPreview .bjPips{max-width:54%}
+  .bjPreview .bjPips .bjPip{width:27px}
+  .bjPreview .bjScore strong{font-size:21px}
+  .bjAfter{gap:3px;font-size:13px}
+  .bjAfter .bjPip{width:28px}
+  .bjPreview .bjPips .bjPip+.bjPip{margin-left:clamp(-19px,calc(72px / var(--cards) - 29px),-6px)}
+  .bjInspect{grid-template-columns:1fr;gap:12px}
+  .bjCardView .card{zoom:5.25!important}
+  .bjChoices{gap:7px}
+  .bjWallet{justify-content:center}
+  .bjWindow .bjAction{min-height:43px}
+  .bjOptions{gap:7px}
+  .bjWindow .bjPair{padding:.5em;gap:.3em;flex:1}
+  .bjPair .bjPip{width:3.48em}
+  .bjChoosePip .bjPip{width:34px}
+}
+@media (orientation:landscape) and (max-width:1100px){
+  .bjControls,.bjButtons{gap:5px}
+  .bjGuide>span{display:none}
+  .battle[data-hero=sumire] .controls .bjAction{font-size:12px;min-height:33px;padding:4px 9px}
+  .bjTable{font-size:11px;width:216px}
+  .bjScore{margin:.45em auto}
+  .bjPips .bjPip{width:2.9em}
+  .bjExtra{font-size:10px}
+  .bjScore strong{font-size:2.3em}
+  .bjTop,.bjAdvice{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.bjAction,.vtGuideBtn,.bjPip{transition:none!important;animation:none!important}}
+
+/* Transparent multi-frame artwork is composited over the field only. */
+.battle .sprite:has(.bjMove){background-image:none!important;overflow:visible}
+.battle .sprite[data-bj-pose=hurt]{background-image:url(../assets/images/web/sumire/battle/hurt.webp)!important}
+.battle .sprite[data-bj-pose=thrust]{background-image:url(../assets/images/web/sumire/battle/thrust.webp)!important}
+.battle .sprite[data-bj-pose=finale]{background-image:url(../assets/images/web/sumire/battle/finale.webp)!important}
+.bjMove{position:absolute;bottom:0;left:50%;translate:-50% 0;height:100%;pointer-events:none;background-repeat:no-repeat}
+.bjVisual,.bjPay,.bjCut{position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none}
+.bjVisual{z-index:22;isolation:isolate;container-type:size}
+.bjCut{background-position:23% 39%;background-size:cover;mask-image:linear-gradient(to right,#000c 12%,#000c 44%,#0004 86%),linear-gradient(transparent,#000 10%,#000 88%,transparent);mask-composite:intersect}
+.bjSheet,.bjFlyingChip,.bjLetters{position:absolute;display:block;left:50%;top:50%;translate:-50% -50%;background-repeat:no-repeat;pointer-events:none}
+.bjSheet{width:min(100%,178cqh)}
+.bjFull{width:100%;height:100%}
+.bjMinorFx{width:min(44%,83cqh);left:27%;top:31%}
+.bjCoin{width:min(26%,52cqh);left:24%;top:42%}
+.bjTransfer{width:min(32%,73cqh);left:78%;top:43%}
+.bjPrize{left:59%;top:44%;width:min(83%,180cqh);filter:drop-shadow(0 .12em .36em #48112a)}
+.bjBonus{width:min(36%,65cqh);left:78%;top:32%}
+.bjGrand .bjPrize{top:47%;width:min(91%,194cqh)}
+.bjLetters{top:14%;left:59%;width:min(24%,55cqh);aspect-ratio:6;background-size:contain;background-position:center;filter:drop-shadow(0 2px 3px #2f0d20)}
+.bjWinText,.bjPayList{position:absolute;z-index:4;bottom:10%;left:59%;translate:-50% 0;display:flex;align-items:center;gap:.75em;
+  white-space:nowrap;background:linear-gradient(90deg,transparent,#260f30f5 10%,#18061af7 90%,transparent);
+  font:800 clamp(15px,2.8cqw,58px)/1.18 "Yu Mincho",serif;text-shadow:0 2px 3px #290514;
+  color:#ffe69b;padding:.1em 1.45em;border-block:1px solid #ffdc7977}
+.bjWinText span,.bjWinText em{font:700 .54em/1.2 "Yu Gothic UI",sans-serif;color:#ffedcd}
+.bjWinText em{color:#ffd367}
+.bjWinText strong{font:900 1.38em/1 Georgia,serif;color:#fff9df}
+.bjPayList{top:5%;left:31%;bottom:auto;font-size:clamp(13px,1.67cqw,30px)}
+.bjFlyingChip{background-size:contain;aspect-ratio:1;z-index:3;filter:drop-shadow(0 3px 2px #22081999)}
+@media (orientation:portrait) and (max-width:700px){
+  .bjPrize,.bjGrand .bjPrize{width:117%;left:65%;top:40%}
+  .bjWinText{bottom:29%;left:50%;font-size:20px;gap:.48em}
+  .bjLetters{width:48%;left:53%;top:12%}
+  .bjPayList{top:2%;left:50%}
+  .bjCut{background-position:14% center}
+  .bjCoin{width:36%;left:24%;top:34%}
+  .bjMinorFx{width:78%;left:34%}
+  .bjBonus{width:63%;left:77%;top:23%}
+}
+
+/* A held pointer over a swap candidate must never obscure its confirmation. */
+main .battle[data-bet=active] .hand .card.bjNumber:is(:hover,:focus-visible){transform:translateY(-.15cqw) scale(1.015);z-index:7}
+main .battle[data-hero=sumire] .controls{position:relative;z-index:15}
+.bjAward .bjPay{background:linear-gradient(100deg,#25122aee,#1a0b27df 50%,#2a10469e)}
+@media (orientation:landscape) and (min-width:901px){
+  .battle[data-hero=sumire] .field:has(.enemies:is([data-count="2"],[data-count="3"],[data-count="4"])) .bjTable{left:41.7%;width:23.4cqw}
+}
+.bjAward .bjCut{mask-image:linear-gradient(90deg,black 10%,#000e 45%,#0005);background-position:23% 22%}
+.bjAward .bjChain:not(.bjGrand) .bjCut{mask-image:linear-gradient(90deg,#000c,#000e 60%,black);background-position:88% 16%}
+.bjAward .bjGrand .bjCut{background-position:20% 9%}
+.bjAward .bjChain:not(.bjGrand) :is(.bjPrize,.bjWinText){left:45%}
+.bjAward .bjChain:not(.bjGrand) .bjBonus{left:22%}
+@media (orientation:landscape),(min-width:701px){
+  .battle[data-hero=sumire] .hand:has(>.card:nth-child(7)) .card.bjNumber{isolation:isolate}
+}
+.bjAward .bjLetters{top:13%;left:57%;width:min(22%,50cqh)}
+@media (orientation:portrait) and (max-width:700px){
+  .bjAward .bjPay{bottom:clamp(86px,11.5dvh,108px)}
+  .bjAward .bjWinText{bottom:5%}
+  .bjAward .bjPrize,.bjAward .bjGrand .bjPrize{top:44%;left:68%;width:111%}
+  .bjAward .bjLetters{width:46%;top:11%;left:67%}
+  .bjAward .bjCut{background-position:21% center}
+  .bjAward .bjPay:not(.bjChain) .bjPrize{top:49%;left:69%;width:101%}
+  .bjAward .bjChain:not(.bjGrand) :is(.bjPrize,.bjWinText){left:41%}
+  .bjAward .bjChain:not(.bjGrand) .bjWinText{left:50%}
+  .bjAward .bjGrand .bjCut{background-position:13% center}
+  .battle[data-hero=sumire] .field .bjTable{width:calc(100% - 12px);min-height:clamp(85px,10.8dvh,108px)}
+  .bjAim,.bjTop{font-size:11px}
+  .bjScore{min-width:0}
+}
+
+/* A clear line of sight to the silver mask and the central payout. */
+/* Pause on the winning card before the coin fountain. The stage is the
+   battlefield, so even a short phone screen retains its live controls. */
+.bjCertainty{
+  position:absolute;inset:0;overflow:hidden;container-type:size;isolation:isolate;
+  background:#100620;perspective:86cqw;pointer-events:none
+}
+.bjCertainty span{position:absolute;display:block}
+.bjCertainty::after{
+  content:"";position:absolute;inset:2.3% 0;z-index:4;pointer-events:none;
+  border-block:1px solid #ffe9a9;
+  box-shadow:0 1px 0 #ae7137,0 -1px 0 #ae7137,0 0 12px #ffbf5370,inset 0 0 24px #ffbd501e
+}
+.bjCertArt{
+  inset:0;background:center 37%/cover no-repeat;transform-origin:77% 36%;
+  mask-image:linear-gradient(100deg,#0006,#0003 33%,#0007 50%,black 69%)
+}
+.bjCertArc{
+  width:min(59cqw,126cqh);aspect-ratio:1;top:50%;left:39%;translate:-50% -50%;border-radius:50%;
+  border:2px solid #fff9b5;outline:1px solid #ffe190;outline-offset:min(1cqw,2cqh);
+  box-shadow:0 0 15px 3px #e7a12c,inset 0 0 44px #ffaef3
+}
+.bjCertFlip{
+  left:19%;top:50%;translate:-50% -50%;width:min(17cqw,42cqh);aspect-ratio:5/7;
+  transform-style:preserve-3d
+}
+.bjCertFlip span{
+  inset:0;backface-visibility:hidden;background:center/contain no-repeat;
+  filter:drop-shadow(0 0 3px #fff7ac) drop-shadow(0 0 14px #ffaf37aa)
+}
+.bjCertBack{transform:rotateY(180deg)}
+.bjCertTitle{
+  left:45%;top:50%;translate:-50% -50%;width:min(32cqw,78cqh);height:min(29cqw,73cqh);
+  filter:drop-shadow(0 3px 2px #1d071f) drop-shadow(0 0 12px #682388)
+}
+.bjCertLogo{top:0;left:8%;width:84%;aspect-ratio:144/22;background:center/contain no-repeat}
+.bjCertScore{
+  left:46%;top:54%;translate:-50% -50%;padding-inline:.08em .15em;
+  font:italic 1000 min(23cqw,57cqh)/1 Georgia,"Times New Roman",serif;letter-spacing:-.08em;
+  background:linear-gradient(#ffdf76 10%,#ffffea 28%,#ffd761 45%,#bd691c 51%,#fff3a5 68%,#ffa534 84%);
+  background-clip:text;color:transparent;-webkit-text-stroke:min(.16cqw,.4cqh) #ffefa6;
+  filter:drop-shadow(0 .018em #803309) drop-shadow(0 0 .04em #ffaf355c)
+}
+.bjCertSeal{
+  right:2%;bottom:3%;padding:.13em .42em .19em;white-space:nowrap;line-height:1.16;
+  font-size:min(3.5cqw,8.6cqh);font-weight:950;color:#fff6bc;letter-spacing:.08em;
+  text-shadow:0 .04em .04em #400627;transform:rotate(-6deg);
+  background:linear-gradient(170deg,#c23277,#850c4d 50%,#570f66);
+  border:.05em solid #ffe9a4;outline:.025em solid #ffd475;outline-offset:.06em;
+  box-shadow:0 .12em .3em #130816
+}
+.bjCertSeal small{font-size:.6em;margin-right:.3em;vertical-align:.12em}
+.bjCertSweep{
+  inset:-30% auto -30% 0;width:25%;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent 12%,#ffeb9c52 45%,#fffbe6c2 55%,transparent 64%,#fff8aa73 68%,transparent 86%)
+}
+@media (orientation:portrait) and (max-width:700px){
+  .bjCertainty{bottom:clamp(86px,11.5dvh,108px)}
+}
+@container (max-aspect-ratio: 6/5){
+  .bjCertArt{background-position:86% 30%;mask-image:linear-gradient(black 4%,#000e 38%,#0005 72%,#0002)}
+  .bjCertFlip{top:63%;left:22%;width:min(27cqw,31cqh)}
+  .bjCertTitle{left:64%;top:64%;width:min(52cqw,59cqh);height:min(48cqw,54cqh)}
+  .bjCertScore{font-size:min(40cqw,42cqh)}
+  .bjCertSeal{font-size:min(6cqw,6.5cqh)}
+  .bjCertArc{left:52%;top:65%;width:72cqw}
+}
+
+.bjPay{--mask-at:26% 34%}
+.bjChain:not(.bjGrand){--mask-at:80% 31%}
+.bjGrand{--mask-at:23% 31%}
+.bjCoinLayer{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size}
+.bjCoinLayer .bjFlyingChip{top:60%}
+.bjCoinLayer,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
+  mask-image:radial-gradient(ellipse 13% 32% at var(--mask-at),transparent 27%,#0004 64%,#000 100%)
+}
+.bjPay :is(.bjPrize,.bjBonus,.bjLetters){z-index:3}
+@media (orientation:portrait) and (max-width:700px){
+ .bjPay{--mask-at:26% 35%}
+ .bjChain:not(.bjGrand){--mask-at:80% 28%}
+ .bjGrand{--mask-at:22% 30%}
+ .bjCoinLayer,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
+  mask-image:radial-gradient(ellipse 26% 21% at var(--mask-at),transparent 23%,#0004 55%,#000 100%)
+ }
+}
+
+/* Reserve a gap between the player and the complete enemy group.
+   Keep the targets stationary when placing or ending a wager. */
+@media (orientation:landscape),(min-width:701px){
+  body:not(.partyBattle) main .battle[data-hero=sumire] .field:has(.enemies .foe:nth-child(2)){
+    padding-inline:3cqw 2cqw
+  }
+  body:not(.partyBattle) main .battle[data-hero=sumire] .field:has(.enemies .foe:nth-child(2)) .bjTable{
+    left:35%;width:24cqw;font-size:clamp(11px,1.05cqw,21px)
+  }
+}
+@media (orientation:landscape) and (max-width:1100px){
+  body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(2)){width:51cqw}
+  body:not(.partyBattle) main .battle[data-hero=sumire] .field:has(.enemies .foe:nth-child(2)) .bjTable{
+    left:34%;padding:.45em .55em
+  }
+  .battle[data-hero=sumire] .bjTable .bjScore{margin:.3em auto}
+}
+/* Keep the result above the throw. Only HP actually removed is drawn at contact. */
+.bjStandSeal{
+  position:absolute;top:15%;left:47%;translate:-50% -50%;display:flex;align-items:center;
+  color:#fff3c7;font:italic 900 clamp(22px,min(4cqw,12cqh),64px)/1.18 Georgia,serif;
+  background:linear-gradient(90deg,transparent,#211239eb 15%,#130d29fa 82%,transparent);
+  border-block:1px solid #efc46ea3;text-shadow:0 2px 3px #42113d;
+  padding:.09em 1.04em .13em;filter:drop-shadow(0 .12em .23em #230b3eb0)
+}
+.bjStandType{display:block;padding-left:3.7em;background:0 center/3.45em auto no-repeat}
+.foe .health .bjLoss{position:absolute;inset-block:0;transform-origin:left;pointer-events:none}
+.fx.hit.bjDamage{
+  z-index:14;pointer-events:none;white-space:nowrap;paint-order:stroke fill;
+  font:italic 900 min(var(--bj-limit),clamp(31px,min(4.7vw,8.9dvh),78px))/1 Georgia,serif;
+  letter-spacing:-.035em;color:#fff4d4;-webkit-text-stroke:.14em #2e0e48;
+  filter:drop-shadow(0 .048em 0 #822bad) drop-shadow(0 0 .18em #daa2ff);
+  animation:bjStrikeNumber .64s linear both
+}
+.fx.hit.bjDamage.bjHigh{color:#ffed94;-webkit-text-stroke-color:#48112c;filter:drop-shadow(0 .048em 0 #cf6617) drop-shadow(0 0 .17em #ffce64)}
+.fx.hit.bjDamage.bjBlocked{color:#c9faff;-webkit-text-stroke-color:#122047;filter:drop-shadow(0 0 .16em #56b9ff)}
+@keyframes bjStrikeNumber{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}
+  10%{opacity:1;transform:translate(-50%,-58%) scale(1.31)}
+  22%{transform:translate(-50%,-63%) scale(.97)}
+  34%{transform:translate(-50%,-78%) scale(1.06)}
+  72%{opacity:1;transform:translate(-50%,-106%)}
+  100%{opacity:0;transform:translate(-50%,-155%) scale(.87)}
+}
+/* ♦10 uses a separate counter and a short chip shower above the next deal. */
+.bjCount{font-style:normal;font-weight:800;color:#90ffe3}
+.bjButtons .bjCash,.bjButtons .bjFinish{border-color:#baffed;box-shadow:0 2px 0 #172b30,0 0 .65em #76f1ce53}
+.bjButtons .bjFinish{background:linear-gradient(#ffe7a9,#f3ad44);border-color:#fff4c9;color:#412509}
+.bjCashStage{position:absolute;display:block;inset:0;pointer-events:none}
+.bjCashStage .bjCashRing{width:min(19%,34cqh);top:14%;left:36%}
+.bjCashBanner{position:absolute;z-index:5;left:46%;top:14%;translate:-50% -50%;white-space:nowrap;
+  display:flex;align-items:center;gap:.53em;padding:.22em 1.8em .3em;line-height:1;
+  color:#a1ffdf;background:linear-gradient(90deg,transparent,#241039f5 13%,#152133f7 87%,transparent);
+  font:800 clamp(13px,min(1.96cqw,7.1cqh),42px)/1.1 "Yu Mincho",serif;text-shadow:0 2px 3px #270632;
+  border-block:1px solid #e5ca8099;filter:drop-shadow(0 .3em .5em #1a072387)}
+@media (orientation:landscape),(min-width:701px){
+  .bjCashLow .bjCashBanner,.bjCashLow .bjCashRing{top:84%}
+  .field:has(.foe:nth-child(2)) :is(.bjStandSeal,.bjCashBanner){left:33%}
+  .field:has(.foe:nth-child(2)) .bjCashRing{left:22%}
+}
+.bjCashBanner strong{font:900 1.6em/1 Georgia,serif;color:#ffe59c}
+.bjCashBanner em,.bjCashBanner span{font:700 .68em/1.15 "Yu Gothic UI",sans-serif;color:#fff3cb}
+.bjCashFinal .bjCashBanner{color:#ffe5a8;background:linear-gradient(90deg,transparent,#5c2352 14%,#311739fa 86%,transparent)}
+@media (orientation:portrait) and (max-width:700px){
+  .bjStandSeal{top:18%;left:50%}
+  .field:has(.foe:nth-child(2)) .bjStandSeal{left:21%;font-size:clamp(14px,4.3cqw,20px)}
+  .bjCashBanner{top:13%;left:50%;padding-inline:1.15em;font-size:clamp(14px,4.5cqw,23px)}
+  .bjCashStage .bjCashRing{top:13%;width:22%;left:20%}
+  @container (height < 390px){
+    .bjStandSeal{font-size:clamp(15px,4.8cqw,20px);top:12%;left:44%}
+    .field:has(.foe:nth-child(2)) .bjStandSeal{top:9%}
+    .field:has(.bjTable) .bjCashStage .bjCashBanner{
+      left:22%;top:12%;display:grid;grid-template-columns:auto auto auto;justify-content:center;
+      font-size:clamp(12px,3.6cqw,15px);padding-inline:.8em;gap:.12em .36em
+    }
+    .bjCashBanner em{grid-column:1/-1;text-align:center}
+    .field:has(.bjTable) .bjCashStage .bjCashRing{left:13%;top:12%;width:17%}
+  }
+  @container (height >= 390px){
+    .field:has(.bjTable) .bjCashStage :is(.bjCashBanner,.bjCashRing){top:calc(100% - 126px)}
+  }
+  main .battle[data-hero=sumire] .controls .bjButtons:has(.bjCash)>.bjAction{padding:4px 6px;gap:4px}
+}
+
+/* One toggle leaves room for the fixed wager and target hint. */
+.battle[data-hero=sumire] .controls:has(.bjDealGuide) button{transition-property:background-color,border-color,box-shadow,color,filter,opacity}
+.bjDealGuide{width:19em;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:.14em;line-height:1.24;white-space:nowrap}
+.bjDealGuide b{line-height:1.25;color:#ffe09b!important;letter-spacing:.06em;font-size:1em!important}
+.bjDealGuide span{font-size:.91em!important;color:#f8edff!important}
+.bjDealGuide em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:.8em;color:#dec5fb;font-style:normal}
+.battle[data-wager] .bjDealGuide b{display:inline-flex;align-items:center;gap:.4em}
+.battle[data-wager] .bjDealGuide b::before{content:"";width:1.25em;height:1.25em;background:url(../assets/images/web/sumire/table/chips/bet2.webp) center/contain no-repeat}
+main .battle[data-hero=sumire] .controls .bjAction.bjKeep{
+  gap:.32em;
+  font-weight:bold;width:auto;max-width:100%;height:auto;min-height:26px;
+  padding:.24em .75em;line-height:1.12;font-size:clamp(12px,.96em,17px);white-space:nowrap
+}
+/* A paid wager is opt-in. Keep its price visible even on the narrow hand rail. */
+.bjAction.bjRebet{min-width:6.9em;padding-inline:.7em}
+.bjRebet>b{display:inline-flex;align-items:center;gap:.08em}
+.bjRebet>b svg{width:1.05em;height:1.05em;fill:#713808;stroke:#713808}
+.bjRebet:disabled{opacity:.6;filter:saturate(.45)}
+.bjDealGuide.bjRepeat em:empty{display:none}
+@media (orientation:portrait) and (max-width:700px){
+  main .battle[data-hero=sumire] .controls .bjRebet{flex:0 0 auto;min-width:6.2em;padding:4px;gap:3px;font-size:13px}
+}
+@media (orientation:portrait) and (max-width:389px){
+  main .battle[data-hero=sumire] .controls .bjRebet{min-width:5.7em;padding-inline:3px;font-size:12px}
+}
+.bjAction.bjUnbet{width:5.8em;min-width:0;padding-inline:.26em;gap:.28em}
+.bjAction.bjUnbet[aria-pressed=true]{
+  --top:#24555c;--base:#122f43;--edge:#78e8cd;--light:#88ffe2;
+  color:#d8fff4;text-shadow:0 1px 2px #071a28
+}
+.bjAction:is(.bjUnbet,.bjSkill) svg{width:1.35em;height:1.35em}
+/* On a crowded table protect the text, the payout numbers and every tap target. */
+@media (max-width:700px){
+  .bjAction.bjUnbet[aria-pressed=true] svg,.bjAction.bjRules svg,
+  .bjButtons:has(>.bjAction:nth-child(3))>.bjAction svg{display:none}
+  .bjButtons>.bjAction{gap:3px}
+  .bjButtons>.bjSkill{flex:0 0 auto;min-width:34px}
+  .bjAction.bjKeep svg{width:1em;height:1em}
+}
+@media (max-width:389px){
+  .bjAction.bjKeep svg{display:none}
+  .bjButtons>.bjAction.bjSkill{min-width:27px}
+  .bjButtons>.bjAction.bjUnbet svg{width:1.16em;height:1.16em}
+}
+@media (orientation:landscape) and (max-width:800px){
+  .bjAction.bjRules svg,.bjButtons:has(>.bjAction:nth-child(4))>.bjAction svg{display:none}
+}
+.bjButtons:has(.bjUnbet[aria-pressed=true]) .bjDealGuide b{color:#9bffe6!important}
+.battle[data-wager] .bjDealGuide span{font-weight:bold;color:#91ffe3!important}
+.battle[data-wager] .hand .bjWagerCard:not(:disabled){box-shadow:0 0 .7em #ffbe5757;outline:2px solid #ffda91;outline-offset:-1px}
+.card.bjWagerCard .cost{background:#432752!important;border-color:#ffdb87!important;color:#ffe7a6!important}
+.card.bjWagerCard>small,.card.bjWagerCard .desc{color:#ffecb8!important;font-weight:bold}
+.battle .bjFoe[data-do]{cursor:crosshair}
+.battle .bjFoe[data-do]:is(:hover,:focus-visible) .plate{outline:2px solid #ffdfa3}
+body:not(.aiming) .battle .bjFoe[aria-pressed=true] .plate{outline:2px solid #80ffdf;box-shadow:0 0 .8em #40f8c5ab}
+body:not(.aiming) .battle .bjFoe[aria-pressed=true] .sprite{filter:drop-shadow(0 0 .5em #76ffdcaa)}
+body:not(.aiming) .bjFoe[data-do][aria-pressed=true] .intent::before{content:"◎";padding-right:.25em;color:#96ffe5}
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-width:700px),
+       (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+  main .battle[data-wager] .rack .hand .card.bjWagerCard .desc{
+    display:block;position:absolute;inset:auto 1px 17px;width:auto;padding:1px 0;line-height:1.15;
+    font-size:clamp(9px,2.65vw,11px);text-align:center;background:#281532e8;white-space:nowrap;overflow:hidden
+  }
+}
+@media (max-width:1100px) and (orientation:landscape),(min-width:701px) and (max-width:1100px){
+  .bjDealGuide{width:17em;font-size:clamp(10px,1.43cqw,13px)}
+  .bjDealGuide em{display:none}
+  .battle[data-hero=sumire] .controls:has(.bjDealGuide) [data-do=end]{min-height:32px}
+}
+@media (orientation:landscape) and (max-width:700px){
+  .battle[data-hero=sumire] .controls:has(.bjDealGuide) [data-do=end]{font-size:12px;padding-inline:6px}
+  .battle[data-hero=sumire] .controls:has(.bjDealGuide) :is([data-do=end] svg,.energy small){display:none}
+  .battle[data-hero=sumire] .controls .bjStock{padding-inline:5px}
+}
+@media (orientation:portrait) and (max-width:700px){
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) :is(.prompt,.bjButtons,.bjControls){
+    flex-wrap:nowrap;min-width:0
+  }
+  .bjDealGuide{flex:1;min-width:0;width:auto;gap:2px;font-size:clamp(11px,3.1vw,14px);line-height:1.2}
+  .bjDealGuide span{font-size:1em!important}
+  .bjDealGuide em{font-size:11px}
+  main .battle[data-hero=sumire] .controls .bjUnbet{flex:0 0 52px;padding:4px 2px;font-size:13px}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) [data-do=end]{width:74px;padding-inline:2px}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) [data-do=end] svg{display:none}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) .bjStock{padding:2px 4px}
+}
+@media (orientation:portrait) and (max-width:389px){
+  .bjDealGuide em{display:none}
+  main .battle[data-hero=sumire] .controls .bjUnbet{flex-basis:44px;font-size:12px}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) [data-do=end]{width:62px;font-size:11px}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) .bjStock{padding:2px}
+  main .battle[data-hero=sumire] .controls:has(.bjDealGuide) .bjStock img{width:19px;height:19px}
+}
+
+/* Reserve the same control height when switching between a wager, a
+   single technique and persistent techniques. Keep the exit target still. */
+@media (orientation:portrait) and (min-width:390px) and (max-width:700px){
+  .bjDealGuide{height:calc(2.5em + 21px)}
+}
+@media (max-width:389px),(orientation:landscape) and (max-width:1100px),(min-width:701px) and (max-width:1100px){
+  .bjDealGuide:has(.bjKeep){
+    grid-template-columns:max-content max-content;align-items:center;justify-content:center;gap:.48em
+  }
+  main .battle[data-hero=sumire] .controls .bjAction.bjKeep{padding-inline:.42em}
+}
+
+/* The extra posture gauge and stance need a row of their own above
+   the technique buttons in the single-target training fight. */
+.battle[data-hero=sumire] .field .foe.gaius .plate{flex:none}
+.battle[data-hero=sumire] .field .foe.gaius .plate>.tags:not(:empty){
+  position:relative;inset:auto;width:100%;margin-top:2px
+}
+.battle[data-hero=sumire] .field .foe.gaius>.sprite{flex-shrink:1;min-height:0}
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+  .battle[data-hero=sumire] .field .foe.gaius .posture{font-size:10px;line-height:1.2}
+}
+
+/* Keep active powers beside the portrait, clear of status icons and the BET bar. */
+.battle[data-hero=sumire]:has(.powerRow) .controls{display:flex}
+.battle[data-hero=sumire] .field .unit.hero .plate>.powerRow:not(:empty){
+  position:absolute;margin-top:0;top:auto;bottom:calc(100% + .4em);left:0;width:100%;gap:.42em;justify-content:flex-start;pointer-events:none
+}
+.battle[data-hero=sumire] .hero .powerToken{pointer-events:auto}
+@media (max-width:700px), (pointer:coarse){
+  .battle[data-hero=sumire] .hero .powerToken{width:clamp(20px,6vw,24px)}
+  .battle[data-hero=sumire] .hero .powerToken :is(sup,i){font-size:10px}
+  .battle[data-hero=sumire] .hero .plate>.powerRow:has(:nth-child(5)){column-gap:1.8%}
+  .battle[data-hero=sumire] .hero .powerRow:has(:nth-child(5)) .powerToken{width:min(15%,24px)}
+}
+
+/* Keep all four targets directly tappable above the bet buttons. The
+   inventory remains available from the header when space is tight. */
+@media (orientation:portrait) and (max-width:700px) and (max-height:780px){
+  body:not(.partyBattle) .battle[data-hero=sumire]:has(header .relicButton):has(.foe:nth-child(4)) .relicRail{display:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+  @container (max-height:390px){
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)){
+      flex:none;width:55%!important;gap:3px!important
+    }
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe{
+      grid-template-columns:29% 71%;gap:1px;flex:1 1 0;min-height:0;max-height:95px
+    }
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe:has(.creationMeter){
+      flex-grow:1.6
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .intent{
+      min-height:16px;padding:1px 3px;font-size:clamp(10px,3.5cqh,12px);line-height:1.05
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .plate{
+      padding:1px 3px;line-height:1.1
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .tags{
+      position:static;width:100%;font-size:10px
+    }
+  }
+}
+
+@media (orientation:portrait) and (max-width:700px){
+  @container (max-height:325px){
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)){
+      width:62%!important
+    }
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe{
+      grid-template-columns:31% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0 3px
+    }
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .sprite{
+      grid-area:1/1;height:min(14cqh,100%);inline-size:auto;max-width:100%
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .intent{
+      grid-area:2/1;padding:1px 2px;font-size:10px
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .plate{
+      grid-area:1/2/3/3
+    }
+  }
+}
+/* In a short battlefield the header can scroll, as in landscape.
+   Relics remain available from the inventory button. */
+@media (orientation:portrait) and (max-width:700px) and (max-height:655px){
+  main .battle[data-hero=sumire]:has(.foe:nth-child(2)) header{
+    flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto
+  }
+  /* The normal portrait header deliberately inserts a full-width line.
+     In the scrolling header the location must keep its intrinsic width. */
+  main .battle[data-hero=sumire]:has(.foe:nth-child(2))>header .line{display:none}
+  main .battle[data-hero=sumire]:has(.foe:nth-child(2))>header .location{flex:none;white-space:nowrap}
+  main .battle[data-hero=sumire]:has(.foe:nth-child(2))>header .rxRack{flex-wrap:nowrap}
+  body:not(.partyBattle) .battle[data-hero=sumire]:has(header .relicButton):has(.foe:nth-child(2)) .relicRail{display:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+  @container (max-height:230px){
+    body:not(.partyBattle) main .battle[data-hero=sumire] .field>.unit.hero .sprite{
+      inline-size:min(35cqw,max(34px,100cqh - 84px))
+    }
+    .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(2)) .foe .intent{
+      min-height:16px;padding:1px 3px;font-size:11px;line-height:1
+    }
+  }
+}
+@media (orientation:landscape) and (max-width:700px),
+       (orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+  body:not(.partyBattle) main .battle[data-hero=sumire] .field>.unit.hero .sprite{
+    width:min(16cqw,max(38px,100cqh - 98px))
+  }
+  body:not(.partyBattle) .battle[data-hero=sumire]:has(header .relicButton):has(.foe:nth-child(4)) .relicRail{display:none}
+  .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .intent{
+    min-height:18px;padding:1px 3px;font-size:11px;line-height:1.1
+  }
+  .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .tags{
+    position:static;width:100%;font-size:10px;row-gap:0
+  }
+  .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe .sprite{
+    width:min(11cqw,max(32px,100cqh - 105px));height:auto
+  }
+  .battle[data-hero=sumire] .field .enemies:has(.foe:nth-child(4)) .foe:has(.creationMeter) .sprite{
+    width:min(11cqw,max(28px,100cqh - 137px))
+  }
+}

@@ -1,6 +1,6 @@
 'use strict';
 const eliasUI=(()=>{
- const K=eliasKit;
+ const K=typeof module!=='undefined'?require('../core/game').eliasKit:eliasKit;
  function show(title,body,items){
   const g=game,t=g.turn;
   modal(title,'<div class="elBox"><p>'+body+'</p><div class="elGrid">'+items.map(([title,fn,cls],i)=>
@@ -16,14 +16,27 @@ const eliasUI=(()=>{
  const isMove=e=>e[2]==='elMill'||e[2]==='elSoulAdd';
  const isTrigger=e=>isMove(e)||['burial','doll','echo','elFeed'].includes(e[2]);
  const queued=(e,flight)=>isTrigger(e)&&!(e[2]==='echo'&&flight?.card?.elias&&flight.card.echo);
- const travel=920,stagger=105;
+ const travel=920,stagger=105,impactAt=270;
  const triggerLife=(e,flight)=>isMove(e)?travel+(e[3].length-1)*stagger:
   e[2]==='echo'?Math.max(460,(flight?.impact||0)+150)+820:e[2]==='burial'?920:1120;
- const impactAt=270;
+ // Both versions of Elias use these exact frames. Reuse and Mira's attacks
+ // can insert time between two batches without changing the burial itself.
+ function triggerFrame(ev,delay,flight){
+  const life=triggerLife(ev,flight);
+  return {ev,delay,life,impact:delay+impactAt,next:delay+life-100};
+ }
+ function triggerFrames(events,flight){
+  const frames=[];
+  let at=flight?.card?.elias?flight.card.lead:0;
+  for(const [index,ev] of events.entries())if(queued(ev,flight)){
+   const frame=triggerFrame(ev,at,flight);
+   frames.push({...frame,index});at=frame.next;
+  }
+  return frames;
+ }
  function triggerDuration(events,flight){
-  let duration=0;
-  for(const ev of events)if(queued(ev,flight))duration+=triggerLife(ev,flight)-(duration?100:0);
-  return duration+(duration&&flight?.card?.elias?flight.card.lead:0);
+  const last=triggerFrames(events,flight).at(-1);
+  return last?last.delay+last.life:0;
  }
  // A single label for each rare power and recipient, even when a whole
  // batch of ailments arrives together. Preserve event identity for timing.
@@ -140,11 +153,12 @@ const eliasUI=(()=>{
   return fx(panel,[{opacity:1},{opacity:1}],delay,life);
  }
  function triggers(events,root,flight){
-  const duration=triggerDuration(events,flight);
-  if(!motion||!duration)return 0;
+  const frames=flight?.burials||triggerFrames(events,flight),last=frames.at(-1);
+  if(!motion||!last)return 0;
   const hero=root===main?main.querySelector('#unit-1'):root;
   if(!hero)return 0;
-  const field=main.getBoundingClientRect(),box=hero.getBoundingClientRect();
+  const rect=flight?.rect||((el)=>el.getBoundingClientRect());
+  const field=rect(main),box=rect(hero);
   const x=Math.max(.2,Math.min(.8,(box.left+box.width/2-field.left)/field.width+.115));
   const layer=document.createElement('div');
   layer.className='elBurialLayer';layer.inert=true;
@@ -152,21 +166,25 @@ const eliasUI=(()=>{
   document.querySelector('#effects').append(layer);
   const speed=effectSpeed();
   const shield=hero.querySelector('.blockShield'),value=shield?.querySelector('text');
-  const total=events.reduce((sum,e)=>sum+(isTrigger(e)?e[5]:0),0);
-  const finalBlock=Number(value?.textContent);
-  const stageBlock=value&&total>0&&finalBlock>=total&&hero.id==='unit-1'&&game.block===finalBlock&&!combat.playing;
-  let shown=finalBlock-total;
-  if(stageBlock)value.textContent=shown;
+  const gains=frames.filter(f=>f.ev[5]>0).map(f=>({at:f.impact,n:f.ev[5]}));
+  if(flight?.reuseBlocks)gains.push(...flight.reuseBlocks);
+  const total=gains.reduce((sum,g)=>sum+g.n,0),finalBlock=Number(value?.textContent);
+  if(value&&total>0&&finalBlock>=total&&hero.id==='unit-1'&&game.block===finalBlock&&!combat.playing){
+   let shown=finalBlock-total;
+   value.textContent=shown;
+   for(const {at,n} of gains.sort((a,b)=>a.at-b.at)){
+    const updated=shown+=n;
+    setTimeout(()=>{if(value.isConnected)value.textContent=updated},at/speed);
+   }
+  }
   const fx=(node,frames,at,ms,easing='ease-out')=>{
    const a=node.animate(frames,{duration:ms,delay:at,fill:'both',easing});
    a.playbackRate=speed;
    return a;
   };
-  let delay=flight?.card?.elias?flight.card.lead:0,lastBlock=0;
-  for(const [index,ev] of events.entries()){
-   if(!queued(ev,flight))continue;
+  let lastBlock=0;
+  for(const {ev,index,delay,life,impact,caption,condition,gift} of frames){
    const [,id,type,result,length,gain]=ev;
-   const impact=delay+impactAt,life=triggerLife(ev,flight);
    if(flight?.delays){
     for(let j=index+1;j<=index+length&&j<events.length;j++){
      const linked=events[j];
@@ -203,31 +221,33 @@ const eliasUI=(()=>{
    }else{
     flight?.delays?.set(ev,impact);
     panel.className='elBurial';
-    panel.innerHTML='<div class="elVeil"></div><div class="elRite">埋葬</div>'+tile(id)+'<div class="elGift"></div>';
-    panel.lastElementChild.textContent=result;
-    fade=fx(panel,[
-     {opacity:0,transform:'translateY(42%) scale(.65) rotate(-9deg)'},
-     {opacity:1,transform:'translateY(0) scale(1)',offset:.26},
-     {opacity:1,transform:'translateY(-3%) scale(1)',offset:.74},
-     {opacity:0,transform:'translateY(13%) scale(.75)'}
-    ],delay,life);
-    fx(panel.querySelector('.elVeil'),[{opacity:0,transform:'scale(.55)'},{opacity:1,offset:.32},{opacity:0,transform:'scale(1.46)'}],impact-100,610);
-    fx(panel.querySelector('.card'),[{filter:'brightness(1)'},{filter:'brightness(1.7)',offset:.27},{filter:'brightness(1)'}],impact-80,365);
-    fx(panel.lastElementChild,[{opacity:0,transform:'translateY(45%) scale(.85)'},{opacity:1,transform:'translateY(0) scale(1.1)',offset:.5},{opacity:1,transform:'scale(1)'}],impact,195);
+    if(condition){
+     panel.classList.add('stReuse');
+     panel.dataset.stTrigger=condition;
+    }
+    panel.innerHTML='<div class="elVeil"></div><div class="elRite">'+(caption||'埋葬')+'</div>'+tile(id)+'<div class="elGift"></div>';
+    panel.lastElementChild.textContent=gift??result;
+    if(condition&&flight?.animateReuse)fade=flight.animateReuse(panel,fx,ev,delay,life,impact);
+    else{
+     fade=fx(panel,[
+      {opacity:0,transform:'translateY(42%) scale(.65) rotate(-9deg)'},
+      {opacity:1,transform:'translateY(0) scale(1)',offset:.26},
+      {opacity:1,transform:'translateY(-3%) scale(1)',offset:.74},
+      {opacity:0,transform:'translateY(13%) scale(.75)'}
+     ],delay,life);
+     fx(panel.querySelector('.elVeil'),[{opacity:0,transform:'scale(.55)'},{opacity:1,offset:.32},{opacity:0,transform:'scale(1.46)'}],impact-100,610);
+     fx(panel.querySelector('.card'),[{filter:'brightness(1)'},{filter:'brightness(1.7)',offset:.27},{filter:'brightness(1)'}],impact-80,365);
+     fx(panel.lastElementChild,[{opacity:0,transform:'translateY(45%) scale(.85)'},{opacity:1,transform:'translateY(0) scale(1.1)',offset:.5},{opacity:1,transform:'scale(1)'}],impact,195);
+    }
    }
    if(gain)lastBlock=impact;
-   if(stageBlock&&gain){
-    const updated=shown+=gain;
-    setTimeout(()=>{if(value.isConnected)value.textContent=updated},impact/speed);
-   }
    if(shield&&gain)fx(shield,[{filter:'none'},{filter:'brightness(2) drop-shadow(0 0 8px #68ffde)',offset:.3},{filter:'none'}],impact,360);
-   delay+=life-100;
    fade.onfinish=fade.oncancel=()=>{panel.remove();if(!layer.childElementCount)layer.remove()};
   }
   if(total&&flight?.delays){
    for(const e of events)if(e[0]===-1&&e[2]==='shield'&&/^\+\d+$/.test(e[1]))flight.delays.set(e,lastBlock);
   }
-  return duration;
+  return last.delay+last.life;
  }
  function send(x){
   if(window.online?.duo)return online.send('elAction',x);
@@ -262,7 +282,10 @@ const eliasUI=(()=>{
   if(!option)return;
   const {mode,cost}=option;
   const g=game,id=g.discard[slot],c=cards[id];
+  // Remember the physical card before opening the target picker (including duplicate copies).
+  const request=g.steam&&steamKit.command(g,slot);
   const next=t=>{
+   if(g.steam)return steamUI.use(g,request,t);
    const commit=material=>send({op:'use',slot,id,mode,target:t,material});
    if(c.pick)return shared(slot,c,commit);
    if(c.el==null)return commit(undefined);
@@ -270,41 +293,51 @@ const eliasUI=(()=>{
   };
   const living=g.enemies.filter(e=>e.hp);
   if(target!=null&&g.enemies[target]?.hp)return next(target);
-  if(c.targetMode==='single'&&living.length>1)return targets(next);
-  if(living.length)next(living[0].i);
+  if(targetMode(g,c)==='single'&&living.length>1)return targets(next);
+  if(living.length)next(g.steam&&g.enemies[g.target]?.hp?g.target:living[0].i);
  }
  function targets(done){
   show('対象を選択','使用する対象を選んでください。',game.enemies.filter(e=>e.hp).map(e=>[e.name+'　HP '+e.hp,()=>done(e.i)]));
  }
+ function targetMode(g,c){return g.steam?steamUI.targetMode(c):c.targetMode}
  let shown=null;
  function showing(g){
-  return picking(g)||!!shown&&shown.battle===g.elias&&shown.turn===g.turn;
+  return picking(g)||!!shown&&shown.battle===(g.elias||g.steam)&&shown.turn===g.turn;
  }
  function discard(){
   if(picking(game))return pickAction("elCancel");
-  shown=showing(game)?null:{battle:game.elias,turn:game.turn};
+  shown=showing(game)?null:{battle:game.elias||game.steam,turn:game.turn};
   render(true);
  }
  function usable(g,slot){
+  if(g.steam)return steamUI.usable(g,slot);
   const option=K.reuseOption(g,g.discard[slot]);
   if(!option||option.cost>g.energy||g.justiceForced()||g.wheelPending||!available(g,slot))return null;
   return option;
  }
  function discardHand(g){
   if(picking(g))return pick.ids.map((id,j)=>tile(id,'elPick:'+j,pick.sel.includes(j)?'elChosen':''));
-  const entries=[],unavailable=[];
-  g.discard.forEach((id,slot)=>{
-   const option=usable(g,slot);
-   if(option)entries.push({id,slot,...option});
-   else unavailable.push(tile(id,'','elUnavailable',cards[id],true));
+  // Order the view only. Commands and the kept card refer to the original pile slots.
+  const entries=g.discard.map((id,slot)=>({id,slot,...usable(g,slot)}));
+  entries.sort((a,b)=>{
+   if(a.mode==='echo'||b.mode==='echo')return Number(b.mode==='echo')-Number(a.mode==='echo')||a.cost-b.cost||b.slot-a.slot;
+   if(g.steam)return steamUI.compareReuse(a,b);
+   return Number(!!b.mode)-Number(!!a.mode)||(a.mode?a.cost-b.cost||b.slot-a.slot:0);
   });
-  return entries.sort((a,b)=>Number(b.mode==='echo')-Number(a.mode==='echo')||a.cost-b.cost||b.slot-a.slot)
-   .map(({id,slot,mode,cost})=>tile(id,'elUse:'+slot,mode==='echo'?'elFlashback':'elRevival',{...cards[id],cost}))
-   .concat(unavailable);
+  return entries.map(({id,slot,mode,cost})=>{
+   const card=g.steam?{...cards[id],steamSlot:slot}:cards[id];
+   if(!mode)return tile(id,'','elUnavailable',card,true);
+   return tile(id,'elUse:'+slot,mode==='echo'?'elFlashback':'elRevival',{...card,cost});
+  });
  }
  function preview(g,slot,target){
   const option=usable(g,slot);
   if(!option)return null;
+  if(g.steam){
+   // Building a command may assign missing pile keys. Do that only on the preview.
+   const sim=g.previewBattle(target??g.target);
+   return sim.steamAction(steamKit.command(sim,slot),true)?sim:null;
+  }
   const sim=Run.restore(g.snapshot());
   sim.check=()=>sim.syncSight();
   return sim.elAction({op:'use',slot,id:g.discard[slot],mode:option.mode,target})?sim:null;
@@ -487,5 +520,6 @@ const eliasUI=(()=>{
   }
   commit({});
  }
- return {isTrigger,triggers,triggerDuration,rareGains,dollResult,growth,sprite,pose,panel,choose,discard,discardHand,showing,use,usable,preview,picking,canConfirm:()=>!pick?.required||!!pick.sel.length,pickAction};
+ return {isTrigger,triggers,triggerFrame,triggerDuration,rareGains,dollResult,growth,sprite,pose,panel,choose,discard,discardHand,showing,targetMode,use,usable,preview,picking,canConfirm:()=>!pick?.required||!!pick.sel.length,pickAction};
 })();
+if(typeof module!=='undefined')module.exports=eliasUI;

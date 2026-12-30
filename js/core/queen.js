@@ -58,11 +58,18 @@ function createQueen(heroes,cards,rows){
  const laterForms=[null,forms[1],forms[2],{...forms[3],min:35}];
  const formsFor=sector=>sector>=2?laterForms:forms;
  const historyPower=10;
+ // Replaying an old action must also reproduce the pardon recorded by that verdict.
+ // The solo shield change and the awakening change shipped at different times.
+ const awakening={silence:3,black:count=>Math.min(3,1+count/2),revoke:1.5};
+ const oldAwakening={silence:100,black:count=>25*count,revoke:100};
+ const awakeningFor=g=>g.legacyQueenAwakeningReplay?oldAwakening:awakening;
+ const revokeFactor=g=>g.awake==='queen2'?awakeningFor(g).revoke:1;
  const hero={name:'氷室 刹那（アナザー）',selectionName:'氷室 刹那',kana:heroes.ice.kana,skill:'赤の女王',color:'#efbf82',max:heroes.ice.max,
   labels:['最大の罪','判決回数'],hint:'敵1体の行動ごとに罪＋1。毎ターン最初に冤罪札で着せる罪は第1層で2倍、第2層以降で3倍。白で赦すか黒で裁き、手札をその色に染める。ソロの第一・第二形態では、白を続けると防御が下がる。罪3で執行猶予。第三形態と恩赦撤回は第1層で罪15、第2層以降で罪35。',
   initial:'B01 B01 B01 B02 B02 B03 B03 B04 B04 B05'.split(' ').map(k=>idFor(k)),
   tiers,pool,rares:tiers.rare,opening:[]};
- Object.defineProperty(heroes,'queen',{value:hero});
+ // Retained for saved runs and their action logs. game.js registers the
+ // current Queen only after her two sets of IDs have been constructed.
  // Team membership is a runtime link. Keeping it off the Run makes snapshots
  // acyclic, and lets either co-op player enforce a prohibition on a shared foe.
  const parties=new WeakMap();
@@ -70,6 +77,12 @@ function createQueen(heroes,cards,rows){
  const party=g=>parties.get(g)||[g];
  const buffProhibited=team=>team.some(g=>g.hp&&g.queen?.laws[1]);
  function forget(g,i){
+  if(g.queenForge)delete g.queenForge.pressure[i];
+  if(g.queenForge?.bowed)delete g.queenForge.bowed[i];
+  if(g.queenForge?.promised)delete g.queenForge.promised[i];
+  if(g.queenForge?.defiance)delete g.queenForge.defiance[i];
+  if(g.queenForge?.pressNext)delete g.queenForge.pressNext[i];
+  if(g.queenForge?.order?.focus===i)g.queenForge.order.focus=-1;
   const q=g.queen;
   if(!q)return;
   if(q.probation[i])q.probation[i]=false;
@@ -160,13 +173,13 @@ function createQueen(heroes,cards,rows){
    }
   }
   const black=(basePower(verdictSin,g.sector)+(form>=2?history*historyPower:0)+q.penalty.amount)*q.penalty.mult;
-  const revoke=recordTotal(q)*(g.awake==='queen2'?100:1);
+  const revoke=Math.floor(recordTotal(q)*revokeFactor(g));
   const result={form,base,white,black,revoke};
   // Only the multiplier is gated. L07 can cross the threshold on this very strike.
   if(g.awake==='queen1'){
    result.blackGate=g.foe?.kind==='boss'?12:6;
-   result.blackFactor=verdictSin>=result.blackGate?25*live(g).length:1;
-   result.black*=result.blackFactor;
+   result.blackFactor=verdictSin>=result.blackGate?awakeningFor(g).black(live(g).length):1;
+   result.black=Math.floor(black*result.blackFactor);
   }
   return result;
  }
@@ -179,7 +192,7 @@ function createQueen(heroes,cards,rows){
  function grant(g,enemies){
   const q=g.queen;
   if(stage(q,g.sector)<2)return;
-  for(const e of enemies)if(e?.hp&&!accused(q,e)){
+  for(const e of enemies)if(e?.hp&&!accused(q,e)&&!g.blockDebuff(e,1)){
    q.probation[e.i]=true;entry(g,e.i,'執行猶予','grant');
   }
  }
@@ -359,10 +372,10 @@ function createQueen(heroes,cards,rows){
  function crimes(g,e,plan){
   const m=plan.move||{};
   const attack=plan.value>0?(plan.hits??1)+(m.follow||0):0;
-  const guard=Number(!!(plan.guard||m.packGuard||m.coreGuard||m.parry));
-  const buff=Number(plan.strength>0||!!(m.maxGain||m.cleanse||m.buff));
-  const heal=Number(!!(plan.heal||plan.drain||m.coreHeal||m.restore));
-  const debuff=(plan.ailment?1:0)+Number(!!plan.delay)+Number(!!plan.tax)+Number(!!m.lightChain)+Number(!!m.ferryDraw);
+  const guard=Number(!!(plan.guard||m.protect||m.packGuard||m.coreGuard||m.parry));
+  const buff=Number(plan.strength>0||!!(m.maxGain||m.cleanse||m.buff||m.ward));
+  const heal=Number(!!(plan.heal||plan.drain||m.repair||m.coreHeal||m.restore));
+  const debuff=(plan.ailment?1:0)+Number(!!plan.delay)+Number(!!plan.tax)+Number(!!m.inflicts)+Number(!!m.lightChain)+Number(!!m.ferryDraw);
   const summon=Number(!!(m.summon||m.summons||m.spawn||m.create||m.creation||m.rebuild||m.reviveDevice||m.reconstruct||m.replica||
    (m.replication&&(m.support||!e.device&&g.replicationState().growing))||(!e.device&&g.foe?.summons&&plan.index===0)));
   return {attack,guard,buff,heal,debuff,summon};
@@ -398,7 +411,8 @@ function createQueen(heroes,cards,rows){
   const dismiss=q.stay.dismiss>0;
   if(dismiss)q.stay.dismiss--;
   if(silence){
-   cue(g,'silence',added*100);strike(g,added*100);
+   const damage=added*awakeningFor(g).silence;
+   cue(g,'silence',damage);strike(g,damage);
   }
   if(silence||prison||dismiss){
    note(g,e.i,'却下');return true;
@@ -445,6 +459,7 @@ function createQueen(heroes,cards,rows){
  }
  function reduceStrength(g,e,n,transfer=false){
   const diff=transfer?Math.min(n,Math.max(0,e.str)):n;
+  if(g.blockDebuff(e,diff))return;
   e.str-=diff;
   if(transfer)g.strength+=diff;
   if(diff)note(g,e.i,'筋力 −'+diff);
@@ -582,7 +597,7 @@ function createQueen(heroes,cards,rows){
    case 'R08':g.take(q.history,'card');break;
    case 'L01':bump(t,'tribute');break;
    case 'L02':q.stay.seize=true;break;
-   case 'L03':for(const x of all)bump(q.order.kneel??=[],x.i);break;
+   case 'L03':for(const x of all)if(!g.blockDebuff(x,1))bump(q.order.kneel??=[],x.i);break;
    case 'L04':q.stay.immunity=true;break;
    case 'L05':bump(q.order,'tax');break;
    case 'L06':bump(t,'shared');break;
@@ -638,9 +653,9 @@ function createQueen(heroes,cards,rows){
     case 'G04':g.gainBlock(20,false);break;
     case 'G07':debuff('weak',3);break;
     case 'R07':if(q.history)debuff('weak',3);break;
-    case 'L01':for(const x of all){x.str=Math.min(0,x.str);x.parrying=false}break;
+    case 'L01':for(const x of all){if(g.blockDebuff(x,x.str))continue;x.str=Math.min(0,x.str);x.parrying=false}break;
     case 'L02':q.order.noGuard=true;break;
-    case 'L03':for(const x of all)bump(q.order.prison??=[],x.i);break;
+    case 'L03':for(const x of all)if(!g.blockDebuff(x,1))bump(q.order.prison??=[],x.i);break;
     case 'L04':debuff('weak',g.frail||0);debuff('down',g.down||0);g.frail=g.down=0;break;
     case 'L10':free(g,'K');break;
     case 'H05':case 'H06':case 'H08':case 'L09':after.push(code);break;
@@ -679,7 +694,7 @@ function createQueen(heroes,cards,rows){
    q.revoked=true;q.revokedTurn=g.turn;
    relapse(g,live(g));
    const n=power(g).revoke;
-   cue(g,'revoke',n,ledger(q,g.awake==='queen2'?100:1));strike(g,n);
+   cue(g,'revoke',n,ledger(q,revokeFactor(g)));strike(g,n);
   }else{
    q.judged=true;q.verdict=kind;
    g.stats.verdicts=(g.stats.verdicts||0)+1;
@@ -701,7 +716,7 @@ function createQueen(heroes,cards,rows){
   g.check();
   return true;
  }
- return {hero,idFor,lawID,fresh,forms,formsFor,historyPower,stage,mercy,writFactor,writUnit,writGain,recordTotal,recordCount,ledger,power,charge,choices,resolve,settle,begin,canAct,action,
+ return {hero,idFor,lawID,fresh,forms,formsFor,historyPower,awakening,stage,mercy,writFactor,writUnit,writGain,recordTotal,recordCount,ledger,power,charge,choices,resolve,settle,begin,canAct,action,
   valid,accused,trial,started,bindParty,party,buffProhibited,sync,forget,allowGuard,allowBuff,blockAttack,shieldHit,blockStatus,dye};
 }
 if(typeof module!=='undefined')module.exports=createQueen;

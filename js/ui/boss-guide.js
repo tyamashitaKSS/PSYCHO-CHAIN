@@ -20,7 +20,7 @@ const bossGuide=(()=>{
    const guide={current,count,phase,live:!!g,name:s.name,trait:s.trait,rule:s.rule,tip:s.tip,
      next:'',details:[],moves:s.moves,art:e||{},order:'行動順',status:''};
    if(s.rematch)duel(guide,s,g,battle?.partySize||1);
-   else if(s.infinity)infinity(guide,s,g);
+   else if(s.infinity)infinity(guide,s,g,game?game.bossHPVersion||0:s.infinity.health.length-1);
    else if(s.genesis)genesis(guide,s,g);
    else if(s.justice)justice(guide,s,g,battle);
    else if(s.eden)eden(guide,s,g);
@@ -242,7 +242,7 @@ const bossGuide=(()=>{
  function justice(d,s,g,battle){
    const e=g?.enemies[0],absolute=d.phase===2,limit=battle?.enemies[0].justiceLimit;
    d.art={absolute};
-   if(limit)d.rule=(battle.coop?'全員で':'')+'通算'+limit+'枚のカードを使うたびにターンが強制終了。使用枚数は次のターンに持ち越す。';
+   if(limit)d.rule='1ターンに'+(battle.coop?'全員で':'')+'カードを'+limit+'枚使うと、最後のカードの効果が終わった後にターンが強制終了する。';
    if(e){
      const left=e.justiceLimit-e.justiceCards;
      d.status='使用 '+e.justiceCards+' / '+limit+'枚　'+(left?'あと'+left+'枚で強制終了':'ターン強制終了');
@@ -270,11 +270,24 @@ const bossGuide=(()=>{
    d.details.push('破壊または吸収した装置の力は本体が継承。防壁なら毎ターン25ブロック'+(absolute?'。':'、《正義の布告》でさらに筋力＋2。')+'副砲なら攻撃後に（4＋筋力）×2の追撃。');
  }
 
- function infinity(d,s,g){
+ function infinity(d,s,g,bossHPVersion){
    const e=g?.enemies[0],n=d.phase,spec=s.infinity;
    d.name=e?.name||spec.names[n-1];
    d.art=e||{infinityForm:n};
-   if(n<4)d.next='本体のHPを0にすると第'+(n+1)+'形態へ（基本HP'+spec.hp[n]+'）。';
+   const {body:hp,heart,reboot}=spec.health[bossHPVersion];
+   if(n<4)d.next=(e?'本体の':'本体の基本HPは'+hp[n-1]+'。')+
+     'HPが0になると停止し、ターン終了後に第'+(n+1)+'形態で復活（基本HP'+hp[n]+'）。';
+   if(e?.infinityRevive){
+     const {form,copies}=e.infinityRevive;
+     d.trait='機能停止';
+     d.status='第'+n+'形態 撃破　次の形態のHP '+g.infinityMax(form);
+     d.rule='今ターンは本体も装置も行動しない。ターン終了後に第'+form+'形態で復活する。';
+     d.tip='残りの連撃や追加ダメージは次の形態に届かない。'+(copies?'撃破時の分身'+copies+'体分のブロックを引き継ぐ。':'');
+     d.next='次は'+spec.names[form-1]+'。';
+     d.moves=spec[['moves','replication','solid','final'][form-1]];
+     d.order='復活後の行動順';
+     return;
+   }
    if(n===1){
      d.trait='修復装置';
      d.rule=s.tip;
@@ -294,7 +307,7 @@ const bossGuide=(()=>{
        if(sync)d.tip='今ターン中に分身を1体倒せば、完全同期を防げる。';
        if(!count)d.tip='分身は全滅。次の行動は再複製で、本体は攻撃しない。';
      }
-     d.next='本体のHPが0になると第3形態へ。残った分身1体につき本体に30ブロック。';
+     d.next+='残った分身1体につき本体に30ブロック。';
      d.details=['本体は30ブロックと分身1体で開始。分身は10ダメージの攻撃と増殖を交互に行う。',
        '完全同期で本体は分身をすべて吸収し、HPを90回復。筋力＋6、ブロック＋60。次は分身1体から再開。',
        '分身が全滅すると本体は次の攻撃を休み、1体を再複製する。毎ターン本体の筋力＋1。'];
@@ -310,7 +323,7 @@ const bossGuide=(()=>{
        d.trait='位相崩壊';
        d.tip='敵は今ターン行動しない。実体に戻った今が攻めどき。';
      }
-     d.next='霊体で行動するたびに「超越の記憶」＋1。第4形態の初期筋力になる（最大5）。';
+     d.next+='霊体で行動するたびに「超越の記憶」＋1。第4形態の初期筋力になる（最大5）。';
      d.details=['攻撃・反撃・拘束・追加ダメージ1回で安定度−1。ブロックを無視する攻撃なら−2。安定度の上限は崩壊するたびに8 → 10 → 12 → 14と増える。',
        '位相崩壊でブロックが消え、本体に弱体2。反動ダメージは霊体の1ターン目なら50、2ターン目なら40、以降は30。',
        '霊体で行動するほど攻撃が激しくなり、最後は《存在消滅》を繰り返す。毎ターン本体の筋力＋1。'];
@@ -326,8 +339,10 @@ const bossGuide=(()=>{
        d.rule='心臓を破壊すれば勝利。'+(e.exposedOn===g.turn?'今ターンの残りと、次の2ターンで攻撃できる。':
          e.heartTurns===1?'今ターン終了時に再起動する。':'次のターン終了時に再起動する。');
        d.tip='再起動しても心臓のダメージは残る。心臓の残りHPが少ないほど復活する本体も弱くなる。';
-     }else d.next='本体は行動するたびに筋力＋'+(g?g.infinityGrowth(e):3)+'、ブロック＋'+(g?g.infinityBarrier(e):30)+'。';
-     d.details=['本体の残りHPを超えたダメージの半分が心臓に移る。連撃の残りは心臓に当たる。',
+     }else d.next=(e?'':'基本HPは本体が'+hp[3]+'、心臓が'+heart+'。')+
+       '本体は行動するたびに筋力＋'+(g?g.infinityGrowth(e):3)+'、ブロック＋'+(g?g.infinityBarrier(e):30)+'。';
+     d.details=['心臓の基本HPは'+heart+'。心臓の残りHPが減ると、再起動時の本体の基本HPも'+reboot.join(' → ')+'と下がる。',
+       '本体の残りHPを超えたダメージの半分が心臓に移る。連撃の残りは心臓に当たる。',
        '再起動で本体の筋力＋5。行動ごとのブロックは30から10ずつ増える（最大60）。',
        '再起動1回で《無限連撃》が6連撃に、2回で《永久機関》に20の攻撃が加わる。3回目からは行動ごとの筋力が＋3から＋5になる。'];
    }
@@ -404,7 +419,7 @@ const bossGuide=(()=>{
  }
 
  function sequence(d,g,team){
-   const plan=d.live?g.intent(g.enemies[0],team):null;
+   const plan=d.live&&!g.enemies[0].infinityRevive?g.intent(g.enemies[0],team):null;
    const lines=d.moves.map((move,i)=>({
      step:i+1,name:d.names?.[i]||move[2].name,effect:d.effects?.[i]||effect(move,d)
    }));

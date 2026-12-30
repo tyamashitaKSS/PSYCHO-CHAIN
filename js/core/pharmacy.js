@@ -67,7 +67,17 @@ const pharmacy=(()=>{
   ['裏金の受け渡し','「冷泉に届けてほしいものがある。……それとも、こっちの薬が欲しいか？」',3,
    ['薬瓶を受け取る','ランダムなレア薬瓶1本',{rare:true}],['依頼を引き受ける','賄賂3本 ／ 冷泉の個室で1本100G',{bribes:true}]]
  ];
- function install(Run,{cards,alcorKit,duetKit,combatRules}){
+ function drawVials(g,pool,count){
+   const order=g.randomOrder(pool),picks=order.slice(0,count);
+   const i=picks.findIndex(v=>v.id==='revive');
+   // Replace half of revive rolls with an unselected common-pool rare, even in shops.
+   if(i>=0&&!g.legacyReviveVialReplay&&g.randomOrder.random()<.5){
+     const other=order.slice(count).find(v=>v.tier===2&&!v.owner);
+     if(other)picks[i]=other;
+   }
+   return picks.map(v=>v.id);
+ }
+ function install(Run,{cards,steamKit,alcorKit,duetKit,combatRules}){
  Object.assign(Run.prototype,{
   enableVials(){
    this.vials={slots:Array(this.ascent>=4?2:3).fill(null),chance:40,pending:[],shop:[],serial:0};
@@ -79,7 +89,7 @@ const pharmacy=(()=>{
    const pool=list.filter(v=>v.tier===tier&&!exclude.includes(v.id));
    const special=pool.find(v=>v.owner===(this.key==='koga'?'blood':this.key));
    if(rng()<.2&&special)return special.id;
-   return this.randomOrder(pool.filter(v=>!v.owner))[0].id;
+   return drawVials(this,pool.filter(v=>!v.owner),1)[0];
   },
   vialLoot(count,tier){
    for(let i=0;i<count;i++)this.vials.pending.push(this.rollVial(tier));
@@ -98,7 +108,7 @@ const pharmacy=(()=>{
    if(!this.oldMarket){
      const hero=this.key==='koga'?'blood':this.key;
      const pool=list.filter(v=>v.tier<3&&(!v.owner||v.owner===hero));
-     this.vials.shop=this.randomOrder(pool).slice(0,3).map(v=>v.id);
+     this.vials.shop=drawVials(this,pool,3);
      return;
    }
    const shop=this.vials.shop=[];
@@ -133,7 +143,7 @@ const pharmacy=(()=>{
    const index=Number.isInteger(i)&&i>=0;
    const item=index&&slots[i]===id&&id&&book[id];
    const free=slots.indexOf(null),battle=this.phase==='battle';
-   if(!this.hp||this.wheelPending||this.queen?.choices.length||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon'].includes(this.phase))return false;
+   if(!this.hp||this.wheelPending||this.bj?.pending||this.bj?.round||this.queen?.choices.length||this.queenForge?.closing||this.queenForge?.settled||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon'].includes(this.phase))return false;
    switch(op){
     case 'drop':
      if(!item)return false;
@@ -237,6 +247,8 @@ const pharmacy=(()=>{
    }
    this.vials.slots[i]=null;
    if(battle){this.events=[];this.breakdown=[]}
+   const flows=battle?[...new Set([this,p])].filter(g=>g.steam&&steamKit.open(g,'vial',id)):[];
+   if(p!==this&&flows.includes(p)){p.events=[];p.breakdown=[]}
    const all=fn=>this.enemies.filter(x=>x.hp).forEach(fn);
    const hit=x=>this.hurt(x,(id==='blast'?25:15)*k,false,'effect');
    const timer=(kind,value,left)=>p.vialBattle.timers.push({kind,value:value*k,left});
@@ -260,7 +272,7 @@ const pharmacy=(()=>{
      for(const j of [...picks].sort((a,b)=>b-a)){
       const offset=j-this.draw.length+this.prepared.length;
       if(source==='draw'&&offset>=0)this.prepared.splice(offset,1);
-      this[source].splice(j,1);
+      this.removePileCard(source,j);
      }
      for(const card of chosen){
       this.give(card);
@@ -279,7 +291,7 @@ const pharmacy=(()=>{
     case 'heal':p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*3*k/10));break;
     case 'life':p.max+=5*k;p.hp+=5*k;break;
     case 'wall':p.gainBlock(30*k,false);break;
-    case 'suppress':all(x=>x.suppressed=(x.suppressed||0)+8*k);break;
+    case 'suppress':all(x=>{if(!this.blockDebuff(x,8*k))x.suppressed=(x.suppressed||0)+8*k});break;
     case 'speed':timer('energy',1,3);break;
     case 'polish':this.hand=this.hand.map(x=>cards[x].upgrade||x);break;
     case 'carry':this.fullCarry=true;break;
@@ -308,6 +320,7 @@ const pharmacy=(()=>{
     case 'bribe':this.debuff(e,'weak',k);this.debuff(e,'down',k);break;
    }
    this.vialTriggers();
+   for(const g of flows)steamKit.close(g);
    if(battle)this.check();
    return true;
   }

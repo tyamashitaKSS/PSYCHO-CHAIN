@@ -285,8 +285,9 @@ function createSecondCity(cards,items,encounters,city,games){
  function confirmSpecimen(g,target){
    const s=g.sea;s.target=target;
    const what=s.selected.map(id=>'《'+items[id].name+'》'+items[id].desc).join(' ／ ');
-   const result=target.slot!=null?describe(city.variant(g.deck[target.slot],{mod:mod.amber})):items[target.id].name+'　'+items[target.id].desc;
-   return show(g,'confirm','失う効果　'+what,[{op:'confirm',label:'交換を確定',desc:result}],true);
+   const preview=target.slot!=null?city.variant(g.deck[target.slot],{mod:mod.amber}):null;
+   const result=preview?describe(preview):items[target.id].name+'　'+items[target.id].desc;
+   return show(g,'confirm','失う効果　'+what,[{op:'confirm',label:'交換を確定',desc:result,preview}],true);
  }
  function exchange(g){
    const {selected,target}=g.sea;

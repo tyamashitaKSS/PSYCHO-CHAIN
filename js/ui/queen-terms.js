@@ -3,11 +3,15 @@
 // 恩赦撤回 intact even when a card also mentions the shorter 罪 or 恩赦.
 const queenLexicon=(()=>{
  // The animation viewer constructs its own queenKit after this script loads.
+ const kit=()=>typeof module!=='undefined'?require('../core/game').queenKit:queenKit;
  function mercyRule(){
-   const kit=typeof module!=='undefined'?require('../core/game').queenKit:queenKit;
-   const forms=kit.forms.slice(1);
+   const forms=kit().forms.slice(1);
    const line=key=>forms.map(f=>f[key]).join('、');
    return '白の基本ブロックは形態順に、ソロでは'+line('white')+'。前のターンも白なら'+line('repeatWhite')+'。黒か判決の見送りで元に戻る。協力プレイでは常に'+line('classicWhite')+'。';
+ }
+ function blackScale(){
+   const {black}=kit().awakening;
+   return '生存中の敵が1体で'+black(1)+'倍、2体で'+black(2)+'倍、3体で'+black(3)+'倍、4体以上で'+black(4)+'倍（端数切り捨て）';
  }
  const entries={
    '罪':'敵全員で共有する累計。敵1体が行動を始めるたびに基本の罪＋1。連撃も1行動。却下した行動も数える。巨剣を使っても減らない。',
@@ -29,9 +33,9 @@ const queenLexicon=(()=>{
    '勅令':'判決前の第一条から第十二条までのパワー。使うとその戦闘の法律になる。同じ勅令を重ねると、その回数分だけ効果が重なる。',
    '制定':'勅令を有効にすること。同じ禁止を重ねると《併合審理》で数える違反の件数が増える。基本の罪は1行動につき1。',
    '却下':'罪を数えた上で敵の行動を取り消す。攻撃や強化など、その行動がもたらす効果は発生しない。',
-   '沈黙命令':'白の覚醒。猶予中の敵が動くと行動を却下し、今回増えた罪の100倍で敵全員に反撃する。捏造した再犯には発動しない。',
-   '連座極刑':'黒の覚醒。通常戦と強敵戦は罪6、ボス戦は罪12から《断罪》が生存中の敵数×25倍になる。解禁前も通常威力で使える。',
-   '女王の翻意':'赤の覚醒。第三形態から毎ターン一度、過去の恩赦の合計を100倍にして《恩赦撤回》を使える。'
+   get 沈黙命令(){return '白の覚醒。猶予中の敵が動くと行動を却下し、その行動で増えた罪の'+kit().awakening.silence+'倍で敵全員に反撃する。捏造した再犯には発動しない。'},
+   get 連座極刑(){return '黒の覚醒。通常戦と強敵戦は罪6、ボス戦は罪12から《断罪》を強化。'+blackScale()+'。解禁前も通常威力で使える。'},
+   get 女王の翻意(){return '赤の覚醒。第三形態から毎ターン1回《恩赦撤回》を使える。威力は恩赦の合計の'+kit().awakening.revoke+'倍（端数切り捨て）。撤回後も記録は残る。'}
  };
  const aliases={'冤罪札':'冤罪','加重札':'加重','猶予中':'執行猶予','未制定':'制定','制定済み':'制定','白い札':'白','黒い札':'黒'};
  const keys=Object.keys(entries);
@@ -46,6 +50,6 @@ const queenLexicon=(()=>{
      (text?'この札の用語':'用語集')+'<small>'+(text?selected.join('・'):'罪・判決・再犯・覚醒 など')+'</small></summary><dl>'+
      selected.map(k=>'<div><dt>'+k+'</dt><dd>'+entries[k]+'</dd></div>').join('')+'</dl></details>';
  }
- return {source,meaning,book,mercyRule};
+ return {source,meaning,book,mercyRule,blackScale};
 })();
 if(typeof module!=='undefined')module.exports=queenLexicon;

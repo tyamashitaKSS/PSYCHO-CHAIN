@@ -49,14 +49,36 @@
 @media (min-width:701px) and (pointer:fine),(min-width:1101px){
  .hand:has(.card:nth-child(8)) .card>.enchantBadge~strong{padding-left:1.24cqw;white-space:nowrap}
 }
-@media (max-width:760px){
- :is(dialog,.hand) .enchantBadge~.vtRank{top:15%;font-size:1.24cqw}
+/* Both Sumire styles share the same horizontal index. Keep it in the
+   exposed corner of a fanned hand, away from the cost and enchantment. */
+.card :is(.bjFace,.vtRank){
+ position:absolute;z-index:5;right:.22cqw;top:.18cqw;display:flex;align-items:center;justify-content:center;
+ padding:.14em .28em .17em;min-width:2.3em;height:1.48em;background:linear-gradient(145deg,#fff,#ffedbf);
+ color:#261439;border:.09em solid #eec16c;border-radius:.29em;box-shadow:0 .12em .28em #130723ba;
+ font:900 clamp(12px,1.14cqw,24px)/1 Georgia,"Yu Gothic UI",serif;letter-spacing:-.04em;text-shadow:none;pointer-events:none
+}
+.card :is(.bjRed,.vtRank.vtGem1,.vtRank.vtGem2){color:#b41c43}
+.card .vtRank span{font:inherit;color:inherit}
+.card .bjFace.bjDisguise,.card .vtRank .vtChanged{
+ color:#005845;background:linear-gradient(#fff,#61ffe7);border-color:#68ffea
+}
+.card .vtRank .vtChanged{border-radius:.15em;box-shadow:0 0 0 1px #0b887b}
+@media (orientation:landscape) and (max-width:1100px){
+ .battle .hand .card :is(.bjFace,.vtRank){font-size:13px;right:0;top:0}
+}
+@media (orientation:landscape),(min-width:701px){
+ .battle .hand:has(>.card:nth-child(7)) .card :is(.bjFace,.vtRank){left:max(21px,2.4cqw);right:auto;top:.22cqw}
+}
+@media (orientation:portrait) and (max-width:700px){
+ .battle .hand .card :is(.bjFace,.vtRank){font-size:14px;top:-2px;right:-2px;height:21px;padding:2px 4px;min-width:27px}
+ .summary .card :is(.bjFace,.vtRank){top:4px;right:4px;font-size:14px}
+}
+@media (max-width:700px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ .battle .hand .card.basic :is(.bjFace,.vtRank){top:-3px;height:17px;padding:0 3px}
 }
 @media (max-width:700px),(pointer:coarse) and (max-width:1100px){
  .hand .enchantBadge{width:26%;translate:-16% -50%}
  .phonePreview .enchantBadge,.summary .offers .enchantBadge{translate:-20% -50%}
- /* Sumire's stacked suit and rank would cover the entire badge in a two-row hand. */
- .hand .enchantBadge~.vtRank{top:1%;left:max(18px,26%);flex-direction:row;font-size:clamp(10px,2.9vw,12px)}
 }
 .card.framed .cost{border-color:var(--metal);color:white}
 .card.framed .cost,.costPaint>[drawable]::before{background:radial-gradient(at 38% 22%,var(--dark),#09051e)}
@@ -75,6 +97,7 @@
 .card.framed strong{top:8.56cqw;color:#fff4ea;text-shadow:0 1px 3px #000;font-size:1.04cqw}
 .card.framed.enhanced strong{color:#79ffd1}
 .card.framed.bossPower strong{font-family:Georgia,serif;letter-spacing:.045em;font-size:1.17cqw}
+.card.framed.sharedBoss strong{letter-spacing:.01em;font-size:1.04cqw}
 .card.framed.bossPower .desc.dense{font-size:.82cqw;line-height:1.28;line-break:strict}
 .card.framed.bossPower .desc i{font-style:normal;font-weight:700;color:#ffda86;font-size:1em}
 .card.framed.bossPower .desc u{color:inherit}

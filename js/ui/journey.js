@@ -12,13 +12,14 @@ const journey=(()=>{
  function supplyData(g,k){
    if(!g.compact)return supplies[k];
    const r=relics['kuze_'+k];
-   return [r.name,r.desc,supplies[k][2]];
+   return [r.name,r.desc,supplies[k]?.[2]];
  }
  const advice={
    koga:'三つの首で、心は一つか。お前たちの合図、俺にも見せてくれよ。',
    queen:'許しを待たずに一歩でも動いたら有罪か。……いいぜ、女王陛下。今の俺にどんな判決を下す？',
    yato:'雪に月に花か。どの太刀を最後まで取っておくか、俺に読めるかな？',
    elias:'その子にも、もう一度会いたい人がいるのかい？',
+   sumire:'あと一枚で勝負が決まる。君はそこで止まるかい、それとも引くかい？',
    violette:'次の予告状には何を書くんだ？　手の内を少しだけ見せてくれよ。',
    chain:'鎖だけじゃなく、街ごと武器にできそうだな。お前ならどう戦う？',
    blood:'血を操るのか！　その力、まだ先がありそうだな。',
@@ -29,12 +30,21 @@ const journey=(()=>{
    alcor:'その剣、炎をまとったらどうなるんだ？　灰まで力にできたりしてな！'
  };
  function art(id){
-   // Keep the wide cut-ins separate from the square Yato and Koga relic art.
-   if(/^(?:yato|koga|concert|queen)[0-2]$/.test(id))return 'awakening/another-'+id+'.webp';
+   if(id.startsWith('queenForge'))return 'awakening/queen-forge'+id.at(-1)+'.webp';
+   // Keep the wide cut-ins separate from the square relic art.
+   if(/^(?:yato|koga|concert|queen|sumire|steam)[0-2]$/.test(id))return 'awakening/another-'+id+'.webp';
    return 'awakening/'+id+(id==='amane'||id==='itome'?'.png':'.webp');
  }
- const accent=g=>({queen:'#e9bd79',concert:'#69e9ff',koga:'#ff655b',yato:'#ffc6db',elias:'#75dfc2',violette:'#c8aaff',jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
- const ability=g=>kuonSkills[g.key][Number(g.awake.at(-1))];
+ const accent=g=>({steam:'#7ae0c3',sumire:'#bd99ff',queen:'#e9bd79',concert:'#69e9ff',koga:'#ff655b',yato:'#ffc6db',elias:'#75dfc2',violette:'#c8aaff',jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
+ const skills=g=>kuonSkills[g.queenRules==='forge'?'queenForge':g.key];
+ const skillId=(g,i)=>(g.queenRules==='forge'?'queenForge':g.key)+i;
+ const ability=g=>skills(g)[Number(g.awake.at(-1))];
+ const supportSheet='awakening/support.webp';
+ const supportPosition=tile=>'--col:'+tile%3+';--row:'+Math.floor(tile/3);
+ function supportArt(tile,style,label=''){
+   return '<div class="'+style+' supportArt" style="'+supportPosition(tile)+'">'+
+     (label?'<small>'+label+'</small>':'')+'</div>';
+ }
  const names=['久世 蒼真','八神 久遠'];
  const brotherLines=[
    'あの人、怪我してる時ほどよく喋るのよ。……会ったら、ちゃんと顔色も見てやって。',
@@ -59,11 +69,10 @@ const journey=(()=>{
      <h2>身体機能の修繕・拡張</h2><p>ひとつ選択　／　今回の探索終了まで有効</p>
      <div class="giftRow">${g.itomeOffers.map((key,i)=>{
        const [name,detail]=itomeRepairs[key];
-       const tile=relics['itome_'+key].tile;
+       const {tile,supportArt:extra}=relics['itome_'+key],label=['攻撃','防御','補助'][i];
        return `<button class="giftItem" data-repair="${key}">
-         <div class="repairArt" style="background-position:${1+tile%3*49}% ${1+Math.floor(tile/3)*49}%">
-           <small>${['攻撃','防御','補助'][i]}</small>
-         </div>
+         ${extra!=null?supportArt(extra,'repairArt',label):
+           `<div class="repairArt" style="background-position:${1+tile%3*49}% ${1+Math.floor(tile/3)*49}%"><small>${label}</small></div>`}
          <b>${name}</b><span>${detail.replace(/＋?\d+%?/g,'<em>$&</em>')}</span><strong>選択する</strong></button>`;
      }).join('')}</div></div>`;
    for(const el of host.querySelectorAll('[data-repair]'))el.onclick=()=>{
@@ -100,7 +109,7 @@ const journey=(()=>{
    ]:kuon?[
      'おっ、アンタたち、ここまで進んできたのか！',
      '俺は八神久遠。こいつは相棒のハーディスだ。',
-     advice[g.key]
+     g.queenRules==='forge'?'白と黒の巨剣か。女王陛下、俺の前ではどっちを振ってくれる？':advice[g.key==='steam'?'elias':g.key]
    ]:[
      '……来たか。この先は、今までとは勝手が違う。',
      '……これ、持っていけ。',
@@ -137,7 +146,9 @@ const journey=(()=>{
    };
    // Let the dialogue appear first. A quick skip loads the same URLs on demand.
    battleArt.follow(g,ready,()=>{
-     if(kuon)kuonSkills[g.key].forEach((_,i)=>battleArt.load(art(g.key+i)));
+     const offered=itome?g.itomeOffers:amane?g.lessons:g.supplies;
+     if(!kuon&&offered.some(key=>relics[id+'_'+key].supportArt!=null))battleArt.load(supportSheet);
+     if(kuon)skills(g).forEach((_,i)=>battleArt.load(art(skillId(g,i))));
      else if(itome)battleArt.load('awakening/itome-repairs.webp');
      else if(amane){
        battleArt.load('amane.png');
@@ -158,7 +169,9 @@ const journey=(()=>{
      '<img class="amanePortrait" alt="" src="'+battleArt.source('amane.png')+'"><h2>光の手ほどき</h2><p>ひとつ選択</p><div class="giftRow">'+
      g.lessons.map(k=>{
        const [name,desc,i]=amaneLessons[k];
-       return '<button class="giftItem" data-lesson="'+k+'">'+choiceArt('lessons',i)+'<b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
+       const extra=relics['amane_'+k].supportArt;
+       const image=extra!=null?supportArt(extra,'choiceArt'):choiceArt('lessons',i);
+       return '<button class="giftItem" data-lesson="'+k+'"'+(k==='forge'?' '+prizeAttrs(cards[id]):'')+'>'+image+'<b>'+name+'</b><span>'+(k==='forge'?forge:desc)+'</span><strong>詳細を見る</strong></button>';
      }).join('')+'</div></div>';
    for(const button of host.querySelectorAll('[data-lesson]'))button.onclick=()=>{
      const k=button.dataset.lesson;
@@ -166,7 +179,7 @@ const journey=(()=>{
      if(k==='polish')return pickSupply(g,k);
      const [name,desc]=amaneLessons[k],c=cards[id];
      modal(name,'<p>'+(k==='forge'?forge:desc)+'</p>'+
-       (k==='forge'?'<div class="list">'+tile(id)+(c.flip?tile(id,'','',yatoKit.faces[id][1]):c.pair?tile(c.pair):'')+'</div>':'')+
+       (k==='forge'?'<div class="list">'+prizeTile(id)+(c.flip?tile(id,'','',yatoKit.faces[id][1],false,c):c.pair?prizeTile(c.pair):'')+'</div>':'')+
        '<nav>'+btn('close','選び直す')+'<button class="primary acceptLesson">受け取る</button></nav>');
      dialog.querySelector('.acceptLesson').onclick=()=>{dialog.close();commit('amaneChoice',k,[])};
    };
@@ -174,8 +187,8 @@ const journey=(()=>{
  function lightPick(g,first){
    const row=g.lightOffers[first?1:0];
    modal('光の導き　'+(first?'2 / 2　共通レア':'1 / 2　共通アンコモン'),
-     '<p>'+(first?'「'+cards[first].name+'」と一緒に獲得するカードを選択':'1枚選んでレアの選択へ')+'</p>'+
-     '<div class="list">'+row.map(id=>tile(id)).join('')+'</div>'+
+     '<p>'+(first?'「'+prizeName(cards[first])+'」と一緒に獲得するカードを選択':'1枚選んでレアの選択へ')+'</p>'+
+     '<div class="list">'+row.map(id=>prizeTile(id)).join('')+'</div>'+
      (first?'<button class="backLesson">アンコモンを選び直す</button>':btn('close','戻る')));
    if(first)dialog.querySelector('.backLesson').onclick=()=>lightPick(g);
    dialog.querySelectorAll('.card').forEach((el,i)=>el.onclick=()=>{
@@ -185,11 +198,15 @@ const journey=(()=>{
  }
  function choices(g){
    const kuon=g.phase==='kuon',host=main.querySelector('.encounter');
-   const options=kuon?kuonSkills[g.key]:g.supplies.map(k=>supplyData(g,k));
+   const options=kuon?skills(g):g.supplies.map(k=>supplyData(g,k));
+   function supplyArt(key){
+     const extra=relics['kuze_'+key].supportArt;
+     return extra!=null?supportArt(extra,'choiceArt'):choiceArt('supplies',supplies[key][2]);
+   }
    host.innerHTML=`<div class="giftPanel${kuon?' awakeningPanel':''}"><header><strong>${kuon?g.hero.name:names[0]}</strong><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
     <h2>${kuon?'異能覚醒':'久世限定・異常物品'}</h2><p>${kuon?'覚醒する能力':'受け取る支給品'}をひとつ選択</p>
     <div class="giftRow">${options.map(([title,...detail],i)=>`<button class="giftItem" data-index="${i}">
-     ${kuon?'<div class="giftArt" data-awakening="'+g.key+i+'" style="background-image:'+battleArt.scene(art(g.key+i))+'"></div>':choiceArt('supplies',supplies[g.supplies[i]][2])}
+     ${kuon?'<div class="giftArt" data-awakening="'+skillId(g,i)+'" style="background-image:'+battleArt.scene(art(skillId(g,i)))+'"></div>':supplyArt(g.supplies[i])}
      <b>${title}</b>${(kuon?detail:detail.slice(0,1)).map(d=>'<span>'+d+'</span>').join('')}
      <strong>${kuon?'覚醒する':'受け取る'}</strong></button>`).join('')}</div></div>`;
    for(const button of host.querySelectorAll('[data-index]'))button.onclick=()=>{
@@ -207,7 +224,11 @@ const journey=(()=>{
    const n=polish?Math.min(3,g.deck.filter(id=>cards[id].upgrade).length):kind==='erase'?2:['copy','priority'].includes(kind)?1:0;
    const selectedSlots=new Set();
    const [name,desc]=polish?amaneLessons.polish:supplyData(g,kind);
-   const options=n&&!polish?g.deck.map(id=>tile(id)).join(''):'';
+   const options=n&&!polish?g.deck.map(id=>{
+     if(kind!=='copy')return tile(id);
+     const copy=firstCity.permanent(g.compact&&cards[id].upgrade||id);
+     return prizeTile(id,'',copy);
+   }).join(''):'';
    modal(name,'<p>'+desc+'</p>'+(n?'<div class="list supplyList">'+options+'</div>':'')+
      (polish&&n?'<nav class="upgradeBar">'+upgradeToggle():'<nav>')+
      btn('close','選び直す')+'<button class="primary supplyConfirm">確定</button></nav>');
@@ -228,7 +249,7 @@ const journey=(()=>{
        update();
      };
    });
-   if(polish&&n)bindUpgradeToggle(g,id=>tile(id),{afterRender:bindCards});
+   if(polish&&n)bindUpgradeToggle(g,id=>prizeTile(id),{afterRender:bindCards});
    else bindCards();
    update();
    confirm.onclick=()=>{dialog.close();commit(polish?'amaneChoice':'supplyChoice',kind,[...selectedSlots])};
@@ -240,7 +261,7 @@ const journey=(()=>{
  function badges(g){
    const s=g.supply?supplyData(g,g.supply):null;
    const a=g.itome?itomeRepairs[g.itome]:g.awake?ability(g):null;
-   const lesson=['training','ward','flash'].includes(g.amane)?amaneLessons[g.amane]:null;
+   const lesson=['training','ward','flash','aura','steps','prayer'].includes(g.amane)?amaneLessons[g.amane]:null;
    return (lesson?btn('supplyInfo','✦ '+lesson[0],'supplyBadge','title="'+lesson[1]+'"'):'')+(s?btn('supplyInfo',relicIcon('kuze_'+g.supply)+(g.revived?'蘇生済み':s[0]),'supplyBadge','title="'+s[1]+'"'):'')+
     (a?btn('awakeInfo','✦ '+a[0],'awakeBadge','style="--glow:'+accent(g)+'" title="'+a.slice(1).join('。')+'"'):'');
  }
@@ -261,6 +282,10 @@ const journey=(()=>{
    el.style.cssText='--glow:'+accent(g)+';--duration:'+3200/effectSpeed()+'ms';
    el.style.setProperty('--image',battleArt.scene(art(g.awake),new URL('.',document.baseURI).href));
    el.innerHTML='<i></i><i></i><i></i>';
+   if(g.queenRules==='forge'||g.key==='steam'){
+     el.classList.add('titledAwakening',g.key==='steam'?'steamAwakening':'qfAwakening');
+     el.lastElementChild.innerHTML='<b><small>異能覚醒</small>'+ability(g)[0]+'</b>';
+   }
    el.setAttribute('aria-label','異能覚醒　'+ability(g)[0]);
    if(previous){
      previous.inert=true;previous.classList.remove('kuon');
@@ -272,5 +297,5 @@ const journey=(()=>{
    gameAudio.schedule(g.key==='jeff'?'zeus':'awakenStrike',1300);
    setTimeout(()=>{el.remove();busy=false},3200/effectSpeed());
  }
- return {encounter,commit,badges,info,cut,choiceArt};
+ return {encounter,commit,badges,info,cut,choiceArt,supportPosition};
 })();

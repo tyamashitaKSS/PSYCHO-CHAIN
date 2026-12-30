@@ -22,6 +22,7 @@
    if(notes)return 'notes';
    const room=main.firstElementChild;
    return [room?.classList[0],game?.phase,game?.floor,game?.turn,selected,!!handSelection,
+     room?.dataset.wager,room?.dataset.bjAim,game?.bj?.pending?.kind,game?.bj?.round&&(game.bj.round.selected!=null?'exchange':game.bj.round.window?'hit':'deal'),
      game?.zen?.step,game?.sea?.step,!!room?.querySelector('.zenSky button:enabled'),
      !!room?.querySelector('.elDiscardHand'),!!room?.querySelector('.offers'),!!room?.querySelector('.vtInline')].join('/');
  }
@@ -147,9 +148,9 @@
    if(root!==body)return;
    if(busy)return;
    if(battle()){
-     const back=main.querySelector('.vtNav,[data-do=elCancel],[data-do=cancel]');
+     const back=main.querySelector('.vtNav,[data-do=elCancel],[data-do=bjCancel],[data-do=bjUnbet]:enabled,[data-do=cancel]');
      if(back)return back.click();
-     if(selected>=0||handSelection||game.elias&&eliasUI.showing(game))return cancel();
+     if(selected>=0||handSelection||(game.elias||game.steam)&&eliasUI.showing(game))return cancel();
      return mark(nav.choices(body).find(b=>inHand(b)&&!b.disabled)||main.querySelector('[data-do=end]'));
    }
    if(focus?.closest('.heroDetails'))return mark(main.querySelector('.heroIcons [aria-pressed=true]'));
@@ -175,6 +176,7 @@
      return mark(main.querySelector('.heroDetails .primary'));
    }
    if(el.matches('.rxSlot[data-slot]'))return vialUI.select(el);
+   if(el.matches('.bjFoe[data-do]'))return el.click();
    if(el.matches('.battle .foe')){
      const enemy=game.enemies[Number(el.id.slice(4))];
      if(enemy)return enemyInfo(enemy.stage??game.stage);
@@ -393,14 +395,14 @@
      const field=focus?.matches('input[type=range]');
      const picking=playing&&(handSelection||selected>=0||main.querySelector('[data-do=elConfirm]'));
      add(field?'← →':'十',field?'調整':'選択',playing);
-     if(!field)add(a,focus?.disabled?'使用不可':inHand(focus)&&!picking?'カード選択':'決定');
+     if(!field)add(a,focus?.disabled?'使用不可':focus?.matches('.bjWagerCard')?'BETで開始':focus?.matches('.bjFoe[data-do]')?'標的を選択':inHand(focus)&&!picking?'カード選択':'決定');
      add(b,'戻る');
      if(!notes&&switchStyle(focus))add(x,'スタイル切替');
      else if(focus&&!notes&&(alternatives(focus)||inHand(focus)&&phoneBattle.mobile.matches||focus.matches(selector)||focus.querySelector(selector)||root.matches('dialog')&&root.querySelector(selector))){
        add(battlefield()?detail:x,alternatives(focus)?'選び直す':'詳細');
      }
      if(playing){
-       if(!picking||main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled'))add(y,picking?'決定へ':'長押しで終了');
+       if(!game?.bj?.round&&!game?.bj?.pending&&(!picking||main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled')))add(y,picking?'決定へ':'長押しで終了');
      }else if(level)add(lb+' / '+rb,'アセンション A'+level.value);
      else if(root?.matches('dialog')||notes)add('右スティック','スクロール');
      else add(lt+' / '+rt,'前後');

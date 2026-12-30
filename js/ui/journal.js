@@ -2,6 +2,12 @@
 // Instrument only committed game actions, independently of the animation clock.
 const journal=(()=>{
  const slot='pc19.solo',archive='pc19.history';
+ const revisedAwakenings=new Set(['concert','sumire','steam']);
+ // The local playtest and its fixed training tables get a separate namespace.
+ // Normal runs, old saves and authenticated server sessions keep their keys.
+ const isPreview=typeof location!=='undefined'&&location.protocol==='file:'&&
+   (/(?:^|[?&])trial=sumire(?:&|$)/.test(location.search)||/^#sumire(?:\/|$)/i.test(location.hash));
+ const storagePrefix=isPreview?'asumire.trial.':'';
  let last=Date.now(),revision=null,stopped=false;
  function warn(message){
    let el=document.getElementById('saveAlert');
@@ -9,19 +15,37 @@ const journal=(()=>{
    el.textContent=message;
  }
  function read(key,fallback){
-   try{return JSON.parse(localStorage.getItem((window.online?.prefix||'')+key))??fallback}
+   try{return JSON.parse(localStorage.getItem(storagePrefix+(window.online?.prefix||'')+key))??fallback}
    catch{warn('保存データを読み込めません');return fallback}
  }
  function write(key,value){
-   try{localStorage.setItem((window.online?.prefix||'')+key,JSON.stringify(value));return true}
+   try{localStorage.setItem(storagePrefix+(window.online?.prefix||'')+key,JSON.stringify(value));return true}
    catch{warn('保存できません。ブラウザの空き容量と設定を確認してください');return false}
  }
  const current=()=>read(slot,null);
  const history=()=>read(archive,[]);
+ function unlockedLevel(){
+   const level=read('level',0);
+   return Number.isInteger(level)?Math.max(0,Math.min(10,level)):0;
+ }
  function init(g){
-   g.record={marketFrom:0,thirdCity:true,secondCity:true,firstCity:true,rules:g.ascension?12:g.vials?11:10,groupEncounters:g.groupEncounters,singleOpening:g.singleOpening,uniqueRoutes:g.uniqueRoutes,balancedRoutes:g.balancedRoutes,eventShops:g.eventShops,lateRests:g.lateRests,limitEvents:g.limitEvents,longRoutes:g.longRoutes,scaledElites:g.scaledElites,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
-   g.record.bossPowersFrom=0;g.record.wheelFrom=0;
-   if(g.key==='queen')g.record.mercyFrom=0;
+   g.record={marketFrom:0,thirdCity:true,secondCity:true,firstCity:true,rules:g.ascension?12:g.vials?11:10,bossHPVersion:g.bossHPVersion,formationVersion:g.formationVersion,groupEncounters:g.groupEncounters,singleOpening:g.singleOpening,uniqueRoutes:g.uniqueRoutes,balancedRoutes:g.balancedRoutes,eventShops:g.eventShops,lateRests:g.lateRests,limitEvents:g.limitEvents,longRoutes:g.longRoutes,scaledElites:g.scaledElites,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
+   g.record.bossPowersFrom=0;g.record.wheelFrom=0;g.record.justiceFrom=0;g.record.infinityFrom=0;
+   if(g.queenRules==='forge')g.record.queenScarredFrom=0;
+   g.record.omniscienceFrom=0;
+   g.record.reviveVialFrom=0;
+   g.record.supportFrom=0;
+   if(revisedAwakenings.has(g.key))g.record.awakeningFrom=0;
+   if(g.key==='sumire'){g.record.sumireBetFrom=0;g.record.sumirePayoutFrom=0;g.record.sumireFreeFrom=0;g.record.sumireStarterFrom=0;g.record.sumireRefillFrom=0}
+   if(g.key==='concert'){
+     g.record.liveFrom=0;g.record.liveBalanceFrom=0;g.record.chordAllFrom=0;g.record.concertDexFrom=0;
+     g.record.limitDuetFrom=0;g.record.concertCardsFrom=0;g.record.concertRaresFrom=0;g.record.concertUncommonsFrom=0;
+   }
+   if(g.queenRules==='forge'){g.record.queenRules='forge';g.record.queenMajestyFrom=0;g.record.queenFixedCostFrom=0;g.record.queenNoGuardFrom=0;g.record.queenCardsFrom=0;g.record.queenOffenseFrom=0;g.record.queenOrdersFrom=0;g.record.queenPetalsFrom=0;g.record.queenCrownFrom=0;g.record.queenRecallFrom=0}
+   else if(g.key==='queen'){
+     g.record.mercyFrom=0;
+     g.record.queenAwakeningFrom=0;
+   }
  }
  function save(g){
    if(!g.record||g.lab||stopped)return;
@@ -31,7 +55,11 @@ const journal=(()=>{
    if(g.key==='yato')r.arts={made:g.stats.generated.slice(),used:g.stats.usedArts.slice()};
    if((current()?.revision??null)!==revision){stopped=true;warn('別タブの進行を検出。保存を停止しました。再読み込みしてください');return}
    const done=['won','lost'].includes(g.phase);
-   if(g.phase==='won')write('level',Math.max(read('level',0),Math.min(g.ascension?10:3,g.difficulty+1)));
+   // A run resumed from the open beta may be above the unlocked level.
+   if(g.phase==='won'&&g.difficulty===unlockedLevel()&&g.difficulty<(g.ascension?10:3)){
+     const nextLevel=g.difficulty+1;
+     if(write('level',nextLevel))g.unlockedAscent=nextLevel;
+   }
    if(done&&!write(archive,[r,...history().filter(h=>h.id!==r.id)].slice(0,60)))return;
    if(g.phase==='won'&&g.sector===3)finale.record(g);
    const next=crypto.randomUUID();
@@ -41,24 +69,79 @@ const journal=(()=>{
    }
  }
  function begin(key,seed,difficulty=0){
+   difficulty=Math.min(difficulty,unlockedLevel());
    const g=new Solo(key,seed).setAscension(difficulty).campaign().enableVials();init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
+ }
+ function resetJusticeCarry(g){
+   if(g.phase==='battle'&&g.foe?.justice)g.enemies[0].justiceCards=g.played;
  }
  function resume(){
    const entry=current();
    if(!entry?.save)return;
    try{
      const g=Solo.restore(entry.save);
+     if(g.compact&&g.record){
+       g.record.supportFrom??=g.record.actions.length;
+       g.expandedSupport=true;
+     }
      if(g.record)g.record.marketFrom??=g.record.actions.length;
+     if(g.record)g.record.reviveVialFrom??=g.record.actions.length;
+     if(g.record&&revisedAwakenings.has(g.key))g.record.awakeningFrom??=g.record.actions.length;
+     if(g.key==='concert'&&g.record){
+       g.record.liveFrom??=g.record.actions.length;
+       g.record.liveBalanceFrom??=g.record.actions.length;
+       g.record.chordAllFrom??=g.record.actions.length;
+       g.record.concertDexFrom??=g.record.actions.length;
+       g.record.limitDuetFrom??=g.record.actions.length;
+       g.record.concertCardsFrom??=g.record.actions.length;
+       g.record.concertRaresFrom??=g.record.actions.length;
+       g.record.concertUncommonsFrom??=g.record.actions.length;
+     }
      if(g.record)g.record.wheelFrom??=g.record.actions.length;
      if(g.record)g.record.bossPowersFrom??=g.record.actions.length;
-     if(g.key==='queen'&&g.record)g.record.mercyFrom??=g.record.actions.length;
-     last=Date.now();revision=entry.revision;stopped=false;return g;
+     if(g.record)g.record.omniscienceFrom??=g.record.actions.length;
+     if(g.record)g.record.infinityFrom??=g.record.actions.length;
+     if(g.record&&g.key==='sumire'){
+       g.record.sumireBetFrom??=g.record.actions.length;
+       g.record.sumirePayoutFrom??=g.record.actions.length;
+       g.record.sumireFreeFrom??=g.record.actions.length;
+       g.record.sumireStarterFrom??=g.record.actions.length;
+       g.record.sumireRefillFrom??=g.record.actions.length;
+     }
+     if(g.queenRules==='forge'&&g.record){
+       g.record.queenMajestyFrom??=g.record.actions.length;
+       g.record.queenFixedCostFrom??=g.record.actions.length;
+       g.record.queenNoGuardFrom??=g.record.actions.length;
+       g.record.queenCardsFrom??=g.record.actions.length;
+       g.record.queenOffenseFrom??=g.record.actions.length;
+       g.record.queenOrdersFrom??=g.record.actions.length;
+       g.record.queenPetalsFrom??=g.record.actions.length;
+       g.record.queenCrownFrom??=g.record.actions.length;
+       g.record.queenRecallFrom??=g.record.actions.length;
+       g.record.queenScarredFrom??=g.record.actions.length;
+     }
+     if(g.record&&g.record.justiceFrom==null){
+       g.record.justiceFrom=g.record.actions.length;
+       // Earlier saves counted cards carried over from previous turns.
+       resetJusticeCarry(g);
+     }
+     if(g.key==='queen'&&g.queenRules!=='forge'&&g.record){
+       g.record.mercyFrom??=g.record.actions.length;
+       g.record.queenAwakeningFrom??=g.record.actions.length;
+     }
+     last=Date.now();revision=entry.revision;stopped=false;
+     if(g.queenForge?.settled)g.end();
+     return g;
    }
    catch(err){warn(err.message)}
  }
  // Use the physical card for collection statistics. The action log keeps its exact battle face.
- const base=id=>cards[id]?.owner==='queen'?queenKit.idFor(cards[id].code):cards[id]?.base||cards[id]?.raw||id;
+ const base=id=>cards[id]?.owner==='queen'&&!cards[id].qf?queenKit.idFor(cards[id].code):cards[id]?.base||cards[id]?.raw||id;
  class Solo extends Run{
+   cardUsed(c,id,attacked,accelerated){
+     if(this.key==='steam')this.record?.uses.push(base(id));
+     super.cardUsed(c,id,attacked,accelerated);
+   }
    give(id){
      const before=this.hand.length;
      const result=super.give(id);
@@ -66,20 +149,24 @@ const journal=(()=>{
      return result;
    }
  }
- const operations=['lastChord','queenAction','kogaAction','zenAction','seaAction','nextBoss','rematch','duelContinue','jeffChoice','vAction','vial','itomeChoice','amaneChoice','supplyChoice','awaken','wheelDiscard','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
+ const operations=['steamAction','bjAction','concertAction','lastChord','queenAction','forgeEnd','kogaAction','zenAction','seaAction','nextBoss','rematch','duelContinue','jeffChoice','vAction','vial','itomeChoice','amaneChoice','supplyChoice','awaken','wheelDiscard','redraw','meetAlice','takeGift','visit','selectPerformer','selectFinale','play','end','aim','choose','rest','upgrade','respond','buy','buyRelic','remove','leave'];
  for(const op of operations){
    Solo.prototype[op]=function(...args){
-     const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn,card=op==='play'?(held?this.reserve:this.hand)[i]:op==='kogaAction'&&i?.kind==='feast'?i.id:null;
-     const before=this.deck.slice(),target=op==='lastChord'?i:this.target,sector=this.sector,priorFloor=this.floor;
+     const r=this.record,[i,,held]=args,phase=this.phase,turn=this.turn;
+     let card=op==='steamAction'?i?.id:op==='play'?(held?this.reserve:this.hand)[i]:op==='kogaAction'&&i?.kind==='feast'?i.id:null;
+     const before=this.deck.slice(),sector=this.sector,priorFloor=this.floor;
+     let target=op==='lastChord'?i:op==='bjAction'||op==='steamAction'?i?.target??this.target:this.target;
      const climbing=op==='respond'&&phase==='event'&&this.zen?.step==='climb';
      if(op==='play'&&(this.jeff?.auto||this.kogaFeast))return Run.prototype.play.apply(this,args);
      const result=Run.prototype[op].apply(this,args);
      if(!r||result===false)return result;
-     const battle=phase==='battle'&&op!=='vAction'&&op!=='aim'&&op!=='selectPerformer'&&op!=='selectFinale';
+     if(op==='concertAction'&&result.id){card=result.id;target=result.target}
+     const battle=phase==='battle'&&(op!=='concertAction'||card)&&op!=='vAction'&&op!=='aim'&&op!=='selectPerformer'&&op!=='selectFinale';
      const action={op,args,turn:op==='visit'?this.turn:turn,floor:((sector||1)-1)*this.floorCount+(sector===this.sector?this.floor:priorFloor),card,target,details:battle?this.breakdown:[],hp:this.hp};
      if(r.rules===4)r.sharedFrom??=r.actions.length;
+     if(op==='rematch'&&i)r.kuonHP=this.foe.hp;
      r.actions.push(action);
-     if(card)r.uses.push(base(card));
+     if(card&&this.key!=='steam')r.uses.push(base(card));
      if(op==='amaneChoice'&&i==='polish')r.upgrades.push(...args[1].map(slot=>base(before[slot])));
      if(op==='amaneChoice'&&i==='light')this.lightOffers.forEach((row,j)=>r.offers.push({ids:row.map(base),choice:base(args[1][j])}));
      if(op==='upgrade')r.upgrades.push(base(before[i]));
@@ -88,7 +175,7 @@ const journal=(()=>{
        if(this.phase==='kuze')r.seenRelics.push(...this.supplies.map(k=>'kuze_'+k));
        if(this.phase==='amane')r.seenRelics.push(...this.lessons.map(k=>'amane_'+k));
        if(this.phase==='itome')r.seenRelics.push(...this.itomeOffers.map(k=>'itome_'+k));
-       if(this.phase==='kuon')r.seenRelics.push(...[0,1,2].map(i=>'kuon_'+this.key+i));
+       if(this.phase==='kuon')r.seenRelics.push(...[0,1,2].map(i=>'kuon_'+(this.queenRules==='forge'?'queenForge':this.key)+i));
      }
      if(op==='meetAlice'&&this.giftRelic)r.seenRelics.push(this.giftRelic);
      if(op==='takeGift'&&i==='upgrade')r.upgrades.push(...before.filter((id,j)=>id!==this.deck[j]));
@@ -100,7 +187,7 @@ const journal=(()=>{
      if(op==='visit'&&this.node?.treasure)r.seenRelics.push(this.node.treasure);
      if(op==='visit'&&this.phase==='event')r.seenRelics.push(...this.choices.map(c=>c.relic).filter(Boolean));
      if(op==='visit'&&this.phase==='shop')r.seenRelics.push(...this.relicStock);
-     if(!climbing&&(op==='visit'||op==='nextBoss'||op==='respond'&&phase==='event')&&this.phase==='battle')r.fights.push({stage:this.stage,floor:action.floor});
+     if(!climbing&&(op==='visit'||op==='nextBoss'||op==='respond'&&phase==='event')&&this.phase==='battle')r.fights.push({stage:this.stage,...(this.lineup?{lineup:this.lineup}:{}),floor:action.floor});
      if(this.phase==='battle'||battle||climbing){
        const f=r.fights.at(-1);
        if(f)Object.assign(f,{turns:this.turn,received:this.received,self:this.selfLoss,result:this.phase});
@@ -115,11 +202,13 @@ const journal=(()=>{
    const rows=[];
    const rate=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
    const count=(a,k)=>a.filter(x=>x===k).length;
-   for(const key of Object.getOwnPropertyNames(heroes)){
-     const h=heroes[key];
-     const runs=list.filter(r=>r.key===key),wins=runs.filter(r=>r.phase==='won').length;
+   const groupsByHero=Object.getOwnPropertyNames(heroes).map(key=>[key,heroes[key]]);
+   if(list.some(r=>r.key==='queen'&&!r.queenRules))groupsByHero.push(['queen',queenKit.hero]);
+   for(const [key,h] of groupsByHero){
+     const legacy=key==='queen'&&h!==heroes.queen;
+     const runs=list.filter(r=>r.key===key&&(key!=='queen'||(r.queenRules!=='forge')===legacy)),wins=runs.filter(r=>r.phase==='won').length;
      if(!runs.length)continue;
-     rows.push(['勝率',h.name,wins,runs.length,rate(wins,runs.length)]);
+     rows.push(['勝率',h.name+(legacy?'（旧版）':''),wins,runs.length,rate(wins,runs.length)]);
      const offers=runs.flatMap(r=>r.offers),draws=runs.flatMap(r=>r.draws),uses=runs.flatMap(r=>r.uses);
      if(key==='yato')for(const [i,id] of yatoKit.ids.entries()){
        const made=runs.reduce((n,r)=>n+(r.arts?.made[i]||0),0),used=runs.reduce((n,r)=>n+(r.arts?.used[i]||0),0);
@@ -133,9 +222,16 @@ const journal=(()=>{
        for(const [type,n,d] of metrics)if(d)rows.push([type,name,n,d,rate(n,d)]);
      }
    }
-   for(const [id,spec] of encounters.entries()){
-     const fights=list.flatMap(r=>r.fights).filter(f=>f.stage===id),n=fights.length;
-     if(!n)continue;
+   const groups=new Map();
+   for(const f of list.flatMap(r=>r.fights)){
+     const id=f.lineup||f.stage;
+     if(!groups.has(id))groups.set(id,[]);
+     groups.get(id).push(f);
+   }
+   for(const [id,fights] of groups){
+     const n=fights.length;
+     const spec=typeof id==='string'&&/^\d-\d\d$/.test(id)?{name:id+' '+formationRules.sets[id].title}:encounters[id];
+     if(!spec)continue;
      const deaths=fights.filter(f=>f.result==='lost').length;
      rows.push(['死亡率',spec.name,deaths,n,rate(deaths,n)]);
      for(const [label,key] of [['平均ターン','turns'],['平均被ダメージ','received']]){
@@ -152,8 +248,9 @@ const journal=(()=>{
    return rows;
  }
  function line(a){
-   const verbs={lastChord:'ラストコード',queenAction:({white:'白の巨剣・赦し',black:'黒の巨剣・断罪',revoke:'恩赦撤回',pick:'裁判の選択'})[a.args[0]?.kind],kogaAction:({release:'解き放て',memory:'王の号令',direct:'王の采配',feast:'狩りの宴'})[a.args[0]?.kind]+(a.args[0]?.command?'・'+a.args[0].command+'撃':''),zenAction:'天頂管理区画',seaAction:'水没地下都市',vAction:'怪盗の札を選択',nextBoss:'最終決戦・第2戦',vial:({use:'使用',cash:'換金',drop:'破棄',buy:'購入',trade:'調合',claim:'薬瓶獲得',accept:'薬瓶獲得',pass:'見送り',gold:'ゴールド獲得',relic:'異常物品獲得',next:'報酬終了'}[a.args?.[0]?.op]||'薬瓶')+(a.op==='vial'?(pharmacy.book[a.args[0].id]?.name||''):''),itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
-   return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+((cards[a.card]?.flip?yatoKit.faces[cards[a.card].raw||a.card][a.args[1]?.side||0].name:cards[a.card]?.name)||verbs[a.op]||a.op)+(a.args[1]==='prelude'?'　前奏':'')+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
+   const verbs={bjAction:({bet:'BET '+a.args[0]?.bet,hit:'ヒット',cash:'連打',stand:'スタンド',burst:'バースト',select:'交換候補を選択',cancel:'交換を取消',confirm:'すり替え確定',second:'勝者の余裕',redraw:'引き直し',allIn:'オールイン',choose:'技の選択'})[a.args[0]?.type],forgeEnd:'ターン終了時の選択を確定',concertAction:a.args[0]?.kind==='queue'?'演奏を予約':'予約終了',lastChord:'ラストコード',queenAction:({white:'白の巨剣・赦し',black:'黒の巨剣・断罪',revoke:'恩赦撤回',pick:'裁判の選択'})[a.args[0]?.kind],kogaAction:({release:'解き放て',memory:'王の号令',direct:'王の采配',feast:'狩りの宴'})[a.args[0]?.kind]+(a.args[0]?.command?'・'+a.args[0].command+'撃':''),zenAction:'天頂管理区画',seaAction:'水没地下都市',vAction:'怪盗の札を選択',nextBoss:'最終決戦・第2戦',vial:({use:'使用',cash:'換金',drop:'破棄',buy:'購入',trade:'調合',claim:'薬瓶獲得',accept:'薬瓶獲得',pass:'見送り',gold:'ゴールド獲得',relic:'異常物品獲得',next:'報酬終了'}[a.args?.[0]?.op]||'薬瓶')+(a.op==='vial'?(pharmacy.book[a.args[0].id]?.name||''):''),itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   const extra=a.op==='forgeEnd'?a.args[0].map((n,i)=>n?'　敵'+(i+1)+'に'+n+'個':'').join('')+(a.args[1]?.length?'　保留'+a.args[1].length+'枚':''):'';
+   return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(a.op==='steamAction'?(a.args[0].op==='channel'?'蘇生・':'フラッシュバック・'):a.op==='concertAction'&&a.card?'予約演奏・':'')+(a.op==='play'&&a.args[1]?.kind==='cross'?'交差斬り':(cards[a.card]?.flip?yatoKit.faces[cards[a.card].raw||a.card][a.args[1]?.side||0].name:cards[a.card]?.name)||verbs[a.op]||a.op)+extra+(a.args[1]==='prelude'?'　前奏':'')+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
      (a.details||[]).map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
  }
  function show(){
@@ -172,8 +269,8 @@ const journal=(()=>{
  }
  function collection(){
    const runs=history();
-   const owned=new Set(runs.flatMap(r=>[...heroes[r.key].initial,...r.found]));
-   const items=new Set(runs.flatMap(r=>r.relics));
+   const owned=new Set(runs.flatMap(r=>[...(r.key==='queen'&&!r.queenRules?queenKit.hero:heroes[r.key]).initial,...r.found]));
+   const items=new Set(runs.flatMap(r=>r.relics).filter(id=>Object.prototype.propertyIsEnumerable.call(relics,id)));
    const beaten=new Set(runs.flatMap(r=>r.fights.filter(f=>['reward','betweenBosses','won'].includes(f.result)).map(f=>f.stage)));
    const names=Object.entries(libraries).map(([id,h])=>'<h4>'+h.name+'　'+Object.values(h.tiers).flat().filter(k=>owned.has(k)).length+' / '+Object.values(h.tiers).flat().length+'</h4>'+
      Object.values(h.tiers).flat().filter(k=>owned.has(k)).map(k=>cards[k].name).join(' ／ ')).join('');
@@ -185,7 +282,25 @@ const journal=(()=>{
  function replay(index){
    const r=history()[index];if(!r)return;
    if(!Number.isInteger(r.rules)||r.rules<4||r.rules>12)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
-   const g=new Run(r.key,r.seed,r.rules===4),frames=[];
+   const g=new Run(r.key,r.seed,r.rules===4,r.queenRules??'legacy'),frames=[];
+   const forgeAttacksFrom=r.queenReleaseFrom??r.queenFixedCostFrom??Infinity;
+   const petalsFrom=r.queenPetalsFrom??Infinity;
+   const limitDuetFrom=r.limitDuetFrom??Infinity;
+   const concertCardsFrom=r.concertCardsFrom??Infinity;
+   const concertRaresFrom=r.concertRaresFrom??Infinity;
+   const concertUncommonsFrom=r.concertUncommonsFrom??Infinity;
+   function concertHeroAt(step){
+     if(step<limitDuetFrom)return concertKit.priorHero;
+     if(step<concertCardsFrom)return concertKit.duetHero;
+     if(step<concertRaresFrom)return concertKit.preTrimHero;
+     if(step<concertUncommonsFrom)return concertKit.preUncommonHero;
+     return heroes.concert;
+   }
+   if(g.key==='concert')g.hero=concertHeroAt(0);
+   if(g.queenRules==='forge'&&petalsFrom>0){
+     g.hero=queenForgeKit.priorHero;
+     g.deck=forgeAttacksFrom>0?queenForgeKit.oldInitial():g.hero.initial.slice();
+   }
    if(r.rules===12)g.setAscension(r.difficulty);
    else g.difficulty=r.difficulty||0;
    if(!r.firstCity)g.oldCity=true;
@@ -193,19 +308,69 @@ const journal=(()=>{
    if(!r.thirdCity)g.oldZen=true;
    if(r.rules>=6)g.campaign(r.rules>=7,r.rules>=8,r.rules>=9,!!r.uniqueRoutes,!!r.balancedRoutes,!!r.eventShops,!!r.lateRests,!!r.limitEvents,!!r.longRoutes,!!r.scaledElites);
    if(r.rules>=11)g.enableVials();
+   g.formationVersion=r.formationVersion||0;
+   g.bossHPVersion=r.bossHPVersion||0;
+   if(g.key==='jeff')g.replayKuonHP=r.kuonHP??2000;
    g.groupEncounters=!!r.groupEncounters;g.singleOpening=!!r.singleOpening;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
    for(const a of r.actions){
+     g.expandedSupport=frames.length>=(r.supportFrom??Infinity);
+     if(revisedAwakenings.has(g.key))g.legacyAwakeningReplay=frames.length<(r.awakeningFrom??Infinity);
+     if(g.key==='concert'){
+       g.legacyConcert=frames.length<(r.liveFrom??Infinity);
+       g.oldConcertBalance=frames.length<(r.liveBalanceFrom??Infinity);
+       g.singleChordReplay=frames.length<(r.chordAllFrom??Infinity);
+       g.legacyConcertDexReplay=frames.length<(r.concertDexFrom??Infinity);
+       g.legacyConcertCardsReplay=frames.length<concertCardsFrom;
+       g.legacyConcertRaresReplay=frames.length<concertRaresFrom;
+       g.legacyConcertUncommonsReplay=frames.length<concertUncommonsFrom;
+       g.hero=concertHeroAt(frames.length);
+     }
      g.oldMarket=frames.length<(r.marketFrom??Infinity);
+     g.legacyReviveVialReplay=frames.length<(r.reviveVialFrom??Infinity);
      g.legacyWheelReplay=frames.length<(r.wheelFrom??Infinity);
-     g.legacyBossReplay=frames.length<(r.bossPowersFrom??Infinity);
-     if(r.key==='queen')g.legacyQueenReplay=frames.length<(r.mercyFrom??Infinity);
+     // Before SCARRED, the forge Queen skipped the roll entirely, including its RNG draw.
+     const powersFrom=g.queenRules==='forge'?r.queenScarredFrom:r.bossPowersFrom;
+     g.legacyBossReplay=frames.length<(powersFrom??Infinity);
+     g.legacyOmniscienceReplay=frames.length<(r.omniscienceFrom??Infinity);
+     g.legacyJusticeReplay=frames.length<(r.justiceFrom??Infinity);
+     g.legacyInfinityReplay=frames.length<(r.infinityFrom??Infinity);
+     if(g.key==='sumire'){
+       g.legacySumireReplay=frames.length<(r.sumireBetFrom??Infinity);
+       g.legacySumirePayout=frames.length<(r.sumirePayoutFrom??Infinity);
+       g.legacySumirePaid=frames.length<(r.sumireFreeFrom??Infinity);
+       g.legacySumireStarter=frames.length<(r.sumireStarterFrom??Infinity);
+       g.legacySumireRefillReplay=frames.length<(r.sumireRefillFrom??Infinity);
+       if(frames.length===r.sumireStarterFrom&&g.bj)sumireKit.updateStarter(g);
+     }
+     if(g.queenRules==='forge'){
+       g.legacyMajestyReplay=frames.length<(r.queenMajestyFrom??Infinity);
+       g.legacyForgeReplay=frames.length<forgeAttacksFrom;
+       g.legacySwordReplay=frames.length<(r.queenFixedCostFrom??Infinity);
+       g.legacyQueenGuardReplay=frames.length<(r.queenNoGuardFrom??Infinity);
+       g.legacyQueenCardsReplay=frames.length<(r.queenCardsFrom??Infinity);
+       g.legacyQueenOffenseReplay=frames.length<(r.queenOffenseFrom??Infinity);
+       g.legacyQueenOrdersReplay=frames.length<(r.queenOrdersFrom??Infinity);
+       g.legacyQueenPetalsReplay=frames.length<petalsFrom;
+       g.legacyQueenCrownReplay=frames.length<(r.queenCrownFrom??Infinity);
+       g.legacyQueenRecallReplay=frames.length<(r.queenRecallFrom??Infinity);
+       if(frames.length===petalsFrom)g.hero=queenForgeKit.hero;
+       if(g.queenForge&&[r.queenFixedCostFrom,r.queenOffenseFrom,r.queenOrdersFrom,petalsFrom,r.queenCrownFrom].includes(frames.length))
+         queenForgeKit.migrate(g.queenForge,g.legacyQueenOffenseReplay,g.legacyQueenOrdersReplay,g.legacyQueenPetalsReplay,g);
+     }
+     if(frames.length===r.justiceFrom)resetJusticeCarry(g);
+     if(r.key==='queen'&&!r.queenRules){
+       g.legacyQueenReplay=frames.length<(r.mercyFrom??Infinity);
+       g.legacyQueenAwakeningReplay=frames.length<(r.queenAwakeningFrom??Infinity);
+     }
      if(!operations.includes(a.op))return;
      if(r.rules===4&&g.legacyReplay&&r.sharedFrom===frames.length)delete g.legacyReplay;
      g[a.op](...a.args.map(v=>v===null?undefined:v));
      const enemies=g.phase==='battle'?g.enemies.map(e=>e.name+'　HP '+e.hp+' / '+e.max+(g.key==='eye'&&e.hp?'　切断 '+g.lines(e).cuts+'　自由 '+g.lines(e).free:'')).join(' ／ '):'';
-     frames.push('<h4>'+line(a)+'</h4><p>'+enemies+'</p><p>所持金 '+g.gold+' G　デッキ '+g.deck.length+' 枚</p>'+
+     const forge=g.phase==='battle'&&g.queenForge?'<p>鍛造 '+g.queenForge.total+(g.queenForge.petals==null?'':'　花弁 '+g.queenForge.petals+'枚'+(g.queenForge.broken?'　'+cards[queenForgeKit.swords[g.queenForge.broken]].name+'粉砕中':''))+(g.queenForge.majesty==null?'':'　女王の威厳 '+g.queenForge.majesty)+'　巨剣 '+g.stats.swords+'振り'+(g.queenForge.shards?'　'+g.queenForge.shards.name+' '+g.queenForge.shards.left+'個':'')+(g.queenForge.order?'　勅令《'+g.queenForge.order.name+'》':'')+'</p>':'';
+     const cascade=g.steam?.trace.length&&['visit','end','play','steamAction','vial','wheelDiscard'].includes(a.op)?'<p>発動順　'+steamUI.shortTrace(g.steam.trace)+'</p>':'';
+     frames.push('<h4>'+line(a)+'</h4>'+forge+cascade+'<p>'+enemies+'</p><p>所持金 '+g.gold+' G　デッキ '+g.deck.length+' 枚</p>'+
        (g.vials?'<p>薬瓶　'+g.vials.slots.map(id=>pharmacy.book[id]?.name||'◇').join(' ／ ')+'</p>':'')+
-       (g.phase==='battle'?'<p>エネルギー '+g.energy+'　ブロック '+g.block+'</p><p>手札　'+(g.queen?yatoUI.handNames(g)+'</p><p>'+queenUI.status(g):g.concert?yatoUI.handNames(g)+'</p><p>'+concertUI.status(g):g.koga?yatoUI.handNames(g)+'</p><p>'+kogaUI.status(g):g.yato?yatoUI.handNames(g)+'</p><p>'+yatoUI.status(g):[...g.hand,...g.reserve].map(k=>cards[k].name).join(' ／ '))+'</p>':''));
+       (g.phase==='battle'?'<p>エネルギー '+g.energy+'　ブロック '+g.block+'</p><p>手札　'+(g.steam?yatoUI.handNames(g)+'</p><p>'+steamUI.status(g):g.queen?yatoUI.handNames(g)+'</p><p>'+queenUI.status(g):g.concert?yatoUI.handNames(g)+'</p><p>'+concertUI.status(g):g.koga?yatoUI.handNames(g)+'</p><p>'+kogaUI.status(g):g.bj?g.bjView().hand.map((x,i)=>(x?.face||'')+cards[g.hand[i]].name).join(' ／ ')+'</p><p>すり替え '+g.bj.stock+'　連勝 '+g.bjView().chain+(g.bj.round?'　合計 '+g.bjView().total:''):g.yato?yatoUI.handNames(g)+'</p><p>'+yatoUI.status(g):[...g.hand,...g.reserve].map(k=>g.legacyQueenPetalsReplay?queenForgeKit.printed(g,cards[k]).name:cards[k].name).join(' ／ '))+'</p>':''));
    }
    modal('操作リプレイ　／　'+heroes[r.key].name+'　SEED '+r.seed,'<article id="frame"></article><input style="width:100%" type="range" min="1" max="'+frames.length+'" value="1"><nav>'+btn('records','戦績へ')+'<button id="playback">自動再生</button></nav>');
    const slider=dialog.querySelector('input'),play=dialog.querySelector('#playback');
@@ -235,11 +400,11 @@ const journal=(()=>{
    const data=format==='json'?JSON.stringify({version:1,runs:records,metrics:rows(list)},null,2):
     [['指標','対象','件数・合計','母数','結果'],...rows(list),['シード','キャラ','結果','秒','デッキ'],
     ...records.map(r=>[r.seed,heroes[r.key].name,r.phase,Math.round(r.ms/1000),r.deck.map(k=>cards[k].name).join(' / ')]),
-    ['シード','地点','敵','ターン','被ダメージ','自傷'],...records.flatMap(r=>r.fights.map(f=>[r.seed,f.floor,encounters[f.stage].name,f.turns,f.received,f.self]))]
+    ['シード','地点','敵','ターン','被ダメージ','自傷'],...records.flatMap(r=>r.fights.map(f=>[r.seed,f.floor,f.lineup?f.lineup+' '+formationRules.sets[f.lineup].title:encounters[f.stage].name,f.turns,f.received,f.self]))]
     .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
    const a=document.createElement('a');a.download='psycho-chain.'+format;
    a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:format==='csv'?'text/csv':'application/json'}));
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  }
- return {slot,archive,save,read,write,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
+ return {isPreview,storagePrefix,slot,archive,save,read,write,unlockedLevel,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
 })();

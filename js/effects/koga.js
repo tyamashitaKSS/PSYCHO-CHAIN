@@ -47,11 +47,11 @@ const kogaFX=(()=>{
    const full=eventsOf(events,'fullCombo')[0];
    const crown=eventsOf(events,'cerberus').length||c?.bossPower;
    const active=events.some(e=>e[2]==='activate');
-   // One cut per action, even for CERBERUS or a long echo. The highest
-   // actual combo takes precedence. A card's extra hits do not raise it.
-   const featured=combos.reduce((pick,e)=>!pick||kogaKit.comboCount(e[3])>kogaKit.comboCount(pick[3])?e:pick,null);
+   // 1枚につき1カット。全9種、強撃解放、最初の技の順。再現で見せ場を上書きしない。
+   const releases=eventsOf(events,'release'),follows=eventsOf(events,'follow');
+   const featured=full||combos.find(e=>!e[4]&&e[3]===releases[0]?.[4])||combos[0];
    const rank=featured&&!victory?kogaKit.comboCount(featured[3]):0;
-   const finisher=!!(full||rank===3||c?.special||victory||crown||combos.length>2);
+   const finisher=!!(full||releases.length||rank===3||c?.special||victory||crown||combos.length>2);
    const guard=heads.some(e=>e[3]==='中');
    const bite=heads.some(e=>e[3]==='右');
    const moves=orders.length||heads.length||eventsOf(events,'rewrite').length;
@@ -63,8 +63,9 @@ const kogaFX=(()=>{
    const pose=rage?'roar':finisher?'finish':active?'power':combos.length?'lunge':attack?'attack':guard?'guard':bite?'lunge':'whistle';
    const caption=victory?'最後の遠吠え':full?'FULL COMBO!!':rank?kogaKit.comboCaption(featured[3]):
      rage?'暴走　×'+rage[3]:crown?'CERBERUS':echo?'二つの心臓　×'+echo[3]:c?.special?c.name:'';
+   const intro=full||victory||rage?405:releases.length||s==='追'&&rank?135:rank?40:0;
    return {combos,rank,full:!!full,orders,heads,color,attack,guard,bite,rage,moves,cut,caption,finisher,voice,pose,s,
-     intro:cut?(finisher||rage?405:rank===2?285:230):0,band:rage?1:finisher?2:0};
+     releases,follows,intro,band:rage?1:finisher?2:0};
  }
  function change(sprite,pose,rage=sprite?.dataset.kgRage==='true'){
    if(!sprite)return;
@@ -104,7 +105,7 @@ const kogaFX=(()=>{
    for(const [h,n] of hits){
      const label=document.createElement('b');
      label.style.color=palette[kogaKit.commands[kogaKit.heads.indexOf(h)]];
-     label.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="'+icons[h]+'"/></svg>'+({左:'追加攻撃',中:'自動防御',右:'傷'})[h]+(n>1?' ×'+n:'');
+     label.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="'+icons[h]+'"/></svg>'+({左:'追加攻撃',中:'番犬',右:'傷'})[h]+(n>1?' ×'+n:'');
      strip.append(label);
      const a=label.animate([
        {opacity:0,translate:'-18% 12%',scale:.8},
@@ -122,7 +123,7 @@ const kogaFX=(()=>{
    const job=flight?.kg||cue(events,cardId);
    const sprite=unit.querySelector('.kgSprite');
    if(!sprite||!job.voice)return 0;
-   const ms=Math.max((flight?.impact||0)+190,job.cut?job.intro+360:385);
+   const ms=Math.max((flight?.impact||0)+(job.releases.length?270:190),job.cut?job.intro+360:260);
    const rage=!!(job.rage||actor.koga?.rage||sprite.dataset.kgRage==='true');
    const step=job.pose==='lunge'||job.pose==='attack'||job.pose==='finish';
    const wind=(job.intro+70)/ms;
@@ -143,6 +144,14 @@ const kogaFX=(()=>{
      const node=job.rage?gauge.querySelector('.kgState'):job.combos.length?gauge.querySelector('.kgCount'):
        job.moves?gauge.querySelector('.kgQueue'):main.querySelector('.bloodSeal>div');
      flash(node,[{scale:1},{scale:1.13,filter:'brightness(2)',offset:.36},{scale:1}],330,job.intro);
+     if(job.orders.some(e=>e[3]==='強')){
+       flash(gauge.querySelector('.kgCharge'),[{filter:'brightness(1)'},{filter:'brightness(2) drop-shadow(0 0 5px #ffc557)'},{filter:'brightness(1)'}],310);
+     }
+     if(job.follows.length)flash(gauge.querySelector('.kgWait'),[{scale:1},{scale:1.16,filter:'brightness(1.6)'},{scale:1}],280,Math.max(0,flight.impact-110));
+     if(job.orders.some(e=>e[5]?.length===3&&e[3]==='攻')&&actor.koga?.orders.endsWith('攻')){
+       gauge.querySelectorAll('.kgQueue .kgMark:not([data-kg=""])').forEach((mark,i)=>
+         flash(mark,[{translate:'96% 0',filter:'brightness(2.4) drop-shadow(0 0 4px #ff494c)'},{translate:'0 0',filter:'brightness(1)'}],205,flight.impact-55+i*35));
+     }
    }
    return ms;
  }
@@ -203,17 +212,29 @@ const kogaFX=(()=>{
    const sweep=layer(el,'kgSweep');
    play(sweep,[{translate:'-120% 0',opacity:0},{opacity:rank===3 ? .78 : .56,offset:.35},{translate:'150% 0',opacity:0}],rank===3?760:530,rank===3?345:80);
  }
- // A horizontal strip in the upper part of the arena leaves cards and health visible.
- // The banner may outlast the strike. Keep its reading time independent of
- // the impact/SE clock and let a new cut replace an earlier one immediately.
- let currentRibbon;
- function ribbon(job,field){
-   if(!field)return;
-   if(currentRibbon){
-     // cancel events arrive on a later animation frame.
-     currentRibbon.effect.target.remove();
-     currentRibbon.cancel();
-   }
+ // 攻撃中の表示待ちから退場完了までを一つの演出として扱う。
+ // ターン・戦闘終了だけが完了を待ち、次の札は従来どおり割り込める。
+ let currentCut;
+ function beginCut(){
+   const cut={};
+   cut.finished=new Promise(resolve=>{cut.resolve=resolve});
+   currentCut=cut;
+   return cut;
+ }
+ function finishCut(cut){
+   if(!cut||cut!==currentCut)return;
+   currentCut=null;
+   cut.animation?.effect.target.remove();
+   cut.resolve();
+ }
+ function clearRibbon(){
+   const cut=currentCut;
+   finishCut(cut);
+   cut?.animation?.cancel();
+ }
+ function ribbon(job,cut){
+   const field=main.querySelector('.field');
+   if(!field||reduced())return finishCut(cut);
    const r=field.getBoundingClientRect(),thin=r.width<630;
    const el=document.createElement('div');
    el.className='kgRibbon';
@@ -253,25 +274,25 @@ const kogaFX=(()=>{
      {clipPath:open,opacity:1,offset:1-leave/duration,easing:'ease-in'},
      {clipPath:rank===3?closed:'polygon(100% 0,100% 0,100% 100%,98% 100%)',opacity:0}
    ],{duration,fill:'both'});
-   currentRibbon=a;
+   cut.animation=a;
    a.playbackRate=speed;
-   a.onfinish=a.oncancel=()=>{
-     if(currentRibbon===a)currentRibbon=null;
-     el.remove();
-   };
+   a.onfinish=a.oncancel=()=>finishCut(cut);
  }
  // Curved claw marks, closing jaws and a protective ring use the same clock as hitFX.
  function arc(c,x,y,r,start,length,width,color){
    c.beginPath();c.arc(x,y,Math.max(0,r),start,start+length);
    c.lineWidth=width;c.strokeStyle=color;c.stroke();
  }
- function mark(c,point,age,s,heavy,side){
-   const t=age/335;
+ function mark(c,point,age,s,heavy,side,kind){
+   const smash=kind==='smash';
+   // 金の牙を着弾時刻に閉じ、絵だけを短く止める。追加追撃は逆向きに交差。
+   const t=smash?(age<0?(age+120)/480:age<85?.25:.25+(age-85)/320):age/335;
    if(t<0||t>=1)return;
    const color=palette[s],size=Math.max(.55,Math.min(1.45,point.size/240))*(heavy?1.18:.84);
    c.save();c.translate(point.x,point.y);c.scale(size,size);
    c.shadowBlur=10;c.shadowColor=color;c.globalAlpha=Math.min(1,5*(1-t));
-   c.rotate((s==='追' ? .2:s==='強'?-.32:.67)*side);
+   if(kind==='assist')c.translate(side*29,12);
+   c.rotate((kind==='overflow'?1.06:s==='追' ? .2:s==='強'?-.32:.67)*side);
    if(s==='強'){
      const gap=6+Math.max(0,1-4*t)*105+12*t;
      for(const flip of [-1,1]){
@@ -374,13 +395,28 @@ const kogaFX=(()=>{
    const unit=p=>({...p,x:(p.x-rect.left)/scale,y:(p.y-rect.top)/scale,size:p.size/scale});
    const enemies=units.map(unit),source=unit(from),speed=effectSpeed();
    c.scale(scale*ratio,scale*ratio);
-   if(job.cut)ribbon(job,main.querySelector('.field'));
+   // 攻撃のない暴走などは即表示。攻撃時は最後の爪痕・衝撃波まで描き切ってから
+   // カットイン本体と各パネルを同時に開始する。次の入力は待たせない。
+   const cut=job.cut?beginCut():null;
+   if(cut&&!impacts.length)ribbon(job,cut);
+   const tail=job.full||job.rank===3||job.releases.length?420:345;
    function frame(now){
      const elapsed=Math.max(0,now-(flight.fxStart??start))*speed;
-     if(elapsed>Math.max(job.intro+530,flight.impact+(job.full||job.rank===3?420:345))||!motion||!layer.isConnected||!main.querySelector('.battle')){layer.remove();return}
+     if(!motion||!layer.isConnected||!main.querySelector('.battle')){
+       finishCut(cut);
+       layer.remove();return;
+     }
+     if(elapsed>=Math.max(job.intro+530,flight.impact+tail)){
+       layer.remove();
+       if(cut&&currentCut===cut&&impacts.length){
+         if(main.querySelector('.battle.resolving'))finishCut(cut);
+         else ribbon(job,cut);
+       }
+       return;
+     }
      c.clearRect(0,0,width/scale,height/scale);
      if(job.voice)halo(c,source,elapsed-job.intro*.38,job);
-     for(const [i,delay,s,side] of impacts){
+     for(const {i,delay,s,side,kind} of impacts){
        const to=enemies.find(e=>e.i===i);
        if(!to)continue;
        const t=(elapsed-delay+145)/145;
@@ -397,48 +433,145 @@ const kogaFX=(()=>{
          }
          c.restore();
        }
-       if((job.full||job.rank===3)&&delay===flight.impact)breakRing(c,to,elapsed-delay,job.color);
-       mark(c,to,elapsed-delay,s,job.cut,side);
+       if(kind!=='smash'&&(job.full||job.rank===3)&&delay===flight.impact)breakRing(c,to,elapsed-delay,job.color);
+       if(kind==='smash'){
+         const age=elapsed-delay;
+         if(age>=-315&&age<85)for(const dir of [-1,1]){
+           const p=(age+315)/400;
+           c.save();c.globalAlpha=Math.sin(Math.PI*p)*.85;c.shadowColor=palette.強;c.shadowBlur=14;
+           arc(c,to.x+dir*(1-p)*to.size*.26,to.y,to.size*.32,dir>0?-1.15:Math.PI-1.15,2.3,5,palette.強);c.restore();
+         }
+         breakRing(c,to,age,palette.強);
+       }
+       mark(c,to,elapsed-delay,s,job.cut,side,kind);
      }
      for(const hit of flight.hits)hitFX.draw(c,hit,enemies,elapsed);
      requestAnimationFrame(frame);
    }
    requestAnimationFrame(frame);
  }
+ // Preserve the actual order of blows. Only the displayed middle of a long
+ // replay is shortened. An area attack still lands simultaneously on each foe.
+ function timeline(events,job){
+   const beats=[],last=new Map();
+   let s=job.s,kind='',area=false,group=null;
+   for(const e of events){
+     if(e[2]==='koga'){
+       if(e[1]==='order'){s=e[3];area=false}
+       if(e[1]==='combo'){s=kogaKit.commands[e[3]%3];area=e[3]>=6;group=null}
+       if(e[1]==='follow'){kind=e[3];area=false}
+       if(e[1]==='smash')kind='smash';
+     }
+     if(!hit(e))continue;
+     const i=e[0];
+     if(!area||!group||group.hits.some(x=>x.i===i)){
+       group={kind,hits:[]};
+       beats.push(group);
+     }
+     last.set(i,beats.length-1);
+     group.hits.push({i,event:e,s:kind&&kind!=='smash'?'追':s,kind,side:beats.length%2?1:-1});
+     kind='';
+   }
+   if(!beats.length)return [];
+   let show=beats;
+   if(beats.length>8){
+     const keep=new Set([0,1,beats.length-2,...last.values()]);
+     for(const type of ['assist','instant','overflow','smash']){
+       const at=beats.findIndex(x=>x.kind===type);
+       if(at>=0)keep.add(at);
+     }
+     for(let n=1;keep.size<8;n++)keep.add(Math.round(n*(beats.length-1)/7));
+     show=beats.filter((_,i)=>keep.has(i));
+   }
+   const attack=job.s==='攻'&&job.rank&&!job.full&&!job.releases.length;
+   let at=job.full?560:attack?140:job.cut?job.intro+155:110;
+   for(const [n,item] of show.entries()){
+     const prev=show[n-1];
+     if(item.kind==='smash'){
+       at=show.length<=3?Math.max(710,at+180):at+220;
+     }else if(n){
+       if(item.kind==='assist'||item.kind==='overflow')at+=70;
+       else if(item.kind==='instant')at+=175;
+       else if(prev.kind==='assist')at+=100;
+       else if(attack)at+=n===1?100:n===4?130:n<4?85:75;
+       else at+=job.rank?110:78;
+     }
+     item.delay=at;
+   }
+   const limit=job.full?1250:job.releases.length?990:900;
+   if(at>limit){
+     const first=show[0].delay;
+     for(const item of show)item.delay=Math.round(first+(item.delay-first)*(limit-first)/(at-first));
+   }
+   return show.flatMap(({hits,delay})=>hits.map(x=>({...x,delay})));
+ }
+ // The chain belongs to the active turn, never to a hover simulation or a save.
+ const chains=new WeakMap();
+ function tally(actor,events,flight){
+   const extras=eventsOf(events,'follow'),releases=eventsOf(events,'release');
+   const hits=events.filter(hit).length;
+   if(!hits)return;
+   // A lethal hit can remove actor.koga before the tally is painted.
+   const previous=chains.get(actor);
+   const prior=previous?.enemies===actor.enemies&&previous?.turn===actor.turn&&extras.some(e=>e[3]==='assist')?previous.total:0;
+   const total=hits+prior;
+   if(extras.some(e=>e[3]==='instant'))chains.set(actor,{enemies:actor.enemies,turn:actor.turn,total});
+   else chains.delete(actor);
+   const field=main.querySelector('.field'),layer=document.getElementById('effects');
+   if(!field||!layer)return;
+   layer.querySelector('.kgTally')?.remove();
+   if(hits<2&&!extras.length&&!releases.length)return;
+   const rect=field.getBoundingClientRect(),el=document.createElement('div');
+   el.className='kgTally';
+   const overflow=extras.filter(e=>e[3]==='overflow').length;
+   const note=[releases.length?'強撃 '+releases.map(e=>e[3]).join('→')+'回分解放':'',
+     overflow?'追加追撃 ＋'+overflow:extras.length?'追撃 ＋'+extras.length+'発':''].filter(Boolean).join('　');
+   el.style.setProperty('--tint',releases.length?palette.強:extras.length?palette.追:palette.攻);
+   el.style.left=(rect.left+rect.width*.5)+'px';el.style.top=(rect.top+rect.height*.78)+'px';
+   const score=document.createElement('b');
+   el.append(score,note);
+   layer.append(el);
+   const speed=effectSpeed(),beats=flight?.contacts||[];
+   score.textContent=total+' HIT';
+   if(motion&&!reduced()&&beats.length){
+     // A compacted burst advances to the real total on its last impact.
+     score.textContent=prior?prior+' HIT':'';
+     const start=performance.now();
+     function tick(now){
+       if(!el.isConnected)return;
+       const elapsed=(now-start)*speed;
+       const n=beats.filter(x=>x.delay<=elapsed).length;
+       if(n)score.textContent=(n===beats.length?total:prior+n)+' HIT';
+       if(n<beats.length)requestAnimationFrame(tick);
+     }
+     requestAnimationFrame(tick);
+     flash(el,[{opacity:1},{opacity:0}],240,flight.impact+505);
+   }
+   setTimeout(()=>el.remove(),(flight?.impact||0)/speed+750);
+ }
  function flight(events,selector,cardId){
+   clearRibbon();
    const job=cue(events,cardId);
    const count=events.reduce((n,e)=>n+Number(hit(e)),0);
    if(!job.voice&&!job.attack)return null;
    const compact=count>7||job.combos.length>3;
    const shown=compact?collect(events):events;
    const reducedMotion=reduced();
-   const beat=job.intro+155;
-   const result={kg:job,shown,delays:new Map(),lances:new Set(),hits:[],impact:reducedMotion?0:beat};
+   const beat=job.cut?job.intro+155:110;
+   const result={kg:job,reduced:reducedMotion,shown,delays:new Map(),lances:new Set(),hits:[],impact:reducedMotion?0:beat};
    if(reducedMotion)return result;
-   const timings=new Map(),impacts=[];
-   let s=job.s;
-   function strike(i,order){
-     const n=timings.get(i)||0;
-     timings.set(i,n+1);
-     const delay=beat+n*(job.rank>=2?110:78);
+   const impacts=timeline(events,job),last=new Map();
+   result.contacts=impacts;
+   for(const {i,delay,event} of impacts){
      result.impact=Math.max(result.impact,delay);
-     impacts.push([i,delay,order,n%2?-1:1]);
-     return delay;
+     last.set(i,delay);
+     if(!compact)result.delays.set(event,delay);
    }
-   for(const e of shown){
-     if(e[2]==='koga'&&!compact){
-       if(e[1]==='order')s=e[3];
-       if(e[1]==='combo')s=kogaKit.commands[e[3]%3];
-     }
-     if(!hit(e))continue;
-     if(compact){
-       const marks=Math.min(3,e[5]);
-       for(let j=1;j<marks;j++)strike(e[0],job.combos.length>2?kogaKit.commands[j-1]:s);
-     }
-     result.delays.set(e,strike(e[0],s));
+   if(compact)for(const e of shown)if(hit(e))result.delays.set(e,last.get(e[0]));
+   if(job.bite&&!count)for(const e of job.heads)if(e[0]>=0&&!last.has(e[0])){
+     impacts.push({i:e[0],delay:beat,s:e[4],side:1});last.set(e[0],beat);
    }
-   if(job.bite&&!impacts.length)for(const e of job.heads)if(e[0]>=0&&!timings.has(e[0]))strike(e[0],e[4]);
-   if(eventsOf(events,'victory').length)for(const el of main.querySelectorAll('.foe'))strike(+el.id.slice(4),'強');
+   if(eventsOf(events,'victory').length)for(const el of main.querySelectorAll('.foe'))impacts.push({i:+el.id.slice(4),delay:beat,s:'強',side:1});
    const point=el=>{
      const r=(el.querySelector('.sprite')||el).getBoundingClientRect();
      return {i:Number(el.id.slice(4)),x:r.left+r.width*.5,y:r.top+r.height*.51,size:r.height};
@@ -447,5 +580,5 @@ const kogaFX=(()=>{
    if(source)draw(result,[...main.querySelectorAll('.foe')].map(point),point(source),impacts,job);
    return result;
  }
- return {flight,change,react,cast,collect,poseName};
+ return {flight,change,react,cast,collect,poseName,tally,get cutFinished(){return currentCut?.finished}};
 })();

@@ -44,6 +44,37 @@ const finalBossFX=(()=>{
    return true;
  }
  const tau=Math.PI*2,clamp=v=>Math.min(1,Math.max(0,v));
+ const reviveTime=1480;
+ // Replay the committed body before start-of-turn damage plays. The old
+ // actor may already have faded out after a lethal bind or a counter.
+ function revive(stage,band,result,[,form,,hp,max,block,reboots]){
+   const field=stage.querySelector('.enemies');
+   if(!field||!stage.isConnected)return 0;
+   const ink=forms[52][form-1][1],speed=effectSpeed();
+   const name=result.foe.infinity.names[form-1];
+   field.innerHTML=infinityBody({infinityForm:form,name,hp,max,block,reboots});
+   field.dataset.count='1';
+   stage.dataset.bossForm='52/'+form+'/false';
+   const body=field.querySelector('#unit0'),sprite=body.querySelector('.sprite');
+   body.style.setProperty('--core-ink',ink);
+   band.style.setProperty('--core-ink',ink);
+   band.classList.add('infinityBand');
+   band.textContent=(reboots?'再起動 '+reboots+'回目':'第'+form+'形態')+'　'+name;
+   gameAudio.play('zenith/rise52',(.9+.04*form)*speed);
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return 680;
+   const duration=reviveTime/speed;
+   cast(52,{form,reveal:true,revive:true},sprite,[],[],0);
+   sprite.animate([
+     {clipPath:'inset(100% 0 0)',opacity:0,translate:'0 8%'},
+     {clipPath:'inset(100% 0 0)',opacity:0,translate:'0 8%',offset:.32},
+     {clipPath:'inset(0% 0 0)',opacity:1,translate:'0 -3%',filter:'brightness(2) drop-shadow(0 0 12px '+ink+')',offset:.72},
+     {clipPath:'inset(0% 0 0)',opacity:1,translate:'0'}
+   ],{duration});
+   body.querySelector('.health div').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+     {delay:duration*.32,duration:duration*.42,easing:'ease-out',fill:'backwards'});
+   band.animate([{opacity:0,letterSpacing:'.32em'},{opacity:1,letterSpacing:'.1em'}],{duration:duration*.35,easing:'ease-out'});
+   return reviveTime;
+ }
  // Persist the displayed form on the battle element, not on the run. An
  // ordinary hand redraw must not replay a transformation or alter a save.
  function reveal(g,previous){
@@ -225,6 +256,41 @@ const finalBossFX=(()=>{
        }
      }
      flare(sx,sy-72*p,60*p);
+   }
+   function resurrection(age){
+     const t=clamp(age/reviveTime),charge=clamp(t/.4),scan=clamp((t-.32)/.4);
+     const release=clamp((t-.38)/.62),fade=clamp((1-t)*4),r=height*.5;
+     const lift=sy+r*(1-scan*2);
+     // Two travelling lights trace the figure eight and meet at ignition.
+     const loop=r*(1.42-.26*charge+.62*release);
+     const point=a=>[sx+loop*sin(a),sy+loop*.43*sin(2*a)];
+     c.globalAlpha=clamp(t*9)*clamp(1-release*2);
+     for(const sign of [0,pi]){
+       const path=[];
+       for(let j=0;j<=48;j++)path.push(...point(sign+pi*charge*j/48));
+       ray(path,3.5);
+       glow(...point(sign+pi*charge),r*.25);
+     }
+     c.globalAlpha=clamp(t*8)*fade;
+     dial(sx,sy+r*.86,r*(.55+.69*charge),t*2.8,.17,32);
+     for(let j=0;j<42;j++){
+       const angle=j*2.4+charge*1.6+release*(j%2?1:-1);
+       const d=r*(.12+((1-charge)**2+release)*(1.2+j%7*.18));
+       const x=sx+d*cos(angle),y=sy+d*sin(angle)*.67-release*r*.42;
+       const len=(.04+.14*(1-charge+release))*r;
+       line([x,y,x+len*cos(angle),y+len*sin(angle)],1+j%3,j%4?ink:white);
+     }
+     c.globalAlpha=sin(pi*scan);
+     ray([sx-r,lift,sx+r,lift],4);
+     glow(sx,lift,r*.38);
+     c.globalAlpha=clamp(1-Math.abs(t-.4)*7);
+     flare(sx,sy,r*1.18);glow(sx,sy,r*.73);
+     c.globalAlpha=sin(pi*release)*fade;
+     ring(sx,sy,r*(.25+1.55*release),.72,0,2);
+     for(let j=0;j<6;j++){
+       const a=j*tau/6+release,d=r*(.28+release*1.28);
+       polygon(sx+d*cos(a),sy+d*sin(a)*.72,r*.07,4,a,2,white);
+     }
    }
    function arrival(age){
      const p=clamp(age/910),u=1-(1-p)**3,r=42+122*u;
@@ -660,8 +726,9 @@ const finalBossFX=(()=>{
      const fade=clamp((tail-elapsed)/240);
      c.clearRect(0,0,1280,canvas.fxHeight);
      if(id==='reveal'){
-       if(age>=910){canvas.remove();return}
-       arrival(age);requestAnimationFrame(frame);return;
+       if(age>=(info.revive?reviveTime:910)){canvas.remove();return}
+       if(info.revive)resurrection(age);else arrival(age);
+       requestAnimationFrame(frame);return;
      }
      c.globalAlpha=Math.min(clamp(age/100),fade);
      if(scene){
@@ -728,5 +795,5 @@ const finalBossFX=(()=>{
      }
    };
  }
- return {cast,sound,prepare,reveal};
+ return {cast,sound,prepare,reveal,revive};
 })();

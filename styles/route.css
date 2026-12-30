@@ -90,6 +90,13 @@ dialog .stop small{font-size:1.3cqw}
 .purchase{justify-content:center;gap:1.35em}
 .purchase{padding:2em}
 .purchase .card{zoom:1.75;cursor:default}
+dialog .purchase.aliceUpgrades{flex-wrap:wrap;gap:1.8em 4cqw;padding:1em 0 0}
+.aliceUpgrades nav{flex-basis:100%;justify-content:center;margin:0}
+@media (orientation:landscape) and (max-height:500px){
+ dialog:has(>.aliceUpgrades){max-height:96dvh;padding:6px 12px}
+ dialog .purchase.aliceUpgrades{padding:0}
+ .aliceUpgrades nav{flex-basis:auto}
+}
 .relicButton{color:#ffe69b;border-color:#c79b5580;background:linear-gradient(120deg,#392344,#181529)}
 .relicRow{display:flex;align-items:center;gap:1em}
 .relicRow{border:1px solid #b09a546e;border-radius:.65em;background:linear-gradient(120deg,#382440f5,#100f26f5);padding:.7em 1em;text-align:left;white-space:normal}
@@ -350,6 +357,23 @@ main .battle .enemies .infinityReplica.device .sprite{background-size:200% 100%!
 .heartAlert{color:#ffafbd}
 .foe:is(.infinityHeart,.infinityFinal) .sprite{height:15.5cqw;width:15.5cqw}
 .infinityHeart .sprite{filter:drop-shadow(0 0 .65cqw #fa2850)}
+main .battle .field .foe:is(.infinityStopped,.infinityRising){pointer-events:none;opacity:1;filter:none}
+.infinityStopped .sprite{
+  filter:grayscale(1) brightness(.44) drop-shadow(0 0 .6cqw #7bb4cd);
+  transform:translateY(6%) scale(.94);animation:none!important
+}
+.battle .infinityStopped .intent{color:#e3edf8;background:#151f32;border-color:#92a7b9;flex-wrap:wrap;gap:0 .55em}
+.battle .infinityStopped .intent span{white-space:nowrap}
+.battle .infinityStopped .tags .notice{color:#acf6ff;background:#102739;border:1px solid #65dfea;white-space:nowrap}
+.battle .field .infinityRising .intent{color:#fff;border-color:var(--core-ink);background:#060c24;box-shadow:0 0 1cqw var(--core-ink)}
+.battle .infinityRising .health div{transform-origin:left}
+.battle .phaseBand.infinityBand{
+  letter-spacing:.1em;font-weight:800;text-shadow:0 0 .65em var(--core-ink);
+  background:linear-gradient(90deg,transparent,#05091def 27% 73%,transparent);
+  border-block:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,var(--core-ink),transparent) 1
+}
+.battle.resolving .phaseBand.infinityTurn{top:var(--infinity-band,34cqw)}
 .infinityFinal .sprite{filter:drop-shadow(0 0 .58cqw #ff4a32) saturate(1.5)}
 .infinityFinal.reboot1 .sprite{filter:drop-shadow(0 0 .7cqw #f31) saturate(2)}
 .infinityFinal.reboot2 .sprite,.infinityFinal.reboot3 .sprite{filter:drop-shadow(0 0 1cqw #f13) saturate(2.6) contrast(1.3)}

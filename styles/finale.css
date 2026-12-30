@@ -20,7 +20,7 @@ dialog.finaleScene {
 }
 .finaleScene::backdrop{background:#020109;backdrop-filter:none}
 .finaleScene canvas {position:absolute;inset:0;width:100%;height:100%}
-.finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) canvas {object-fit:contain}
+.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) canvas {object-fit:contain}
 .finaleScene::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 7cqw #030318aa;
@@ -30,7 +30,7 @@ dialog.finaleScene {
 .finaleScene:is([data-phase=greeting],[data-phase=question],[data-phase=reply]) :is(.finaleCut,.finaleText) {display:block}
 .finaleCut {
   top:17%;left:0;width:100%;height:44.2%;
-  background-size:100% auto;background-repeat:no-repeat;
+  background-size:100% auto;background-position:center top;background-repeat:no-repeat;
   border-block:1px solid var(--gold);
   box-shadow:0 0 0 4px #0007,0 0 38px #05010d;
 }
@@ -51,7 +51,14 @@ dialog.finaleScene {
 .finaleText b::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.52}
 .finaleText p{white-space:pre-line;margin:.56em 0 0;line-break:strict}
 .finaleScene[data-phase=question] .finaleText b{color:var(--hero)}
-.finaleScene[data-phase=question] .finaleCut{border-color:var(--hero)}
+.finaleScene[data-phase=reply] .finaleCut{background-position:center bottom}
+.finaleScene[data-phase=question] .finaleCut{border-color:var(--hero);background-position:center 38%}
+.finaleScene[data-hero=elias][data-phase=question] .finaleCut {background-position:center 22%}
+.finaleScene[data-hero=steam][data-phase=question] .finaleCut {
+  /* Both faces sit in the upper right of the 3:2 selection painting. */
+  background-size:max(100%,250cqh) auto;
+  background-position:right 11%;
+}
 .finaleScene[data-phase=question]:is([data-hero=violette],[data-hero=jeff]) .finaleCut {scale:-1 1}
 .finaleScene[data-phase=assault] .finaleHits:not([hidden]){
   display:grid;grid-template-columns:auto auto;align-items:baseline;
@@ -61,7 +68,7 @@ dialog.finaleScene {
 .finaleHits small {grid-column:span 2;color:#fff3dc;letter-spacing:.12em}
 .finaleHits strong {color:#fff;font:italic 700 3.9cqw/1 Georgia,serif}
 .finaleHits span {font:700 1.5cqw Georgia,serif;color:var(--gold)}
-.finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) .finaleHits {
+.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) .finaleHits {
   padding:.48em 1.45em .58em .9em;border-left:2px solid var(--seal,#9fe7ff);
   background:linear-gradient(90deg,#09051ae6,rgba(15,8,29,.7) 68%,transparent);
 }
@@ -97,13 +104,13 @@ dialog.finaleScene {
 }
 .finaleControls button:is(:hover,:focus-visible) {background:#423452;outline:1px solid #ffe7ab}
 .finaleTime {position:absolute;bottom:0;left:0;width:100%;height:2px;z-index:2;background:var(--gold);transform:scaleX(0);transform-origin:left}
-.clearEpilogue .epilogue small,.clearEpilogue .epilogue strong{color:#ffe2a6}
-.clearEpilogue .epilogue strong{font-size:5.1cqw}
-.clearEpilogue .sky {background:linear-gradient(100deg,#04030bec,#050622aa),var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover}
-
-.characterResult.thirdClear .epilogue :is(strong,small){color:#ffe2a6}
-.characterResult.thirdClear .sky {background:linear-gradient(100deg,#04030bec,#050622aa),var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover}
-.characterResult.thirdClear>small{color:#ede1c4}
+/* Both Sumire styles and Steam Elias keep the defeat backdrop and typography after the duel. */
+:is(.clearEpilogue,.characterResult.thirdClear):not([data-hero=violette],[data-hero=sumire],[data-hero=steam]) .epilogue :is(strong,small){color:#ffe2a6}
+:is(.clearEpilogue,.characterResult.thirdClear):not([data-hero=violette],[data-hero=sumire],[data-hero=steam]) .sky{
+  background:linear-gradient(100deg,#04030bec,#050622aa),var(--art-finale-sky,url(../assets/images/web/finale/sky.webp)) center/cover
+}
+.clearEpilogue:not([data-hero=violette],[data-hero=sumire],[data-hero=steam]) .epilogue strong{font-size:5.1cqw}
+.characterResult.thirdClear:not([data-hero=violette],[data-hero=sumire],[data-hero=steam])>small{color:#ede1c4}
 .characterResult .kosukeResult{
   display:grid;grid-template-columns:1fr 1.05fr 1fr 1.12fr;align-items:center;
   width:55cqw;gap:1.1cqw;margin-top:1.4cqw;padding-right:1.25cqw;
@@ -156,20 +163,25 @@ dialog.finaleScene {
   .finaleScene::after {background:linear-gradient(#030118,#04031800 27%,transparent 63%,#040316)}
   .finaleScene .finaleCut {height:32%;top:22%;background-size:auto 200%}
   .finaleScene[data-phase=question] .finaleCut {background-size:cover}
+  .finaleScene[data-hero=steam][data-phase=question] .finaleCut {
+    /* Center their eyeline at 70% of the painting, stopping at the right edge. */
+    background-size:auto 300%;
+    background-position:max(100%,calc(70% - 20cqw)) 4%;
+  }
   .finaleScene .finaleText {height:46%;padding:3.5cqh 6cqw;font-size:min(4.3cqw,3.45cqh)}
   .finaleScene .finaleText p {text-wrap:balance}
   .finaleScene .finaleText b {font-size:min(4.5cqw,3.8cqh)}
   .finaleScene[data-phase=assault] .finaleHits:not([hidden]) {top:10%;left:5%;font-size:min(4cqw,3.4cqh)}
-  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] canvas {width:100%;mask-image:none}
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] canvas {width:100%;mask-image:none}
   .finaleScene .finaleHits strong {font-size:min(9cqw,6.7cqh)}
   .finaleScene .finaleHits span {font-size:min(4cqw,3.4cqh)}
   .finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {top:14%;font-size:6cqw}
-  .clearEpilogue .epilogue strong {font-size:min(10cqw,8cqh)}
+  .clearEpilogue:not([data-hero=violette],[data-hero=sumire],[data-hero=steam]) .epilogue strong {font-size:min(10cqw,8cqh)}
 }
 /* Frame the uncropped lake with Yato's eyes and the name of the final art.
    All three panels share the same 16:9 blade path, even on a tall phone. */
 @container (aspect-ratio < 4/5) {
-  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
     top:calc(46% + 28.125cqw + 18cqh);left:50%;transform:translateX(-50%);
     width:max-content;border:0;border-block:1px solid var(--seal,#9fe7ff);
     background:linear-gradient(90deg,transparent,#0a0724c9 24% 76%,transparent);
@@ -206,10 +218,27 @@ dialog.finaleScene {
 @container (3/5 <= aspect-ratio < 4/5) {
   .finaleArt b {margin-top:calc(47.5cqh + 28.125cqw);font-size:2.25cqh}
   .finaleArt strong {font-size:5.9cqh;line-height:1.3}
-  .finaleScene:is([data-hero=yato],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
     top:calc(60.5cqh + 28.125cqw);padding:.5em 1.4em;font-size:2.8cqh;
   }
 }
 
 .finaleScene .finaleQueen i{background-size:cover;background-position:center 54%;border-color:#f0c886}
 .finaleScene .finaleQueen strong{color:#ffe2ad;text-shadow:0 .12em .35em #961e55,0 .05em 2px #25081b}
+.finaleScene .finaleSteam i{background-size:cover;background-position:50% 35%;border-color:#ffc377}
+.finaleScene .finaleSteam strong{color:#fff1cb;text-shadow:0 0 .37em #ff5224,0 .07em .04em #310515}
+.finaleScene[data-hero=steam] .finaleHits{--seal:#ff9d56}
+.finaleScene[data-hero=steam] .finaleHits[data-weapon=minigun]{--seal:#ffd975}
+.finaleScene[data-hero=steam] .finaleHits[data-weapon=drill]{--seal:#ff6e90}
+.finaleScene[data-hero=steam] .finaleHits[data-weapon=hammer]{--seal:#ffbd57}
+.finaleScene[data-hero=steam] .finaleHits[data-weapon=cannon]{--seal:#72ffda}
+.finaleScene[data-hero=steam] .finaleHits[data-weapon=cannon] strong{color:#dffff9;text-shadow:0 0 .32em #22debc}
+
+.finaleScene:is([data-hero=violette],[data-hero=sumire]) .finaleHits{--seal:#d7abff}
+.finaleScene:is([data-hero=violette],[data-hero=sumire]) .finaleHits[data-stroke="5"]{--seal:#ffda77}
+.finaleScene:is([data-hero=violette],[data-hero=sumire]) .finaleHits[data-stroke="5"] strong{color:#fff2be;text-shadow:0 0 .4em #ffa53e}
+.finaleScene .finaleCards i{background-size:135% auto;background-position:46% 37%;border-color:#ebc383}
+.finaleScene[data-hero=sumire] .finaleCards i{background-size:166% auto;background-position:13% 25%}
+.finaleScene .finaleCards strong{color:#ffeaac;text-shadow:0 .08em .3em #a04f9e,0 2px 2px #180921}
+.finaleScene[data-hero=violette] .finaleCards strong{font-size:min(6.42cqw,4.3cqh);letter-spacing:.025em;text-indent:.025em}
+.finaleScene[data-hero=sumire] .finaleCards strong{font-family:Georgia,serif}

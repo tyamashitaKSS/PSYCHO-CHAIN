@@ -217,3 +217,16 @@ main .summary.characterResult{
   .characterResult .epilogue{margin-bottom:0}
   main .summary.characterResult nav button{min-height:35px}
 }
+
+/* The same narrow suit ornament stays with the title when it settles into the result. */
+:is(.defeatScene,.characterResult):is([data-hero=violette],[data-hero=sumire]) .epilogue small{
+  color:#e6c4ff;text-shadow:0 0 1em #a567f7a6
+}
+:is(.defeatScene,.characterResult):is([data-hero=violette],[data-hero=sumire]) .epilogue small::after{
+  content:"♠  ♥  ♦  ♣";width:auto;height:auto;background:none;box-shadow:none;
+  font:700 1.08em/1 Georgia,"Yu Gothic UI",serif;color:#e1c2ff;letter-spacing:.16em
+}
+:is(.defeatScene,.characterResult)[data-hero=sumire] .defeatStage .sky{
+  background:linear-gradient(110deg,#070414e6,#170d26df 48%,#17052199),
+    url(../assets/images/web/sumire/scenes/scene-1.webp) center/cover
+}

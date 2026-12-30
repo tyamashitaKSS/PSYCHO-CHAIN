@@ -175,7 +175,7 @@ function createAilments(cards){
    g.dexPenalty=0;
    Object.assign(g,{down:0,incoming:[],sealedKey:null,fuse:0,lockedSlot:-1,shockTurn:0,shocked:false,rampaged:false,pairTriggered:false});
  }
- function sealed(g,i){return g.sealedKey!=null&&g.handKeys[i]===g.sealedKey&&g.hand.includes('sealLock')}
+ function sealed(g,i){return (g.formationSeal!=null&&g.handKeys[i]===g.formationSeal)||(g.sealedKey!=null&&g.handKeys[i]===g.sealedKey&&g.hand.includes('sealLock'))}
  function drawEffect(g,id){
    if(id==='timeBomb'&&!g.fuse)g.fuse=3;
    if(id!=='confusion'&&id!=='sealLock')return;
@@ -186,7 +186,7 @@ function createAilments(cards){
    else g.sealedKey=g.handKeys[i];
  }
  function begin(g){
-   if(g.turn===1&&g.enemies.some(e=>(e.stage??g.stage)===25))inflict(g,rule(25,g));
+   if(!g.lineup&&g.turn===1&&g.enemies.some(e=>(e.stage??g.stage)===25))inflict(g,rule(25,g));
    if(g.foe?.genesis)for(const d of g.enemies)if(d.hp&&d.device==='妨害')for(let n=0;n<d.output;n++)g.incoming.push('sealLock');
    if(g.stage===46&&g.turn===g.enemies[0].trialStart&&g.enemies[1]?.hp)inflict(g,rule(g.stage,g));
    for(const id of g.incoming.splice(0)){

@@ -31,7 +31,7 @@ const zenPlay=(()=>{
    }).join('');
    return '<div class="zenMini"><div class="zenSky" aria-label="5行5列の星図">'+cells+'</div><div class="zenPanel">'+
      (done?'<b>観測結果</b><span>正解　'+games.remember(s.stars,s.answer)+' / 5</span><small>金　正解<br>青　見逃し<br>赤　誤答</small>':
-     '<b aria-live="polite">星を5つ記憶</b><div class="zenTimer"><i></i></div><output>3 秒間</output><small>0〜1個　30G<br>2〜4個　80G<br>5個　《黒い秒針》</small><button class="zenGo">観測を始める</button>')+
+     '<b aria-live="polite">星を5つ記憶</b><div class="zenTimer"><i></i></div><output>3 秒間</output><small>0〜1個　30G<br>2〜4個　80G<br>5個　《'+prizeName(relics.s3_hand)+'》</small><button class="zenGo">観測を始める</button>')+
      '</div></div>';
  }
  function light(s){
@@ -49,7 +49,7 @@ const zenPlay=(()=>{
      '<div class="zenPanel"><b>'+(done?'結果　'+s.seq.length+'手':'残り '+(6-s.seq.length)+' 回')+'</b><div class="zenPips">'+
      Array.from({length:6},(_,i)=>'<i class="'+(i<6-s.seq.length?'on':'')+'"></i>').join('')+'</div>'+
      '<output aria-live="polite">'+(on?'灯台 点灯':'灯台 消灯')+' <br>星 '+lit.length+' / 2</output><small>'+
-     (tier===2?'90Gと《双星の反射鏡》':on?'90Gを獲得可能。鏡を回すと消えることも。':'点灯で90G、星2つで追加報酬。6手目で自動確定。')+
+     (tier===2?'90Gと《'+prizeName(relics.s3_prism)+'》':on?'90Gを獲得可能。鏡を回すと消えることも。':'点灯で90G、星2つで《'+prizeName(relics.s3_prism)+'》。6手目で自動確定。')+
      '</small>'+(done?'':'<button class="zenGo"'+(on?'':' disabled')+'>ここで確定</button>')+'</div></div>';
  }
  function content(s){
@@ -151,7 +151,7 @@ const zenPlay=(()=>{
  </div>
    <div class="steps" aria-label="ステップの順番"></div>
    <div class="zenSound"><button class="switch">音あり</button><button class="listen">左右の音を確認</button>
-   <small>6拍で《星屑のトウシューズ》</small><button class="zenGo">開演する</button></div></div>`;
+   <small>6拍で《${prizeName(relics.s3_shoes)}》</small><button class="zenGo">開演する</button></div></div>`;
  }
  function dance(root,s,key){
    const q=sel=>root.querySelector(sel),lanes=[q('.left'),q('.right')],stage=q('.stage'),go=q('.zenGo'),

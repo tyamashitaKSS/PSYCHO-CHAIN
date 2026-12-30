@@ -1,0 +1,277 @@
+/* Forge practice uses the existing Queen throne, card frames and battle rack. */
+.qfLobby,.qfChoice,.qfRules,.qfExtraList{--gold:#f2cf92;--muted:#d0bac2;--wine:#a92045;--red:#ff889e;--serif:"Yu Mincho","Hiragino Mincho ProN",serif}
+.qfEntry,.qfLobby button,.qfChoice button,.qfRules button{border-color:#aa7c5c88;color:#ffedcc;background:linear-gradient(105deg,#32172c,#181022);font-weight:600}
+.qfEntry{margin-left:.6em}
+.qfLobby button.primary,.qfChoice button.primary,.qfRules button.primary{color:#ffefce;border-color:#dfac6e;background:linear-gradient(120deg,#82153a,#c82d49 53%,#801233);box-shadow:inset 0 0 0 2px #370f22,0 .4em 1.1em #46071966}
+.qfLobby button:hover:enabled,.qfChoice button:hover:enabled,.qfEntry:hover:enabled,.qfLobby button:focus-visible,.qfChoice button:focus-visible{border-color:#ffe0a7;filter:brightness(1.2)}
+.qfLobby{color:#fff0df;background:radial-gradient(ellipse at 65% -30%,#47132b 0,transparent 61%),#100b18;text-align:left;overflow:auto;font-size:clamp(12px,1.14cqw,22px)}
+.qfLobby>header{position:absolute;inset:0 0 auto;z-index:1;padding:1.2em 2em;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#110915b8,transparent);border:0}
+.qfFront{display:grid;grid-template-columns:45% 55%;min-height:100%;position:relative}
+.qfPortrait{position:relative;background:linear-gradient(90deg,transparent 69%,#100b18e8),linear-gradient(0deg,#0c0716 0,transparent 42%),url(../assets/images/queen/select.webp) 51% center/cover no-repeat}
+.qfPortrait>div{position:absolute;bottom:7%;left:10%;text-shadow:0 2px 14px #080613,1px 2px 3px #000}
+.qfPortrait small,.qfBench>small{color:var(--gold);font-weight:bold;letter-spacing:.21em;font-size:.96em}
+.qfLobby h1,.qfLobby h2,.qfLobby h3,.qfChoice h4,.qfRules h3{font-family:var(--serif);margin:0;line-height:1.24;color:#ffebc5;letter-spacing:.055em}
+.qfLobby h1{font-size:4.5em;margin:.06em 0}
+.qfPortrait p{font:600 1.35em/1.35 var(--serif);letter-spacing:.23em;margin:0}
+.qfBench{padding:4.8em 4.6em 2em 2.4em;align-self:center}
+.qfBench h2{font-size:2.6em;margin:.18em 0 .42em}
+.qfBench p,.qfRules p,.qfChoice p,.qfExtraList p{font-size:1em;color:#eadde3;line-height:1.76;margin:.4em 0 1em}
+.qfBench h3{margin:1.22em 0 .65em;font-size:1.3em;display:flex;justify-content:space-between;align-items:baseline}
+.qfBench h3 small{font:500 .66em/1.3 sans-serif;color:var(--muted)}
+.qfSettings,.qfCases{display:grid;gap:.62em;grid-template-columns:1fr 1fr}
+.qfSettings{grid-template-columns:1.3fr 1fr}
+.qfSettings label{display:grid;gap:.38em;color:var(--gold);font-size:.93em;font-weight:600;min-width:0}
+.qfSettings select,.qfSettings input{min-width:0;max-width:100%;font:inherit;color:#fff0d8;background:#1d1222;border:1px solid #96687d87;padding:.62em .68em;border-radius:.35em}
+.qfSettings input::placeholder{color:#d0bac2}
+.qfAdventure .qfSeedNote{font-size:.84em;color:var(--muted);margin-bottom:1em}
+.qfAdventure .qfBench h3{margin-top:1em}
+.qfAdventure .qfBench nav button{letter-spacing:0;padding-inline:.2em}
+.qfKeep,.qfPieces nav,.qfFilters{flex-wrap:wrap}
+.qfKeep button[aria-pressed=true],.qfFilters button[aria-pressed=true]{background:#8d193e;color:#ffecbd;border-color:#f9d08a}
+.qfPieces nav button{white-space:normal}
+.qfKeep button{flex:0 1 auto}
+.qfSalvo h4{margin-top:1em}
+.qfChoice.qfSalvo:has(.qfKeep) :is(p,.qfPetals,h4,nav,.qfAfter){margin-block:.42em}
+.qfChoice.qfSalvo:has(.qfKeep) .qfAllocate{padding-block:.33em}
+.qfChoice.qfSalvo:has(.qfKeep) .qfAfter{padding:.38em}
+.qfChoice.qfSalvo:has(.qfKeep) .qfKeep button{padding:.48em .8em;font-size:.93em}
+.qfChoice.qfSalvo>nav:last-child{position:sticky;bottom:0;background:#1c101f;padding:.3em 0;margin-bottom:0}
+.qfLobby nav{display:flex;gap:.6em;margin:.65em 0}
+.qfLobby nav button{flex:1;padding:.62em .5em;font-size:.93em}
+.qfLobby .qfStart,.qfLobby .qfResume{width:100%;font-size:1.12em;letter-spacing:.12em}
+.qfLobby .qfResume{margin-bottom:1em;font-size:.9em;background:#50253c;color:#ffdda2}
+.qfCases button{display:grid;grid-template-columns:1fr auto;gap:.55em .2em;text-align:left;align-items:center;white-space:normal;padding:.8em .9em;line-height:1.3}
+.qfCases button small{font-size:.8em;color:var(--gold)}
+.qfCases button span{grid-column:1/-1;color:#e3d0dc;font-size:.83em;font-weight:400}
+.qfBench footer,.qfChoice footer{position:static;display:block;letter-spacing:normal;padding:0;text-align:left;margin:1em 0 0;color:var(--muted);font-size:.84em;line-height:1.65}
+.qfResult .qfBench{padding-block:1em}
+.qfResult .qfPortrait{background-image:linear-gradient(90deg,transparent 60%,#100b18),url(../assets/images/queen/revoke.webp)}
+.qfResult dl{display:flex;justify-content:space-between;gap:1em;margin:1.8em 0;padding:1.2em 0;border-block:1px solid #b0875f7a}
+.qfResult dt{color:var(--muted)}
+.qfResult dd{font-size:1.65em;margin:.25em 0 0;color:var(--gold)}
+.qfCard.qfUnavailable{filter:saturate(.58) brightness(.78)}
+.qfCard.qfUnavailable .cost{color:#ff9f95}
+.qfSword.rqToneK .cost,.qfSword.rqToneW .cost{text-shadow:0 .12em .16em #12061e}
+.battle[data-forge] .qfSword:not(.qfUnavailable){box-shadow:0 0 .72em #f5b56991}
+.battle[data-forge] .qfSword.rqToneR{border-color:#ffc576;box-shadow:0 0 .95em #ff294ebd;background-color:#66132b}
+.rqSprite .rqSword.red,body.still .battle .rqSprite .rqSword.red{
+ left:auto;right:-44%;top:-19%;height:118%;aspect-ratio:2/3;--rq-angle:13deg;
+ background:url(../assets/images/queen/red-sword.webp) center/contain no-repeat;color:#ff4368;
+ filter:drop-shadow(0 0 .14em #ffb35b) drop-shadow(0 0 .6em #ff1238ba)
+}
+@media (orientation:portrait){
+ .rqSprite .rqSword.red,body.still .battle .rqSprite .rqSword.red{left:-20%;right:auto;height:100%;top:-8%;--rq-angle:2deg}
+}
+dialog:has(.qfChoice,.qfExtraList,.qfRules){background:radial-gradient(ellipse at 20% -30%,#511732,transparent 65%),#161020;color:#fff0e3;border:1px solid #b18b60;padding:clamp(12px,2.7vw,32px);width:min(94vw,760px);max-width:94vw;font-size:clamp(14px,1.32vw,18px)}
+dialog:has(.qfChoice,.qfRules,.qfExtraList)>nav:first-child{margin-top:0}
+.qfChoice,.qfExtraList,.qfRules{text-align:left;line-height:1.5;font-size:1em}
+.qfChoice nav,.qfRules nav{display:flex;align-items:center;justify-content:center;gap:.55em;flex-wrap:wrap;margin:1em 0}
+.qfChoice .qfTargets{font-size:.89em;justify-content:flex-start;color:var(--muted)}
+.qfTargets button{white-space:normal;padding:.5em .72em}
+.qfTargets button[aria-pressed=true]{background:#5b1a33;color:#fff0c2;border-color:#ffcc81}
+.qfOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+.qfOption{display:flex;flex-direction:column;gap:.6em;border:1px solid #a1796970;background:linear-gradient(165deg,#42213580,#0d0b18);border-radius:.5em;padding:1em}
+.qfOption h4{display:flex;align-items:center;justify-content:space-between;gap:.3em;font-size:1.26em}
+.qfOption.white h4{color:#d8f0ff}
+.qfOption.black h4{color:#ffa7b5}
+.qfOption h4 strong{font:bold .68em/1.45 sans-serif;white-space:nowrap;color:#ffdd95;letter-spacing:0}
+.qfOption>small{color:var(--muted)}
+.qfChoice ul{margin:.4em 0 .6em;padding:0;font-size:.9em}
+.qfChoice li{display:flex;align-items:center;gap:.4em;border-top:1px solid #e7b6c124;padding:.5em 0;line-height:1.4}
+.qfChoice li>span{flex:1}
+.qfChoice li em{font-style:normal;font-size:.9em;color:#dbc8c3}
+.qfChoice li b{color:#fff0d1;font-variant-numeric:tabular-nums}
+.qfChoice li.qfPrimary b{color:#ff91a0}
+.qfChoice li.qfPrimary>span:before{content:"◆ ";color:#efb469;font-size:.76em}
+.qfOption>button{margin-top:auto;width:100%;padding:.7em .32em}
+.qfOption>button.qfBoth{border-color:#fac67b;color:#2a0d19;background:linear-gradient(115deg,#f7e1ae,#d89a64);box-shadow:inset 0 0 0 2px #ac7044}
+.qfOption>button:disabled{filter:grayscale(.74) brightness(.65);opacity:.7}
+.qfBoons{display:grid;gap:.32em;font-size:.92em;color:#f9d992;margin-top:.8em}
+.qfExtraList label{display:grid;align-items:center;grid-template-columns:auto 8em 2em 1fr;border-top:1px solid #fff1cc21;padding:.6em 0;gap:.65em;font-size:.9em;cursor:pointer}
+.qfExtraList em{color:var(--gold);font-style:normal}
+.qfExtraList input{accent-color:#bb2556;width:1.28em;height:1.28em}
+.qfRules h3{font-size:1.19em;margin:1em 0 .4em}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .qfLobby>header{padding:.8em}
+ .qfEntry{font-size:.9em}
+ .qfBench{padding-inline:1.1em}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ main:has(>.qfLobby){width:100%;height:100dvh;aspect-ratio:auto}
+ .qfLobby>header{height:auto;min-height:0}
+ .qfLobby .qfBench{min-width:0}
+ /* The touch targeting hint occupies this slot until the player chooses or cancels. */
+ .aiming .battle[data-forge] .controls .prompt{opacity:0}
+ /* Reuse the card's printed label in compact hands, above its name. */
+ main .battle .rack .hand .card.qfCard>small{
+  display:block;position:absolute;inset:auto 1px 19px;z-index:2;
+  padding:1px 0;border:0;max-width:none;text-align:center;letter-spacing:0;
+  font:700 10px/1.18 "Yu Gothic UI","Meiryo",sans-serif;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:#09091ce0;color:#ffe2ac
+ }
+ main .battle .rack .hand .card.qfCard>small u{text-decoration:none}
+}
+@media(orientation:landscape) and (max-height:480px){
+ dialog:has(.qfChoice){max-height:96dvh;padding:10px 18px}
+ dialog:has(.qfChoice)>nav:first-child{margin-bottom:6px}
+ dialog:has(.qfChoice)>nav:first-child button{min-height:30px;padding:3px 6px}
+ .qfChoice .qfTargets button{padding:.3em .7em;min-height:32px}
+ .qfChoice .qfOption button{padding:.46em .3em}
+ .qfChoice footer{margin-top:.4em}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .roster[data-style=queen] .heroDetails article:has(.qfEntry) .primary{width:53%}
+ .roster[data-style=queen] .heroDetails .qfEntry{width:44%;margin:.45em 0 0 2%;padding-inline:0;vertical-align:middle}
+ .qfLobby{font-size:14px;overscroll-behavior:contain}
+ .qfFront{display:block}
+ .qfPortrait{height:clamp(180px,27dvh,280px);background-image:linear-gradient(0deg,#120b19,transparent 51%),url(../assets/images/queen/select.webp);background-position:center,50% 36%;background-size:cover,cover}
+ .qfAdventure .qfPortrait{height:clamp(186px,33dvh,300px)}
+ .qfPortrait>div{left:5%;bottom:2%;font-size:.78em}
+ .qfPortrait p{display:none}
+ .qfLobby h1{font-size:3.15em}
+ .qfBench{padding:1em 1.1em 2.2em}
+ .qfBench h2{font-size:1.84em;margin:.18em 0}
+ .qfBench p{font-size:13px}
+ .qfSettings select{font-size:13px;height:38px;padding:.4em}
+ .qfCases{gap:.5em}
+ .qfCases button{padding:.68em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3em;font-size:13px}
+ .qfCases button span{font-size:.91em;line-height:1.5}
+ .qfChoice .qfOptions{grid-template-columns:1fr;gap:.6em}
+ .qfOption{padding:.83em;gap:.3em}
+ .qfChoice .qfTargets{gap:.38em;margin:.7em 0;font-size:12px}
+ .qfChoice li{padding:.27em 0}
+ .qfExtraList label{grid-template-columns:auto 1fr auto}
+ .qfExtraList span{grid-column:2/-1}
+}
+.qfResult .qfRecap{margin:1em 0 1.8em;color:#ebd5bd;font-size:.92em}
+.qfResult dl:has(+.qfRecap){margin-bottom:1em}
+/* The three play styles share the same practice slot and fight picker. */
+.qfLobby:not(.qfResult) .qfBench{padding-top:4.45em;padding-bottom:1.2em}
+.qfLobby .qfBench>.qfBuilds,.qfSwitch .qfBuilds{display:flex;margin:0 0 .78em;gap:.28em;padding:.22em;border-radius:.55em;background:#0b0714a8;border:1px solid #87566d66}
+.qfBuilds button{flex:1;padding:.54em .8em;border:1px solid transparent;box-shadow:none;letter-spacing:.18em;background:none;color:#dcc1c6;min-height:0;line-height:1.4}
+.qfBuilds button[aria-pressed=true]{background:linear-gradient(112deg,#86203c,#541932);color:#ffdf9f;border-color:#c28c60;opacity:1;filter:none;cursor:default}
+.qfBench>.qfBuilds+h2{font-size:2.18em;margin-bottom:.28em}
+.qfBench>.qfBuilds~h3{margin-top:.9em}
+.qfBench:has(>.qfResume) .qfBuilds,.qfBench:has(>.qfResume) .qfResume{margin-bottom:.49em}
+.qfBench:has(>.qfResume) p{margin-bottom:.65em}
+.qfSwitch{margin:1em 0}
+.qfSwitch small{display:block;color:#dfc39b;font-size:.91em;margin-bottom:.45em}
+.qfResult .qfSwitch{margin-top:1.6em}
+.qfShatter{display:flex;align-items:center;justify-content:space-between;gap:.7em;margin-top:.85em;padding:.76em 1em;border:1px solid #bc895f82;border-radius:.5em;background:linear-gradient(110deg,#43142c,#211328)}
+.qfShatter.white{background:linear-gradient(105deg,#272642,#161227)}
+.qfShatter b{color:#ffcf95}
+.qfShatter.white b{color:#c4ecff}
+.qfShatter small,.qfAllocate small{display:block;color:#e7d9d8;font-size:.87em;margin-top:.28em}
+.qfShatter button{white-space:nowrap;color:#ffe8b6;border-color:#e39b71}
+.qfShatter button:disabled,.qfAllocate button:disabled{opacity:.48}
+.battle[data-broken=black] .rqSword.black,.battle[data-broken=white] .rqSword.white{visibility:hidden}
+.battle[data-build=audience] .rqSword{filter:saturate(.45) brightness(.42)}
+.qfAllocate,.qfAfter,.qfPetals{display:flex;align-items:center;gap:.6em}
+.qfPetals{color:#ffdc99;gap:.35em;margin-bottom:.76em}
+.qfPetals i{background:linear-gradient(115deg,#ffc79d,#d62d52 55%,#480520);width:.7em;height:1.32em;display:block;transform:rotate(32deg);border-radius:100% 8%;box-shadow:0 0 .5em #e0506555}
+.qfPetals.white i{background:linear-gradient(115deg,#efffff,#cfedff 55%,#6c91be);box-shadow:0 0 .5em #b5ddff55}
+.qfPetals .sent{opacity:.22}
+.qfPetals b{margin-left:.5em}
+.qfAllocate{border-top:1px solid #f0c4913b;padding:.82em 0}
+.qfAllocate>div{flex:1;min-width:0}
+.qfAllocate strong{color:#ffdc9f;min-width:1.3em;text-align:center;font-size:1.2em}
+.qfAllocate button{min-height:42px;min-width:42px;padding:0 .42em;font-size:1.16em}
+.qfAllocate .qfAll{font-size:.92em;white-space:nowrap;min-width:3.2em;color:#ffdc9f;border-color:#b7895a}
+.qfAfter{padding:.8em .5em;justify-content:center;border-radius:.42em;background:#09071096;color:#ffdb90}
+@media(max-width:700px) and (orientation:portrait){
+ .qfLobby:not(.qfResult) .qfBench{padding-top:.74em}
+ .qfBench>.qfBuilds+h2{font-size:1.75em}
+ .qfLobby .qfBench>.qfBuilds{margin-bottom:.62em}
+ .qfBench>.qfBuilds~p br{display:none}
+ .qfShatter{display:grid;margin-top:.62em;padding:.76em}
+ .qfChoice .qfShatter small{font-size:12px}
+ .qfShatter button{padding:.57em}
+ .qfAllocate{gap:.37em}
+ .qfResult .qfBench{font-size:13px}
+ .qfResult dl{gap:.52em}
+ .qfResult dd{font-size:1.36em}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .qfLobby:not(.qfResult) .qfBench{padding-top:4.4em}
+ .qfShatter,.qfAllocate{padding:.48em .74em}
+ .qfChoice:has(.qfShatter) footer{display:none}
+ .qfSalvo p,.qfSalvo nav,.qfSalvo .qfPetals{margin:.45em auto}
+ .qfSalvo .qfAfter{padding:.3em}
+}
+.qfShardButtons{display:grid;gap:.4em}
+.qfShatter .qfBlade{padding:.3em .5em;min-height:26px;border-color:#ad745d77;color:#eed6b3;font-size:.8em}
+@media(max-width:700px) and (orientation:portrait){
+ .qfShatter{grid-template-columns:minmax(0,1fr)}
+ .qfShardButtons{grid-template-columns:1.26fr 1fr;align-items:stretch;gap:.4em;width:100%}
+ .qfShardButtons button{flex:1;padding:.55em .32em;min-width:0}
+ .qfShardButtons .qfBlade{font-size:.86em}
+}
+.qfLobby>header .qfGuide{margin:0 .45em 0 auto;color:#ffe0a0;border-color:#cd965b99}
+.qfExample{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.85em;align-items:center;padding:1em 0;border-top:1px solid #a4796673}
+.qfExample h4{color:#ffdb9d;font-size:1.1em}
+.qfExample p{line-height:1.55;margin:.4em 0 .28em;font-size:.92em}
+.qfExample small{color:#f0c8d7;line-height:1.5}
+.qfExample button{white-space:nowrap}
+@media(max-width:700px) and (orientation:portrait){
+ .qfLobby>header button{padding:.56em .6em;font-size:clamp(11px,3.4vw,14px)}
+ .qfExample{display:block;padding:.82em 0}
+ .qfExample button{width:100%;margin-top:.62em}
+ .qfCompare footer{margin-top:.22em}
+}
+@media(max-width:740px) and (orientation:landscape){
+ main .battle[data-forge] header .location{display:none}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .qfLobby{font-size:clamp(11px,1.39vw,14px)}
+ .qfBench{padding:4em 1.4em 1em}
+ .qfFront{grid-template-columns:36% 64%}
+ .qfPortrait{background-position:50% 25%}
+ .qfAdventure .qfPortrait{position:sticky;top:0;align-self:start;height:100dvh}
+ .qfLobby h1{font-size:3.4em}
+ .qfChoice .qfTargets{margin:.5em 0}
+ .qfChoice li{padding:.27em 0}
+ .qfOption{gap:.35em;padding:.65em}
+}
+
+/* Keep the formation note outside the shared rose/blood slot on tall phones. */
+@media (orientation:portrait) and (max-width:700px) and (min-height:740px){
+ body:not(.partyBattle) .battle[data-lineup][data-forge] .formationBrief{
+  left:calc(2.5% + clamp(92px,29cqw,156px) + 4px);
+ }
+}
+/* Same field anchors and scale as Koga's blood resource. Leave the footer free. */
+.qfRose .qfBud,.qfPayment i{
+ display:inline-block;flex:none;aspect-ratio:1;
+ background-image:url(../assets/images/queen/rose-buds.webp);
+ background-size:300% 200%;background-repeat:no-repeat;
+ mask-image:radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
+}
+.qfRose .qfBud{width:7cqw;filter:drop-shadow(0 2px 3px #230419)}
+.bloodSeal.qfRose strong{
+ font-family:"Times New Roman","Yu Mincho","Noto Serif JP",serif;font-style:italic;font-weight:700;
+ font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.045em;padding-right:.12em;
+ color:#fff2cf;text-shadow:0 .04em .06em #20041a,0 0 .08em #170614,0 0 .3em #c1094e;
+}
+.qfRose strong.qfMany{letter-spacing:-.07em;scale:.8;transform-origin:center left}
+.qfCard .qfPayment{
+ display:inline-flex;position:absolute;top:3%;right:3.2%;align-items:center;justify-content:center;z-index:4;
+ border-radius:1em;border:1px solid #f5c596;min-width:2.28em;height:1.63em;box-sizing:border-box;
+ padding:0 .28em 0 .07em;font:bold 1.06em/1 "Times New Roman","Yu Mincho",serif;
+ color:#fff2d3;background:linear-gradient(150deg,#5c1126,#210519 70%);text-shadow:0 1px 2px #16050f;
+ box-shadow:0 .08em .27em #100515bc;pointer-events:none;letter-spacing:0;
+}
+.qfPayment i{width:1.32em;background-position:100% 100%;margin-right:.04em}
+/* Zoomed cards in the library and deck use the same scale as the energy cost. */
+:is(dialog,.shelves) .qfCard .qfPayment{font-size:1.5cqw}
+.qfCard .qfPayment.qfShort{color:#ffb3ab;border-color:#ff777b;background:#340518}
+.qfCard:has(.qfPayment) .gem{top:19%;right:3%}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .battle[data-forge] .qfRose .qfBud{width:clamp(35px,11cqw,61px)}
+ .battle[data-forge] .hand .qfPayment{font-size:clamp(10px,2.5cqw,13px);right:1px;top:1px}
+}
+@media (orientation:landscape) and (max-width:700px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ .battle[data-forge] .qfRose .qfBud{width:5.6cqw}
+}
+@media (orientation:portrait) and (max-height:680px){
+ .battle[data-forge] .qfRose .qfBud{width:32px}
+}

@@ -14,13 +14,25 @@ const finale=(()=>{
    pool.remaining.splice(pool.remaining.indexOf(pool.last),1);
    return pool.last;
  }
- const prefix='pc19.kosuke.hit.';
+ const prefix=(typeof journal!=='undefined'&&journal.storagePrefix||'')+'pc19.kosuke.hit.';
  const anonymous=new WeakMap();
  function cleared(g){return g?.phase==='won'&&g.sector===3&&Object.hasOwn(scripts,g.key)}
  // A clear is worth 1,200 base points regardless of the number of strokes.
  // Each pair is the contact time in ms after the cut-in and its base value.
  const standard=[145,180,210,265,400];
+ // 二人の鼓動 uses one score for the weapons, hit counter, damage and SE.
+ // Timing is local to the attack, leaving the conversation beats untouched.
+ const steamScore={
+   minigun:Array.from({length:10},(_,i)=>[1290+65*i,10]),
+   rocket:[[2590,85],[3040,105]],
+   drill:[[3580,30],[3750,35],[3920,40],[4090,45],[4260,50]],
+   pile:[[4960,135]],hammer:[[6030,175]],cannon:[[7700,400]]
+ };
  const finishers={
+   violette:{portrait:'face',lead:'怪盗の予告状',name:'ロイヤルストレートフラッシュ',
+     contacts:[1590,2250,2860,3420,4660].map((ms,i)=>[ms,standard[i]])},
+   sumire:{portrait:'sumire/cutins/cut-0.webp',lead:'最後の大勝負',name:'JACKPOT',
+     contacts:[1590,2200,3070,3660,4660].map((ms,i)=>[ms,standard[i]])},
    queen:{portrait:'queen/gaze.webp',lead:'第十三条',name:'私が法よ',
      contacts:[[1520,80],[2190,100],[2850,110],[3390,125],[3900,155],[4360,180],[5310,450]]},
    koga:{portrait:'koga/cut-1.webp',lead:'群れの王',name:'FULL COMBO!!',
@@ -31,6 +43,8 @@ const finale=(()=>{
      contacts:[[1620,60],[2300,90],[2890,120],[3400,150],[3830,180],[4210,240],[5260,360]]},
    eye:{sample:'eye-ending-point',portrait:'eye/sight-point-single.webp',lead:'魔眼・死点',name:'死点穿ち',
      contacts:[[3840,1200]]},
+   steam:{portrait:'steam/overdrive.webp',lead:'蒸気心臓',name:'二人の鼓動',extra:5000,
+     contacts:Object.values(steamScore).flat()},
    yato:{sample:'ya-ending-nine',portrait:'yato/cut-4.webp',lead:'終ノ太刀',name:'九重雪月花',
      contacts:[[1920,70],[2150,75],[2380,85],[2700,90],[2910,95],[3120,105],[3400,110],[3590,120],[4280,450]]}
  };
@@ -71,10 +85,12 @@ const finale=(()=>{
  // Keep the dialogue, SE, score, stage and chapter picker on the same clock.
  // Both Yato mixes run from 8.450 to 14.550. All times below are in seconds.
  function timeline(key){
-   const special=!!finishers[key],extra=special?2200:0;
+   const special=!!finishers[key],extra=special?finishers[key].extra??2200:0;
    const attacks=special?finishers[key].contacts.map(([ms])=>(8450+ms)/1000):
      [8.98,9.49,9.96,10.38,11.24];
+   const guns=key==='steam'?Object.entries(steamScore):null;
    return {special,attacks,start:8.45,reply:(12350+extra)/1000,repel:(17550+extra)/1000,
+     ...(guns?{weapons:guns.flatMap(([key,group])=>group.map(()=>key))}:{}),
      pressure:(18950+extra)/1000,gravity:(19550+extra)/1000,duration:(21800+extra)/1000,delay:extra/1000};
  }
  // Reuse the battle samples. Their audible attacks begin at different points
@@ -87,16 +103,27 @@ const finale=(()=>{
    jeff:['thunder','thunder','thunder','thunder','zeus'],
    concert:['lcLow','lcPulse','lcStorm','lcMoon','lcBass','lcFlare','lcFinal'],
    kanade:['kanadeHit','shionHit','kanadeHit','shionHit','kanadeHit'],
-   violette:['violetteHit','violetteHit','violetteHit','violetteHit','violetteHit'],
    elias:['eliasNeedle','miraImpact','eliasNeedle','miraImpact','miraImpact']
  };
- const lead={kgBite:.035,kgRake:.08,kgRend:.065,chain:.27,claw:.10,shot:.16,shatter:.015,iai:.13,blade:.12,thunder:.06,
-   zeus:.08,kanadeHit:.07,shionHit:.09,violetteHit:.035};
+ const lead={eliasNeedle:.065,miraImpact2:.081,miraImpact3:.125,miraImpact5:.135,kgBite:.035,kgRake:.08,kgRend:.065,chain:.27,claw:.10,shot:.16,shatter:.015,iai:.13,blade:.12,thunder:.06,
+   zeus:.08,kanadeHit:.07,shionHit:.09};
  function audioCues(key,speed,stage=1){
-   const {attacks,start,reply,repel,duration,special}=timeline(key);
+   const {attacks,start,reply,repel,duration,special,weapons}=timeline(key);
    const pair=key==='elias'?(typeof module==='undefined'?eliasAttacks:require('./audio.js').eliasAttacks):null;
    const cues=[];
-   if(key==='koga'){
+   if(key==='violette'||key==='sumire'){
+     const casino=key==='sumire',rush=speed===2?1.28:1;
+     const sounds=casino?['bj-strike','bj-twenty-one','bj-reel-lock','bj-reel-lock','bj-jackpot']:
+       ['vt-thrust','vt-cross','vt-edge','vt-thrust','vt-royal'];
+     const leads=casino?[.055,.10,.026,.026,.17]:[.035,.052,.035,.035,.09];
+     cues.push({at:start+.045,id:casino?'bj-shuffle':'vt-veil',rate:rush},
+       {at:start+.4,id:casino?'bj-deal':'vt-deal',rate:1.08*rush});
+     attacks.forEach((at,i)=>{
+       if(i===4)cues.push({at:at-.78,id:casino?'bj-roll':'vt-spin',rate:rush});
+       cues.push({at:at-leads[i]*speed,id:sounds[i],rate:i===4?rush:.92+.086*i});
+     });
+     cues.push({at:attacks[4]+.12,id:casino?'bj-coins':'vt-suit',rate:1.08*rush});
+   }else if(key==='koga'){
      cues.push({at:start+.035,id:'kgSign',rate:1.06},{at:start+.185,id:'kgCrown',rate:1},
        {at:start+.37,id:'kgTriple',rate:1},{at:attacks[0]-.22*speed,id:'kgSingle',rate:1.1});
      const pairStarts=[3,5,7],tripleStarts=[9,12,15];
@@ -108,6 +135,40 @@ const finale=(()=>{
        cues.push({at:at-(lead[id]||.035)*speed,id,rate:final ? .86:1+(i%3)*.095});
      }
      cues.sort((a,b)=>a.at-b.at);
+   }else if(key==='steam'){
+     const motor=speed===2?1.42:1;
+     const first=mode=>attacks[weapons.indexOf(mode)];
+     const hammer=first('hammer'),shot=first('cannon');
+     cues.push({at:start+.035,id:'stHeartbeat',rate:motor},
+       {at:start+.59,id:'stHeartbeat',rate:1.12*motor},
+       {at:start+.8,id:'st-lock',rate:1.32},
+       {at:first('minigun')-.27,id:'st-spin',rate:motor,level:.56},
+       {at:first('rocket')-.37,id:'st-jet',rate:motor},
+       {at:attacks[weapons.lastIndexOf('rocket')]-.18,id:'st-jet',rate:1.38},
+       {at:first('drill')-.46,id:'st-spin',rate:motor},
+       {at:first('drill')-.16,id:'st-grind',rate:1.04*motor},
+       {at:first('pile')-.44,id:'st-lock',rate:1.18},
+       {at:first('pile')-.13,id:'st-jet',rate:1.58,level:.56},
+       {at:first('pile')+.16,id:'st-rewind',rate:1.47},
+       {at:hammer-.61,id:'stHeartbeat',rate:.9*motor},
+       {at:hammer-.26,id:'st-jet',rate:1.31},
+       {at:hammer+.37,id:'st-lock',rate:.79},
+       {at:shot-.95,id:'st-charge',rate:motor},
+       {at:shot+.48,id:'st-rewind',rate:.9},
+       {at:repel+.36,id:'st-jet',rate:.84},
+       {at:repel+2.27,id:'st-lock',rate:.79},
+       {at:repel+2.94,id:'stHeartbeat',rate:.93});
+     for(const [i,at] of attacks.entries()){
+       const mode=weapons[i],n=i-weapons.indexOf(mode);
+       const impact=(id,lead,rate,level=1)=>cues.push({id:'st-'+id,at:at-lead*speed,rate,level});
+       if(mode==='minigun')impact('bolt',.014,1.4+.041*n,speed===2?.42:.55);
+       else if(mode==='rocket')impact('slam',.019,n?1.18:.98);
+       else if(mode==='drill'&&mode===weapons[i+1])impact('bolt',.01,.94+n*.14);
+       else if(mode==='drill')impact('slam',.018,.91);
+       else if(mode==='pile')impact('slam',.025,1.07);
+       else if(mode==='hammer')impact('slam',.046,.74);
+       else impact('cannon',.07,.92);
+     }
    }else if(key==='queen'){
      cues.push({at:start+.045,id:'fingerSnap',rate:1},{at:start+.134,id:'rqThrone',rate:.79},
        {at:start+.48,id:'ya-draw',rate:.85},{at:start+.93,id:'rqCoronet',rate:1.16});
@@ -131,7 +192,7 @@ const finale=(()=>{
      cues.push({at:attacks.at(-1)+.11,id:'lcCrowd',rate:.92});
    }else if(special)cues.push({at:start,until:reply,id:finishers[key].sample+(speed===2?'-fast':''),rate:1});
    else attackSounds[key].forEach((id,i)=>{
-     if(id==='eliasNeedle')cues.push({at:attacks[i]-.22,id:'eliasLaunch',rate:1});
+     if(pair&&id==='eliasNeedle')cues.push({at:attacks[i]-.22,id:'eliasLaunch',rate:1});
      const hit=pair&&(id==='miraImpact'?pair.mira[stage-1]:pair.needle);
      cues.push({
        at:attacks[i]-Math.min(.28,(hit?hit.lead/1000:lead[id])*speed),id:hit?.id??id,
@@ -141,7 +202,7 @@ const finale=(()=>{
    // Both performers are in the fifth pose.
    if(key==='kanade')cues.push({at:attacks[4]-.025,id:'shionHit',rate:1});
    cues.push({at:repel,until:duration,id:speed===2?'kosukeGravityFast':'kosukeGravity',rate:1,gravity:true});
-   if(key==='queen')cues.sort((a,b)=>a.at-b.at);
+   if(key==='queen'||key==='steam')cues.sort((a,b)=>a.at-b.at);
    return cues;
  }
  // The standalone ending gallery also uses this effect without the game UI.
@@ -150,7 +211,7 @@ const finale=(()=>{
    if(!gallery.has(file)){
      const image=new Image();
      image.decoding='async';
-     image.src='assets/images/'+(/yato[./]|koga[./]|^(?:eye|concert)\//.test(file)?'web/'+file.replace(/\.png$/,'.webp'):file);
+     image.src='assets/images/'+(/yato[./]|koga[./]|^(?:eye|concert|sumire|steam)\//.test(file)?'web/'+file.replace(/\.png$/,'.webp'):file);
      image.decode?.().catch(()=>{});
      gallery.set(file,image);
    }
@@ -162,7 +223,9 @@ const finale=(()=>{
    return artwork(key);
  }
  function styleFor(key){
+   if((key==='violette'||key==='sumire')&&typeof sumireScenes!=='undefined')return sumireScenes[key];
    if(key==='queen'&&typeof queenFX!=='undefined')return queenFX;
+   if(key==='steam'&&typeof steamFX!=='undefined')return steamFX;
    if(key==='koga'&&typeof gravityStage!=='undefined')return gravityStage.koga;
    if(key==='concert'&&typeof concertFX!=='undefined')return concertFX;
    if(key==='eye'&&typeof eyeStyle!=='undefined')return eyeStyle;
@@ -171,7 +234,12 @@ const finale=(()=>{
  function artwork(key){
    const load=typeof battleArt==='undefined'?galleryImage:battleArt.image;
    const art={sky:load('finale/sky.webp'),boss:load('finale/kosuke.webp'),cut:load('finale/cut.webp'),
-     hero:load(key==='queen'?'queen/stance.webp':key==='concert'?'concert-stance.png':'finale/'+key+'.webp'),face:load(key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+key+'.png')};
+     hero:load(key==='steam'?'steam/battle.webp':key==='sumire'?'sumire/battle/sheets/finale.webp':key==='queen'?'queen/stance.webp':key==='concert'?'concert-stance.png':'finale/'+key+'.webp'),face:load(key==='steam'?'steam/select.webp':key==='sumire'?'sumire/select.webp':key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+key+'.png')};
+   if(key==='sumire'&&!styleFor(key)){
+     art.win=load('sumire/fx/atlas/win-4.webp');
+     art.chip=load('sumire/table/chips/gold.webp');
+     art.sevens=['s7','d7','c7'].map(name=>load('sumire/table/faces/'+name+'.webp'));
+   }
    for(const file of styleFor(key)?.endingFiles??[])art[file]=load(file);
    return art;
  }
@@ -233,7 +301,7 @@ const finale=(()=>{
    if(finisher){
      const {portrait,lead,name}=finishers[key];
      const seal=document.createElement('div');
-     seal.className='finaleArt '+(key==='koga'?'finaleKoga':key==='concert'?'finaleLive':key==='eye'?'finalePoint':key==='queen'?'finaleQueen':'finaleNine');
+     seal.className='finaleArt '+(finisher.liveStage?'finaleCards':key==='steam'?'finaleSteam':key==='koga'?'finaleKoga':key==='concert'?'finaleLive':key==='eye'?'finalePoint':key==='queen'?'finaleQueen':'finaleNine');
      seal.setAttribute('aria-hidden','true');
      seal.innerHTML='<i></i><b>'+lead+'</b><strong>'+name+'</strong>';
      seal.firstChild.style.backgroundImage='url("'+art[portrait].src+'")';
@@ -253,7 +321,6 @@ const finale=(()=>{
          panel.querySelector('b').textContent=step[2];
          panel.querySelector('p').textContent=step[3];
          cut.style.backgroundImage=step[4].naturalWidth?'url("'+step[4].src+'")':'none';
-         cut.style.backgroundPosition=state==='reply'?'center bottom':state==='greeting'?'center top':'center 38%';
        }
      }
      if(step){
@@ -268,6 +335,7 @@ const finale=(()=>{
      if(count!==hitCount){
        hitCount=count;
        if(special)hits.dataset.stroke=count;
+       if(clock.weapons)hits.dataset.weapon=clock.weapons[count-1]||'';
        hits.querySelector('span').textContent=count+' HIT';
        hits.querySelector('strong').textContent=number(score.hits.slice(0,count).reduce((a,b)=>a+b,0));
      }
@@ -282,8 +350,9 @@ const finale=(()=>{
      // The gravity counter has a fixed choreography across the roster. Shift
      // its local clock only after the longer attack, including direct seeks.
      const attack=finisher&&t>=start&&t<reply&&finisher.ready();
-     const time=t>=reply?t-clock.delay:key==='queen'?t:attack?start+(t-start)*3.9/(reply-start):t;
-     const stage=()=>gravityStage.draw(ctx,art,key,hero.color,time,attack&&key!=='queen'?[]:attacks,score.hits,narrow);
+     const live=key==='queen'||finisher?.liveStage;
+     const time=t>=reply?t-clock.delay:attack&&!live?start+(t-start)*3.9/(reply-start):t;
+     const stage=projectile=>gravityStage.draw(ctx,art,key,hero.color,time,attack&&!live?[]:attacks,score.hits,narrow,false,projectile);
      if(attack)finisher.draw(ctx,Math.round((t-start)*1000),narrow,stage);
      else if(special&&t>=reply)gravityStage.draw(ctx,art,key,hero.color,time,[],[],narrow);
      else stage();
@@ -374,7 +443,7 @@ const finale=(()=>{
        // Long recordings share the visual clock even after a slow frame or skip.
        const offset=cue.until&&late>.015?late:0;
        try{
-         const stop=gameAudio.play(cue.id,cue.rate,offset);
+         const stop=gameAudio.play(cue.id,cue.rate,offset,cue.level);
          if(typeof stop==='function')stops.push(stop);
        }catch(error){console.warn('SEを再生できませんでした',error)}
      }

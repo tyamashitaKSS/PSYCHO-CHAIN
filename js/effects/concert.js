@@ -67,9 +67,8 @@ const concertFX=(()=>{
      }
      c.restore();
    }
-   // Compose the venue and the broad beams together. This preserves the
-   // order of the additive lights and the translucent wash. The musicians,
-   // keys, fireworks and captions still use the main canvas resolution.
+   // Compose the venue, lighting and audience on the same stage clock.
+   // The musicians, hit flashes and captions stay on the foreground canvas.
    function liveStage(c,s,t,col){
      const {venue,h,plan:p}=s;
      const energy=phase(t,340,p.first);
@@ -87,6 +86,26 @@ const concertFX=(()=>{
      }
      if(p.encore?.tier>=2)keyboardVault(c,h,t,p);
      if(p.encore?.tier===3)fireworks(c,h,t,p);
+     if(p.encore)audience(c,h,t,p);
+   }
+   function audience(c,h,t,p){
+     const light=fade(t,668,p.ms,220);
+     if(light>0){
+       c.save();c.globalAlpha*=light;
+       const surge=1-phase(Math.abs(t-p.first),0,440);
+       for(let i=0;i<p.encore.crowd;i++){
+         const x=10+(i*397)%1280,a=.54*sin(t*(.009+.004*p.encore.power)+cos(i*173)*2.8),r=(64+i%8*8)*(1+(.4+.25*p.encore.power)*surge);
+         const color=p.encore.tier===3?i%8:i%4===0?4:i%4===2?8:7;
+         // Keep the handles on the same arc without rotating and filtering
+         // two sprites per stick. Only the small round tip needs a glow.
+         const u=sin(a)*r,v=cos(a)*r,bottom=h+16+i%3*13,shade=spectrum[color]||gold;
+         stroke(c,x,bottom,x+u,bottom-v,'#070522',15);
+         stroke(c,x+u*.52,bottom-v*.52,x+u,bottom-v,shade,11);
+         stroke(c,x+u*.52,bottom-v*.52,x+u,bottom-v,ivory,4);
+         glow(c,x+u,bottom-v,31,shade,.72);
+       }
+       c.restore();
+     }
    }
    function keyboardVault(c,h,t,p){
      const {tier,power}=p.encore,age=t-p.first;
@@ -224,12 +243,14 @@ const concertFX=(()=>{
    };
  }
  if(backstage){runBackdrop(stagePainter);return}
+ const stageTick=t=>Math.floor(t*30/1000);
  let backdropProgram;
  function mountBackdrop(front,scene){
    const {venue,plan,h}=scene;
    if(!venue?.src||!scriptURL||!front.transferControlToOffscreen||!ink.makeBrushes||typeof Worker==='undefined')return;
    const layer=document.createElement('canvas');
-   const ratio=Math.min(front.width/1280,Math.sqrt(480000/(1280*h)));
+   const pixels=plan.lastChord?320000:480000;
+   const ratio=Math.min(front.width/1280,Math.sqrt(pixels/(1280*h)));
    layer.width=Math.round(1280*ratio);layer.height=Math.round(h*ratio);
    layer.style.cssText=front.style.cssText;layer.style.opacity='0';
    // Match fillScene's cover crop. The still stays in the browser's image
@@ -237,7 +258,7 @@ const concertFX=(()=>{
    let background=venue.src;
    layer.style.background=dark+' url("'+background+'") center 58% / cover no-repeat';
    layer.setAttribute('aria-hidden','true');layer.dataset.lcBackdrop='';
-   let worker,url,closed=false,ready=false,busy=true;
+   let worker,url,closed=false,ready=false,busy=true,lastTick=-1;
    function release(){
      if(url){URL.revokeObjectURL(url);url=null}
    }
@@ -269,14 +290,19 @@ const concertFX=(()=>{
        layer.style.backgroundImage='url("'+background+'")';
      }
      if(layer.style.opacity!==String(alpha))layer.style.opacity=String(alpha);
-     if(alpha&&!busy){busy=true;worker.postMessage({t,col})}
+     // Only the background lights, keys, fireworks and crowd use this
+     // slower clock. Contact timing and canvas fades still use every frame.
+     const tick=stageTick(t);
+     if(alpha&&!busy&&(!plan.lastChord||tick!==lastTick)){
+       busy=true;lastTick=tick;worker.postMessage({t,col});
+     }
      return true;
    }};
  }
  const profiles={
-   lightning:['C09','U11','U12','R08'],rain:['C08','U10','R04','R05'],
-   surf:['C06','C11','U05','U09','R06'],spiral:['C02','U03','U06','U07','R03'],
-   lance:['C04','U04','U08','R07'],moon:['B03','C03','U01']
+   lightning:['C09','U11','U12','R08'],rain:['C08','U10','R04','R05','R14'],
+   surf:['C06','C11','U05','U09','R06'],spiral:['C02','U03','U06','U07','R03','R15'],
+   lance:['C04','U04','U08','R07'],moon:['B03','C03','U01','R18']
  };
  // The committed spend is still available on replays and companions after
  // the owner's energy has dropped to zero. Keep the particle budget bounded
@@ -307,7 +333,8 @@ const concertFX=(()=>{
    const prelude=!!play?.prelude,paid=play?.paid??card.cost;
    const level=prelude?3:card.cost;
    const crown=attack&&!prelude&&level>=9;
-   const field=crown&&card.code==='R02';
+   const field=crown&&!!card.score?.all;
+   const duet=!!(card.score?.duet&&play?.refund);
    const family=Object.keys(profiles).find(k=>profiles[k].includes(card.code))||'pulse';
    const type=lastChord?'lastChord':!attack?power?'power':card.score?.block?'guard':'lift':prelude?'prelude':crown?field?'orbit':'nova':family;
    const large=attack&&level>=6,cut=large||prelude||power;
@@ -331,8 +358,13 @@ const concertFX=(()=>{
    const length=impact+(crown?645:large?386:prelude?320:power?433:255);
    const calls=callsFor(play,crown?972:cut?Math.max(55,first-171):24);
    const ms=Math.max(length,...calls.map(q=>q.at+q.span));
-   return {id:card.id,code:card.code,concert:true,title:card.name,paid,level,attack,power,prelude,crown,field,large,cut,type,first,
-     ms,calls,heat:play?.heat??0,lastChord,encore:lastChord?encoreFor(paid):null,impact,delays,contacts,start:play?.start??0,count:play?.count??1,refund:play?.refund||0,
+   return {id:card.id,code:card.code,concert:true,title:card.name,paid,level,attack,power,prelude,crown,field,duet,large,cut,type,first,
+     ms,calls,heat:play?.heat??0,lastChord,encore:lastChord?encoreFor(paid):null,impact,delays,contacts,
+     // Keep the combined area of overlapping flashes bounded, even with
+     // several enemies. Each foe still receives its own beam and accents.
+     finalHit:lastChord&&play?.perfect?(play.flourish||0)+1:0,
+     burstScale:lastChord||duet?1/Math.sqrt(Math.max(1,counts.size)):1,
+     start:play?.start??0,count:play?.count??1,refund:play?.refund||0,
      boost:play?.cheer||0,selected:play?.selected||[]};
  }
  function portrait(c,cuts,t,index,y,height,lean=62,reverse=false){
@@ -340,14 +372,16 @@ const concertFX=(()=>{
    const w=1280,e=ease(t*4),end=ease((t-.77)/.23);
    const d=(reverse?-1:1)*w*(e-1+end);
    const sw=cuts.naturalWidth/2,sh=cuts.naturalHeight/2;
-   const color=index===1?pink:index===3?gold:cyan;
+   // The full-resolution duet is a single panel, separate from the 2×2 sheet.
+   const duet=index===4,color=index===1?pink:index===3||duet?gold:cyan;
    const h=height*(.76+.24*e-.2*end),top=y-h/2;
    c.save();c.translate(d,top);
    c.beginPath();c.moveTo(0,lean);c.lineTo(w,-lean);c.lineTo(w,h-lean);c.lineTo(0,h+lean);c.closePath();
    c.save();c.clip();
    const u=Math.abs(lean)+3,z=1+.058*t;
    c.fillStyle=dark;c.fillRect(0,-u,w,h+2*u);
-   crop(c,cuts,[(index%2)*sw+8,Math.floor(index/2)*sh+8,sw-16,sh-16],-w*(z-1)*.5,-u,w*z,h+2*u,.5,[.5,.43,.5,.43][index]);
+   const box=duet?[0,0,cuts.naturalWidth,cuts.naturalHeight]:[(index%2)*sw+8,Math.floor(index/2)*sh+8,sw-16,sh-16];
+   crop(c,cuts,box,-w*(z-1)*.5,-u,w*z,h+2*u,.5,[.5,.43,.5,.43,.38][index]);
    c.globalCompositeOperation='lighter';c.globalAlpha=.6;
    for(let i=0;i<27;i++){
      const x=(i*409+2400*t)%1620-190,r=i%2?1:-1;
@@ -618,12 +652,15 @@ const concertFX=(()=>{
    }
    return origin;
  }
- function blast(c,x,y,dt,power,col){
+ function blast(c,x,y,dt,power,col,chord=false){
    if(dt<0||dt>480)return;
    const a=phase(dt,0,480),r=ease(a)*power;
+   // Bound the translucent wash on each foe. The rings still expand to
+   // the original radius, even at the end of a full seven-step finish.
+   const spread=chord?.55:1.3;
    c.save();c.translate(x,y);c.globalCompositeOperation='lighter';
    c.globalAlpha*=1-a;
-   glow(c,0,0,power*(.55+1.3*a),col,.72*(1-a));
+   glow(c,0,0,power*(.55+spread*a),col,.72*(1-a));
    ring(c,0,0,r,col,6*(1-a)+.5,.84,-.35);
    ring(c,0,0,r*1.18,ivory,2,.28,.45);
    for(let j=0;j<24;j++){
@@ -658,14 +695,33 @@ const concertFX=(()=>{
    }
    c.restore();
  }
+ // One full beam per foe. The reserved hits are 174 ms apart, so repeating
+ // the 934 ms beam for each one would stack up to six beams on one target.
+ // Keep every contact on its own clock, with a wider burst for the coda.
+ function chordAccent(c,{x,y},dt,p,n){
+   const final=n===p.finalHit,life=final?400:210;
+   if(dt<0||dt>=life)return;
+   const u=dt/life,col=final?gold:p.encore.tier===3?spectrum[n%8]:p.encore.accent;
+   const r=(final?185:92)*(1+.35*p.encore.power)*Math.max(.72,p.burstScale),a=n*2.4;
+   c.save();c.translate(x,y);c.globalCompositeOperation='lighter';
+   c.globalAlpha*=1-u;
+   ring(c,0,0,r*ease(u),col,5-3*u,.68,a);
+   star(c,0,0,r*(1-.87*u),col,a+u*.5);
+   if(final)blast(c,0,0,dt,r*1.25,gold,true);
+   c.restore();
+ }
  function wave(c,source,target,dt,spec,index=0){
    const {large,crown,level,type}=spec;
    const reach=crown?510:large?302:198,t=1+dt/reach;
    if(t<0||dt>424)return;
-   const {x,y}=target,dx=x-source.x,dy=y-source.y,distance=Math.hypot(dx,dy);
+   const {x,y}=target;
    const head=clamp(t),tail=clamp(t-(crown?1.08:.8)),a=clamp(1-dt/310);
-   const colour=spec.encore?.accent??(crown?(spec.field?cyan:gold):type==='lightning'?gold:type==='spiral'||type==='prelude'?pink:cyan);
+   const colour=spec.duet&&index===1?pink:spec.encore?.accent??(crown?(spec.field?cyan:gold):type==='lightning'?gold:type==='spiral'||type==='prelude'?pink:cyan);
    const drive=spec.encore?.power||0;
+   const radius=crown?(255+drive*139)*(spec.burstScale??1):large?158:84+level*8;
+   // The beam is already transparent before the outer ring finishes.
+   if(spec.lastChord&&!a)return blast(c,x,y,dt,radius,colour,true);
+   const dx=x-source.x,dy=y-source.y,distance=Math.hypot(dx,dy);
    const size=(26+level*4)*(crown?1.15+drive*.79:1);
    c.save();c.translate(source.x,source.y);c.rotate(Math.atan2(dy,dx));c.globalCompositeOperation='lighter';
    c.globalAlpha*=a;
@@ -680,13 +736,13 @@ const concertFX=(()=>{
      }
      c.restore();
    }
-   const count=spec.encore?4+spec.encore.tier:crown?4:large?3:2;
+   const count=spec.lastChord?Math.max(3,Math.ceil((4+spec.encore.tier)*spec.burstScale)):crown?4:large?3:2;
    if(spec.encore?.tier===3)c.globalCompositeOperation='source-over';
    for(let j=0;j<count;j++){
      const bend=type==='lance'?0:type==='surf'?1.75:type==='moon'?-2.35:0;
      const pulse=type==='lance'?.13:type==='spiral'?1.52:1;
      const line=q=>[q*distance,sin(q*pi)*size*(bend+sin(q*(type==='spiral'?19:11)+j*tau/count-8*t+index*.83)*pulse)];
-     const shade=spec.encore?.tier===3?spectrum[j]:[colour,cyan,pink,ivory,blue,gold][j];
+     const shade=spec.encore?.tier===3?spectrum[Math.round(j*6/(count-1))]:[colour,cyan,pink,ivory,blue,gold][j];
      ribbon(c,line,tail,head,(crown?18+drive*9:large?11:7)*(1-j*.085),shade,.85);
      if(head<1)star(c,...line(head),9+level*2+drive*14,shade,t*pi+j);
    }
@@ -713,8 +769,7 @@ const concertFX=(()=>{
      ring(c,x,y-r*.65,r,ivory,4);ring(c,x,y-r*.65,r*.88,cyan,9,.99,-2,3.92);
      c.restore();
    }
-   blast(c,x,y,dt,crown?255+drive*139:large?158:84+level*8,colour);
-   if(spec.encore?.tier>=2)chordRing(c,x,y,dt,spec.encore);
+   blast(c,x,y,dt,radius,colour,spec.lastChord);
  }
  function shield(c,x,y,h,t,a,broken=false){
    c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=a;
@@ -747,8 +802,8 @@ const concertFX=(()=>{
  // Draw the typeset, shadowed title once. The flight and fade still use
  // the original timeline without re-rasterizing large glyphs each frame.
  const banners=new WeakMap();
- function bannerArt(ctx,title,subtitle,col,tall){
-   const cached=banners.get(ctx);
+ function bannerArt(key,title,subtitle,col,tall){
+   const cached=banners.get(key);
    if(cached&&cached.title===title&&cached.subtitle===subtitle&&cached.col===col&&cached.tall===tall)return cached.canvas;
    const canvas=document.createElement('canvas');
    canvas.width=990;canvas.height=148;
@@ -761,23 +816,23 @@ const concertFX=(()=>{
    c.fillText(subtitle,0,-40);
    c.fillStyle=ivory;c.shadowColor=col;c.shadowBlur=12;c.font='bold '+(tall?62:46)+'px "Yu Mincho","Hiragino Mincho ProN",serif';
    c.fillText(title,0,tall?13:11,810);
-   banners.set(ctx,{canvas,title,subtitle,col,tall});
+   banners.set(key,{canvas,title,subtitle,col,tall});
    return canvas;
  }
- function banner(c,title,subtitle,t,y,col,tall=false){
+ function banner(c,title,subtitle,t,y,col,tall=false,key=c){
    if(t<=0||t>=1)return;
    c.save();c.translate(640+90*(ease(t*4)-1),y);c.globalAlpha*=fade(t,0,1,.14);
-   c.drawImage(bannerArt(c,title,subtitle,col,tall),-495,-74);
+   c.drawImage(bannerArt(key,title,subtitle,col,tall),-495,-74);
    for(const d of [-1,1]){
      stroke(c,d*232,11,d*(240+ease(t*3)*175),11,col,2);star(c,d*259,11,15,col,t*3);
    }
    c.restore();
  }
- // A 9-cost card gets its own set change. The orbital chords go to every
+ // Cards costing 9 or more get a set change. The orbital chords go to every
  // actual target, while the single-target star collapses on one point.
  function constellation(c,spec,t,targets){
    const k=phase(t,spec.first-900,spec.first),age=t-spec.first;
-   if(k<=0||age>490)return;
+   if(k<=0||age>=460)return;
    const col=spec.encore?.accent??(spec.field?cyan:gold),flash=1-phase(age,20,460);
    c.save();c.globalAlpha*=flash;c.globalCompositeOperation='lighter';
    if(spec.field){
@@ -792,17 +847,24 @@ const concertFX=(()=>{
          star(c,focus[0]+cos(phi)*dx-sin(phi)*dy,focus[1]+sin(phi)*dx+cos(phi)*dy,11+k*8,cyan,r);
        }
      }
-   }else{
-     const {x,y}=targets[0],r=(32+(215+69*(spec.encore?.power||0))*ease(k))*(1-.94*phase(k,.82,1));
-     c.save();c.translate(x,y);c.rotate(k*3.4);
-     glow(c,0,0,r*1.3,col,.45);
+   }else for(const {x,y} of targets){
+     // Last Chord keeps its own starburst and sound on every target.
+     const r=(32+(215+69*(spec.encore?.power||0))*ease(k))*(1-.94*phase(k,.82,1))*(spec.burstScale??1);
+     // Once the points converge the core covers them. Keep the coloured
+     // rays and the impact star, without ten stacked glows in the centre.
+     const collapsed=spec.lastChord&&age>=0;
+     c.save();c.translate(x,y);
+     if(!collapsed)glow(c,0,0,r*(spec.lastChord?.94:1.3),col,.45);
+     c.rotate(k*3.4);
      for(let j=0;j<10;j++){
        c.rotate(tau/10);
-       stroke(c,r,0,-r*cos(.6),r*sin(.6),j%2?ivory:col,2);
-       star(c,r,0,19,col,k*3);
+       if(!collapsed){
+         stroke(c,r,0,-r*cos(.6),r*sin(.6),j%2?ivory:col,2);
+         star(c,r,0,19,col,k*3);
+       }
        if(age>0)stroke(c,age*.39,0,age*(j%2?1.7:3),0,spec.encore?.tier===3?spectrum[j%8]:col,8*flash);
      }
-     ring(c,0,0,r*1.07,gold,2);
+     if(!collapsed)ring(c,0,0,r*1.07,gold,2);
      star(c,0,0,32+93*phase(k,.4,1),gold,-k*3.4);
      c.restore();
    }
@@ -881,12 +943,13 @@ const concertFX=(()=>{
  // The 20+ solo fills the screen between Shion's call
  // and the projectile. Hold the whole instrument in view, including the
  // thumb above the neck. The five glints use the original 1672x941 art.
- function soloCut(c,s,t,y){
+ const soloOpen=610,soloHold=46,soloScale=1.05;
+ function soloCut(c,s,t,y,full=false){
    const {plan,solo,h}=s,hit=plan.first-510;
-   const open=ease(phase(t,435,610)),shut=phase(t,hit+46,hit+198)**2;
+   const open=ease(phase(t,435,soloOpen)),shut=phase(t,hit+soloHold,hit+198)**2;
    if(!open||shut>=1)return;
    const amount=open*(1-shut);
-   const strike=fade(t,hit-100,hit+166,92),wide=Math.min(1.05,h/720);
+   const strike=fade(t,hit-100,hit+166,92),wide=Math.min(soloScale,h/720);
    const zoom=wide*(1+.032*(1-open)+.026*phase(t,510,hit)+.014*strike);
    const span=360*zoom*amount,lean=12+84*(1-amount);
    const center=y+145*(1-open)+shut*80;
@@ -896,8 +959,10 @@ const concertFX=(()=>{
    const border=c.createLinearGradient(0,0,1280,0);
    spectrum.forEach((col,i)=>border.addColorStop(i/(spectrum.length-1),col));
    c.save();
-   c.beginPath();c.moveTo(0,top+lean);c.lineTo(1280,top-lean);
-   c.lineTo(1280,bottom-lean);c.lineTo(0,bottom+lean);c.closePath();c.clip();
+   if(!full){
+     c.beginPath();c.moveTo(0,top+lean);c.lineTo(1280,top-lean);
+     c.lineTo(1280,bottom-lean);c.lineTo(0,bottom+lean);c.closePath();c.clip();
+   }
    c.translate(640,y);c.scale(zoom,zoom);
    // Fit wide phones without clipping the keys or stretching the art.
    if(zoom<1){
@@ -939,23 +1004,13 @@ const concertFX=(()=>{
    c.strokeText('アンコール！',0,0);c.fillStyle=ivory;c.fillText('アンコール！',0,0);
    return shouts[i]=canvas;
  }
- // A crowd of up to 110 light sticks shares a small atlas. Keep several
- // lengths so the halo stays round during the pulse at the moment of impact.
- let sticks;
- function lightSticks(){
-   if(sticks)return sticks;
-   const canvas=document.createElement('canvas');
-   const colors=[...spectrum,gold];
-   canvas.width=64*colors.length;canvas.height=5*224;
-   const c=canvas.getContext('2d',{willReadFrequently:true});
-   for(let j=0;j<5;j++)for(let i=0;i<colors.length;i++){
-     const x=i*64+32,y=j*224+32,r=64+j*32,col=colors[i];
-     c.fillStyle='#070522';c.fillRect(x-7.5,y,15,r);
-     c.fillStyle=col;c.fillRect(x-5.5,y,11,r*.48);
-     c.fillStyle=ivory;c.fillRect(x-2,y,4,r*.48);
-     glow(c,x,y,31,col,.72);
-   }
-   return sticks=canvas;
+ // Rasterize the call and title while the button is ready. Cache just one
+ // title. A change of energy, screen shape or colour rebuilds it on demand.
+ const chordBanner={};
+ const chordLabel=paid=>'全消費　'+paid+' × 2 ＝ '+paid*2;
+ function prepareChord(title,paid,tall){
+   shoutArt(tall);
+   bannerArt(chordBanner,title,chordLabel(paid),encoreFor(paid).accent,tall);
  }
  function encore(c,s,t,y,tall){
    const {plan:p,cuts,h}=s;
@@ -964,7 +1019,7 @@ const concertFX=(()=>{
    const solo=p.encore.cutIn&&s.solo?.naturalWidth;
    const stacked=solo&&tall;
    const shionY=stacked?Math.max(216,h*.5-575):y-118;
-   if(solo){
+   if(solo&&t>435&&t<p.first-312){
      const shade=fade(t,435,p.first-312,125);
      c.save();c.fillStyle='rgba(4,4,24,'+(.55*shade)+')';c.fillRect(0,0,1280,h);c.restore();
    }
@@ -984,29 +1039,19 @@ const concertFX=(()=>{
      }
      c.drawImage(shoutArt(tall),-360,-141);c.restore();
    }
-   const light=fade(t,668,p.ms,220);
-   if(light>0){
-     c.save();c.globalAlpha*=light;
-     const surge=1-phase(Math.abs(t-p.first),0,440),atlas=lightSticks();
-     for(let i=0;i<p.encore.crowd;i++){
-       const x=10+(i*397)%1280,a=.54*sin(t*(.009+.004*p.encore.power)+cos(i*173)*2.8),r=(64+i%8*8)*(1+(.4+.25*p.encore.power)*surge);
-       const color=p.encore.tier===3?i%8:i%4===0?4:i%4===2?8:7;
-       const row=Math.round((r-64)/32),len=64+row*32,halo=32*r/len;
-       c.save();c.translate(x,h+16+i%3*13);c.rotate(a);
-       // Only the tip needs a full-width glow. Crop transparent pixels
-       // beside each handle before rotating the sprite.
-       c.drawImage(atlas,color*64,row*224,64,64,-32,-r-halo,64,2*halo);
-       c.drawImage(atlas,color*64+24,row*224+64,16,len-32,-8,halo-r,16,r-halo);c.restore();
-     }
-     c.restore();
-   }
-   const label='全消費　'+p.paid+' × 2 ＝ '+p.paid*2;
+   const label=chordLabel(p.paid);
    const top=tall?h*.422:Math.min(h*.24,Math.max(82,h*.758-s.from.size*1.38-64));
-   banner(c,p.title,label,phase(t,solo?1060:835,p.first+398),top,p.encore.accent,tall);
+   banner(c,p.title,label,phase(t,solo?1060:835,p.first+398),top,p.encore.accent,tall,chordBanner);
    if(solo)soloCut(c,s,t,stacked?shionY+575:h*.5);
  }
  function render(c,s,t){
    const {plan:p,from:f,units,poses,cuts,venue,h}=s;
+   // During the opaque hold the art can cover the whole stage, including
+   // the edges behind the slanted border. Tall screens still show the band.
+   if(p.encore?.cutIn&&s.solo?.naturalWidth&&h<=720*soloScale&&t>=soloOpen&&t<=p.first-510+soloHold){
+     soloCut(c,s,t,h*.5,true);
+     return;
+   }
    const e=fade(t,0,p.ms,100),dt=t-p.first;
    const col=p.encore?.accent??(p.crown?(p.field?cyan:gold):p.prelude?pink:cyan);
    const targets=s.targets??=units.filter(u=>p.contacts.some(k=>k.i===u.i));
@@ -1021,7 +1066,16 @@ const concertFX=(()=>{
      c.save();c.globalAlpha=shift*(onStage?1:.48);
      if(!s.backdrop?.draw(t,col,c.globalAlpha)){
        if(s.live&&!s.lightLayer)s.lightLayer=lightSurface(h);
-       liveStage(c,s,t,col);
+       if(p.lastChord&&s.lightLayer){
+         // Without a worker, draw the complete backdrop into the same
+         // bounded surface. Reuse it between lighting ticks.
+         const tick=stageTick(t);
+         if(s.stageTick!==tick){
+           liveStage(s.lightLayer,{venue,h,plan:p},t,col);
+           s.stageTick=tick;
+         }
+         c.drawImage(s.lightLayer.canvas,0,0,1280,h);
+       }else liveStage(c,s,t,col);
      }
      if(onStage)for(const u of aim)drawOpponent(c,u,t,p.first);
      c.restore();
@@ -1050,15 +1104,28 @@ const concertFX=(()=>{
    }
    for(const k of p.contacts){
      const u=aim.find(u=>u.i===k.i);
-     if(u)wave(c,source,u,t-k.delay,p,k.n);
+     if(!u)continue;
+     if(p.lastChord&&k.n)chordAccent(c,u,t-k.delay,p,k.n);
+     else wave(c,source,u,t-k.delay,p,k.n);
    }
    if(p.lastChord){
+     // All enemies are struck on the same downbeat. The spectrum is one
+     // expanding wave around the group, independent of the enemy count.
+     if(p.encore.tier>=2&&aim.length&&dt>0&&dt<424){
+       let x=0,y=0;
+       for(const u of aim){x+=u.x;y+=u.y}
+       chordRing(c,x/aim.length,y/aim.length,dt,p.encore);
+     }
      encore(c,s,t,y,tall);
    }else if(p.crown){
      portrait(c,cuts,t/510,0,y-156,303,49);
      portrait(c,cuts,(t-172)/545,1,y+152,320,-46,true);
-     portrait(c,cuts,(t-574)/415,2,y,262,-54);
-     banner(c,p.title,p.field?'9コスト　／　全体':'9コスト　／　独奏',phase(t,477,1435),tall?h*.39:h*.888,col,tall);
+     const band=Math.min(560,h*.72);
+     if(p.duet&&s.duetArt?.naturalWidth)portrait(c,s.duetArt,(t-515)/730,4,y,band,28);
+     else portrait(c,cuts,(t-574)/415,2,y,262,-54);
+     const label=p.level+'コスト　／　'+(p.duet?'二人の合唱':p.field?'全体':'独奏');
+     const titleY=p.duet?Math.min(h-75,y+band/2+90):tall?h*.39:h*.888;
+     banner(c,p.title,label,phase(t,477,1435),titleY,col,tall);
    }else if(p.cut){
      const idx=p.prelude?1:p.power?2:p.level>=8?3:0;
      const band=p.prelude?146:p.large?174:132;
@@ -1084,8 +1151,8 @@ const concertFX=(()=>{
      return u;
    });
    const flight={card:plan,impact:plan.impact,delays:plan.delays,lances:new Set(),throws:[],hits:[],piercing:false};
+   const targets=units.filter(u=>plan.contacts.some(k=>k.i===u.i));
    if(plan.crown)flight.stageHitY=i=>{
-     const targets=units.filter(u=>plan.contacts.some(k=>k.i===u.i));
      const target=targets.find(u=>u.i===i);
      return target&&targets.every(u=>u.cell?.img?.naturalWidth)?
        rect.top+rect.height*.758-target.size*scale*.56:null;
@@ -1094,6 +1161,7 @@ const concertFX=(()=>{
    const poses=get(stageFiles[0]),shion=get(stageFiles[3]);
    const cuts=plan.cut?get(stageFiles[1]):null,venue=plan.crown?get(stageFiles[2]):null;
    const solo=plan.encore?.cutIn?get(plan.encore.cutIn):null;
+   const duetArt=plan.duet?get('concert/limit-duet.webp'):null;
    const canvas=document.createElement('canvas');
    const h=rect.height/scale;
    // Bound the full-stage passes separately. The combination of many
@@ -1106,7 +1174,7 @@ const concertFX=(()=>{
    const limit=plan.crown?Math.min(.8,Math.sqrt(800000/(1280*h))):
      tallAction?Math.min(1,Math.sqrt(1050000/(1280*h))):Math.min(1,1920/h);
    const resolution=battleArt.sizeEffect(canvas,rect,h,limit);
-   const s={from,units,h,plan,poses,cuts,venue,shion,solo,ally:root.classList.contains('ally')};
+   const s={from,units,targets,h,plan,poses,cuts,venue,shion,solo,duetArt,ally:root.classList.contains('ally')};
    canvas.dataset.card=card.id;canvas.dataset.live=plan.type;
    canvas.setAttribute('aria-hidden','true');
    canvas.style.cssText='position:fixed;pointer-events:none;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;z-index:'+(plan.crown?89:8);
@@ -1117,7 +1185,7 @@ const concertFX=(()=>{
    if(!c){canvas.remove();return flight}
    c.scale(resolution,resolution);
    if(plan.crown){s.live=true;s.backdrop=mountBackdrop(canvas,s)}
-   let hidden,raf;
+   let hidden,raf,previous,samples=0,lateFrames=0;
    // Timers that settle a victory may fire while animation frames are throttled.
    let cutoff=setTimeout(finish,plan.ms/effectSpeed());
    function finish(){
@@ -1148,6 +1216,19 @@ const concertFX=(()=>{
        }
        if(poses.naturalWidth&&hidden!==sprite){
          hidden?.classList.remove('lcPerforming');hidden=sprite;hidden.classList.add('lcPerforming');
+       }
+       // Downscale at most once per performance, after three late frames
+       // in six. Use wall time so double speed does not trigger this.
+       if(plan.lastChord&&lateFrames<3&&t<plan.ms-400){
+         if(previous!=null){
+           if(now-previous>24)lateFrames++;
+           if(lateFrames===3){
+             // Resizing resets the transform. Redraw on this same frame.
+             const reduced=battleArt.sizeEffect(canvas,rect,h,Math.min(.6,Math.sqrt(410000/(1280*h))));
+             c.setTransform(reduced,0,0,reduced,0,0);
+           }else if(++samples===6)samples=lateFrames=0;
+         }
+         previous=now;
        }
        c.clearRect(0,0,1280,h);
        c.save();render(c,s,t);c.restore();
@@ -1227,6 +1308,6 @@ const concertFX=(()=>{
    }
    return {draw,ready};
  }
- return {files,endingFiles:[...stageFiles,'concert/gravity.png'],encoreFor,score,render,play,reaction,ending};
+ return {files,endingFiles:[...stageFiles,'concert/gravity.png'],encoreFor,prepareChord,score,render,play,reaction,ending};
 })();
 if(typeof module!=='undefined')module.exports=concertFX;

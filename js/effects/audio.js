@@ -158,7 +158,7 @@ const concertSounds={
 };
 function concertPatch(c){
  if(c.prelude)return 'lcPrelude';
- if(c.level>=9)return c.field||c.code==='R02'?'lcOrbit':'lcFinal';
+ if(c.level>=9)return c.field||c.code==='R02'||c.code==='R19'?'lcOrbit':'lcFinal';
  if(['C09','U11','U12','R08'].includes(c.code))return 'lcStorm';
  if(['B03','C03','U01'].includes(c.code))return 'lcMoon';
  if(c.level>=7)return 'lcFlare';
@@ -309,6 +309,91 @@ const vtSounds=Object.fromEntries(Object.entries({
 // The third stroke is deliberately heavier and slightly behind the second.
 const kuonCuts=[[0,'kuTip',1.11],[75,'kuParry',1.12],[155,'kuCut',.95]];
 const cutLabels=kuonCuts.map(([t,,rate],i)=>[t,['blade','claw','iai'][i],rate]);
+// A short call and a matching impact per spell. Use the queen's preloaded
+// clips; simultaneous hits share a sound, and long volleys have a voice budget.
+function forgeRoseCues(code,flight,add){
+ const quiet=flight?.royalFast||flight?.royalCompact;
+ const beats=flight?.rose?.times||[0],start=beats[0],last=beats.at(-1);
+ const [cast,impact,pitch]=({
+  B01:['ya-forge','rqFracture',1.18],B02:['ya-silver','ya-mark-moon',1.26],
+  C03:['ya-forge','rqStamp',1.17],C18:['fingerSnap','rqVerdict',.93],
+  U17:['rqWrit','ya-mark-flower',1.29],U18:['rqHush','ya-turn',1.14],
+  U19:['chain','rqStamp',.77],D08:['rqThrone','rqWard',1.08],D12:['fingerSnap','rqFall',.88]
+ })[code];
+ if(!quiet)add(cast,0,code==='D08'?.96:1.09);
+ if(quiet||beats.length===1){
+  add(impact,start,pitch);
+  if(!quiet&&code==='D12')add('rqFracture',start+35,1.2);
+  return;
+ }
+ const accent=code==='D08'?'rqCoronet':code==='C03'?'ya-forge':'rqBreak';
+ const count=Math.min(4,Math.ceil((last-start)/155));
+ for(let k=0;k<count;k++){
+  const at=beats[Math.floor(k*(beats.length-1)/count)];
+  add(impact,at,Math.min(1.6,pitch*(.94+.062*k)));
+ }
+ add(accent,last,code==='D08'?.92:1.15);
+}
+const steamSounds=Object.fromEntries(Object.entries({
+ lock:.60,jet:.66,slam:.76,spin:.52,grind:.64,charge:.63,cannon:.88,rewind:.52,bolt:.63
+}).map(([name,level])=>['st-'+name,['st-'+name,null,level]]));
+// Sample start times are relative to the same contacts, in unscaled ms.
+function steamCues(score,speed){
+ const queue=[],used=new Set();
+ const add=(key,time,rate=1,gain=1)=>{
+  const id='st-'+key,when=Math.max(0,Math.round(time)),tag=id+':'+when;
+  if(used.has(tag))return;
+  used.add(tag);queue.push({id,time:when,rate:rate*(speed>1?1.23:1),gain});
+ };
+ const {moves,quiet}=score;
+ if(!quiet)for(const frame of score.reuses||[]){
+  queue.push({id:'elPulse',time:frame.delay+38,rate:1.06+.07*Math.min(frame.ev[3].count,6)});
+ }
+ for(const m of moves){
+  const {mode,at,lead}=m,t=at+lead;
+  if(quiet){
+   add(({cannon:'cannon',shell:'cannon',rocket:'slam',drill:'grind',auger:'grind',dive:'slam',hook:'slam',hammer:'slam',pile:'slam'})[mode]||'bolt',0);
+   break;
+  }
+  // At double speed, shorten the long motor winds along with the action.
+  const wind=speed>1?1.59:1;
+  switch(mode){
+   case 'rocket':
+    add('lock',at-m.prelude,1.28);add('jet',at+339,1.12);
+    add('slam',t-19,.93);add('rewind',at+976);break;
+   case 'drill':
+    add('lock',at-m.prelude,1.47);add('spin',at+112,wind*1.05);
+    add('grind',at+631,wind*1.08);add('slam',t-18,1.14);break;
+   case 'cannon':
+    add('lock',at-m.prelude,.91);add('charge',at+116,wind*1.04);
+    add('cannon',t-70,.94);add('rewind',at+1340,1.05);break;
+   case 'minigun':
+    add('spin',at,wind*(m.span<650?1.58:1.16),.45);
+    m.contacts.forEach((hit,i)=>{
+     const last=i===m.contacts.length-1;
+     add('bolt',hit-14,last?1.16:1.52+i*.035,last?.74:speed>1?.39:.52);
+    });
+    break;
+   case 'pile':
+    add('lock',at,lead<400?1.72:1.08,.96);
+    add('bolt',t-136,.82,.7);add('slam',t-25,1.05);
+    add('rewind',t+94,1.58,.63);break;
+   case 'hammer':
+    add('lock',at,lead<500?1.47:.87);add('jet',t-(lead<500?157:261),wind*1.52,.71);
+    add('slam',t-46,.79);add('bolt',t-13,.72,.61);
+    add('rewind',t+120,.91,.65);break;
+   case 'shell':
+    add('charge',at,1.89*wind,.44);add('cannon',t-43,1.57,.61);break;
+   case 'auger':add('grind',at,1.54);add('bolt',t-10,1.16);break;
+   case 'hook':add('jet',at,1.57);add('slam',t-13,1.15);break;
+   case 'dive':add('bolt',at,1.52);add('slam',t-19,1.01);break;
+   case 'piston':add('slam',t-17,1.34);break;
+   default:add('bolt',t-10,m.count%2?1.19:1);
+  }
+ }
+ if(score.finish)add('rewind',score.finish.at,1.42,.59);
+ return queue;
+}
 function soundCues(key,events,flight,speed=1,counter=cutLabels){
  const cues=[],once=new Set(),counts=new Map(),last=new Map();
  if(events.some(e=>e[2]==='revival'))cues.push({id:'revival',time:0,rate:1});
@@ -349,7 +434,7 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      const at=fast?0:edict?(compact?160:430):queen?.[1]==='reign'?208:!compact&&queen?.[1]==='accuse'?166:0;
      add('rqGuilt',at,gain.form===3?.88:gain.form===2?.96:1.03);
    }
-   let lawOffset=0,promotion=0;
+   let lawOffset=0,promotion=0,rosePlayed=false;
    for(const [,kind,tag,n,form,detail] of events){
      if(tag!=='queen')continue;
      if(kind==='law'){
@@ -360,6 +445,27 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
          add('ya-mark-moon',lawOffset+(compact?192:476),1.12);
        }
        lawOffset+=compact?460:1210;
+     }else if(kind==='forgeRose'){
+       if(!rosePlayed)forgeRoseCues(n,flight,add);
+       rosePlayed=true;
+     }else if(kind==='forgeShatter')add('rqBreak',0,n==='white'?1.22:.94);
+     else if(kind==='forgeOrder'){
+       add('fingerSnap',0,.97);
+       add('rqStamp',flight?.impact||0,.82);
+     }else if(kind==='forgeSalvo'){
+       add(n==='white'?'ya-silver':'ya-turn',0,1.19);
+       add(n==='white'?'ya-mark-flower':'rqHush',flight?.impact||0,1.08);
+     }else if(['forgeWhite','forgeBlack','forgeCross','forgeRed'].includes(kind)){
+       const hit=flight?.impact||0,white=kind==='forgeWhite',pair=kind==='forgeCross'||kind==='forgeRed';
+       if(hit>300)add('rqThrone',115,pair?.86:white?1.12:.95);
+       if(hit>180)add(white?'ya-silver':'ya-cross',hit-152,white?1.19:.88);
+       add(white?'ya-mark-flower':'iai',hit,pair?.74:white?1:.92);
+       if(pair)add('rqFracture',hit+28,.93);
+       if(hit>300&&!compact){
+         if(pair)add('ya-silver',hit-222,1.12);
+         else add(white?'rqWard':'rqBreak',hit+42,white?1.22:.86);
+         if(form===3)add(white?'rqCoronet':'rqHush',hit+105,1.18);
+       }
      }else if(kind==='accuse'||kind==='sentence'){
        unique('fingerSnap',0,'royal-order',kind==='accuse'?1.08:.82);
        if(!gain||kind==='sentence')unique('rqStamp',compact?0:163,'royal-seal',kind==='accuse'?1.2:.79);
@@ -416,7 +522,8 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
    const full=hasMark('fullCombo'),call=hasMark('rage')||hasMark('victory')||hasMark('cerberus');
    // In a replay the visible list can be condensed. The flight retains the
    // original rank. With motion off, read the same rank from the skill IDs.
-   const rank=flight?.kg?.rank??marks.reduce((max,e)=>e[1]==='combo'?Math.max(max,3-Math.floor(e[3]/3)):max,0);
+   const featured=marks.find(e=>e[1]==='release')?.[4]??marks.find(e=>e[1]==='combo')?.[3];
+   const rank=flight?.kg?.rank??(featured==null?0:3-Math.floor(featured/3));
    const intro=flight?.kg?.intro??[0,230,285,405][full?3:rank];
    if(call)add('kgHowl',0,hasMark('rage') ? .94:1.07);
    if(hasMark('deficit'))add('kgShort',15,.76);
@@ -427,7 +534,9 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      add(['','kgSingle','kgDouble','kgTriple'][accent],accent===2?45:0,tempo);
      if(full)add('kgCrown',intro+155,1.06);
      else add('kgChain',Math.round(intro*.48),[1,1.16,1.04,.82][rank]);
-     if(accent===3&&flight?.impact)kgEnd=flight.impact;
+     const smash=flight?.contacts?.find(x=>x.kind==='smash');
+     if(smash)kgEnd=smash.delay;
+     else if(accent===3&&flight?.impact&&!flight.contacts)kgEnd=flight.impact;
    }else if(hasMark('echo')||hasMark('victory'))add('kgChain',Math.round(intro*.48),.89);
    const heads=marks.filter(e=>e[1]==='head');
    for(const e of heads){
@@ -435,6 +544,19 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      if(e[3]==='右')unique('kgRend',intro+110,'kgRend',1.1);
    }
    if(hasMark('victory'))add('kgBite',intro+140,.74);
+   // Keep the gap before the heavy bite clear, even when showing totals.
+   if(flight?.contacts){
+     const contacts=flight.contacts.filter(x=>x.event);
+     const pulses=new Set();
+     for(const {delay,kind,s} of contacts){
+       if(pulses.has(delay)||delay===kgEnd||kgEnd&&delay<kgEnd&&kgEnd-delay<115)continue;
+       if(pulses.size>=6&&kind!=='overflow'&&delay!==contacts.at(-1).delay)continue;
+       pulses.add(delay);
+       const claw=kind==='assist'||kind==='instant'||kind==='overflow'||s==='攻';
+       add(kind==='smash'?'kgHeavy':claw?'kgRake':'kgBite',Math.max(0,delay-35),
+         kind==='overflow'?1.5:kind==='assist'?1.36:kind==='instant'?1.16:s==='強'?.86:1.04+pulses.size%3*.1);
+     }
+   }
  }
  const duet=key==='kanade'&&flight?.card?.duet?flight.card:null;
  if(duet)duetCues(duet,unique);
@@ -496,10 +618,18 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      }
    });
  }
+ const arsenal=key==='steam'&&flight?.arsenal;
+ if(arsenal)cues.push(...steamCues(arsenal,speed));
+ let steamHit=null;
  const bloodImpacts=new Map();
  let blade='blade',projectile=false,shotIndex=0;
  for(const ev of events){
    const [i,label,kind]=ev,t=flight?.delays?.get(ev);
+   if(key==='steam'){
+     if(kind==='steamBury')add('power',t??0);
+     if(kind==='steamHit')steamHit=ev[3];
+     if(kind==='steamCard'||kind==='steamFlash'){steamHit=null;if(kind==='steamCard'&&ev[3].why==='channel')unique('elPulse',t??0)}
+   }
    if(vt&&(kind==='hit'&&i>=0||kind==='sfx'&&['violetteChain','violetteSkill','block'].includes(label)))continue;
    if(alcor&&kind==='hit'&&i>=0&&ev[4]!=='lightning')continue;
    if(ice&&(kind==='iceShot'||kind==='ice'||kind==='hit'&&i>=0||kind==='activate'||
@@ -513,6 +643,7 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
    if(kind==='activate'&&!rite&&queen?.[1]!=='law'&&!divine)unique('power',0);
    if(kind==='duetRelay')unique('relay',85);
    if(kind==='sfx'){
+     if(arsenal?.opening&&label==='block'&&t!=null){unique(label,t,'block:'+t);continue}
      if(rite&&label==='block'&&!indirect.has(ev))continue;
      if(queen?.[1]==='white'&&label==='block')continue;
      // Use the skill cue only if the card produced no block, hand, or other sound.
@@ -592,6 +723,7 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      continue;
    }
    if(key==='koga'){
+     if(flight?.contacts)continue;
      const n=counts.get(i)||0;
      counts.set(i,n+1);
      if(n<3){
@@ -599,6 +731,13 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
        if(at===kgEnd||cues.length>=(kgEnd?7:8))continue;
        unique(n%2?'kgRake':'kgBite',Math.max(0,at-35),'kgContact'+at,[1.05,1.22,.87][n]);
      }
+     continue;
+   }
+   if(key==='steam'){
+     if(arsenal?.moves.length)continue;
+     const sample=steamHit?eliasAttacks.mira[steamHit.auto?1:2]:eliasAttacks.needle;
+     const at=Math.max(0,(t??0)-sample.lead*speed);
+     unique(sample.id,at,sample.id+at);steamHit=null;
      continue;
    }
    if(key==='elias'){
@@ -631,12 +770,14 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
    const bloodImpact=bloodImpacts.get(i);
    bloodImpacts.delete(i);
    const bloodHit=bloodImpact==='rake'?'claw':bloodImpact==='thorns'?'thorns':'crash';
-   const id={concert:'lcHit',chain:'punch',blood:bloodHit,ice:'pierce',eye:blade,yato:'ya-blade',alcor:blade,violette:'violetteHit'}[key];
+   const id={sumire:'bj-strike',concert:'lcHit',chain:'punch',blood:bloodHit,ice:'pierce',eye:blade,yato:'ya-blade',alcor:blade,violette:'violetteHit'}[key];
    if(!id||key==='ice'&&shatter)continue;
    // Area attacks share an impact. Separate successive hits on the same target.
    const lead=key==='blood'&&id!=='thorns'?60:0;
    const time=Math.max(at-lead,(last.get(i)??-65)+65);
    last.set(i,time);
+   // One steel ring per swing, even when a knife hits the whole field.
+   if(key==='sumire'&&flight?.sumireAttack)unique('iai',Math.max(0,time-70),'sumire-edge',1.02);
    unique(id,time,id+time,key==='blood'?1+(n%3-1)*.055:1);
  }
  if(!cues.length&&key==='queen'&&flight?.royalPlayed)add('rqWrit',0,1.15);
@@ -662,12 +803,34 @@ const duelSounds={
  kuCross:['ku-cross',null,.84],kuParry:['ku-parry',null,.82],kuWard:['ku-ward',null,.81],
  kuLock:['ku-lock',null,.86],kuEnd:['ku-break',null,.9]
 };
+// Edited, transient-aligned field and impact sounds. The chain-local bank
+// contains the same edits for the offline game.
+const reijiSounds=Object.fromEntries(Object.entries({
+ cue:.68,drive:.42,impact:.64,ward:.52,raise:.38,swing:.41,kick:.63,'break':.61,
+ metal:.59,drop:.65,crush:.54,cast:.50,tip:.49,haul:.52,lock:.68,seal:.62,
+ pole:.64,spin:.40,rail:.51,finish:.54,link:.34,axle:.43,ratchet:.39
+}).map(([name,gain])=>['rj-'+name,['rj-'+name,null,gain]]));
+
+// Fast mode halves cue spacing while a metal or rubble tail keeps its
+// duration. Leave room for the next transient in dense combinations only.
+function reijiMix(plan,speed=1){
+ if(!plan?.reiji||plan.quick)return 1;
+ const n=plan.throws?.length||0,fast=speed>1;
+ if(n>5)return fast ? .54 : .74;
+ if(n>1)return fast ? .69 : .86;
+ if(n&&plan.spears?.length)return fast ? .69 : .9;
+ if(fast&&plan.binds?.length>1)return .79;
+ return fast&&n ? .91 : 1;
+}
+
 const gameAudio=(()=>{
  const path=name=>'assets/sound/'+name+(name.endsWith('.wav')?'':'.mp3')+
    (name==='jf-snap'||name==='jf-gate'?'?v=3':'');
  // [sample, synthesized layer, sample gain]. Replacing a recipe needs no UI changes.
+ const casino='bet-1 bet-2 burst chain cheer chips coins deal flip free gleam jackpot lever reel-lock reel-triple roll room shuffle stand stop strike swap swift tap twenty-one'.split(' ').map(k=>'bj-'+k);
  const sounds={
-   ...yaSounds,...yaGains,...eyeSounds,...iceSounds,
+   ...Object.fromEntries(casino.map(id=>[id,[id,null,/cheer|coins|room/.test(id)?.36:.67]])),
+   ...yaSounds,...yaGains,...eyeSounds,...iceSounds,...reijiSounds,...steamSounds,
    // Edits of the game's own foley. Keep short notices below the cut-in.
    rqGuilt:['rq-guilt.wav',null,.75],
    rqThrone:['rq-throne.wav',null,.72],rqWrit:['rq-writ.wav',null,.45],
@@ -677,6 +840,7 @@ const gameAudio=(()=>{
    rqFall:['rq-fall.wav',null,.62],rqHush:['rq-hush.wav',null,.43],
    eliasLaunch:['elias-needle',null,.65],
    elSnip:['elias-needle',null,.32],elGlass:['決定ボタンを押す28',null,.24],elPulse:['ic-tick',null,.29],
+   stHeartbeat:[null,'stHeartbeat'],stFalter:[null,'stFalter'],
    // The impact is mixed at 2.33 s into the lift. The fast cut keeps the pitch.
    'eye-ending-point':['eye-ending-point',null,.96],
    'eye-ending-point-fast':['eye-ending-point-fast',null,.96],
@@ -764,12 +928,13 @@ const gameAudio=(()=>{
      if(analyser)gain.connect(analyser);
    }catch{/* Keep native volume control if routing isn't supported. */}
  }
+ const concertoTrack='空を切り裂いて',limitTrack='空を切り裂いて_PianoRock_174';
  function music(name){
    if(name&&!tracks.has(name)){
      const audio=new Audio(path(name));
      audio.preload='none';
      audio.loop=true;
-     tracks.set(name,{audio,level:0});
+     tracks.set(name,{audio,level:0,rewind:name===concertoTrack||name===limitTrack});
      connectTrack(tracks.get(name));
    }
    const next=tracks.get(name)||null;
@@ -786,15 +951,14 @@ const gameAudio=(()=>{
        setVolume(track);
        if(!track.level&&track!==current){
          track.audio.pause();
-         if(track===tracks.get(concertoTrack)&&track.audio.currentTime)track.audio.currentTime=0;
+         if(track.rewind&&track.audio.currentTime)track.audio.currentTime=0;
        }
      }
      if(p<1)frame=requestAnimationFrame(fade);
    }
    frame=requestAnimationFrame(fade);
  }
- const concertoTrack='空を切り裂いて';
- let inBattle=false,concert=false,inDuel=false;
+ let inBattle=false,battleSong=null,inDuel=false;
  // Fetching and decoding an entire cast at once used to compete with the
  // first hand. Share work by actual recording, even across different cues.
  const loading=new Map(),jobs=new Map();
@@ -861,21 +1025,25 @@ const gameAudio=(()=>{
    }
  }
  const heroSounds={
+   sumire:[...casino,'iai'],
    queen:[...Object.keys(sounds).filter(id=>id.startsWith('rq')),'ya-draw','ya-silver','ya-cross','ya-blade','ya-turn','ya-forge','ya-mark-moon','ya-mark-flower','ya-secret-edge','ya-triad','chain','bindTick','iai','crash'],
-   chain:['rock','crash','bindTick','chain','punch','pierce','thunder','bloodBreak'],blood:['claw','crash','howl',...Object.keys(sounds).filter(id=>id.startsWith('blood'))],
+   chain:[...Object.keys(reijiSounds),'rock','crash','bindTick','chain','punch','pierce','thunder','bloodBreak'],
+   blood:['claw','crash','howl',...Object.keys(sounds).filter(id=>id.startsWith('blood'))],
    koga:Object.keys(sounds).filter(id=>id.startsWith('kg')),
    ice:['shot','freeze','shatter','pierce',...Object.keys(iceSounds)],eye:['blade','iai',...Object.keys(eyeSounds),...new Set(Object.values(eyeRareSounds).flat())],yato:[...Object.keys(yaSounds),...Object.keys(yaGains)],
    alcor:['blade','iai','note','pierce','bindTick','bloodRush','bloodBreak','kgHeavy','ya-draw','ya-fleck',
      'ya-turn','ya-cross','ya-silver','ya-forge','ya-mark-moon'],
    jeff:Object.keys(duelSounds).filter(id=>!id.startsWith('ku')||
      ['kuLock','kuTip','kuEdge','kuCut','kuWard','kuParry','kuCross','kuRush'].includes(id)),
+   steam:[...Object.keys(steamSounds),'elPulse','eliasNeedle','miraImpact2','miraImpact3','miraImpact5'],
    elias:['elSnip','elGlass','elPulse',eliasAttacks.needle.id,...eliasAttacks.mira.map(hit=>hit.id)],
    violette:['violetteHit','violetteRole','violetteFinal',...Object.keys(vtSounds)],
    concert:Object.keys(concertSounds),
    kanade:Object.keys(sounds).filter(id=>id!=='rhapsody'&&sounds[id][0]?.startsWith('duet-'))
  };
  let samples=[],cast=[];
- const localCast=new Set(['queen','violette','jeff','koga','yato','concert']);
+ const localCast=new Set(['queen','violette','sumire','jeff','koga','yato','concert','chain','steam','elias']);
+ const bankRevision={jeff:3,chain:3,queen:2};
  function localBytes(encoded){
    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(encoded).buffer;
    const raw=atob(encoded),bytes=new Uint8Array(raw.length);
@@ -916,7 +1084,7 @@ const gameAudio=(()=>{
    if(localBanks.has(hero))return localBanks.get(hero);
    const bank=new Promise(resolve=>{
      const script=document.createElement('script');
-     script.src='assets/sound/'+hero+'-local.js?v='+(hero==='jeff'?3:1);
+     script.src='assets/sound/'+hero+'-local.js?v='+(bankRevision[hero]||1);
      script.onload=async()=>{
        script.remove();
        try{
@@ -939,6 +1107,12 @@ const gameAudio=(()=>{
    });
    localBanks.set(hero,bank);
    return bank;
+ }
+ function reijiPreview(){
+   cast=['chain'];
+   samples=heroSounds.chain;
+   warmSamples(samples);
+   return primeBank('chain','chainSamples');
  }
  function jeffPreview(){
    cast=['jeff'];
@@ -1003,6 +1177,25 @@ const gameAudio=(()=>{
  }
  function actorSamples(actor){
    const ids=heroSounds[actor.key]||[];
+   if(actor.key==='sumire'){
+     // First-card and table sounds come before optional slots, the closing
+     // scene and the older one-chip wager. A natural is possible on bet one.
+     const used=['bj-bet-2','bj-strike','iai','bj-tap','bj-flip','bj-stand','bj-swap','bj-burst',
+       'bj-reel-lock','bj-gleam','bj-twenty-one','bj-coins','bj-free','bj-shuffle','bj-chain','bj-cheer',
+       'bj-swift','bj-stop','bj-chips'];
+     if(actor.lab)return [...used,...ids];
+     if(actor.legacySumireReplay)used.push('bj-bet-1');
+     if(actor.awake==='sumire0')used.push('bj-roll');
+     const deck=[...(actor.hand||[]),...(actor.deck||[])];
+     if(actor.bossPower==='JACKPOT'||deck.some(id=>/^JACKPOT\+?$/.test(id)))used.push('bj-lever','bj-reel-triple','bj-jackpot');
+     return used;
+   }
+   if(actor.key==='steam')return ['elPulse','st-lock','st-bolt','miraImpact2','miraImpact3','eliasNeedle',...ids];
+   if(actor.key==='queen'&&(actor.queenForge||actor.queenRules==='forge')&&!actor.lab){
+     return ['ya-forge','rqFracture','ya-silver','ya-mark-moon','create','fingerSnap','rqStamp','rqThrone',
+       'ya-cross','iai','ya-mark-flower','rqWard','rqCoronet','ya-turn','rqHush','chain','rqVerdict',
+       'rqWrit','rqFall','ya-blade','bindTick','crash'];
+   }
    if(actor.key==='concert'&&typeof cards!=='undefined'){
      const used=new Set(['lcTouch','lcPrelude','lcHit','lcRoll','lcGuard','lcMark','lcCrowd','lcRise']);
      if(actor.lab)return [...new Set([...used,...ids,'lcBloom'])];
@@ -1023,6 +1216,8 @@ const gameAudio=(()=>{
    }
    return ids;
  }
+ const sectorMusic={2:'草原をゆく',3:'精霊舞い'};
+ const bossMusic={2:'大地を揺るがす咆哮',3:'廻天動地'};
  function scene(g){
    inBattle=g?.phase==='battle';
    inDuel=!!(inBattle&&g.foe?.rematch);
@@ -1054,15 +1249,25 @@ const gameAudio=(()=>{
      samples.push(finale,finale+'-fast');
    }
    if(g?.key==='queen'&&g.phase==='lost'){cast=['queen'];samples=['rqThrone','rqFracture','rqFall','rqHush']}
+   if(g?.key==='steam'&&(g.phase==='lost'||g.phase==='won')&&typeof defeatFX!=='undefined'){
+     const closing=defeatFX.audioCues('steam',g.phase==='won').map(cue=>cue.id);
+     if(g.phase==='won')samples.push(...closing);
+     else{cast=['steam'];samples=closing}
+   }
    if(inDuel)cast.push('jeff');
+   // Both Elias decks share Mira's impact clips. One file bank suffices
+   // even when both forms are present in the party.
+   if(cast.includes('steam')&&!cast.includes('elias'))cast.push('elias');
    samples=[...new Set(samples)];
    pruneSamples();
    trimRecordings();
    prepareAudio();
-   if(!inBattle)concert=false;
-   if(concert)return;
+   if(!inBattle)battleSong=null;
+   if(battleSong)return;
+   // A lethal play can reach rewards before the first fade frame with motion off.
+   if(g?.phase==='reward'&&current===tracks.get(limitTrack))return;
    music(!g?'n36':['won','lost'].includes(g.phase)?null:
-     g.phase==='battle'&&g.foe?.kind==='boss'?'n102':'n28');
+     inBattle&&g.foe?.kind==='boss'?(bossMusic[g.sector]||'n102'):(sectorMusic[g.sector]||'n28'));
  }
  function stopEffects(){
    for(const timer of pending)clearTimeout(timer);
@@ -1160,7 +1365,17 @@ const gameAudio=(()=>{
      }
      if(!hall)pulse(.41,.31,238,1254,.062,.2);
    }
-   if(id==='snap'){
+   if(id==='stHeartbeat'||id==='stFalter'){
+     // Two short valve strokes over a muted chest thump. The spent boiler
+     // can only manage the first stroke.
+     const faint=id==='stFalter';
+     pulse(0,.32,99,37,faint?.20:.52);
+     pulse(.013,.11,672,130,faint?.024:.064,.22);
+     if(!faint){
+       pulse(.184,.26,126,48,.35);
+       pulse(.19,.09,920,173,.046,.14);
+     }
+   }else if(id==='snap'){
      pulse(0,.022,4050,1600,.38,.83);
      pulse(.004,.074,1060,510,.58,.16);
      pulse(.006,.085,560,350,.26);
@@ -1205,7 +1420,7 @@ const gameAudio=(()=>{
      const audio=new Audio(path(source));
      v={stop:()=>{audio.pause();finish()},adjust:()=>audio.volume=gain*se/100*(beat?.soft ? .69 : 1)};
      v.adjust();
-     if(/^(?:vt|ya|ic|rq|duet|jf|ku)-/.test(source)||source===sounds.violetteRole[0])audio.preservesPitch=false;
+     if(/^(?:vt|ya|ic|rq|duet|jf|ku|rj|st)-/.test(source)||source===sounds.violetteRole[0])audio.preservesPitch=false;
      audio.playbackRate=rate;
      if(offset>0)audio.currentTime=offset;
      audio.onended=audio.onerror=finish;
@@ -1396,7 +1611,7 @@ const gameAudio=(()=>{
    }
    buffers.set(key,b);return b;
  }
- function play(id,rate=1,offset=0){
+ function play(id,rate=1,offset=0,level=1){
    if(!audible()||!se)return;
    if(typeof id==='string'&&(id.startsWith('zenith/')||id.startsWith('sector/'))){
      const buffer=ctx&&bossBuffer(id);
@@ -1406,11 +1621,11 @@ const gameAudio=(()=>{
    }
    if(!sounds[id])return;
    const finale=id==='requiem'||id==='rhapsody';
-   if(finale&&(concert||tracks.get(concertoTrack)?.level))return;
+   if(finale&&(battleSong||tracks.get(concertoTrack)?.level||tracks.get(limitTrack)?.level))return;
    const [sample,layer,gain=.84]=sounds[id];
    // A local bank may already be decoded offline before the first gesture
    // creates the real-time context. The media element still works then.
-   const recording=sample&&voice((ctx&&buffers.get(sample))||sample,gain,rate,finale,offset);
+   const recording=sample&&voice((ctx&&buffers.get(sample))||sample,gain*level,rate,finale,offset);
    const extra=layer&&ctx&&voice(synth(layer),1,rate);
    return ()=>{
      if(voices.has(recording))recording.stop();
@@ -1438,10 +1653,10 @@ const gameAudio=(()=>{
    src.start(ctx.currentTime+Math.max(0,ms)/1000);
    return v.stop;
  }
- function schedule(id,time=0,rate=1){
+ function schedule(id,time=0,rate=1,level=1){
    if(!audible()||!se)return;
-   if(!time)return play(id,rate);
-   const timer=setTimeout(()=>{pending.delete(timer);play(id,rate)},time/effectSpeed());
+   if(!time)return play(id,rate,0,level);
+   const timer=setTimeout(()=>{pending.delete(timer);play(id,rate,0,level)},time/effectSpeed());
    pending.add(timer);
  }
  // Group contacts on the audio clock, including in the standalone viewer.
@@ -1466,16 +1681,21 @@ const gameAudio=(()=>{
  const jeffFallback={fingerSnap:'jfSnap',power:'jfRise',block:'kuWard',create:'jfRelic',
   blade:'kuCut',finisher:'jfRift',pierce:'jfArrow',thunder:'jfBolt'};
  function action(key,events,flight,offset=0){
-   if(inBattle&&!concert&&events.some(e=>e[2]==='concerto')){
-     finaleVoice?.stop();
-     concert=true;
-     music(concertoTrack);
-     tracks.get(concertoTrack).audio.currentTime=0;
+   if(inBattle){
+     const song=key==='concert'&&events.some(e=>e[2]==='concertBeat'&&e[5]==='R19')?limitTrack:
+       events.some(e=>e[2]==='concerto')?concertoTrack:null;
+     if(song&&song!==battleSong){
+       finaleVoice?.stop();
+       battleSong=song;
+       music(song);
+       tracks.get(song).audio.currentTime=0;
+     }
    }
    if(!audible()||!se)return;
    // These actions have recorded short edits for accelerated play.
-   const speed=key==='violette'||key==='queen'||key==='blood'||key==='koga'||key==='elias'||key==='yato'||key==='eye'||key==='ice'||key==='concert'||key==='kanade'||key==='alcor'?effectSpeed():1;
+   const speed=key==='violette'||key==='queen'||key==='blood'||key==='koga'||key==='steam'||key==='elias'||key==='yato'||key==='eye'||key==='ice'||key==='concert'||key==='kanade'||key==='alcor'?effectSpeed():1;
    const beats=new Map();
+   const level=key==='chain'?reijiMix(flight?.card,effectSpeed()):1;
    const audioStart=ctx?.currentTime||0,latency=Math.min(.09,(ctx?.outputLatency||0)+(ctx?.baseLatency||0));
    for(const cue of soundCues(key,events,flight,speed,kuonCuts)){
      const {time,rate}=cue;
@@ -1487,6 +1707,7 @@ const gameAudio=(()=>{
        beats.get(time).push({id,rate});
        continue;
      }
+     const gainScale=Object.hasOwn(reijiSounds,id)?level:cue.gain??1;
      const howl=key==='blood'&&id==='howl';
      const spec=sounds[id],buffer=spec&&ctx?.state==='running'&&((howl&&localHowl)||buffers.get(spec[0]));
      const layer=spec?.[1]&&buffers.get(spec[1]);
@@ -1497,7 +1718,7 @@ const gameAudio=(()=>{
        const when=audioStart+delay;
        const start=()=>{
          if(!audible()||!se)return;
-         if(buffer||howl)voice(buffer||spec[0],spec[2]??.84,rate,false,0,delay,{when});
+         if(buffer||howl)voice(buffer||spec[0],(spec[2]??.84)*gainScale,rate,false,0,delay,{when});
          if(spec[1]&&ctx)voice(layer||synth(spec[1]),1,rate,false,0,0,{when});
        };
        // Long flurries must not evict the first hit from the 12-voice pool.
@@ -1505,7 +1726,7 @@ const gameAudio=(()=>{
          const timer=setTimeout(()=>{pending.delete(timer);start()},delay*1000-180);
          pending.add(timer);
        }else start();
-     }else schedule(id,time+offset,rate);
+     }else schedule(id,time+offset,rate,gainScale);
    }
    if(beats.size){
      const elapsed=flight?.jeffStart!=null?performance.now()-flight.jeffStart:0;
@@ -1516,6 +1737,6 @@ const gameAudio=(()=>{
    for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,unlock,true);
    document.addEventListener('visibilitychange',update);
  }
- return {spectrum,load,scene,queenPreview,violettePreview,jeffPreview,duelBeat,play,schedule,rhythm,prepareZenith:prepareBoss,prepareBoss,get latency(){return ctx?Math.min(240,1000*((ctx.outputLatency||0)+(ctx.baseLatency||0))):0},action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
+ return {spectrum,load,scene,queenPreview,violettePreview,jeffPreview,reijiPreview,duelBeat,play,schedule,rhythm,prepareZenith:prepareBoss,prepareBoss,get latency(){return ctx?Math.min(240,1000*((ctx.outputLatency||0)+(ctx.baseLatency||0))):0},action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
 })();
-if(typeof module!=='undefined')module.exports={soundCues,eliasAttacks,concertSounds,concertPatch,duetSounds,duelSounds};
+if(typeof module!=='undefined')module.exports={soundCues,steamSounds,eliasAttacks,concertSounds,concertPatch,duetSounds,duelSounds,reijiSounds,reijiMix};

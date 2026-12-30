@@ -11,7 +11,7 @@ const queenUI=(()=>{
  function sprite(g){
    queenFX.pose();
    queenFX.atlas();
-   const stage=g.queen?Q.stage(g.queen,g.sector):1;
+   const stage=g.queenForge?queenForgeKit.stage(g.queenForge):g.queen?Q.stage(g.queen,g.sector):1;
    // The game queues these with the rest of the actor. The independent
    // viewer has no map, combat preloader or run lifecycle.
    if(typeof battleArt==='undefined'&&motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -20,7 +20,7 @@ const queenUI=(()=>{
      if(stage===3)queenCourt.prepare(innerWidth<innerHeight);
    }
    return '<div class="sprite rqSprite" data-form="'+stage+'"><i class="rqHalo"></i><i class="rqChair"></i>'+
-     queenFX.sword('white',stage)+queenFX.sword('black',stage,g.queen?.history)+'</div>';
+     (stage===4?queenFX.sword('red',4):queenFX.sword('white',stage)+queenFX.sword('black',stage,g.queen?.history))+'</div>';
  }
  function mark(g,e){
    return Q.accused(g.queen,e)?'<span class="rqStay" data-term="執行猶予" data-queen-term><i aria-hidden="true"></i>執行猶予</span>':'';
@@ -65,7 +65,7 @@ const queenUI=(()=>{
    const state=v.blackFactor>1
      ?(g.queen.sin<v.blackGate?'再犯確定の執行で発動':'発動中')+'（×'+v.blackFactor+'）'
      :'あと罪'+(v.blackGate-g.queen.sin)+'で発動。今も通常威力で断罪できる';
-   return '《連座極刑》は罪'+v.blackGate+'から生存中の敵数×25倍。'+state+'。';
+   return '《連座極刑》は罪'+v.blackGate+'で解禁。'+queenLexicon.blackScale()+'。'+state+'。';
  }
  const filigree='<svg viewBox="0 0 98 20" aria-hidden="true"><path d="M1 10H59l13-7 8 7-8 7-12-7-9-5-6 5 6 5 4-2M80 10h16m-18-4 14 4-14 4M9 10l11-3h18l5 3M9 10l11 3h18l5-3M68 10l4-4 4 4-4 4z"/></svg>';
  const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>';
@@ -100,6 +100,7 @@ const queenUI=(()=>{
      let body=crest,cls='rqJudge rq-'+kind;
      if(separate){
        if(locked)cls+=' rqLocked';
+       if(!locked&&!used&&g.awake==='queen2')cls+=' rqAmplify';
        body+='<strong>'+name+'</strong><small>'+(locked?lock:'')+state+'</small>'+(locked?'':'<b>'+figures+'</b>');
      }else{
        const face=white?'白札':'黒札';
@@ -125,7 +126,7 @@ const queenUI=(()=>{
      '<i class="rqGem" aria-hidden="true"></i>'+
      verdict('black','断罪',blackLabel,v.black,'黒の巨剣　確定した刑をまとめて執行し、敵全員に威力'+number(v.black)+'の一撃を与える。'+blackNote(g,v))+
      '</div></div><i class="rqDivider" aria-hidden="true"></i>'+
-     verdict('revoke','恩赦撤回','全体',v.revoke,'判決とは別の権限。猶予中の全員に再犯を着せ、過去の恩赦を一斉に撤回。')+
+     verdict('revoke','恩赦撤回',g.awake==='queen2'?'全体×'+Q.awakening.revoke:'全体',v.revoke,'判決とは別の権限。猶予中の全員に再犯を着せ、過去の恩赦を一斉に撤回。')+
      btn('rqHelp',icon('deck')+'<small>記録・用語</small>','rqRead','aria-haspopup="dialog" aria-label="裁判記録と用語集"')+'</div>';
  }
  function handChoice(g){
@@ -180,6 +181,7 @@ const queenUI=(()=>{
    return [c.group,'判決',...['','W','K'].map(t=>cards[Q.idFor(c.code,t)].desc)].join(' ');
  }
  function offerButton(g){
+   if(g.queenRules==='forge')return btn('qfHelp','鍛造・花弁・粉砕','rqOpenTerms','aria-haspopup="dialog"');
    return g.offers?.some(id=>cards[id]?.owner==='queen')?btn('rqTerms','用語集','rqOpenTerms','aria-haspopup="dialog"'):'';
  }
  function rewards(g){
@@ -217,6 +219,7 @@ const queenUI=(()=>{
    review.querySelector('.rqPanels').innerHTML=facePanels(id);
  }
  function review(title,id,marker,actions,preview=id){
+   if(cards[id]?.qf)return queenForgeUI.review(title,id,actions);
    modal(title+'　／　'+cards[id].name,comparison(id,marker,preview)+'<nav class="rqTake">'+actions+'</nav>');
  }
  function offer(g,id){
@@ -258,10 +261,10 @@ const queenUI=(()=>{
      '　黒の基本威力 '+form.black+' ＋ 罪 '+number(q.sin)+(form.perSin===1?'':' × '+form.perSin)+' ＝ '+number(v.base)+'</p>'+
     '<p class="rqRecord rq-white"><b>白《赦し》</b>　'+(q.judged?'今ターンは判決済み。':
       number(shield.gain)+'ブロック。'+shield.reason+'今なら恩赦に'+number(v.black)+'を記録。')+
-      shield.rule+'罪3から全員に執行猶予。</p>'+
+      shield.rule+'罪3から全員に執行猶予。'+(g.awake==='queen0'?'《沈黙命令》で猶予中の敵の行動を却下し、その行動で増えた罪の'+Q.awakening.silence+'倍で全体に反撃。':'')+'</p>'+
     '<p class="rqRecord rq-black"><b>黒《断罪》</b>　全体 '+number(v.black)+'。第二形態から再犯1回につき＋'+Q.historyPower+'。刑罰は一度だけ執行。'+
      blackNote(g,v)+(p.mult>1?' 刑の倍率 ×'+p.mult:'')+'</p>'+
-    '<p class="rqRecord rq-revoke"><b>《恩赦撤回》</b>　'+number(v.revoke)+'。罪'+tiers[3].min+'から判決と別に'+(g.awake==='queen2'?'毎ターン1回。記録の100倍で執行。':'戦闘中1回。')+'猶予中の全員に再犯を着せる。</p>'+
+    '<p class="rqRecord rq-revoke"><b>《恩赦撤回》</b>　'+number(v.revoke)+'。罪'+tiers[3].min+'から判決と別に'+(g.awake==='queen2'?'毎ターン1回。恩赦の合計の'+Q.awakening.revoke+'倍で執行（端数切り捨て）。':'戦闘中1回。')+'猶予中の全員に再犯を着せる。</p>'+
     '<p>恩赦の記録　'+rec+'</p>'+table('確定済みの刑',effects)+table('制定済み',statutes)+table('加重待ち',add)+
     table('今この敵が動くと',threats)+'<h4>誰かの罪は全員の罪</h4>'+
     '<p>敵1体が行動を始めるたびに基本の罪＋1。連撃や複数の効果を持つ技も1行動。却下した行動も数える。加重や勅令の効果は別に加わる。執行猶予中に動くと共通の再犯歴が1回増える。罪と再犯歴は戦闘終了まで消えない。</p>'+

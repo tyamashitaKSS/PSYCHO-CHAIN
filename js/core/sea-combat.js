@@ -48,7 +48,7 @@ function createSeaCombat(cards,city,sea){
    for(const {id,mod} of b.later.splice(0)){
      if(mod===4){
        const j=g.discard.lastIndexOf(id);
-       if(j>=0)grant(g,g.discard.splice(j,1)[0]);
+       if(j>=0)grant(g,g.removePileCard('discard',j));
      }else grant(g,city.variant(id,{temp:2}),99);
    }
    if(b.jelly)grant(g,city.variant(b.jelly,{temp:3}));
@@ -57,7 +57,7 @@ function createSeaCombat(cards,city,sea){
  function drawSlot(g,j){
    const offset=j-(g.draw.length-g.prepared.length);
    if(offset>=0)g.prepared.splice(offset,1);
-   return g.draw.splice(j,1)[0];
+   return g.removePileCard('draw',j);
  }
  function dealRope(g){
    const h=g.enemies[0];

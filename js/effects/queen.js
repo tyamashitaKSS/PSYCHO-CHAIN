@@ -25,19 +25,49 @@ const queenFX=(()=>{
   const r=node.getBoundingClientRect(),b=host.getBoundingClientRect();
   return [(r.left+r.width/2-b.left)/b.width,(r.top+r.height*.5-b.top)/b.height];
  };
+ Object.assign(scenes,{
+  forgeWhite:{...scenes.white,title:'白の巨剣',sub:'全体斬撃',art:'white'},
+  forgeBlack:{...scenes.black,title:'黒の巨剣',sub:'単体斬撃',art:'black'},
+  forgeRed:{...scenes.black,title:'紅の巨剣',sub:'白黒の戴冠',art:'red',colors:['#ff2347','#fff2b2','#f93922','#ffc755']},
+  forgeCross:{...scenes.revoke,title:'交差斬り',sub:'白と黒の巨剣',art:'revoke'}
+ });
  const actions=['black','white','revoke','silence'];
+ actions.push('forgeWhite','forgeBlack','forgeCross','forgeRed');
  function duration(kind,n,compact=reduced()){
    if(actions.includes(kind))return compact?450:queenSwing.plan(kind,n).ms;
    if(compact)return kind==='law'?460:['accuse','sentence'].includes(kind)?0:280;
    return scenes[kind]?.ms||0;
  }
  function timing(events){
+   if(typeof queenRose!=='undefined'&&events.some(e=>e[2]==='queen'&&e[1]==='forgeRose'))return queenRose.timing(events,reduced());
+   const practice=events.find(e=>e[2]==='queen'&&['forgeSalvo','forgeOrder'].includes(e[1]));
+   if(practice){
+    const impact=reduced()?80:practice[1]==='forgeOrder'?260:281,delays=new Map();
+    for(const e of events)if(['hit','shield','down'].includes(e[2]))delays.set(e,impact);
+    return {impact,delays,royal:practice[1],lances:new Set(),hits:[],piercing:false};
+   }
    const cue=events.find(e=>e[2]==='queen'&&actions.includes(e[1]));
    if(!cue)return null;
    const key=cue[1],plan=queenSwing.plan(key,cue[3]),compact=reduced(),impact=compact?120:plan.hit;
    const delays=new Map();
    for(const e of events)if(e[2]==='hit'||e[2]==='shield')delays.set(e,impact);
-   return {royal:key,impact,delays,royalCuts:compact?[]:plan.accents,lances:new Set(),hits:[],piercing:false};
+   let blades;
+   if(scenes[key].art){
+    // Simultaneous white and black damage belongs to one sound and impact.
+    // Keep separate number lanes even when the same attack is repeated.
+    blades=new Map();
+    const seen=new Map();
+    for(const event of events)if(event[2]==='hit'&&event[0]>=0){
+     const i=event[0],index=seen.get(i)||0,echo=cue[5]?.echo;
+     const paired=key==='forgeCross'&&i===cue[5]?.target||!!echo&&i===(echo.color==='black'?echo.target:cue[5].target);
+     const follow=echo&&(paired?index===1:key==='forgeBlack'&&index===0);
+     if(follow)delays.set(event,impact+(compact?70:145));
+     const dark=echo?(follow?echo.color==='black':key==='forgeBlack'):key==='forgeBlack'||(paired&&index%2===1);
+     seen.set(i,index+1);
+     blades.set(event,{dark,paired,pass:paired?Math.floor(index/2):index});
+    }
+   }
+   return {royal:key,impact,delays,blades,royalCuts:compact?[]:plan.accents,lances:new Set(),hits:[],piercing:false};
  }
  // The six sprites occupy fixed boxes around optical centers, with no scale jump on evolution.
  const atlas=()=>loadStrip('swords');
@@ -53,13 +83,20 @@ const queenFX=(()=>{
    }
    return strips.get(name);
  }
- const stripNames=form=>['black','white'].flatMap(t=>[queenSwing.celName(t,form),queenSwing.burstName(t)]);
+ const stripNames=form=>form===4?['red','red-sword','cleave-petals']:['black','white'].flatMap(t=>[queenSwing.celName(t,form),queenSwing.burstName(t)]);
  const stripsFor=form=>stripNames(form).map(name=>'queen/'+name+'.webp');
  const prepare=form=>stripNames(form).map(loadStrip);
  function sheetFor(name,art){
    return art?.['queen/'+name+'.webp']||loadStrip(name);
  }
  function blade(ctx,color,form,x,y,length,angle,alpha=1,tex=atlas()){
+  if(color==='red'){
+   const img=loadStrip('red-sword');
+   if(!img.naturalWidth)return;
+   ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle);
+   ctx.drawImage(img,-length/3,-length*.22,length*2/3,length);ctx.restore();
+   return;
+  }
   if(!tex.naturalWidth)return;
   const col=[256,627,997][form-1],black=color==='black';
   ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(angle);
@@ -261,7 +298,7 @@ const queenFX=(()=>{
    const rect=element.getBoundingClientRect(),bounds=node.getBoundingClientRect();
    const m=new DOMMatrixReadOnly(getComputedStyle(element).transform);
    const a=Math.atan2(m.b,m.a),x=w/bounds.width,y=h/bounds.height;
-   const length=rect.height*y/(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))*290/620);
+   const length=rect.height*y/(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))*(tone==='red'?2/3:290/620));
    return [(rect.left+rect.width/2-bounds.left)*x+.28*length*Math.sin(a),
      (rect.top+rect.height/2-bounds.top)*y-.28*length*Math.cos(a),length,a];
  }
@@ -335,7 +372,7 @@ const queenFX=(()=>{
  function paintSword(c,tone,form,pos,strength,tex,frame,art,opacity=1){
    const [x,y,length,angle]=pos,ink=tone==='white'?'#ffd680':'#ff295f';
    const [dx,dy]=queenSwing.point(tone,form,length,angle);
-   const sheet=frame&&sheetFor(queenSwing.celName(tone,form),art);
+   const sheet=tone!=='red'&&frame&&sheetFor(queenSwing.celName(tone,form),art);
    const amount=sheet?.naturalWidth?frame.mix:0;
    c.save();c.globalAlpha*=opacity;
    if(opacity===1){c.shadowColor=ink;c.shadowBlur=length*.022}
@@ -382,16 +419,17 @@ const queenFX=(()=>{
   const red=kind==='revoke',white=kind==='white',quick=kind==='silence';
   const scene=scenes[kind],plan=queenSwing.plan(kind,n),{first,hit}=plan;
   const cols=quick?scenes.white.colors:scene.colors;
+  const art=scene.art||kind,forged=!!scene.art;
   const {node,ctx:c,w,h}=makeSurface(host,kind,quick?
    '<div class="rqCutTitle">'+scene.title+'　'+Number(n).toLocaleString('ja-JP')+'</div>':
    (compact?'<div class="rqVista"></div>':'<div class="rqWipe"><div class="rqVista"></div></div>')+
    '<div class="rqLegend"><small>'+
-   scene.sub+'　'+['','Ⅰ','Ⅱ','Ⅲ'][form]+'</small><strong>'+scene.title+'</strong><b>'+
-   (white?'防御　':'全体　')+Number(n).toLocaleString('ja-JP')+'</b></div>'+
-   '<div class="rqCutTitle">'+plan.title+'</div>');
+   scene.sub+'　'+['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][form]+'</small><strong>'+scene.title+'</strong><b>'+
+   (forged?'累計鍛造　':white?'防御　':'全体　')+Number(n).toLocaleString('ja-JP')+'</b></div>'+
+   '<div class="rqCutTitle">'+plan.title+(ledger?.echo?'・散華追撃':'')+'</div>');
   const plate=node.querySelector('.rqVista'),caption=node.querySelector('.rqLegend'),title=node.querySelector('.rqCutTitle');
   if(plate)plate.style.backgroundImage=typeof battleArt!=='undefined'&&battleArt.scene?
-    battleArt.scene('queen/'+kind+'.webp'):'url('+src(kind)+')';
+    battleArt.scene('queen/'+art+'.webp'):'url('+src(art)+')';
   const ms=compact?450:plan.ms;
   if(compact){
     if(plate)plate.style.opacity='.65';
@@ -407,15 +445,28 @@ const queenFX=(()=>{
   shade.addColorStop(horizon,'#18041951');shade.addColorStop(horizon+.15,'#080412d1');
   shade.addColorStop(1,'#080414ec');
   const court=red?queenCourt.scene({host,node,c,w,h,n,plan,ledger,flight,hero:pose(),stamp:insignia(),commandPose,circle,glint,flash}):null;
-  const targets=court?.targets||Array.from(host.querySelectorAll('.foe .sprite'),e=>origin(e,node,.73,.43))
+  const aimed=forged&&(ledger?.black||ledger?.echo?.color==='black')&&host.querySelector('#unit'+(ledger.echo?.target??ledger.target)+' .sprite');
+  const enemies=Array.from(host.querySelectorAll('.foe .sprite'));
+  const victims=aimed&&kind==='forgeBlack'&&!ledger?.echo?[aimed]:enemies;
+  const targets=court?.targets||victims.map(e=>origin(e,node,.73,.43))
    .map(([x,y])=>[x*w,y*h]);
   const preview=!targets.length;
   if(preview)targets.push([w*.744,h*.445]);
+  const mark=targets[victims.indexOf(aimed)]||targets[Math.floor((targets.length-1)/2)];
+  // Portrait formations can put an enemy less than one blade-length away.
+  // Shorten the approach, never the contact: the tip still lands on the sprite.
+  const reach=forged&&h>w&&!preview?Math.min(size,Math.max(size*.55,(mark[0]-cx)*1.19)):size;
+  const narrow=Math.min(1,(size-reach)/Math.max(1,size*.30));
+  const roseHit=forged&&typeof queenRose!=='undefined'&&queenRose.impact(c,loadStrip,kind,form,targets,mark,(size+reach)*.5);
   const home={},tracks={},blades=[],tex=atlas();
   const launch=quick?10:first-570;
   // Place the ward outside the queen, leaving her face clear.
   const wardX=Math.min(cx+radius,w*.83);
-  for(const pass of plan.cuts){
+  const passes=plan.cuts.slice();
+  if(ledger?.echo&&(ledger.echo.color==='white'||ledger.echo.target!=null)){
+    passes.push({...passes[0],tone:ledger.echo.color,style:ledger.echo.color==='white'?'rise':'cleave',at:hit+145,ghost:true});
+  }
+  for(const pass of passes){
     const tone=pass.tone;
     if(!tracks[tone]){
       const el=chair?.parentNode.querySelector('.rqSword.'+tone);
@@ -423,11 +474,11 @@ const queenFX=(()=>{
       home[tone]=atRest(el,node,w,h,from,tone);tracks[tone]=[];
     }
     const wardRadius=(wardX-cx)*(1-.125*(plan.cuts.length-1-pass.i));
-    const target=white?[cx+wardRadius,cy]:targets[pass.last?Math.floor((targets.length-1)/2):pass.i%targets.length];
+    const target=white?[cx+wardRadius,cy]:forged?mark:targets[pass.last?Math.floor((targets.length-1)/2):pass.i%targets.length];
     const [x,y]=target;
-    const length=size*(pass.last?1:.85);
-    const r=white?wardRadius:Math.min(length*.7,y*1.03);
-    tracks[tone].push({...pass,x,y,form,length:length*bladeScale,radius:r,target});
+    const length=reach*(tone==='red'?1.18:pass.last?1:.85);
+    const r=white?wardRadius:Math.min(length*(.7-.21*narrow),y*1.03);
+    tracks[tone].push({...pass,x,y,form,length:length*bladeScale,radius:r,target,narrow:tone==='white'?narrow:0});
   }
   if(!review)gesture(actor,host,kind);
   for(const el of blades){el.rqFlight=node;el.classList.add('rqInFlight')}
@@ -492,6 +543,11 @@ const queenFX=(()=>{
      }
    }
    for(const [tone,track] of Object.entries(tracks)){
+     if(track[0].ghost){
+       const age=at-track[0].at;
+       if(age< -250||age>320)continue;
+       c.save();c.globalAlpha*=.72*seq(age,-250,-100)*(1-seq(age,100,320));
+     }
      const locate=t=>queenSwing.sample(track,home[tone],t,launch,ms-38);
      const pos=locate(at);
      // Restrict the afterimages to the whip and the fast change of direction.
@@ -506,7 +562,7 @@ const queenFX=(()=>{
        const dt=at-cut.at;
        if(dt< -cut.pre||dt>Math.max(322,cut.post+180))continue;
        ribbon(c,cut,at);
-       if(!white&&cut.last)for(const target of targets)if(target!==cut.target){
+       if(!white&&cut.last&&!(forged&&tone==='black'))for(const target of targets)if(target!==cut.target){
          const echo={...cut,x:target[0],y:target[1],radius:cut.radius*.62};
          ribbon(c,echo,at,true);
          burst(c,echo,at,null,true);
@@ -519,10 +575,12 @@ const queenFX=(()=>{
        paintSword(c,tone,form,pos,seq(at,launch,first-150)*(1-seq(shine,110,380)),tex,queenSwing.exposure(track,at));
        c.restore();
      }
+     if(track[0].ghost)c.restore();
    }
    if(shine>=0)for(const [x,y] of white?[[wardX,cy]]:targets){
      spray(c,w,h,shine/460,x/w,y/h,cols,white?65:Math.round(62/targets.length)+16,.19);
    }
+   if(roseHit)roseHit(shine);
    if(court&&exit>0)court.front(at);
    if(!quick&&exit<1){
      // The illustration passes over the travelling blades during the draw.
@@ -638,21 +696,25 @@ const queenFX=(()=>{
    const sprite=root.querySelector?.('.rqSprite')||host.querySelector('.hero .rqSprite');
    if(!sprite)return 0;
    const own=root===host||root.id==='unit-1'||root===main;
-   if(own&&detail&&host.classList.contains('resolving'))updateGauge(host,{...detail,form});
+   if(own&&detail&&detail.forge==null&&host.classList.contains('resolving'))updateGauge(host,{...detail,form});
+   if(form===4&&!sprite.querySelector('.rqSword.red')){
+     sprite.querySelectorAll('.rqSword').forEach(el=>el.remove());
+     sprite.insertAdjacentHTML('beforeend',sword('red',4));
+   }
    const blades=Array.from(sprite.querySelectorAll('.rqSword'));
    const previous=+(sprite.dataset.form||form-1);
    sprite.dataset.form=form;for(const el of blades)el.dataset.form=form;
    if(compact)return notice(host,'evolve',form,form,true);
-   const high=form===3,ink=high?'#ff4776':'#ffcf74',img=insignia(),tex=atlas();
-   if(high)queenCourt.prepare(innerWidth<innerHeight);
+   const high=form>=3,ink=high?'#ff4776':'#ffcf74',img=insignia(),tex=atlas();
+   if(high&&detail?.forge==null)queenCourt.prepare(innerWidth<innerHeight);
    prepare(form);
-   const label='双剣進化　'+(high?'Ⅲ':'Ⅱ'),unlock=high?'《恩赦撤回》解禁':'《赦し》に執行猶予';
+   const label=form===4?'双剣融合　紅の巨剣 Ⅳ':'双剣進化　'+(high?'Ⅲ':'Ⅱ'),unlock=detail?.forge!=null?'累計鍛造　'+detail.forge:high?'《恩赦撤回》解禁':'《赦し》に執行猶予';
    const {node,ctx:c,w,h}=makeSurface(host,'evolve','<div class="rqEvolution"><b>'+label+'</b><small>'+unlock+'</small></div>');
    const text=node.querySelector('.rqEvolution'),from=origin(sprite,node,.21,.36);
    const x=from[0]*w,y=from[1]*h;
    const radius=Math.min(sprite.getBoundingClientRect().height*.59,w*.205);
    const poses=blades.map(el=>{
-     const tone=el.classList.contains('black')?'black':'white';
+     const tone=form===4?'red':el.classList.contains('black')?'black':'white';
      return {el,tone,rest:atRest(el,node,w,h,from,tone)};
    });
    const icon=own&&host.querySelector(high?'.rqJudge.rq-revoke .rqCrest':'.rqJudge.rq-white .rqCrest');
@@ -671,7 +733,9 @@ const queenFX=(()=>{
        const [u,v,d,axis]=rest;
        if(el.classList.contains('rqInFlight'))continue;
        const swap=seq(p,.04,.45),wave=Math.sin(swap*Math.PI),col=tone==='white'?'#ffe0a1':'#ff447d';
-       if(previous<form&&p<.29)blade(c,tone,previous,...rest,1-seq(p,0,.29),tex);
+       if(form===4&&p<.45){
+         for(const side of [-1,1])blade(c,side<0?'white':'black',3,u+side*d*.35*(1-swap),v,d,axis+side*(1-swap)*.52,1-swap,tex);
+       }else if(previous<form&&p<.29)blade(c,tone,previous,...rest,1-seq(p,0,.29),tex);
        const y0=v+d*(.81*swap-.13),x0=u-Math.sin(axis)*d*(.81*swap-.13);
        glint(c,x0,y0,d*.36,axis,col,wave);
        circle(c,u,v,d*(.04+.22*rise),p*1.75,col,a*.9,.61);
@@ -747,11 +811,82 @@ const queenFX=(()=>{
  function notice(host,key,value,form,compact){
   const s=scenes[key],ms=compact?280:s.ms;
   const el=document.createElement('div');
-  const label=key==='evolve'?'双剣進化　'+['','Ⅰ','Ⅱ','Ⅲ'][form]:key==='reign'?'XIII　絶対王政':s.title+'　'+Number(value).toLocaleString('ja-JP');
+  const label=key==='evolve'?(form===4?'双剣融合　紅の巨剣 Ⅳ':'双剣進化　'+['','Ⅰ','Ⅱ','Ⅲ'][form]):key==='reign'?'XIII　絶対王政':s.title+'　'+Number(value).toLocaleString('ja-JP');
   el.className='rqNotice';el.textContent=label;host.append(el);
   clock(el,ms,(_,p)=>{
    el.style.opacity=seq(p,0,.13)*(1-seq(p,.65,1));
    if(!compact)el.style.transform='translate(-50%,'+(8-p*25)+'%)';
+  });
+  return ms;
+ }
+ // Keep the queen seated. Only her hand, the indicated blade and the
+ // individual targets move. No combat RNG is consumed by the fragments.
+ function practiceFX(host,root,ev){
+  const [,kind,,color,,detail]=ev;
+  const breakOnly=kind==='forgeShatter',crown=kind==='forgeOrder';
+  const ms=breakOnly?390:crown?570:530;
+  const {node,ctx:c,w,h}=makeSurface(host,kind,'');
+  const sprite=host.querySelector('.hero .rqSprite');
+  const blade=sprite?.querySelector('.rqSword.'+color);
+  const [ox,oy]=origin(blade||sprite,node,.22,.28);
+  const size=Math.min(h,w*.74),radius=size*.084;
+  const palette=crown?scenes.law.colors:scenes[color].colors;
+  const ink=crown?'#ffc76c':color==='white'?'#dcf6ff':'#ff4567';
+  const targets=detail.counts.flatMap((n,i)=>{
+   if(!n)return [];
+   const foe=host.querySelector('#unit'+i+' .sprite');
+   const [x,y]=origin(foe,node,.74,.31);
+   const r=foe?.getBoundingClientRect(),d=host.getBoundingClientRect();
+   const scale=r?Math.max(.62,Math.min(1,r.width*w/d.width/(3*radius))):1;
+   return [{x:x*w,y:y*h,n,scale}];
+  });
+  if(crown)gesture(root,host,'law');
+  function sigil(x,y,r,p){
+   const reach=seq(p,0,.41),alpha=reach*(1-seq(p,.76,.99));
+   const contact=seq(p,.32,.46);
+   c.save();c.globalAlpha=.57*alpha;c.fillStyle='#30091a';
+   c.beginPath();c.arc(x,y,r*.86*reach,0,Math.PI*2);c.fill();c.restore();
+   circle(c,x,y,r*(.7+.3*reach),p*.9,ink,.93*alpha);
+   circle(c,x,y+r*.92,r*(1.44-.39*contact),-p,ink,.94*alpha,.26);
+   c.save();c.translate(x,y-r*.23*(1-contact));c.scale(r,r);
+   c.globalAlpha=alpha;c.fillStyle=ink;c.shadowColor='#ffa155';c.shadowBlur=14;
+   c.beginPath();c.moveTo(-.57,-.31);c.lineTo(-.24,-.06);c.lineTo(0,-.5);
+   c.lineTo(.24,-.06);c.lineTo(.57,-.31);c.lineTo(.41,.27);c.lineTo(-.41,.27);c.fill();
+   c.fillRect(-.41,.36,.82,.068);c.fillStyle='#bd1446';c.rotate(Math.PI*.25);
+   c.fillRect(-.105,-.105,.21,.21);c.restore();
+  }
+  function ribbon(x,y,s,p,j,n){
+   const a=ox*w,b=oy*h+(j-(n-1)/2)*radius*.44;
+   const bend=radius*(.64+.64*j)*(j%2?1:-1);
+   const t=seq(p,.012*j,.5+.018*j),tail=Math.max(0,t-.31);
+   const cx=u=>a+(x-a)*u,cy=u=>b+(y-b)*u+4*u*(1-u)*bend;
+   c.save();c.globalAlpha=(1-seq(p,.51,.72))*seq(p,0,.12);c.lineCap='round';
+   c.shadowBlur=12;c.shadowColor=ink;
+   c.beginPath();c.moveTo(cx(tail),cy(tail));
+   for(let k=1;k<=8;k++){
+    const u=tail+(t-tail)*k/8;c.lineTo(cx(u),cy(u));
+   }
+   c.strokeStyle=ink;c.lineWidth=s*.08;c.stroke();
+   c.lineWidth=Math.max(1,s*.025);c.strokeStyle='#fffad7';c.stroke();
+   c.translate(cx(t),cy(t));c.rotate(Math.atan2(y-b+4*(1-2*t)*bend,x-a));
+   c.beginPath();c.moveTo(-s*.55,0);c.quadraticCurveTo(0,s*.3,s*.28,0);
+   c.quadraticCurveTo(0,-s*.3,-s*.55,0);c.fillStyle=ink;c.fill();c.restore();
+  }
+  clock(node,ms,(_,p)=>{
+   c.clearRect(0,0,w,h);
+   if(breakOnly){
+    flash(c,w,h,ox,oy,.45*(1-seq(p,0,.48)),ink);
+    spray(c,w,h,p,ox,oy,palette,42,.26);
+    return;
+   }
+   for(const {x,y,n,scale} of targets){
+    const r=radius*scale;
+    if(crown)sigil(x,y,r,p);
+    else for(let j=0;j<n;j++)ribbon(x,y,r,p,j,n);
+    const hit=crown?.46:.53;
+    flash(c,w,h,x/w,y/h,.32*Math.max(0,1-Math.abs(p-hit)*8),ink);
+    spray(c,w,h,(p-hit)/(1-hit),x/w,y/h,palette,22,.14);
+   }
   });
   return ms;
  }
@@ -762,7 +897,9 @@ const queenFX=(()=>{
   const compact=reduced();
   proceedings(host,root,list,compact,cues);
   const promotion=cues.filter(e=>e[1]==='evolve').at(-1);
-  let total=0;
+   const trial=!compact&&list.find(e=>e[2]==='queen'&&['forgeShatter','forgeSalvo','forgeOrder'].includes(e[1]));
+  let total=trial?practiceFX(host,root,trial):0;
+  if(flight?.rose)total=queenRose.play(host,root,flight.rose,{makeSurface,loadStrip,origin,gesture,clock,spray});
   for(const [,kind,,n,f,detail] of cues){
    if(kind==='evolve')continue;
    if(kind==='accuse'||kind==='sentence'){
@@ -910,5 +1047,5 @@ const queenFX=(()=>{
    }
    failedOrder(c,art,home,t,floor);
  }
- return {endingFiles,ending,throne,flourish,events,guard,lower,timing,duration,scenes,sword,pose,atlas,insignia,prepare,stripsFor,reviewCut,blade,makeSurface,clock,seq,origin,circle,spray,flash};
+ return {endingFiles,ending,throne,flourish,events,guard,lower,timing,duration,scenes,sword,pose,atlas,insignia,prepare,stripsFor,loadStrip,reviewCut,blade,makeSurface,clock,seq,origin,circle,spray,flash};
 })();

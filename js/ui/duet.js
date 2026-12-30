@@ -1,5 +1,7 @@
 'use strict';
 function selectionPortrait(key,small=false){
+ if(key==='steam')return 'background:'+battleArt.background('steam/select.webp')+(small?' 77% 9% / cover no-repeat':' 82% center / cover no-repeat');
+ if(key==='sumire')return 'background:'+battleArt.background('sumire/select.webp')+' 64% center / cover no-repeat';
  const focus={queen:56,concert:45,alcor:50,chain:70,blood:75,koga:50,ice:65,eye:90,yato:74,jeff:36,violette:28,elias:68}[key];
  const position=key==='kanade'?'center 35%':focus+'% center';
  const file=battleArt.portrait(key);
@@ -9,12 +11,12 @@ function selectionPortrait(key,small=false){
  return 'background:'+(small?preview:layer(file)+','+preview);
 }
 function heroBetaLabel(key){
- return ['jeff','violette','elias','yato','koga','concert','queen'].includes(key)?'（ベータ版）':'';
+ return ['sumire','steam','yato','koga','concert','queen'].includes(key)?'（ベータ版）':'';
 }
 // 操作難易度はスタイルごとの目安。アセンションの制約には連動しない。
 const heroDifficulty={
  chain:1,blood:1,ice:2,eye:2,alcor:3,kanade:3,jeff:3,violette:4,elias:4,
- koga:5,queen:5,yato:5,concert:4
+ koga:5,queen:5,yato:5,concert:4,sumire:3,steam:4
 };
 function difficultyStars(key){
  const n=heroDifficulty[key];
@@ -28,28 +30,29 @@ function difficultyMeter(key){
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
- const family={queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
- const starter=key==='koga'?'blood':key;
+ const family={steam:'elias',sumire:'violette',queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
+ const starter=key==='koga'?'blood':key==='queen'?'queenForge':key;
  battleArt.select(key);
  root.dataset.style=key;
  root.style.setProperty('--accent',h.color);
  root.querySelector('.heroDetails').innerHTML=`
    <div class="heroImage" style="${selectionPortrait(key)}"></div>
-   <article>${['eye','blood','kanade','ice'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
+   <article>${['eye','blood','kanade','ice','violette','elias'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
    <div class="heroStats"><span><b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}</span>${difficultyMeter(key)}</div>
-   <h3>初期レリック　<span data-relic="starter_${starter}" data-hint="">${relics["starter_"+starter].name}</span></h3><p>${terms(h.hint,key)}</p>
-   ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}</article>`;
+   <h3>初期レリック　<span data-relic="starter_${starter}" data-hint="">${relics["starter_"+starter].name}</span></h3><p>${terms(h.hint,key,key==='queen'?{qf:true}:undefined)}</p>
+   ${btn('hero:'+key,'決定　'+icon('arrow'),'primary')}${key==='yato'?btn('ytLobby','ビルドを試す','ytEntry'):''}</article>`;
  for(const tile of root.querySelectorAll('.heroIcons button')){
    const slot=tile.dataset.do.split(':')[1];
    const style=family===slot?key:slot;
    if(tile.dataset.style!==style){
-     const hero=heroes[style];
+     const hero=heroes[style],beta=heroBetaLabel(style);
      tile.dataset.style=style;
      tile.querySelector('span').style.cssText=selectionPortrait(style,true);
+     tile.querySelector('small').textContent=beta;
      tile.style.setProperty('--tone',hero.color);
      tile.querySelector('.heroStars').innerHTML=difficultyStars(style);
      const name=style===slot?(hero.selectionName??hero.name):hero.name;
-     tile.setAttribute('aria-label',name+heroBetaLabel(style)+'、'+difficultyLabel(style));
+     tile.setAttribute('aria-label',name+beta+'、'+difficultyLabel(style));
    }
    tile.setAttribute('aria-pressed',slot===family);
  }

@@ -1,9 +1,9 @@
-.battle[data-hero=elias] .rack .elRevive{margin:0;text-align:center;color:#beffe7;font-size:clamp(11px,1cqw,20px);line-height:1.6;white-space:nowrap}
+.battle:is([data-hero=elias],[data-hero=steam]) .rack .elRevive{margin:0;text-align:center;color:#beffe7;font-size:clamp(11px,1cqw,20px);line-height:1.6;white-space:nowrap}
 @media(orientation:portrait) and (max-width:700px){
- .battle[data-hero=elias] .rack>div:last-child{display:grid;grid-template-columns:auto auto;gap:3px 8px}
- .battle[data-hero=elias] .rack .elRevive{grid-column:1}
- .battle[data-hero=elias] .rack [data-do=discard]{grid-column:1;grid-row:2}
- .battle[data-hero=elias] .rack [data-do=gone]{grid-column:2;grid-row:2}
+ .battle:is([data-hero=elias],[data-hero=steam]) .rack>div:last-child{display:grid;grid-template-columns:auto auto;gap:3px 8px}
+ .battle:is([data-hero=elias],[data-hero=steam]) .rack .elRevive{grid-column:1}
+ .battle:is([data-hero=elias],[data-hero=steam]) .rack [data-do=discard]{grid-column:1;grid-row:2}
+ .battle:is([data-hero=elias],[data-hero=steam]) .rack [data-do=gone]{grid-column:2;grid-row:2}
 }
 .battle[data-hero=elias] .controls{display:flex!important;gap:.45cqw}
 .battle[data-hero=elias] .prompt{flex:1;min-width:0;justify-content:center;visibility:visible}
@@ -39,7 +39,9 @@
 .battle[data-hero=elias] .elBar button[data-el=target]{max-width:10cqw}
 .battle .rack:has(> .elDiscardHand){background:radial-gradient(ellipse at bottom,#176444,transparent 75%),#09291e}
 .battle .hand.elDiscardHand .card.elRevival{border-color:#85caff;box-shadow:0 0 0 .09cqw #85caff,inset 0 0 .65cqw #4799ff50}
-.battle .hand.elDiscardHand .card.elFlashback{border-color:#98ffbd;box-shadow:0 0 0 .1cqw #85ffaf,0 0 .55cqw #31ff81,0 0 1.25cqw #15ef717a,inset 0 0 1cqw #29ff8466}
+.battle .hand.elDiscardHand .card.elFlashback,.battle[data-hero=steam] .phonePreview .card.elFlashback,.card.castGhost.stCard.elFlashback{
+ border-color:#98ffbd;box-shadow:0 0 0 .1cqw #85ffaf,0 0 .55cqw #31ff81,0 0 1.25cqw #15ef717a,inset 0 0 1cqw #29ff8466
+}
 .battle .hand.elDiscardHand .card:enabled:is(:hover,:focus-visible){filter:brightness(1.15)}
 .battle .hand.elDiscardHand .card.elUnavailable{filter:grayscale(1) brightness(.68)}
 .battle .rack .pile.elBack{color:#bcf8ea;border-color:#78c6af;background:#142f36}

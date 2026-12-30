@@ -1,7 +1,11 @@
 'use strict';
 const phoneBattle=(()=>{
  const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)');
- function close(){document.querySelector('.phonePreview')?.remove()}
+ function close(){
+   const panel=document.querySelector('.phonePreview');
+   if(panel?.source?.isConnected&&game?.steam)steamUI.preview(null);
+   panel?.remove();
+ }
  // Resume can render a hand before the deferred drag script arrives.
  // Resolve the controller at contact time so that hand remains usable.
  function handTouch(ev){
@@ -25,6 +29,7 @@ const phoneBattle=(()=>{
    tap=null;
    if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
+   if(e.target.closest('.phonePreview [data-steam-term]'))return;
    const same=document.querySelector('.phonePreview')?.source===card;
    close();
    if(!card||same||busy||selected>=0||handSelection||game?.wheelPending||card.closest('.picking,.dealing'))return;
@@ -39,7 +44,7 @@ const phoneBattle=(()=>{
    const {card,x,y}=tap;
    tap=null;
    if(!card.isConnected||Math.hypot(e.clientX-x,e.clientY-y)>=castFX.distance)return;
-   if(card.matches('.yaFlip,.kgCard')&&!card.disabled)return;
+   if(card.matches('.yaFlip,.kgCard,.qfCard,.bjNumber')&&!card.disabled)return;
    show(card);
  },true);
  function show(card){
@@ -74,6 +79,7 @@ const phoneBattle=(()=>{
      }
    }
    card.closest('.battle').append(preview);
+   if(game?.steam)steamUI.inspect(card,game);
  }
  window.addEventListener('resize',()=>{tap=null;close()});
  return {layout,mobile,show,close};

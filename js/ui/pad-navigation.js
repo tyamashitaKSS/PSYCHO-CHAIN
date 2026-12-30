@@ -50,7 +50,8 @@ const padNavigation=(()=>{
  function first(root,items){
    const find=selector=>items.find(b=>b.matches(selector)&&!b.disabled);
    if(root.matches('dialog')){
-     return find('[data-pad-bind],.padButtonGrid [aria-pressed=true],[data-vial-focus],.padLetters button,.padList [aria-pressed=true],.finaleControls button:first-child,.jfHistory [aria-pressed=true]')||
+     return find('.bjInspect .bjMark')||find('.bjWindow .bjAction,.bjOptions button')||
+       find('[data-pad-bind],.padButtonGrid [aria-pressed=true],[data-vial-focus],.padLetters button,.padList [aria-pressed=true],.finaleControls button:first-child,.jfHistory [aria-pressed=true]')||
        find('#guest,#name,#seedInput,.padVial button,.pickList .card,.yaPick,.partName,.kgOptions button,.kgRange input')||
        find('[data-do^="newRun:"] ~ [data-do="close"],#rxDrop ~ button')||
        find('button:not(.tool,.padDismiss,[data-dispose-vial],#rxDrop,[data-do="home"]),input,select')||items[0];
@@ -58,6 +59,9 @@ const padNavigation=(()=>{
    if(root.matches('.rqPicker'))return find('.rqChoice')||items[0];
    if(root!==document.body)return items[0];
    return find('.title [data-do=resume],.title [data-do=start],.readOpening,.conversation,.giftItem,.heroIcons [aria-pressed=true],.partyLobby [data-party=start]')||
+     find('.bjButtons [data-do^="bjConfirm:"],.bjButtons [data-do=bjPending]')||
+     find('[data-bj-aim="pick"] .bjFoe')||find('.hand .bjWagerCard')||
+     find('.hand .bjCanSwap')||find('.bjButtons [data-do=bjHit],.bjButtons [data-do=bjBurst]')||
      find('.rewind .card,.vtOption,.vtRow button,.hand .card:not(.needsEnergy),.vtInline button')||
      find('.controls [data-do=end],.controls [data-do=elConfirm]')||
      find('.craneStop,.seaTickets button,.valveWheel,.seaBowl canvas,.zenGo,.zenSky button,.zenMirrors button')||
@@ -101,7 +105,11 @@ const padNavigation=(()=>{
    }
    // Cards are fanned, raised and animated. Their visual row follows the
    // rendered order (including Jeff's weapons), not the backing array index.
-   const row=[hand,'.heroIcons button','.destination','.seaTickets button','.padPages button','.padEdit button'].find(s=>from.matches(s));
+   const row=[hand,'.bjFoe[data-do]','.bjTargets button','.bjButtons button','.heroIcons button','.destination','.seaTickets button','.padPages button','.padEdit button'].find(s=>from.matches(s));
+   if(row==='.bjFoe[data-do]'&&(action==='up'||action==='down')){
+     const next=nearest(from,items.filter(el=>el.matches(row)),action);
+     if(next)return next;
+   }
    if(row&&(action==='left'||action==='right')){
      const group=items.filter(b=>b.matches(row));
      const j=group.indexOf(from)+(action==='left'?-1:1);
@@ -115,6 +123,8 @@ const padNavigation=(()=>{
      if(adjacent)return adjacent;
    }
    if(from.matches(hand)&&action==='up'){
+     const technique=items.find(b=>b.matches('.bjUnbet:enabled,.bjRebet:enabled'));
+     if(technique)return technique;
      const confirm=items.find(b=>b.matches('[data-do=elConfirm],.vtRow button,.controls [data-do=end]'));
      if(confirm&&document.querySelector('.choiceCount,.elChosen,.vtInline'))return confirm;
    }

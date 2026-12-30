@@ -2,6 +2,13 @@
 // Positive values attack, negatives grant block, zero is a setup turn.
 // IDs 0–4 retain the original encounter order.
 const rubbleArmor=7;
+// The run records this index. Version 0 is also used by co-op and practice.
+// Reboot HP follows the remaining heart from the highest third to the lowest.
+const infinityHealth=[
+ {body:[200,250,300,350],heart:180,reboot:[200,150,100]},
+ {body:[260,325,390,455],heart:180,reboot:[200,150,100]},
+ {body:[480,600,720,840],heart:310,reboot:[360,270,180]}
+];
 const encounters=[
  {kind:'fight',place:'封鎖交差点',name:'暴走した異能力者',hp:38,trait:'窮地の暴走',
   moves:[[8],[12]],rule:'HPが残り4分の1以下になると、攻撃力が4上がる。',tip:'追い詰めたら一気に倒そう。'},
@@ -11,7 +18,7 @@ const encounters=[
   moves:[[-12],[11],[10]],rule:'攻撃時に残ったブロックを最大8まで威力に加算する。',tip:'突進の前にブロックを削ろう。'},
  {kind:'fight',place:'高速道路跡地',name:'加速能力者',hp:78,extra:4,trait:'加速',
   moves:[[4,3],[6,3],[0]],rule:'3ターンごとに攻撃を休み、以降の全ヒットの威力を1上げる。',tip:'脱力や反撃が多段攻撃に有効。'},
- {kind:'boss',place:'都市中枢',name:'重力干渉者',hp:150,finalHP:330,trait:'重力崩壊',
+ {kind:'boss',place:'都市中枢',name:'重力干渉者',hp:150,finalHP:330,soloHP:510,trait:'重力崩壊',
   summons:['瓦礫','瓦礫','瓦礫'],summonHP:6,
   moves:[[-3*rubbleArmor,1,{name:'重力解放'}],[8,2,{name:'引力弾'}],[14,1,{name:'重圧'}],[12,1,{name:'重力崩壊'}]],
   rule:'瓦礫1個につき、毎ターン本体のブロック＋'+rubbleArmor+'。《重力崩壊》の威力も1個につき5上がる。',
@@ -54,17 +61,17 @@ const encounters=[
   moves:[[-8,1,{name:'鏡界展開'}],[7,1,{name:'鏡写し'}],[10,1,{name:'幻惑の光'}],[0,1,{name:'魔鏡吸収',strength:0,perMirror:12}]],
   rule:'HP30の紅鏡と蒼鏡を召喚。2・3手目に魔女がそのターンに失ったHPを記録し、敵の行動時に反射。紅鏡は最大の単発ダメージの半分（切り捨て）、蒼鏡はHPを削った攻撃1ヒットにつき2。各上限12。',
   tip:'鏡を壊せば記録も消える。4手目は反射せず、残った鏡を消費して1枚につきHPを12回復。'},
- {kind:'boss',place:'天頂送信塔',name:'日輪天使アウル',hp:208,finalHP:312,trait:'双翼の太陽',
+ {kind:'boss',place:'天頂送信塔',name:'日輪天使アウル',hp:208,finalHP:312,soloHP:490,trait:'双翼の太陽',
   wings:['裁きの翼','慈愛の翼'],wingHP:50,
   moves:[[12,1,{name:'陽光の槍'}],[-25,1,{name:'日輪の加護'}],[6,3,{name:'光の雨'}],[24,1,{name:'太陽神罰'}],[12,1,{name:'日輪昇華',strength:2}]],
   fallen:[[18,1,{name:'灼熱の剣'}],[7,3,{name:'燃え盛る光輪'}],[30,1,{name:'超新星'}],[0,1,{name:'残照',strength:2}]],
   rule:'裁きの翼は攻撃、慈愛の翼は本体の防御と回復を担う。片翼になると残った翼が強くなる。',
   tip:'本体を倒せば勝利。両翼を同じターンに壊すと、翼の力を継承させずに済む。'},
- {kind:'boss',place:'月影の聖域',name:'月蝕女王ルナ',hp:180,finalHP:318,trait:'月の満ち欠け',
+ {kind:'boss',place:'月影の聖域',name:'月蝕女王ルナ',hp:180,finalHP:318,soloHP:560,trait:'月の満ち欠け',
   moves:[[18,1,{name:'新月',effect:'双方の与ダメージ半減'}],[6,2,{name:'上弦の月',effect:'エネルギー＋1・ドロー＋1 ／ ルナの攻撃回数＋1'}],[20,1,{name:'満月',strength:2,effect:'双方の与ダメージ＋50% ／ 攻撃後に筋力＋2'}],[-16,1,{name:'下弦の月',effect:'双方のブロック＋50% ／ 残った防御を持ち越す'}],[0,1,{name:'皆既月蝕',strength:0,effect:'エネルギー＋2 ／ カード使用ごとにHPを2失う'}]],
   rule:'月相は毎ターン変わる。新月では敵味方のダメージが半分、満月では1.5倍になる。',
   tip:'《月詠み》で次の月相を1回だけ飛ばせる。満月を飛ばすとルナの筋力も上がらない。'},
- {kind:'boss',place:'崩壊した中央大橋',name:'黒鉄の剣聖・ガイウス',hp:220,finalHP:300,trait:'剣聖の構え',
+ {kind:'boss',place:'崩壊した中央大橋',name:'黒鉄の剣聖・ガイウス',hp:220,finalHP:300,soloHP:680,trait:'剣聖の構え',
   moves:[[6,3,{name:'連斬・黒鉄',stance:'攻'}],[0,1,{name:'鉄壁・返し刃',stance:'守',parry:25,strength:0}],[32,1,{name:'断罪の大剣',stance:'居合',heavy:true}],[0,1,{name:'戦鬼の咆哮',stance:'戦鬼',strength:3,restore:10}]],
   asura:[[8,3,{name:'修羅連斬',stance:'修羅'}],[35,1,{name:'断罪の大剣',stance:'居合',heavy:true}],[12,2,{name:'双刃断ち',stance:'修羅'}],[0,1,{name:'戦鬼の咆哮',stance:'戦鬼',strength:3,restore:10}]],
   rule:'体勢を0にするとガイウスの行動を止められる。次の自ターン終了まで、与えるダメージは1.5倍。',
@@ -113,8 +120,8 @@ const circuits=[
  ['機械聖母・MARIA','修復 副砲','修復装置が本体を最大40回復。余った修復量10につき副砲の追撃が1発増加（基本2発、最大6発）。'],
  ['暴走機兵・RAGE','動力 動力','動力装置は各攻撃＋4・毎ターン出力＋15。出力100で殲滅駆動。装置に累計25ダメージを与えるごとに出力−10。'],
  ['都市統括AI・EDEN','データ侵食','カードを6枚使うたび、捨て札に《斜陽》を1枚追加。手札に残すとターン終了時にダメージを受ける。'],
- ['最終執行者・JUSTICE','防壁 副砲','カードを通算12枚使うたびにターンが強制終了する。協力時は全員で数え、仲間1人につき上限＋6枚。'],
- ['永久機関・INFINITY','修復','全4形態。本体のHPを0にすると次の形態へ進む。最後は心臓を壊すと勝利。'],
+ ['最終執行者・JUSTICE','防壁 副砲','1ターンにカードを12枚使うと、12枚目の効果が終わった後にターンが強制終了する。協力時は全員で数え、仲間1人につき上限＋6枚。'],
+ ['永久機関・INFINITY','修復','全4形態。第1〜第3形態はHPが0になると停止し、ターン終了後に次の形態で復活する。最後は心臓を壊すと勝利。'],
  ['創造主・GENESIS','防壁 増幅','装置が残ったまま換装されると本体が回復・強化される。創造エネルギー100で大技《天地創造》。']
 ];
 for(const sector of [2,3]){
@@ -137,8 +144,8 @@ for(const sector of [2,3]){
      solid:[[32,1,{name:'次元切断'}],[25,1,{name:'位相転換',strength:2,shift:true}]],
      spectral:[[24,1,{name:'位相干渉'}],[12,3,{name:'多重次元切断'}],[50,1,{name:'空間侵食',phaseFrail:true}],[16,4,{name:'次元崩壊'}],[80,1,{name:'存在消滅'}]],
      final:[[32,1,{name:'終焉光線'}],[6,5,{name:'無限連撃'}],[-50,1,{name:'永久機関',strength:3}],[48,1,{name:'無限終焉',phaseFrail:true}]],
-     heartHP:180,
-     hp:[200,250,300,350],names:[row[0],'増殖機関・INFINITY','超越機関・INFINITY','無限機関・INFINITY']
+     health:infinityHealth,hp:infinityHealth[0].body,soloHP:infinityHealth.at(-1).body,
+     names:[row[0],'増殖機関・INFINITY','超越機関・INFINITY','無限機関・INFINITY']
    }:null;
    const justice=!sea&&local===15?{
      deviceHP:[160,140],
@@ -194,6 +201,8 @@ for(const sector of [2,3]){
    }:null;
    const hp=maria?500:drive?550:command?520:guilty?500:poles?550:judge?500:submarine||vortex?280:evolution||song?250:heads?heads[0].hp+heads[1].hp:sluice?220:kind==='boss'?(sea?[550,480,540,560]:[900,850,infinity?.hp[0],1000])[local-14]:
      (sea?[102,132]:[375,170])[local<8?0:1];
+   // New solo campaigns scale the core only. Keep hp for co-op and earlier saves.
+   const soloHP=kind==='boss'?(sea?[960,960,1120,1180]:[3000,3200,infinity?.soloHP[0],2650])[local-14]:undefined;
    const hpPerFloor=maria||drive||command||guilty||poles||judge||kind==='boss'?0:kind==='fight'?(sea?4.5:10):3;
    const power=local<14?16:20;
    const hits=sea?({0:3,8:3,11:3,14:4,15:3,16:4}[local]||1):1;
@@ -201,14 +210,14 @@ for(const sector of [2,3]){
      [[power],[Math.ceil(power*.55),2],[power+6]];
    if(sluice)moves.push([42]);
    const devices=sea||eden?[]:row[1].split(' ');
-   encounters.push({sector,local,kind,name:row[0],hp,hpPerFloor,finalHP:hp,moves,devices,genesis,infinity,justice,eden,maria,drive,command,guilty,poles,judge,sluice,heads,evolution,song,submarine,vortex,brood,nereis:sea&&local===15,nautilus:sea&&local===16,dagon:sea&&local===17,
+   encounters.push({sector,local,kind,name:row[0],hp,hpPerFloor,finalHP:hp,soloHP,moves,devices,genesis,infinity,justice,eden,maria,drive,command,guilty,poles,judge,sluice,heads,evolution,song,submarine,vortex,brood,nereis:sea&&local===15,nautilus:sea&&local===16,dagon:sea&&local===17,
      place:sea?['水没駅','海底研究棟','深淵水槽'][local<8?0:local<14?1:2]:['浮遊回廊','監視塔','中枢演算室'][local<8?0:local<14?1:2],
      trait:sea?'潮汐・'+['捕食','露出','放電','吸血','修復','硬化','忘却','自爆','閉門','双牙','変異','歌声','潜航','渦潮','眷属','呼吸','霊魂','王の威厳'][local]:genesis?'天地創造':infinity?'無限再起動':justice?'強制執行':eden?row[1]:'制御・'+row[1],
      feedback:sea?undefined:row[3],
      rule:sea?row[1]:row[2]+(row[3]?' 破壊時の逆流で'+row[3]+'。':''),
      tip:genesis?'換装が近い装置から壊そう。1基につき創造エネルギー−20。':
        infinity?'スキルを使うたびに本体の筋力＋2。第2形態になると、この増加分は消える。':
-       justice?'枚数は次のターンに持ち越す。上限が近づいたら先に防御しよう。':
+       justice?'使用枚数は毎ターン0枚に戻る。上限が近づいたら先に防御しよう。':
        eden?'《斜陽》は最初は1枚3ダメージ。日没のたびに倍になる。':
        maria?'本体撃破で勝利。修復装置のHPが120／80／40以下で回復量30／20／10。破壊で本体の防御消失・弱体2、初回はプレイヤーHP20回復。副砲はHP100／50以下で威力5／4。破壊で本体に20＋追加弾数×10の固定ダメージ。浄化命令は弱体と脱力を各2解除。片方の破壊から2ターン後に本体HP60を消費し、各装置1回だけHP半分で再建。この間は攻撃と修復を停止。両方の破壊で本体に40固定ダメージ・防御消失・行動中止。堕ちた聖母は最後の装置を継承。修復なら毎ターン15回復、副砲なら攻撃後に6×2で追撃。':
        drive?'出力25／50／75で攻撃＋3／6／9。75以上は連撃＋1回。100で殲滅駆動（10×5＋動力補正、被弾で弱体2）。発射後は筋力＋3・出力0。翌ターンは強制冷却で行動と供給が止まり本体の被ダメージ1.5倍。装置破壊で誘爆し、攻撃直前の出力に応じて本体に20／30／40／50／70固定ダメージ、防御消失・脱力2・出力−30。100での破壊は臨界爆発で出力0・弱体2・行動中止。残り1基は攻撃＋6、出力＋20、毎ターン自傷10。全壊で行動中止し限界突破・BERSERKへ。30→8×4→45を繰り返し、毎回HP−25・筋力＋3。':
@@ -411,7 +420,7 @@ function polarityPlan(g,e,poles,move){
  }
  move.convert=2*Math.floor(core.block/10);
  const [power,,next]=poles.moves[(step+1)%poles.moves.length];
- const base=scaledAttack(g,core,power+poles.boost+move.convert+core.str+g.attackBonus);
+ const base=scaledAttack(g,core,power+poles.boost+move.convert+g.futureStrength(core)+g.attackBonus);
  move.nextPower=core.down>1?reduced(base):base;
  if(g.frail>1)move.nextPower=g.incomingDamage(move.nextPower);
  return {index,value,hits,notice:'次の'+next.name+' '+move.nextPower+'（変換＋'+move.convert+'）'};
@@ -485,7 +494,7 @@ function sectorPlan(g,e,spec,team){
      if(index===0)notice='干潮 → 増水・次は魚雷'+Math.min(6,e.loadSize+1)+'発';
      if(index===1){
        move.loading=true;
-       const power=scaledAttack(g,e,spec.moves[2][0]+e.str+g.attackBonus);
+       const power=scaledAttack(g,e,spec.moves[2][0]+g.futureStrength(e)+g.attackBonus);
        const shot=e.down>1?reduced(power):power;
        move.salvo=g.frail>1?g.incomingDamage(shot):shot;
        const pending=e.located&&e.bind?g.bindDamage(e,team):0;
@@ -580,7 +589,7 @@ function sectorPlan(g,e,spec,team){
      if(index===2)hits=e.torpedoes;
      else if(deep)value+=4;
      if(index===1){
-       const power=scaledAttack(g,e,spec.moves[2][0]+e.str+g.attackBonus);
+       const power=scaledAttack(g,e,spec.moves[2][0]+g.futureStrength(e)+g.attackBonus);
        const shot=e.down>1?reduced(power):power;
        move.salvo=g.frail>1?g.incomingDamage(shot):shot;
        move.rounds=pending.torpedoes;
@@ -616,6 +625,9 @@ function sectorPlan(g,e,spec,team){
      }
      if(state.amp&&value>0)notice='増幅 ＋'+state.amp;
    }
+ }else if(spec.infinity&&h.infinityRevive){
+   value=0;hits=1;
+   Object.assign(move,{name:'機能停止',interrupted:true});
  }else if(spec.infinity&&!e.device&&h.phaseBreakTurn===g.turn){
    value=0;hits=1;
    Object.assign(move,{name:'位相崩壊',interrupted:true});
@@ -672,7 +684,7 @@ function sectorPlan(g,e,spec,team){
        move.rage=h.retaliation;
        if(h.inheritGun){
          move.follow=2;
-         const raw=scaledAttack(g,h,4+h.str+g.attackBonus);
+         const raw=Math.max(0,scaledAttack(g,h,4+h.str+g.attackBonus));
          move.followPower=g.incomingDamage(h.down?reduced(raw):raw);
        }
      }
@@ -892,9 +904,9 @@ const kuonMoves=[
  [10,2,{name:'双影乱舞',follow:1,last:22}],[-35,1,{name:'血脈の盾',strength:2}],[8,5,{name:'牙の輪舞'}],[52,1,{name:'冥府落とし'}],
  [10,4,{name:'冥槍乱舞'}],[-40,1,{name:'血の盟約',strength:4}],[40,1,{name:'深淵の構え'}],[12,10,{name:'冥王十閃',ultimate:true}]
 ];
-const kuonJudgment=12,kuonBloodStrength=2;
+const kuonHP=2500,kuonJudgment=12,kuonBloodStrength=2;
 Object.defineProperty(encounters,'kuon',{value:{
- rematch:true,kuonJudgment,kuonBloodStrength,kind:'boss',name:'八神久遠＆ハーディス',hp:2000,finalHP:2000,place:'再会の決闘',moves:kuonMoves,trait:'タイタス昇華',
+ rematch:true,kuonJudgment,kuonBloodStrength,kind:'boss',name:'八神久遠＆ハーディス',hp:kuonHP,finalHP:kuonHP,place:'再会の決闘',moves:kuonMoves,trait:'タイタス昇華',
  rule:'久遠の攻撃で失ったHPが吸血量になる。HPを削られた回数だけ、行動後に久遠の筋力が'+kuonBloodStrength+'ずつ上がる。',
  tip:'パワーを使うたびに《冥王の裁き》で'+kuonJudgment+'ダメージ。先にブロックを確保しよう。'
 }});

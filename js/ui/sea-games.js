@@ -18,7 +18,7 @@ const seaPlay=(()=>{
  }
  function train(t){
    const n=t.stops.length;
-   const stations=['珊瑚駅','海溝駅','鯨の故郷'],loot=['60G','レアカードを1枚','鯨の乗車券'];
+   const stations=['珊瑚駅','海溝駅','鯨の故郷'],loot=['60G','レアカードを1枚',prizeName(relics.s2_pass)];
    return '<div class="seaTrain"><div class="seaRail">'+stations.map((name,i)=>
      '<div class="'+(i<n?'reached':i===n?'next':'')+'"><small>'+name+'</small><b>'+t.goals[i]+
      '</b><span>'+(t.stops[i]?.join(' ＋ ')||(i===n?'次の合図':'合図'))+'</span><em>'+loot[i]+'</em></div>').join('')+
@@ -69,7 +69,7 @@ const seaPlay=(()=>{
    <div class="state" role="status" aria-live="polite">弁を押すと開始</div>
   </div>
  </div>
-    <div class="seaGoals"><span>3秒未満　30G</span><span>3秒　55G ＋ 異常物品</span><span>5秒　100G ＋ 十三番の圧力計</span></div>
+    <div class="seaGoals"><span>3秒未満　30G</span><span>3秒　55G ＋ 異常物品</span><span tabindex="0" ${prizeAttrs(relics.s2_gauge)}>5秒　100G ＋ ${relics.s2_gauge.name}</span></div>
     <small>《十三番の圧力計》${relics.s2_gauge.desc}</small>
    </div>`;
  }
@@ -116,7 +116,8 @@ const seaPlay=(()=>{
    return '<div class="seaBowl"><div class="seaTotal"><b>残り '+(3-s.rounds.length)+' 回</b><strong class="seaAim" role="status"></strong><b>合計 '+s.caught.length+' 匹　'+s.caught.length*10+'G</b></div>'+
      '<canvas tabindex="0" width="1440" height="780" aria-label="金魚すくい。矢印キーで移動、スペースかEnterですくう"></canvas>'+
      '<small>ポイを押したまま狙って離す。矢印キーとスペースでも操作できる。空振りも1回に数える。</small>'+
-     '<div class="seaGoals"><span>1匹ごと　10G</span><span class="'+(s.caught.length>=3?'hit':'')+'">3匹　黄金の群れ</span><span class="'+(s.caught.length>=5?'hit':'')+'">5匹　小さな金魚鉢</span></div></div>';
+     '<div class="seaGoals"><span>1匹ごと　10G</span><span tabindex="0" '+prizeAttrs(cards.s2shoal)+' class="'+(s.caught.length>=3?'hit':'')+'">3匹　'+cards.s2shoal.name+'</span>'+
+     '<span tabindex="0" '+prizeAttrs(relics.s2_bowl)+' class="'+(s.caught.length>=5?'hit':'')+'">5匹　'+relics.s2_bowl.name+'</span></div></div>';
  }
  function fishGame(root,s){
    const cv=root.querySelector('canvas'),board=cv,ctx=cv.getContext('2d'),aim=root.querySelector('.seaAim'),live=aim;

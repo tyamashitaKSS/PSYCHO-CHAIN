@@ -173,15 +173,15 @@ function menu(g){
    add('もう一本買う','30 G消費　最大HP・現在HP＋5','soda',0,g.gold<30);
    add('当たりくじを引く','10% 当たりのプルタブ（戦闘後に最大・現在HP＋1）／40% 最大・現在HP＋5／30% ハズレ／20% HP−6','lottery');break;
  case 4:
-   add('試し研ぎ','無料　'+cardText('s1cut'),'card','s1cut');
+   add('試し研ぎ','無料　'+cardText(g.offerCard('s1cut')),'card','s1cut');
    pick('本研ぎ','45 Gで1枚強化し次の初手へ','forge');
    get('火花を瓶に集める','spark','呪い《火傷》1枚追加（手札に残ると3ダメージ）　');break;
  case 5:
    add('背を測る','最大HP・現在HP＋4','grow');
-   add('根をたどる','最大HP−4　'+cardText('s1bloom'),'card','s1bloom',g.max<=4);break;
+   add('根をたどる','最大HP−4　'+cardText(g.offerCard('s1bloom')),'card','s1bloom',g.max<=4);break;
  case 6:
    add('手のひらに乗せる','共通アンコモン3枚から1枚選択','offer');
-   pick('翼を折る','攻撃 → 千羽刃／スキル → 折り返し／パワー → 千羽の祈り','fold');break;
+   pick('翼を折る',Object.entries(folds).map(([type,id])=>type+' → '+book[g.offerCard(id)].name).join('／'),'fold');break;
  case 7:
    s.story+='　手前から '+s.prizes.map(k=>book[k].name).join(' ／ ')+' ／ '+name('bear')+'（開始時5ブロック）';
    add('プレイする','横と奥行きを順に止める。初回無料。','crane');
@@ -204,7 +204,7 @@ function menu(g){
  }
  case 12:
    add('道を教えてほしい','7地点目のみ全ルートを選択可能（全員）','route');
-   add('力を分けてほしい',cardText('s1shift'),'card','s1shift');
+   add('力を分けてほしい',cardText(g.offerCard('s1shift')),'card','s1shift');
    get('あなたは何者だ？','coin');break;
  case 13:
    pick('軽量化','最大HP−5　コストを1下げる','light');
@@ -230,9 +230,9 @@ function canPick(g,key,i){
  if(key==='erase'||key==='fold')return id!=='ascentCurse'&&g.deck.length>5&&(key==='erase'||!!folds[c.type]);
  return modOK(id,mods[key])&&(key!=='light'||g.max>5)&&(key!=='mass'||g.gold>=60);
 }
-function preview(key,id){
+function preview(g,key,id){
  if(key==='erase')return id;
- if(key==='fold')return folds[book[id].type];
+ if(key==='fold')return g.offerCard(folds[book[id].type]);
  if(mods[key])return variant(id,{mod:mods[key]});
  return book[id].upgrade;
 }
@@ -315,7 +315,7 @@ function respond(g,i){
  case 'pick':
    g.choices=g.deck.flatMap((id,j)=>{
      if(!canPick(g,d,j))return [];
-     const next=preview(d,id);
+     const next=preview(g,d,id);
      return [{op:'apply',data:[d,j],label:book[id].name,preview:next,desc:'→ '+(d==='erase'?'削除　'+book[id].desc:cardText(next))}];
    });
    g.choices.push({op:'back',label:'戻る',desc:'選び直す'});s.story=c.label+'　'+c.desc+'。対象を選んで確定。'+(mods[d]?enchantRule:'');return true;
@@ -411,6 +411,6 @@ function round(g,plan){
    }else if(plan.index===3)for(const x of g.enemies.slice(1))x.hp=0;
  }
 }
-return {scenes,install,enchantRule,canEnchant,variant,resolve,decorate,permanent,start,respond,menu,won,opening,swap,turn,used,action,round};
+return {scenes,install,enchantRule,canEnchant,variant,resolve,decorate,permanent,start,respond,menu,won,opening,swap,turn,used,action,round,folds};
 })();
 if(typeof module!=='undefined')module.exports=firstCity;

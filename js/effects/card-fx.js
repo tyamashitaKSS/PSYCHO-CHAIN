@@ -67,13 +67,14 @@ const cardFX=(()=>{
  cue('yaR04',520,'guard',[-6,-1,-5],[4,1,3],[2,0,2]);
  cue('yaR05',580,'strike',[-7,6,-7],[13,-9,3],[17,2,5]);
  cue('yaR06',490,'strike',[-9,3,-3],[35,0,6],[10,0,-4]);
- cue('yaR07',520,'guard',[-5,-4,-2],[7,6,4],[3,2,0]);
+ cue('yaR07',520,'strike',[-5,-4,-2],[7,6,4],[3,2,0]);
  cue('yaR08',530,'strike',[-7,4,-4],[19,-6,5],[4,1,2]);
  cue('yaR09',760,'strike',[-6,2,3],[15,-6,-4],[13,3,5],[22,-4,-2],[8,2,1]);
  cue('yaR10',680,'strike',[-9,2,-6],[7,-10,5],[21,6,6],[4,2,1]);
  cue('yaR11',700,'strike',[-8,4,0],[9,-6,3],[19,-3,1],[5,-1,-2]);
  cue('yaR12',740,'strike',[-10,5,-4],[22,-3,4],[14,4,-3],[24,-2,5],[10,1,2]);
  cue('yaR13',550,'strike',[-8,3,-5],[22,-4,6],[9,3,-1]);
+ cue('yaR14',560,'guard',[-4,4,-4],[3,-5,0],[1,1,2]);
  for(const art of yatoStyle.arts)cues.set(art.id,art);
 
  function get(id){
@@ -343,7 +344,8 @@ const cardFX=(()=>{
    switch(id){
 
      case 'yaR01':shield(snow);wave(feet,snow,.26);break;
-     case 'yaR02':arc(start,45,-1.1,gold,4.7);stream(deck,start,gold,p,5);break;
+     case 'yaR02':arc(start,45,-1.1,gold,4.7);wave(feet,gold,.26);break;
+     case 'yaR14':flower(start,5,petal,q);wave(feet,petal,.26);break;
      case 'yaR03':arc(f,69,2-p,gold,3.4);flower(f,5,petal,q);slash(f,-.48,p,petal);break;
      case 'yaR04':
        for(const side of [-1,1]){
@@ -354,7 +356,7 @@ const cardFX=(()=>{
        break;
      case 'yaR05':all(o=>{flower(o,5,petal);slash(o,1.14,p,snow,11)});break;
      case 'yaR06':arc(f,80,-1.85,gold,3.8);slash(f,-.18,p,petal,24);break;
-     case 'yaR07':pillar(at(feet,68,-66),snow,149,19);shield(snow);break;
+     case 'yaR07':all(o=>pillar(o,snow,149,19));break;
      case 'yaR08':
        if(s.back)all(o=>{arc(o,64,-1.2,petal);blade(o,.27,110*p,petal)});
        else {arc(f,72,-1.67,gold,3.8);slash(f,-.7,p,gold)}

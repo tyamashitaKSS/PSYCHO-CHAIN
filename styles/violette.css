@@ -13,36 +13,153 @@
   #effects .fx.vtDamage{animation-name:vtQuiet}
 }
 @keyframes vtQuiet{from,to{transform:translate(-50%,-50%)}from{opacity:1}to{opacity:0}}
+/* The hand and the table share the ivory/red/ink palette. Leave all five
+   landing targets in place, including during a speculative play. */
+.battle[data-hero=violette] .controls{
+  background:linear-gradient(105deg,#100a20ed,#281335ed,#120922f2);
+  box-shadow:0 -1px 0 #ffdb9261,0 2px 0 #090514,inset 0 0 2.5em #0003;border-color:#cbab6d78
+}
 .battle[data-hero=violette] .prompt:has(.vtPanel){overflow:visible;max-height:none}
-.vtPanel,.vtSlots,.vtGrid,.vtLine{display:flex;align-items:center;justify-content:center;gap:.4em}
-.vtPanel{position:relative;font-size:clamp(11px,1.05cqw,19px)}
-.vtPanel button,.vtGrid button{background:#241b40;color:#fff5ff;border:1px solid #b9a4e6;border-radius:.5em;padding:.4em .6em;white-space:nowrap}
-.vtPanel output:not(:empty){position:absolute;bottom:105%;left:50%;transform:translateX(-50%);z-index:50}
-.vtPanel output button{color:#ffe191;background:#1c112efa;max-width:94vw;white-space:normal}
-.vtPanel strong{color:#fadd92}
-.vtGem0{--ink:#7231ae}.vtGem1{--ink:#b31645}.vtGem2{--ink:#1056b0}.vtGem3{--ink:#006a4c}
-.vtTile,.vtRank,.vtGuide b{background:#fffaff;color:var(--ink);font-family:Arial,sans-serif;border-radius:.26em;border:1px solid #d4c9e6}
-.vtTile{display:grid;place-items:center;font-size:1.32em;width:2em;height:2.35em;box-shadow:0 2px 6px #0e071a80}
-.vtWild{font:bold .62em/1.2 sans-serif;letter-spacing:0;color:white;background:#252039;width:100%;text-align:center;border-radius:.3em .3em 0 0}
-.vtWild.red{background:#b31645}
-.vtBlank{background:#1e1538;color:#b9a4e6;border:1px dashed #9783bd}
-.vtGhost{opacity:.83;box-shadow:0 0 .55em #d4bcff;outline:2px dashed #c4a2ff}
-.vtRank{display:flex;flex-direction:column;position:absolute;top:17%;left:2%;padding:1px;z-index:5;font-size:1.24cqw;font-weight:900;text-align:center;line-height:1.04;box-shadow:0 2px 6px #11052799}
-.vtRank span{min-width:1.25em;color:var(--ink);font:inherit;padding:.06em}
-.vtChanged{border-radius:.2em;box-shadow:inset 0 0 0 2px #e6a30c;background:#fff0bb}
+.vtPanel,.vtSlots,.vtGrid,.vtLine,.vtGuideBtn,.vtPerks{display:flex;align-items:center;justify-content:center;gap:.4em}
+.vtPanel{
+  --cardH:clamp(36px,4.04cqw,78px);
+  position:relative;font-size:clamp(12px,1.1cqw,21px);max-width:100%;gap:.86em
+}
+.vtSlots{gap:.36em;flex:none}
+.vtPanel .vtTile,.vtGuide b,.vtCandidate b{
+  color:var(--ink);background:linear-gradient(145deg,#fff 10%,#ffedbf);font-family:Georgia,"Yu Gothic UI",serif;
+  border-radius:.29em;border:1px solid #eec16c;text-shadow:none;letter-spacing:-.04em
+}
+.vtGem0,.vtGem3{--ink:#261439}.vtGem1,.vtGem2{--ink:#b41c43}
+.vtPanel .vtTile{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:var(--cardH);width:calc(.76 * var(--cardH));font-size:calc(.42 * var(--cardH));font-weight:900;line-height:.98;
+  box-shadow:inset 0 0 0 2px #fff8,inset 0 0 0 3px #c5843340,0 3px 7px #0b041aa3
+}
+.vtPanel .vtTile span{color:inherit;font:inherit;font-size:.98em;line-height:.92}
+.vtPanel .vtBlank{
+  background:linear-gradient(#170f32a6,#170f32a6),url(../assets/images/web/sumire/table/back.webp) center/cover;
+  border-color:#b898cf80;box-shadow:inset 0 0 .45em #07032299
+}
+.vtPanel .vtGhost{
+  background:linear-gradient(150deg,#fff,#aefff1);border-color:#74ffda;
+  outline:1px dashed #95ffe9;outline-offset:2px;box-shadow:0 0 .65em #50fbd26b
+}
+.vtPanel .vtTile:has(.vtWild){padding-top:.24em;line-height:.91}
+.vtPanel .vtTile .vtWild+span{font-size:.84em}
+.vtWild{
+  position:absolute;right:-.34em;top:-.56em;color:white;background:#281e40;border:1px solid #ebc875;
+  font:800 clamp(9px,.69cqw,14px)/1.22 "Yu Gothic UI",sans-serif;letter-spacing:0;
+  text-align:center;border-radius:.36em;padding:0 .24em;box-shadow:0 1px 3px #1d0c3459
+}
+.vtWild.red{background:#aa113e}
+.vtPerks{max-width:6.7em;flex-wrap:wrap;line-height:1.16;gap:.26em}
+.vtPerks strong{white-space:nowrap;color:#ffe2a0;font-size:.92em}
+.vtPanel .vtGuideBtn{flex:none;min-height:2.88em;letter-spacing:.04em}
+.vtPanel .vtGuideBtn svg{width:1.55em;height:1.42em}
+.vtGrid button{background:#241b40;color:#fff5ff;border:1px solid #b9a4e6;border-radius:.5em;padding:.4em .6em;white-space:nowrap}
+.vtPanel output:not(:empty){position:absolute;bottom:calc(100% + .72em);left:50%;transform:translateX(-50%);z-index:50;width:max-content}
+.vtPanel output button{
+  color:#fff0bb;background:linear-gradient(#311d4c,#180e2bfd);border:1px solid #f5c874;
+  box-shadow:inset 0 0 0 2px #13091d,0 3px 9px #08041088;border-radius:.62em;
+  padding:.5em 1em;max-width:min(88vw,30em);white-space:normal;line-height:1.38
+}
 .vtGrid{flex-wrap:wrap}
 .vtLine{justify-content:space-between;padding:.45em}
-.vtGuide summary{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:.4em;cursor:pointer;padding:.55em 0;border-bottom:1px solid #b3a6cc55}
-.vtGuide b{display:inline-block;padding:.12em}
+
+/* Native details keep the guide operable with keyboard, pointer and touch. */
+dialog:has(.vtBook){
+  width:min(96vw,790px);padding:clamp(12px,2.1vw,26px);color:#fff7ef;
+  border:1px solid #dab273;background:radial-gradient(ellipse at top,#352052,#180f2b 62%,#110b21);
+  box-shadow:inset 0 0 0 3px #160c26,inset 0 0 0 4px #deb77e57,0 2em 5em #040113a8;
+  font-size:clamp(14px,1.12vw,17px);scrollbar-width:thin;scrollbar-color:#9174bf #1c112b
+}
+dialog:has(.vtBook) nav{margin-bottom:.6em;gap:.35em}
+dialog:has(.vtBook) h3{font-size:1.24em;color:#ffe0a0}
+.vtBook{--columns:minmax(0,1fr) 15.1em 4.3em;line-height:1.45}
+.vtBook p{margin:0 0 .76em;color:#e3d9f6;font-size:.92em}
+.vtColumns,.vtGuide summary{
+  display:grid;grid-template-columns:var(--columns);align-items:center;gap:.55em;
+  padding:.52em 1.85em .52em .65em;border:1px solid transparent
+}
+.vtColumns>span{font-size:.88em;color:#efd198}
+.vtColumns i{font-style:normal;color:#8affde;white-space:nowrap}
+.vtColumns>span:last-child,.vtGuide strong{text-align:right}
+.vtGuide{border-bottom:1px solid #d9b8fd24}
+.vtGuide summary{position:relative;cursor:pointer;list-style:none;border-radius:.45em}
+.vtGuide summary::-webkit-details-marker{display:none}
+.vtGuide summary::after{
+  content:"";position:absolute;right:.64em;width:.44em;height:.44em;color:#c7a8e2;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-.13em)
+}
+.vtGuide[open] summary::after{transform:rotate(225deg) translateY(-.08em);color:#fff0ba}
+.vtGuide[open] summary,.vtGuide summary:hover{background:#a663ff24;border-color:#dcbb7759}
+.vtGuide summary:focus-visible{outline:2px solid #ffe89f;outline-offset:-1px}
+.vtGuideName{overflow-wrap:anywhere;line-height:1.33}
+.vtFired .vtGuideName{color:#a2ffe7}
+.vtFired i{margin-right:.35em;font-style:normal}
+.vtExample{display:flex;gap:.26em}
+.vtGuide b{
+  display:inline-flex;align-items:center;justify-content:center;min-width:2.34em;height:1.62em;
+  font-weight:900;font-size:1em;line-height:1;box-shadow:0 1px 4px #0e051ea3
+}
+.vtGuide strong{font:700 1.24em/1 Georgia,serif;color:#ffdd8d}
+.vtCondition{display:flex;gap:.42em;justify-content:space-between;flex-wrap:wrap;padding:.64em .78em;color:#e8dafa;font-size:.94em}
+.vtCondition span{color:#ffd58b}
+/* Leave room for one expanded row and all twelve hands on a laptop. */
+@media(min-width:840px) and (min-height:660px){
+ dialog:has(.vtBook){padding-block:clamp(14px,2.25dvh,25px);max-height:92dvh;font-size:clamp(14px,min(1.12vw,2dvh),17px)}
+ .vtColumns,.vtGuide summary{padding-block:clamp(4px,calc(2.45dvh - 13px),.55em)}
+}
+.vtGuide summary,.vtPanel button{-webkit-tap-highlight-color:#f8d68a26}
+
 .vtPending{position:absolute;inset:0;z-index:800;background:#120b25bf;display:grid;place-items:center}
 .vtPending>div{width:min(92%,640px);max-height:85%;overflow:auto;border:1px solid #b399e1;border-radius:14px;background:#180f2f;padding:1em;text-align:center;color:white}
 .vtPending h3{margin:.5em 0 1em}
 @media(max-width:760px){
  .battle[data-hero=violette] .controls{flex-wrap:wrap;justify-content:space-between}
  .battle[data-hero=violette] .controls .prompt:has(.vtPanel){order:1;flex:0 0 100%}
- .vtRank{font-size:12px;top:21%}
- .vtGuide summary{font-size:12px}
- .vtPanel button{font-size:12px}
+ .battle[data-hero=violette] .controls:has(.vtPanel){position:relative}
+ .battle[data-hero=violette] .prompt:has(.vtPanel),.vtPanel{position:static}
+ .vtPanel output:not(:empty){bottom:calc(100% + 5px)}
+ .vtPanel{--cardH:clamp(38px,11.5cqw,47px);gap:.72em;margin-block:.36em .18em}
+ .controls .vtPanel .vtGuideBtn{min-height:40px;font-size:13px;padding:.42em .74em}
+ .vtPanel:has(.vtPerks){--cardH:clamp(34px,10.5cqw,43px);gap:.56em}
+ .vtPerks{width:4.2em;flex:none;font-size:11px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .vtPanel{--cardH:33px;margin-block:0}
+ .controls .vtPanel .vtGuideBtn{min-height:33px;padding:.32em .72em}
+ .vtPanel:has(.vtPerks){--cardH:33px}
+ .vtWild{top:-.41em}
+}
+@media(max-width:359px){
+ .vtPanel:has(.vtPerks) .vtGuideBtn svg{display:none}
+ .vtPanel:has(.vtPerks) .vtSlots{gap:.24em}
+ .controls .vtPanel .vtGuideBtn{padding:.36em .52em}
+}
+@container (max-width:620px){
+ .vtBook{--columns:minmax(0,1fr) 13em 3em;font-size:13px}
+ .vtColumns,.vtGuide summary{padding:.66em 1.35em .66em .3em;gap:.4em}
+ .vtGuide summary::after{right:.45em}
+ .vtExample{gap:.18em}
+ .vtGuide b{font-size:.97em;min-width:2.28em}
+}
+@container (max-width:396px){
+ .vtBook{--columns:minmax(0,1fr) 11.52em 2.34em;font-size:12px}
+ .vtGuide b{min-width:2.12em;height:1.69em}
+ .vtGuide strong{font-size:1.15em}
+ .vtColumns i{display:block}
+ .vtGuideName{word-break:keep-all}
+ .vtCondition{font-size:1em}
+}
+@container (max-width:312px){
+ .vtBook{--columns:minmax(0,1fr) 3.8em}
+ .vtColumns>span:nth-child(2){display:none}
+ .vtColumns i{display:inline}
+ .vtExample{grid-row:2}
+ .vtGuide strong{grid-column:2;grid-row:1/3;font-size:1.45em}
+ .vtGuide b{font-size:1.05em}
 }
 .battle[data-hero=violette] .controls:has(.vtInline){position:relative;overflow:visible;z-index:40}
 .vtInline{
@@ -61,7 +178,7 @@
 .controls .vtInline .vtNav{font-size:.9em;min-height:30px;background:#231838}
 .controls .vtInline .vtNumber{flex:1 0 auto;font-size:1.26em;min-width:clamp(32px,3.3cqw,54px);padding:5px}
 .controls .vtInline .vtCandidate{width:clamp(128px,13cqw,220px);align-self:stretch;white-space:normal}
-.vtCandidate b{display:inline-block;background:#fff8ff;color:var(--ink);border-radius:4px;padding:1px 4px;margin-right:4px}
+.vtCandidate b{display:inline-block;padding:1px 4px;margin-right:4px}
 .vtCandidate span{display:block;font-size:.9em;font-weight:normal;margin-top:3px}
 .controls .vtInline button:is(:hover,:focus-visible){background:#674694;border-color:#ffe49b}
 .battle .hand .card.vtOption{outline:2px solid #cfb1ff;outline-offset:-2px;cursor:pointer}

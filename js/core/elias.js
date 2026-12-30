@@ -76,10 +76,10 @@ function createElias(heroes,cards){
     exile,echoCost:echo?+echo[1]:undefined,desc,...(up?{base:root}:{upgrade:root+'+'})};
   }
  }
- const soul='elSoul';
+ const soul='elSoul',journalStrength=5;
  cards[soul]={id:soul,name:'魂',type:'状態異常',cost:3,ailment:true,exile:true,rarity:'basic',art:2,targetMode:'self',tune:{},desc:'5ブロックを得る。ミラの筋力＋1。廃棄'};
  heroes.elias={name:'エリアス',selectionName:'エリアス・ローゼンベルク',kana:'Elias Rosenberg',skill:'死霊術＆ミラ',
-  color:'#83d6ad',max:60,hint:'毎ターン開始時に山札から3枚捨てる。毎ターン1回蘇生。捨て札からの使用または埋葬のたびにミラの筋力＋3。ミラはターン終了時に筋力分のダメージを与える。',
+  color:'#83d6ad',max:60,hint:'毎ターン開始時に山札から3枚捨てる。毎ターン1回蘇生。捨て札からの使用または埋葬のたびにミラの筋力＋'+journalStrength+'。ミラはターン終了時に筋力分のダメージを与える。',
   tiers,initial:[0,0,0,1,1,1,4,2,3,35].map(ids),opening:[],pool:[...tiers.common,...tiers.uncommon,...tiers.rare],
   rares:tiers.rare,labels:['ミラ攻撃','蘇生回数']};
  const powers=(g,n)=>g.activePowers.filter(id=>cards[id].el===n);
@@ -262,6 +262,7 @@ function createElias(heroes,cards){
   const loss=count*powers(g,37).reduce((s,id)=>s+(cards[id].base?2:1),0);
   if(!loss)return;
   for(const e of living(g)){
+   if(g.blockDebuff(e,loss))continue;
    e.str-=loss;
    e.blackThread=(e.blackThread||0)+loss;
    g.events.push([g.enemies.indexOf(e),'筋力－'+loss,'strength']);
@@ -383,7 +384,7 @@ function createElias(heroes,cards){
   if(a.free)a.free--;
   a.uses++;a.totalUses++;
  }
- const reuseGain=g=>g.owns('starter_elias')?3:0;
+ const reuseGain=g=>g.owns('starter_elias')?journalStrength:0;
  // Trigger only powers already active when the card was played.
  function onReuse(g){
   if(!g.elPlay)return;

@@ -7,7 +7,7 @@ const padInput=(()=>{
  const priority=['back','guide','menu','select','info','inspect','ok','end','leftBumper','rightBumper','prev','next'];
  const directions=['up','down','left','right'];
  const profiles=new Map();
- const storageKey=kind=>'pc.gamepad.v1.'+kind;
+ const storageKey=kind=>(typeof journal!=='undefined'&&journal.storagePrefix||'')+'pc.gamepad.v1.'+kind;
  let currentLayout='xbox';
  // Each entry maps a physical button to one action. A permutation keeps
  // every action reachable, including Confirm, Back and Settings.

@@ -87,6 +87,16 @@ main:has(.awakeningCut){position:relative}
 .awakeningCut>i:first-of-type{clip-path:polygon(0 56%,48% 70%,54% 100%,100% 100%,100% 0,0 0)}
 .awakeningCut>i:nth-of-type(2){clip-path:polygon(0 55%,49% 69%,50% 77%,0 77%);animation-name:cutLabel}
 .awakeningCut>i:last-child{clip-path:polygon(0 76.8%,51% 76.8%,55% 100%,0 100%);animation-name:cutTitle}
+.giftArt:is([data-awakening^=queenForge],[data-awakening^=steam]){background-position:center;background-size:cover}
+.titledAwakening>i:first-of-type,.titledAwakening>i:last-child{clip-path:none}
+.titledAwakening>i:nth-of-type(2){display:none}
+.titledAwakening>i:last-child{background:none;container-type:inline-size}
+.titledAwakening>i>b{position:absolute;bottom:4%;left:0;padding:1.3% 12% 2% 5%;color:#fff6de;
+ background:linear-gradient(100deg,#170516f5,#43051dcc 65%,transparent);font:900 5.6cqw/1.2 "Yu Mincho",serif;
+ letter-spacing:.08em;text-shadow:0 .04em .15em #130414}
+.titledAwakening>i>b small{display:block;color:#ffd595;font-size:.32em;letter-spacing:.62em;margin-bottom:.4em}
+.steamAwakening>i>b{background:linear-gradient(100deg,#071213f5,#122924d9 65%,transparent)}
+.steamAwakening>i>b small{color:var(--glow)}
 @keyframes cutFlash{0%,6%{background:var(--glow);opacity:1}11%{background:#02030a}87%{opacity:1}100%{opacity:0}}
 @keyframes cutArt{0%,16%{opacity:0;transform:scale(1.18)}27%{opacity:1;filter:brightness(1.7)}34%,100%{opacity:1;transform:none;filter:none}}
 @keyframes cutLabel{0%,30%{opacity:0;transform:translateX(-8%)}38%,100%{opacity:1;transform:none}}
@@ -166,6 +176,13 @@ main:has(.awakeningCut){position:relative}
 .awakeningPanel .giftItem>span{font-size:1.2cqw;border-top:1px solid #ffe9ba33;padding-top:.3cqw;margin-inline:.6cqw}
 .awakeningPanel .giftItem>span:only-of-type{grid-row:span 3;font-size:1.4cqw}
 .awakeningPanel .giftItem b{font-size:2.05cqw}
+/* Leave a narrow inset at each seam of the 3 × 3 sheet. */
+.giftItem .supportArt,.relicIcon.emblem.supportArt{
+ background-image:var(--art-awakening-support,url(../assets/images/web/awakening/support.webp));
+ background-size:306% 306%;
+ background-position:calc(1% + var(--col) * 49%) calc(1% + var(--row) * 49%)
+}
+.relicIcon.emblem.supportArt{background-size:544% 306%;background-position-x:calc(9.16% + var(--col) * 40.84%)}
 .aliceGifts .giftRow{margin:2cqw 0 0;gap:1.25cqw}
 .aliceGifts .giftItem{height:42cqw;grid-template-rows:16.5cqw 6.4cqw 1fr 4cqw}
 .aliceGifts .giftItem b{font-size:1.78cqw;letter-spacing:.02em;line-height:1.25;text-wrap:balance}

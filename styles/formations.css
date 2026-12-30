@@ -1,0 +1,46 @@
+/* Fixed normal battles keep the same interactive bounds as route groups. */
+.formationGuide{display:grid;gap:.6em;line-height:1.5}
+.formationGuide>p{margin:0;padding:.65em .9em;border-left:3px solid #ffd36b;background:#ffda8210;color:#ffe6b1}
+.formationGuide .formationMember{
+ display:grid;grid-template-columns:clamp(48px,7.4cqw,96px) 1fr;align-items:center;
+ gap:.9em;padding:.65em .85em;background:#11182c;border:1px solid #bfbff62e;border-radius:.55em
+}
+.formationGuide .formationMember[data-active=true]{border-color:#ff708a;background:#321a31}
+.formationGuide .foeArt{width:100%;align-self:center}
+.formationGuide .formationMember strong{color:#fff}
+.formationGuide .formationMember p{margin:.2em 0;color:#ffb1ba;font-weight:800}
+.formationGuide small{color:#c2d2e9;font-size:.9em}
+.battle[data-lineup] .foe .tags .notice{
+ white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.2;text-align:center
+}
+.battle[data-lineup] .foe .intent{white-space:normal;text-wrap:balance;line-height:1.25}
+.battle[data-lineup] .foe:is([data-role=thief],[data-role=erode]) .notice{border:1px solid #ffb465;color:#ffdfa9;background:#452211}
+:is(.formationMember,.foe)[data-role=thief] :is(.sprite,.foeArt){filter:hue-rotate(140deg) saturate(1.4) drop-shadow(0 0 .4em #fd925780)}
+:is(.formationMember,.foe)[data-role=erode] :is(.sprite,.foeArt){filter:hue-rotate(115deg) saturate(1.6) drop-shadow(0 0 .4em #ff5e7980)}
+:is(.formationMember,.foe):is([data-role=larva],[data-role=fry],[data-role=patrol],[data-role=thug],[data-role=reinforcement]) :is(.sprite,.foeArt){scale:.72}
+:is(.formationMember,.foe)[data-role=scout] :is(.sprite,.foeArt){filter:hue-rotate(120deg) saturate(1.65)}
+.foe[data-device=解析] .sprite{filter:hue-rotate(70deg) drop-shadow(0 0 .45em #ff43e480)}
+.foe[data-device=結界] .sprite{filter:hue-rotate(45deg) drop-shadow(0 0 .45em #4edfff80)}
+.formationBrief{display:none}
+.formationDamage{font-variant-numeric:tabular-nums;color:#ffb6bd}
+@media (orientation:portrait) and (max-width:700px){
+ @media (min-height:740px){
+   body:not(.partyBattle) .battle[data-lineup] .field{position:relative}
+   body:not(.partyBattle) .battle[data-lineup] .formationBrief{
+     display:block;position:absolute;pointer-events:none;inset:3px 4% auto;
+     padding:.45em .75em;font-size:11px;line-height:1.5;color:#fff0d2;
+     background:#100e25de;border-left:3px solid #ffcd84;border-radius:3px;text-wrap:pretty
+   }
+ }
+ .formationGuide .formationMember{padding:.5em;gap:.5em}
+ .partyBattle main .battle[data-lineup]:not([data-hero=yato],[data-hero=queen],[data-hero=kanade]) #unit-1 .sprite{
+   width:min(37cqw,45cqh);height:auto;aspect-ratio:1;flex:none
+ }
+ .partyBattle main .battle[data-lineup] #unit-1 .intent{display:none}
+ .partyBattle main .battle[data-lineup] .field .enemies:has(.foe:nth-child(2)) .foe .sprite{
+   height:auto;aspect-ratio:1;max-width:100%
+ }
+ .battle[data-lineup] .field .foe .intent{max-width:100%;font-size:12px;height:auto;padding:.2em .4em}
+ .battle[data-lineup] .field .foe .plate .tags:not(:empty){position:relative;inset:auto;width:100%;margin-top:2px}
+ .battle[data-lineup] .field .foe .plate .tags .notice{font-size:10px}
+}

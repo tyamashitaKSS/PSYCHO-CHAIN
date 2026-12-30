@@ -64,7 +64,7 @@ function createDuet(heroes,cards){
  const tiers={basic:[],common:[],uncommon:[],rare:[]};
  const key=i=>'kn'+i;
  const common=[4,16,17,30,31,32,42,51];
- const finale='knFinal';
+ const finale='knFinal',finaleHit=28;
  rows.forEach(([name,cost,text,plus,enhanced],n)=>{
    const id=key(n),rarity=n<5?'basic':n<20||n===47||n===48?'common':n<35||(n>=49&&n<=51)?'uncommon':'rare';
    const actor=common.includes(n)?2:[18,19,33,34,43,44,52].includes(n)?3:
@@ -83,7 +83,7 @@ function createDuet(heroes,cards){
    }
  });
  cards[finale]={id:finale,name:'終楽章・双影共鳴',n:46,actor:3,owner:'kanade',ultimate:true,
-   type:'スキル',rarity:'rare',targetMode:'self',cost:2,art:0,desc:'共鳴5消費。全体20×3と二人分の追奏・起爆、または45ブロックと全体脱力2、次ターン15ブロック。'};
+   type:'スキル',rarity:'rare',targetMode:'self',cost:2,art:0,desc:'共鳴5消費。全体'+finaleHit+'×3と二人分の追奏・起爆、または45ブロックと全体脱力2、次ターン15ブロック。'};
  heroes.kanade={name:'鳴瀬 奏＆シオン',kana:'なるせ かなで ＆ シオン',skill:'音響操作＆影の実体化',
    max:65,color:'#6deedc',hint:'毎ターン最初の交代で8ブロックを得て1枚引く。独奏で追奏を蓄え、相方の攻撃で解放。共鳴5で合体技を保留。',
    initial:[0,0,0,0,1,2,2,2,3,4].map(key),opening:[0,2,1,3,4].map(key),
@@ -93,7 +93,7 @@ function createDuet(heroes,cards){
    if(form!==0&&form!==1)return c;
    return {...c,form,name:form?'漆黒の狂詩曲':'静寂の鎮魂歌',
      type:form?'攻撃':'スキル',targetMode:form?'area':'self',
-     desc:form?'共鳴5消費。敵全体に20×3ダメージ。二人分の追奏を解放し、音紋を起爆。':
+     desc:form?'共鳴5消費。敵全体に'+finaleHit+'×3ダメージ。二人分の追奏を解放し、音紋を起爆。':
        '共鳴5消費。45ブロック。全敵に脱力2。次ターン15ブロック。'};
  }
  function fresh(){return {form:null,last:null,res:0,follow:[0,0],pending:null,marks:[],used:{},parts:{}}}
@@ -193,7 +193,7 @@ function createDuet(heroes,cards){
    },draw=v=>g.take(v,'card');
    const status=(x,k,v)=>{if(x?.hp)g.debuff(x,k,v)};
    const marks=x=>d.marks[x.i]||0;
-   const mark=(x,v)=>{if(x.hp&&v){d.marks[x.i]=marks(x)+v+(g.awake==='kanade1'?2:0);cue('mark')}};
+   const mark=(x,v)=>{if(x.hp&&v&&!g.blockDebuff(x,v)){d.marks[x.i]=marks(x)+v+(g.awake==='kanade1'?2:0);cue('mark')}};
    const spread=v=>live().forEach(x=>mark(x,v));
    function detonate(){
      for(const x of g.enemies){
@@ -313,7 +313,7 @@ function createDuet(heroes,cards){
        resonate(power(43,3,5));
        const both=g.awake==='kanade2'&&!d.finalPlayed;
        d.finalPlayed=true;
-       if(a||both){all(20,3);detonate()}
+       if(a||both){all(finaleHit,3);detonate()}
        if(!a||both){shield(45);live().forEach(x=>status(x,'down',2));g.nextShield+=g.blockGain(15)}
        g.events.push([-1,a,'duetFinal']);
        return;

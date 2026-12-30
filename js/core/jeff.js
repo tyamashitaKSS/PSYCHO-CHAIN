@@ -211,7 +211,7 @@ function bolts(g,count,area=false,damage=10,forced=null){
   }
  }
 }
-function weaken(e,n){e.jDown=(e.jDown||0)+n}
+function weaken(g,e,n){if(!g.blockDebuff(e,n))e.jDown=(e.jDown||0)+n}
 function weapon(g,i,e,m,count=g.jeff.order.length){
  const j=g.jeff,t=j.t;
  const all=n=>live(g).forEach(x=>hit(g,x,n));
@@ -220,7 +220,7 @@ function weapon(g,i,e,m,count=g.jeff.order.length){
  case 1:g.gainBlock(15);t.athenaReflect=true;
   if(m&&!t.athena){t.athena=true;g.energy+=powers(g,35).length}break;
  case 2:if(e){const hp=e.hp;hit(g,e,18);g.gainBlock(Math.max(0,hp-e.hp))}break;
- case 3:live(g).forEach(x=>weaken(x,6));break;
+ case 3:live(g).forEach(x=>weaken(g,x,6));break;
  case 4:for(let k=0;k<5;k++)hit(g,e,6);break;
  case 5:hit(g,e,20+10*j.aim,true);break;
  case 6:all(16+4*g.played);break;
@@ -401,7 +401,7 @@ function resolve(g,c,e){
  case 38:for(const x of live(g)){g.debuff(x,'weak',m?10:3+2*u);g.debuff(x,'down',m?10:3+2*u)}break;
  case 39:bolts(g,m?5:3+u,true,boltDamage(c,m));break;
  case 40:bolts(g,j.light+(m?j.boltCount||0:0),false,boltDamage(c,m));break;
- case 41:for(const x of live(g)){g.debuff(x,'down',3);if(m)weaken(x,10)}block((m?13:8+3*u)*live(g).filter(x=>x.jDown||x.down).length);break;
+ case 41:for(const x of live(g)){g.debuff(x,'down',3);if(m)weaken(g,x,10)}block((m?13:8+3*u)*live(g).filter(x=>x.jDown||x.down).length);break;
  case 42:{
   const start=g.hand.length;draw(3);
   const options=g.hand.map((_,i)=>i).slice(start);

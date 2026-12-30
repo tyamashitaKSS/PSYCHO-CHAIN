@@ -328,6 +328,7 @@ class CityRoute{
        delete this.preSeaVisits;delete this.seaFree;delete this.seaFlexible;
      }
    }
+   if(sector!==this.sector)delete this.encounterBag;
    this.sector=sector;delete this.ink;
    // Older saves and replays retain their original map allocation.
    const eliteRate=this.scaledElites ? [0.15,0.20,0.20,0.25,0.25][this.ascent] ?? 0.33 : undefined;
@@ -439,7 +440,7 @@ class CityRoute{
      this.eventVisits=(this.eventVisits||0)+1;
      if(fight){
        Object.assign(this.node,{stage:this.node.ambushStage,type:'fight',ambush:true});
-       this.start(this.node.stage,true);return true;
+       this.startEncounter(this.node.stage);return true;
      }
      // The top 20 rolls never overlap the 0–50% ambush chance.
      if(this.node.riskRoll>=100-shopChance)this.node.type='shop';
@@ -488,7 +489,8 @@ class CityRoute{
        return {label,desc,...change,card:change.tier?this.pickCards([change.tier])[0]:null};
      });
      if(this.vials&&incident[0]==='無人の救護所')this.choices.push({label:'薬品棚を漁る',desc:'薬瓶を2本獲得',vials:2});
-   }else this.start(stage,type==='fight');
+   }else if(type==='fight')this.startEncounter(stage);
+   else this.start(stage,false);
    return true;
  }
  finishRoom(note){
