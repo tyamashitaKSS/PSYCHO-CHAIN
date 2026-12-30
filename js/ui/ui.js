@@ -2244,18 +2244,24 @@ function effectSpeed(){return (game?.lab&&!game.queenTrial&&!game.yatoTrial?wind
 function resolveAction(cardId,target,performer,poker,side,events=game.events){
  // A new battlefield can still be waiting for its first frame. If the
  // compositor has fallen behind, the attack can otherwise expire unseen.
- // Accept the play immediately, then start visuals, audio and cleanup
- // together on the first available frame. No extra wait on normal frames.
+ // The card is already spent. Give visuals and audio a chance to start
+ // together, but never leave hand updates and turn end waiting on a paint.
+ const frameLimit=100;
  const actor=game,stamp=document.timeline?.currentTime;
  if(cardId&&motion&&!document.hidden&&!actor.coop&&!window.online?.duo&&actor.phase==='battle'&&
     (actor.queenForge||actor.steam)&&actor.turn===1&&stamp!=null&&
-    performance.now()-stamp>100&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    performance.now()-stamp>frameLimit&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    busy=true;
+   let presented=false;
    const frame=requestAnimationFrame(present);
+   const deadline=setTimeout(present,frameLimit);
    document.addEventListener('visibilitychange',present);
    function present(){
+     if(presented)return;
+     presented=true;
      document.removeEventListener('visibilitychange',present);
      cancelAnimationFrame(frame);
+     clearTimeout(deadline);
      if(game!==actor)return;
      busy=false;
      playAction(cardId,target,performer,poker,side,events);

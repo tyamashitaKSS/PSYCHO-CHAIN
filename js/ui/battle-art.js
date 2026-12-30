@@ -734,15 +734,14 @@ const battleArt=(()=>{
 // schedules another paint only when its HTML, images or styles have changed.
 // Transforms and fades still run on their original compositor layers.
 const battlePaint=(()=>{
- // Keep aiming, shields and the hand native on touch screens. The small
- // noninteractive gears and sparks are independent of those layers.
+ // Keep all decorations in CSS/SVG on touch devices. Even a noninteractive
+ // drawable canvas can stall compositing during hand and chain updates.
  const touch=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(any-pointer: coarse)')?.matches;
- const drawable=typeof ResizeObserver==='function'&&
+ const supported=!touch&&typeof ResizeObserver==='function'&&
    typeof globalThis.HTMLCanvasElement?.prototype?.requestPaint==='function'&&
    typeof globalThis.CanvasRenderingContext2D?.prototype?.drawElementImage==='function';
- const supported=drawable&&!touch;
  function layer(host,name,bleed,fill){
-   if(!host||!drawable||touch&&name!=='stPaint'&&name!=='rqHaloPaint')return;
+   if(!supported||!host)return;
    const canvas=document.createElement('canvas');
    canvas.setAttribute('content','drawable');
    if(canvas.content!=='drawable'||!('onpaint' in canvas))return;
@@ -805,20 +804,19 @@ const battlePaint=(()=>{
    if(!layer(holder,'yaDialPaint','20px',svg))holder.replaceWith(svg);
  }
  function setup(stage,key){
-   if(!drawable||!stage)return;
+   if(!supported||!stage)return;
    if(key==='yato')dial(stage);
-   if(key==='queen'&&(!touch||stage.hasAttribute('data-forge'))&&!stage.closest('.still')){
+   if(key==='queen'&&!stage.closest('.still')){
      // Only the decoration moves. Text, controls and term targets keep
      // their native rendering and hit areas, including in landscape.
      for(const el of stage.querySelectorAll('.rqHalo'))layer(el,'rqHaloPaint','1px');
-     if(touch)return;
      for(const el of stage.querySelectorAll('.hand .rqWrit,.rqBar .rqCrest'))layer(el,'rqEmblemPaint','1.5em');
      for(const el of stage.querySelectorAll('.rqPair .rqJudge,.rqLimit'))layer(el,'rqDetailPaint','0px');
      layer(stage.querySelector('.rqGem'),'rqGemPaint','1em')?.append(document.createElement('div'));
      layer(stage.querySelector('.rqGauge'),'rqDialPaint','2.5em');
      layer(stage.querySelector('.rqBar .rq-revoke'),'rqMetalPaint','0px');
    }
-   if(supported&&key==='concert'){
+   if(key==='concert'){
      for(const card of stage.querySelectorAll('.hand .lcCard.basic.framed:not(.stopActive)')){
        layer(card,'framePaint','14px');
        if(!card.classList.contains('lcIntro'))layer(card.querySelector('.cost'),'costPaint','13px');
