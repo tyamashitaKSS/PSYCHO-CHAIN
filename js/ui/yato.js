@@ -412,5 +412,5 @@ const yatoUI=(()=>{
    const r=relics[id],file=r.illustration||'web/yato/mirror.webp';
    return '<span class="relicIcon emblem '+r.rarity+'" style="background:url(assets/images/'+file+') center / cover no-repeat" data-relic="'+id+'" data-hint="" role="img" aria-label="'+r.name+'　'+r.desc+'"></span>';
  }
- return {gainPlan,gains,marks,status,handNames,flash,switcher,bindStyle,style,badge,printed,title,gauge,help,preview,choose,use,compare,inspect,relic};
+ return {gainPlan,gains,marks,status,handNames,flash,switcher,anotherKey:key=>versions[key],bindStyle,style,badge,printed,title,gauge,help,preview,choose,use,compare,inspect,relic};
 })();

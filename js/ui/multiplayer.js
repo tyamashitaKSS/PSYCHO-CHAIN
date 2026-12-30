@@ -12,12 +12,34 @@ window.addEventListener('DOMContentLoaded',()=>{
  const titleButton=()=>button('open','協力プレイ　2〜4人','primary');
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
  function menu(){
-   modal('協力プレイ　／　2〜4人','<article id="partyMenu"><p>ゲスト名とキャラクターを選び、ルームを作成するか招待コードで参加します。</p>'+
-    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16"><select id="partyHero">'+Object.entries(heroes).map(([k,h])=>'<option value="'+k+'">'+(h.selectionName??h.name)+heroBetaLabel(k)+'</option>').join('')+'</select>'+button('create','ルーム作成','primary')+'</nav>'+
+   modal('協力プレイ　／　2〜4人','<article id="partyMenu"><p>スタイルとキャラクターを選び、ゲスト名を入力してください。</p>'+
+    '<div class="partySelection"><div class="partyStyles" role="group" aria-label="スタイル">'+
+    '<button type="button" value="normal">通常</button><button type="button" value="another">アナザー</button></div>'+
+    '<select id="partyHero" aria-label="キャラクター"></select><div class="partyDifficulty" aria-live="polite"></div></div>'+
+    '<nav><input id="guest" placeholder="ゲスト名" maxlength="16">'+button('create','ルーム作成','primary')+'</nav>'+
     '<nav><input id="invite" placeholder="招待コード（12桁）" maxlength="12">'+button('join','参加する')+'</nav>'+
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
-   yatoUI.bindStyle(el('#partyHero'));
+   const select=el('#partyHero'),styles=dialog.querySelectorAll('.partyStyles button');
+   const showDifficulty=()=>{el('#partyMenu .partyDifficulty').innerHTML=difficultyMeter(select.value)};
+   const changeStyle=style=>{
+     const base=select.selectedOptions[0]?.dataset.base;
+     for(const b of styles)b.setAttribute('aria-pressed',b.value===style);
+     const options=[];
+     for(const [id,h] of Object.entries(heroes)){
+       const key=style==='another'?yatoUI.anotherKey(id):id;
+       if(!key)continue;
+       const option=new Option((h.selectionName??h.name)+heroBetaLabel(key),key);
+       option.dataset.base=id;
+       option.selected=id===base;
+       options.push(option);
+     }
+     select.replaceChildren(...options);
+     showDifficulty();
+   };
+   for(const b of styles)b.onclick=()=>changeStyle(b.value);
+   select.onchange=showDifficulty;
+   changeStyle('normal');
    el('#guest').value=journal.read('pc.party.name','');
  }
  function lobby(){
@@ -435,7 +457,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    }
    const code=op==='resume'?journal.read('pc.party.code',''):el('#invite').value.trim().toUpperCase();
    notice('接続中…');
-   request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:yatoUI.style(el('#partyHero')),code});
+   request(op==='resume'?'sync':op,{name:el('#guest').value.trim(),key:el('#partyHero').value,code});
  });
  window.addEventListener('online',()=>{if(state)request('sync')});
  function previewParty(){

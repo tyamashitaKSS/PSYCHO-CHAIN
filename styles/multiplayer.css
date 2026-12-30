@@ -10,7 +10,23 @@ body.inParty{grid-template-rows:6% 94%}
 #partyLog{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;color:#f1ddff}
 #partyNotice{color:#ffca8b}
 dialog:has(#partyMenu){width:min(54em,90vw)}
-#partyMenu input{flex:1}
+#partyMenu input{flex:1 1 10em;min-width:0}
+#partyMenu nav button{min-width:8em}
+.partySelection{display:flex;align-items:center;gap:1em;margin-bottom:1em}
+.partyStyles{display:flex;gap:3px;padding:3px;border:1px solid #65598c;border-radius:.6em;background:#0b0a1c}
+.partyStyles button{flex:1;color:#ccc4e4;border-color:transparent;padding:.45em 1em}
+.partyStyles button[aria-pressed=true]{background:#51368a;border-color:#bca2ff;color:#fff}
+.partyStyles button:focus-visible{outline:2px solid #ffdc80}
+#partyHero{min-width:0;flex:1}
+#partyMenu .partySelection .partyDifficulty{margin:0}
+@container (max-width:42em){
+ .partySelection{display:grid;grid-template-columns:1fr auto;gap:.5em 1em}
+ .partyStyles{grid-column:1/-1}
+ .partyStyles button,#partyHero{min-height:42px}
+}
+@container (max-width:29em){
+ .partySelection{grid-template-columns:100%}
+}
 .partyLobby{background:linear-gradient(#07061ad9,#110c2eee),var(--art-city,url(../assets/images/web/city.webp)) center/cover;display:grid;justify-items:center;align-content:center;gap:1.6em}
 .partyLobby h2{font-size:2em;margin:0}
 .partyLobby small{color:#ccb3ff;letter-spacing:.17em}
