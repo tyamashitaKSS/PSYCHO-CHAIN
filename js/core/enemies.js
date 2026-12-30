@@ -1,6 +1,8 @@
 'use strict';
 // Positive values attack, negatives grant block, zero is a setup turn.
 // IDs 0–4 retain the original encounter order.
+const enemyScale=1.5;
+function enemyPower(n){return Math.round(n*enemyScale)}
 const rubbleArmor=7;
 // The run records this index. Version 0 is also used by co-op and practice.
 // Reboot HP follows the remaining heart from the highest third to the lowest.
@@ -19,7 +21,7 @@ const encounters=[
  {kind:'fight',place:'高速道路跡地',name:'加速能力者',hp:78,extra:4,trait:'加速',
   moves:[[4,3],[6,3],[0]],rule:'3ターンごとに攻撃を休み、以降の全ヒットの威力を1上げる。',tip:'脱力や反撃が多段攻撃に有効。'},
  {kind:'boss',place:'都市中枢',name:'重力干渉者',hp:150,finalHP:330,soloHP:510,trait:'重力崩壊',
-  summons:['瓦礫','瓦礫','瓦礫'],summonHP:6,
+  summons:['瓦礫','瓦礫','瓦礫'],summonHP:Math.ceil(6*enemyScale),
   moves:[[-3*rubbleArmor,1,{name:'重力解放'}],[8,2,{name:'引力弾'}],[14,1,{name:'重圧'}],[12,1,{name:'重力崩壊'}]],
   rule:'瓦礫1個につき、毎ターン本体のブロック＋'+rubbleArmor+'。《重力崩壊》の威力も1個につき5上がる。',
   tip:'瓦礫を壊すと本体に3ダメージ。大技の直前でも間に合う。'},
@@ -57,9 +59,9 @@ const encounters=[
   rule:'奪ったHPと同量を回復し、満タンでも血液を蓄積（1行動で最大12）。血液20で次の行動が鮮血の覚醒に変化。全消費して筋力＋3、最大HP＋10、HPを10回復。',
   tip:'1ターンに伯爵のHPを10／20／30削ると血液が合計3／6／9流出。覚醒の予告中でも血液を20未満にすれば通常行動に戻る。'},
  {kind:'elite',place:'鏡面回廊',name:'鏡界の魔女',hp:110,trait:'鏡界展開',
-  summons:['紅鏡','蒼鏡'],summonHP:30,
+  summons:['紅鏡','蒼鏡'],summonHP:Math.ceil(30*enemyScale),
   moves:[[-8,1,{name:'鏡界展開'}],[7,1,{name:'鏡写し'}],[10,1,{name:'幻惑の光'}],[0,1,{name:'魔鏡吸収',strength:0,perMirror:12}]],
-  rule:'HP30の紅鏡と蒼鏡を召喚。2・3手目に魔女がそのターンに失ったHPを記録し、敵の行動時に反射。紅鏡は最大の単発ダメージの半分（切り捨て）、蒼鏡はHPを削った攻撃1ヒットにつき2。各上限12。',
+  rule:'HP'+Math.ceil(30*enemyScale)+'の紅鏡と蒼鏡を召喚。2・3手目に魔女がそのターンに失ったHPを記録し、敵の行動時に反射。紅鏡は最大の単発ダメージの半分（切り捨て）、蒼鏡はHPを削った攻撃1ヒットにつき2。各上限12の記録値を'+enemyScale+'倍して反射。',
   tip:'鏡を壊せば記録も消える。4手目は反射せず、残った鏡を消費して1枚につきHPを12回復。'},
  {kind:'boss',place:'天頂送信塔',name:'日輪天使アウル',hp:208,finalHP:312,soloHP:490,trait:'双翼の太陽',
   wings:['裁きの翼','慈愛の翼'],wingHP:50,
@@ -281,7 +283,7 @@ function mariaPlan(g,e,maria,move){
    [value,hits]=action;
    Object.assign(move,action[2]);
    if(fallen){
-     if(core.inherited===gun.device&&value>0){move.follow=2;move.followPower=6}
+     if(core.inherited===gun.device&&value>0){move.follow=2;move.followPower=enemyPower(6)}
      notice=core.inherited===repair.device?'慈愛の継承 ・ 回復＋15':'殲滅の継承';
    }else if(waiting){
      const left=waiting.reviveTurn-g.turn;
@@ -880,7 +882,7 @@ function finishSectorRound(g,team){
  });
 }
 function reduced(value){return Math.floor(value*0.75)}
-function ascentAttack(g,n){return g.ascent>=9?Math.round(n*1.5):n}
+function ascentAttack(g,n){return enemyPower(g.ascent>=9?Math.round(n*1.5):n)}
 function scaledAttack(g,e,n){
  return ascentAttack(g,e.attackRate==null?n:Math.max(0,Math.round(n*e.attackRate)));
 }
@@ -904,7 +906,7 @@ const kuonMoves=[
  [10,2,{name:'双影乱舞',follow:1,last:22}],[-35,1,{name:'血脈の盾',strength:2}],[8,5,{name:'牙の輪舞'}],[52,1,{name:'冥府落とし'}],
  [10,4,{name:'冥槍乱舞'}],[-40,1,{name:'血の盟約',strength:4}],[40,1,{name:'深淵の構え'}],[12,10,{name:'冥王十閃',ultimate:true}]
 ];
-const kuonHP=2500,kuonJudgment=12,kuonBloodStrength=2;
+const kuonHP=2500,kuonJudgment=enemyPower(12),kuonBloodStrength=2;
 Object.defineProperty(encounters,'kuon',{value:{
  rematch:true,kuonJudgment,kuonBloodStrength,kind:'boss',name:'八神久遠＆ハーディス',hp:kuonHP,finalHP:kuonHP,place:'再会の決闘',moves:kuonMoves,trait:'タイタス昇華',
  rule:'久遠の攻撃で失ったHPが吸血量になる。HPを削られた回数だけ、行動後に久遠の筋力が'+kuonBloodStrength+'ずつ上がる。',
@@ -1060,10 +1062,10 @@ function forecast(g,e,team){
      break;
  }
  const power=value+e.str+g.attackBonus+mod;
- const base=move.mirror?value:scaledAttack(g,e,id===16?g.moonDamage(power):power);
+ const base=move.mirror?enemyPower(value):scaledAttack(g,e,id===16?g.moonDamage(power):power);
  const defense=value<0?-value:move.guard||0;
  const guard=defense;
  if(value<0)value=-guard;
  return {value,hits,base,defense,guard,move,strength:move.strength??(value?0:1),attack:value>0?Math.max(0,e.down?reduced(base):base):0,notice,drain,delay,tax,heal,index};
 }
-if(typeof module!=='undefined')module.exports={ascentAttack,groupSize,encounters,forecast,reduced,finishSectorRound,mutationForm};
+if(typeof module!=='undefined')module.exports={enemyScale,enemyPower,ascentAttack,groupSize,encounters,forecast,reduced,finishSectorRound,mutationForm};

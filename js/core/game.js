@@ -334,7 +334,7 @@ function vortexPull(g){
 function frostMultiplier(level){return (100+Math.min(level,combatRules.frostLimit)*combatRules.frostPercent)/100}
 function remainingFrost(n){return n>=combatRules.frostLimit?0:Math.max(0,n-combatRules.frostLoss)}
 
-const enemyRules=typeof module!=='undefined'?require('./enemies.js'):{encounters,forecast,ascentAttack,reduced,finishSectorRound,groupSize,mutationForm};
+const enemyRules=typeof module!=='undefined'?require('./enemies.js'):{encounters,forecast,enemyScale,enemyPower,ascentAttack,reduced,finishSectorRound,groupSize,mutationForm};
 // Serializable stream shared by map, shops, combat draws and rewards.
 function seededOrder(rng){
   const random=()=>{
@@ -354,7 +354,7 @@ function shuffle(items,random){
   return a;
 }
 const routeRules=typeof module!=='undefined'?require('./route.js'):{CityRoute};
-cityKit.install(cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters);
+cityKit.install(cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters,enemyRules.enemyScale);
 const seaKit=(typeof module!=='undefined'?require('./second-city.js'):createSecondCity)(
   cards,typeof module!=='undefined'?require('./relics.js'):relics,enemyRules.encounters,cityKit,
   typeof module!=='undefined'?require('./sea-games.js'):seaGames);
@@ -440,8 +440,9 @@ class Run extends routeRules.CityRoute {
     const order=seededOrder({state:(this.seed^0x6b43ac91)>>>0});
     return [first,order(candidates)[0]];
   }
-  get ascentHPFactor(){return this.ascent>=8?1.5:1}
-  get enemyHPFactor(){return this.ascension?this.ascentHPFactor:1+.15*this.difficulty}
+  get ascentHPFactor(){return enemyRules.enemyScale*(this.ascent>=8?1.5:1)}
+  get enemyHPFactor(){return this.ascentHPFactor*(this.ascension?1:1+.15*this.difficulty)}
+  get mirrorHPFactor(){return enemyRules.enemyScale*(4+2*((this.partySize||1)-1))}
   get removalCost(){return this.ascent>=6?80:60}
   battleGold(amount){const base=this.ascent>=3?Math.floor(amount*.75):amount;return this.owns('s1_wealth')?Math.floor(base/2):base}
   // Standalone encounters and old saves keep their original ending.
@@ -2608,7 +2609,7 @@ class Run extends routeRules.CityRoute {
     const plan=this.lineup?formationRules.preview(this,e):this.foe.zen?zenCombat.plan(this,e):enemyRules.forecast(this,e,team);
     if(this.stage==='ferryman'){
       const type=this.sea?.types?.[this.tide];
-      if(type==='攻撃'){plan.move.follow=1;plan.move.followPower=this.incomingDamage(6)}
+      if(type==='攻撃'){plan.move.follow=1;plan.move.followPower=this.incomingDamage(enemyRules.enemyPower(6))}
       if(type==='パワー')plan.move.ferryDraw=true;
     }
     const reduction=this.jeffReduction(e,team);
@@ -2621,12 +2622,12 @@ class Run extends routeRules.CityRoute {
     if(plan.attack<0)plan.attack=0;
     // Maternal instinct and retaliation boost only the first hit.
     if(plan.move.rage){
-      const base=Math.max(0,plan.base+plan.move.rage),first=e.down?enemyRules.reduced(base):base;
+      const base=Math.max(0,plan.base+enemyRules.enemyPower(plan.move.rage)),first=e.down?enemyRules.reduced(base):base;
       if(plan.hits===1){plan.base=base;plan.attack=first;}
       else plan.firstBonus=this.incomingDamage(first)-this.incomingDamage(plan.attack);
     }
     if(plan.move.last){
-      const last=Math.max(0,plan.move.last+e.str-(e.suppressed||0)-reduction);
+      const last=Math.max(0,enemyRules.enemyPower(plan.move.last+e.str)-(e.suppressed||0)-reduction);
       plan.move.followPower=this.incomingDamage(e.down?enemyRules.reduced(last):last);
     }
     if(e.queenStrLoss&&plan.value>0)plan.base=Math.max(0,plan.base);

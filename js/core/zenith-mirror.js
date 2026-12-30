@@ -4,7 +4,7 @@
 // use the same play() calls. Execution can skip an illegal play but cannot replace it.
 function createZenithMirror(cards,enemyRules,helpers){
  const {kogaKit,yatoKit,eliasKit,queenKit,queenForgeKit,sumireKit}=helpers;
- const hp=(g,sourceMax=g.max)=>sourceMax*(4+2*((g.partySize||1)-1));
+ const hp=(g,sourceMax=g.max)=>Math.ceil(sourceMax*g.mirrorHPFactor);
  const hitsOf=g=>g.breakdown.filter(x=>x.targetIndex===0&&x.attack>0).map(x=>x.attack);
  function resolveChoices(g){
    for(let i=0;i<32&&g.hp&&g.phase==='battle';i++){
@@ -208,7 +208,7 @@ function createZenithMirror(cards,enemyRules,helpers){
    prepare(m,sim,false);
  }
  function adjust(g,e,n,team){
-   const raw=Math.max(0,n+e.str-g.jeffReduction(e,team)-(e.suppressed||0));
+   const raw=Math.max(0,enemyRules.enemyPower(n+e.str)-g.jeffReduction(e,team)-(e.suppressed||0));
    return g.incomingDamage(e.down?enemyRules.reduced(raw):raw);
  }
  function text(hits){

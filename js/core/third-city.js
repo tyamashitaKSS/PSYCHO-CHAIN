@@ -207,7 +207,7 @@ function createThirdCity(cards,items,encounters,city,games,shared){
      add('鏡の剣技を覚える','次の戦闘で最初に使うアタックが2回発動する。','boost','blade');
      add('剣を鞘に戻す','最大HP・現在HP＋4。','grow',4);
      pick('70Gで鏡面を切り取る','アタックを1枚複製し、複製を強化。エンチャントは引き継がない。','copy',g.gold<70);
-     battle('鏡の中へ踏み込む','最大HP4倍・完全回復の《鏡像》と戦う。勝利で'+relicText('mirror'));break;
+     battle('鏡の中へ踏み込む','最大HP'+g.mirrorHPFactor+'倍・完全回復の《鏡像》と戦う。勝利で'+relicText('mirror'));break;
     case 5:
      getItem('花を一輪もらう','flower');
      pick('枝を一本剪定する','カード1枚を削除し、ベーシックを最大2枚か好きな1枚を強化。','prune');

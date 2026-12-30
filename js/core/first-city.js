@@ -53,7 +53,7 @@ const enchantments=[null,
  {name:'宵の明星',hint:'ターン最後の札なら終了時12ブロック、次ターンにエネルギー＋1。'}
 ];
 let book,items,foes;
-function install(cards,relics,encounters){
+function install(cards,relics,encounters,enemyScale){
  book=cards;items=relics;foes=encounters;
  Object.entries(prizes).forEach(([k,[name,desc]],i)=>{
    const id=rid(k);
@@ -77,7 +77,8 @@ function install(cards,relics,encounters){
  // Scripted rewards must not enter enumerations of normal cards, shops or the editor.
  for(const id of Object.keys(cards))if(cards[id].city||id==='s1burn')Object.defineProperty(cards,id,{enumerable:false});
  // Named encounters stay out of the normal numbered encounter pool.
- encounters.radio={name:'電波ジャックの怪人',place:scenes[1][0],hp:105,moves:[[12],[6,2],[0,1,{name:'機材増設',strength:0}],[10,1,{name:'全力放送'}]],trait:'ハウリング',rule:'全力放送は生存スピーカー1台につき＋10ダメージ。',tip:'HP8のスピーカーを先に壊そう。'};
+ const speakerHP=Math.ceil(8*enemyScale);
+ encounters.radio={name:'電波ジャックの怪人',summonHP:speakerHP,place:scenes[1][0],hp:105,moves:[[12],[6,2],[0,1,{name:'機材増設',strength:0}],[10,1,{name:'全力放送'}]],trait:'ハウリング',rule:'全力放送は生存スピーカー1台につき＋10ダメージ。',tip:'HP'+speakerHP+'のスピーカーを先に壊そう。'};
  encounters.boxer={name:'不倒の王者',place:scenes[10][0],hp:120,moves:[[5,2,{name:'ジャブ'}],[0,1,{name:'王者の構え',strength:0}],[24,1,{name:'必殺ストレート'}]],trait:'王者の構え',rule:'構え中に15ダメージで大技を阻止。成功ごとに必要量＋5、上限30。',tip:'構えのターンに集中攻撃しよう。'};
  encounters.safe={name:'金庫防衛機構',place:scenes[13][0],hp:90,moves:[[10],[6,2],[-15],[20]],trait:'資産凍結',rule:'攻撃でHPが減ると1行動につき10 Gを失う。',tip:'勝利してもゴールドは戻らない。'};
  for(const key of ['radio','boxer','safe'])Object.assign(encounters[key],{kind:'elite',city:true});
@@ -167,7 +168,7 @@ function menu(g){
    add('店番を手伝う','次の店で最初に買うカードか異常物品が半額','coupon');break;
  case 2:
    add('出演料を受け取る','65 G獲得','gold',65);
-   add('放送局を乗っ取る','怪人 HP105 と戦闘。勝利でアンコール　'+prizes.encore[1],'fight','radio');break;
+   add('放送局を乗っ取る','怪人 HP'+Math.ceil(foes.radio.hp*g.enemyHPFactor)+' と戦闘。勝利でアンコール　'+prizes.encore[1],'fight','radio');break;
  case 3:
    add('空き缶を換金する','10 G獲得','gold',10);
    add('もう一本買う','30 G消費　最大HP・現在HP＋5','soda',0,g.gold<30);
@@ -212,7 +213,7 @@ function menu(g){
    pick('量産化','60 G　未付与のコピーを2枚追加','mass');leave();break;
  case 14:{
    const count=s.opened.length;
-   if(count===2)s.story+='　金庫防衛機構 HP90。'+foes.safe.rule+' '+foes.safe.tip;
+   if(count===2)s.story+='　金庫防衛機構 HP'+Math.ceil(foes.safe.hp*g.enemyHPFactor)+'。'+foes.safe.rule+' '+foes.safe.tip;
    s.loot.forEach((o,i)=>{if(!s.opened.includes(i))add('第'+(i+1)+'金庫　'+['無料','HP−8','戦闘'][count],lootText(o),'open',i,count===1&&(g.hp<=8||s.blocked))});
    add('撤退する','獲得した報酬を持ち帰る','leave');break;
  }
@@ -407,7 +408,8 @@ function round(g,plan){
  }
  if(g.stage==='radio'){
    if(plan.index===2&&e.hp){
-     for(let i=1;i<=2;i++)g.enemies[i]={i,name:'スピーカー '+i,device:'スピーカー',hp:8,max:8,block:0,bind:0,str:0,frost:0,wound:0,weak:0,down:0};
+     const max=foes.radio.summonHP;
+     for(let i=1;i<=2;i++)g.enemies[i]={i,name:'スピーカー '+i,device:'スピーカー',hp:max,max,block:0,bind:0,str:0,frost:0,wound:0,weak:0,down:0};
    }else if(plan.index===3)for(const x of g.enemies.slice(1))x.hp=0;
  }
 }
