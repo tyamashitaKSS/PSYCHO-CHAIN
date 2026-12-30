@@ -49,6 +49,14 @@ h1 em{font-size:1.38em;margin-left:-.1em;background:linear-gradient(#f6ecff,#b29
 .start{display:flex;align-items:center;justify-content:space-between;width:23cqw;margin:4.5cqw auto .55cqw;font-size:1.45cqw;padding:.84em 1.6em;clip-path:polygon(5% 0,100% 0,100% 75%,95% 100%,0 100%,0 25%)}
 footer{position:absolute;bottom:2cqw;width:100%;padding:0 3cqw;color:#c3b9dc;font-size:.9cqw;letter-spacing:.18em}
 footer span{height:1px;background:#b7aeff45}
+.title footer a{display:inline-flex;align-items:center;padding:.55em 0;margin:-.55em 0;color:#81f2df;font-size:1.15em;white-space:nowrap;text-underline-offset:.24em}
+.title footer .prologueLink{color:#ffe1a2}
+.prologueLink svg{width:.85em;height:.85em;filter:drop-shadow(0 0 .35em #ffb34288)}
+.title footer a:is(:hover,:focus-visible){color:white;text-shadow:0 0 .75em currentColor}
+@media(max-width:900px),(pointer:coarse){
+ .title footer{gap:2cqw}
+ .title footer a{font-size:clamp(10px,1.55cqw,16px);letter-spacing:.05em}
+}
 .battle{background:linear-gradient(#0a092155,transparent 35%,#060619 72%),var(--art-city,url(../assets/images/web/city.webp)) center top /auto 73% no-repeat,#060619}
 .location{border-left:1px solid #77749f;padding-left:1.5em;margin-left:.5em}
 .field{height:27cqw;display:flex;align-items:center;justify-content:space-between;padding:0 8cqw 0 11cqw}

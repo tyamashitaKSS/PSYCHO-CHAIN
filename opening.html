@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>オープニング ─ PSYCHO CHAIN 封鎖都市</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23070619' stroke='%23ffdfa2' stroke-width='2'/%3E%3Cpath fill='%23ffdfa2' d='M16 4l2 10 9 2-9 2-2 10-2-10-9-2 9-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/opening.css?v=tower1">
+<script src="js/ui/pad-input.js?v=pad2-bj98cc423d" defer></script>
+<script src="js/ui/opening.js?v=tower1" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="オープニング" data-shot="roof">
+  <div id="art" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 9/10)" srcset="assets/images/web/opening/roof-tall.webp">
+      <img id="roof" class="active" src="assets/images/web/opening/roof.webp" alt="" fetchpriority="high">
+    </picture>
+    <img id="signal" src="assets/images/web/opening/signal.webp" alt="" fetchpriority="low">
+    <img id="bridge" src="assets/images/web/opening/bridge.webp" alt="" fetchpriority="low">
+    <img id="return" src="assets/images/web/opening/return.webp" alt="" fetchpriority="low">
+    <img id="doubt" src="assets/images/web/opening/doubt.webp" alt="" fetchpriority="low">
+    <img id="drop" src="assets/images/web/opening/drop.webp" alt="" fetchpriority="low">
+    <img id="vow" src="assets/images/web/opening/vow.webp" alt="" fetchpriority="low">
+    <canvas id="rain"></canvas>
+  </div>
+
+  <header>
+    <div class="location">
+      <svg class="eclipse" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="25" opacity=".5"/>
+        <circle cx="32" cy="32" r="20" stroke-dasharray="1 4.236"/>
+        <circle cx="32" cy="32" r="15" stroke-width="1.5"/>
+        <ellipse cx="32" cy="32" rx="33" ry="8.5" transform="rotate(-32 32 32)"/>
+        <path d="M32 1v12m0 38v12M1 32h12m38 0h12"/>
+        <path d="m32 16 2.5 13.5L44 32l-9.5 2.5L32 48l-2.5-13.5L20 32l9.5-2.5Z" fill="currentColor" stroke="none"/>
+      </svg>
+      <div><small>PROLOGUE</small><span id="place">封鎖都市　塔上</span></div>
+    </div>
+    <nav aria-label="シーン操作">
+      <button id="sound" aria-label="サウンド" title="サウンド（M）" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 4 5.8 9H2v6h3.8l5.2 5Z"/>
+          <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>
+          <path class="muted" d="m15 9 6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <button id="hide" aria-label="メッセージを隠す" title="メッセージを隠す（H）">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 9V4h6m8 0h6v5M2 15v5h6m8 0h6v-5M6 12h12"/>
+        </svg>
+      </button>
+      <a id="skip" href="index.html" title="タイトルへ戻る（Esc）">スキップ
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 8 7-8 7m9-14 8 7-8 7"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <button id="advance" aria-label="次へ" aria-describedby="spoken">
+    <span class="prompt" aria-hidden="true"><span id="next">次へ</span>
+      <svg viewBox="0 0 44 44"><path d="M22 2 42 22 22 42 2 22Z" opacity=".45"/>
+        <path d="m22 8 14 14-14 14L8 22Z"/><path d="m16 19 6 7 6-7" stroke-width="2"/></svg>
+    </span>
+  </button>
+  <div class="dialogue">
+    <div class="line-head">
+      <div class="speaker" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <path d="M24 1 41 24 24 47 7 24Z"/><path d="M1 24 24 8l23 16-23 16Z" opacity=".65"/>
+          <circle cx="24" cy="24" r="11"/>
+          <path fill="currentColor" stroke="none" d="m24 8 3.5 12.5L37 24l-9.5 3.5L24 40l-3.5-12.5L11 24l9.5-3.5Z"/>
+        </svg>
+        <span id="who"></span>
+        <svg class="radio" viewBox="0 0 30 20"><path d="M2 9v2m4-5v8m4-12v16m4-10v4m4-7v10m4-12v14m4-9v4"/></svg>
+      </div>
+      <div class="hairline"></div>
+      <nav aria-label="会話操作">
+        <button id="log" aria-haspopup="dialog" title="会話ログ（L）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1Zm10 1v14"/></svg>ログ
+        </button>
+        <button id="auto" title="自動送り（A）" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7a9.3 9.3 0 1 0 1 8M20 2v5h-5"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>オート
+        </button>
+      </nav>
+    </div>
+    <p id="line" aria-hidden="true"><span id="said"></span><span id="unread"></span></p>
+  </div>
+  <div id="spoken" class="sr" aria-live="polite" aria-atomic="true"></div>
+
+  <section id="end" hidden aria-label="オープニング終了">
+    <h1>PSYCHO<br><em>CHAIN</em></h1>
+    <p>封 鎖 都 市</p>
+    <a href="index.html" id="home">タイトルへ戻る <span aria-hidden="true">→</span></a>
+    <button id="replay">もう一度見る</button>
+  </section>
+  <noscript>オープニングの再生には JavaScript が必要です。<a href="index.html">タイトルへ戻る</a></noscript>
+</main>
+<dialog id="history" aria-labelledby="log-title">
+  <div class="log-head">
+    <h2 id="log-title">会話ログ</h2>
+    <small>台詞を選んで戻る</small>
+    <button id="close" aria-label="ログを閉じる" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg>
+    </button>
+  </div>
+  <div id="entries"></div>
+</dialog>
+</body>
+</html>
