@@ -89,8 +89,12 @@ s{opacity:.6}
 .allyVitals{position:absolute;top:86%;width:11cqw;background:#09071cee;padding:.2cqw .6cqw;border-radius:.5cqw}
 .allyVitals .healthRow{margin-block:.6cqw}
 .health{height:.52cqw;background:#41334d;border-radius:1em;overflow:hidden}
-.foe .health{position:relative}
+.unit .health{position:relative}
 .health i{position:absolute;top:0;bottom:0;pointer-events:none}
+.unit .health>div,.health .hpLoss,.health .hpGain{transform-origin:left}
+.health .hpLoss,.health .hpGain{z-index:2}
+.health .hpLoss{background:linear-gradient(#ffb342,#ff8114 55%,#ff680c);box-shadow:inset 1px 0 #ffe191}
+.health .hpGain{background:linear-gradient(#c8ffb3,#4cf385 55%,#1dcf79);box-shadow:inset -2px 0 #eeffda}
 .health .woundRange{left:0;background:#ffbf47;box-shadow:inset -2px 0 #fff2ab}
 .health .bindRange{background:repeating-linear-gradient(120deg,#48147d 0 3px,#ddacff 3px 6px);box-shadow:inset 1px 0 white}
 .health .woundRange:has(+ .bindRange){bottom:45%;z-index:1}

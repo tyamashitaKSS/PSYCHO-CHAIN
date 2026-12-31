@@ -321,6 +321,7 @@ const combat=(()=>{
      hitFX.add(foe,actor.key,amount,delay,n,contacts,event[4]==='lightning');
      hits.set(i,n+1);
    }
+   healthFX.contacts(flight,actor);
    gameAudio.action(actor.key,flight?.shown||events,flight);
    return hits.size?Math.max(170,contacts.impact||0)+210:0;
  }
@@ -390,9 +391,11 @@ const combat=(()=>{
    const plate=unit?.querySelector('.plate,.allyVitals');
    if(!plate)return;
    if(!hp)plate.querySelector('.woundRange')?.remove();
-   const label=plate.querySelector('strong');
-   if(label)label.textContent=hp+' / '+max;
-   plate.querySelector('.health div').style.width=hp/max*100+'%';
+   if(!healthFX.set(unit,hp,max)){
+     const label=plate.querySelector('strong');
+     if(label)label.textContent=hp+' / '+max;
+     plate.querySelector('.health div').style.width=hp/max*100+'%';
+   }
    const row=plate.querySelector('.healthRow');
    row.querySelector('.blockShield')?.remove();
    if(block>0)row.insertAdjacentHTML('afterbegin',blockShield(block));

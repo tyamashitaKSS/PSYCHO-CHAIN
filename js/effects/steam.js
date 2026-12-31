@@ -1266,18 +1266,13 @@ const steamFX=(()=>{
   const plates=[];
   for(const {i,before,max,steps} of score.plates||[]){
    const unit=document.getElementById('unit'+i);
-   const label=unit?.querySelector('.plate strong'),bar=unit?.querySelector('.health>div');
-   if(!label||!bar)continue;
-   plates.push({label,bar,max,hp:before,steps,next:0});
+   if(unit)plates.push({unit,max,hp:before,steps,next:0});
   }
   return time=>{
    for(const p of plates){
     const start=p.next;
     while(p.next<p.steps.length&&time>=p.steps[p.next].at)p.hp-=p.steps[p.next++].amount;
-    if(time===0||start!==p.next){
-     p.label.textContent=p.hp+' / '+p.max;
-     p.bar.style.width=p.hp/p.max*100+'%';
-    }
+    if(time===0||start!==p.next)healthFX.set(p.unit,p.hp,p.max,time===0&&!p.next);
    }
   };
  }

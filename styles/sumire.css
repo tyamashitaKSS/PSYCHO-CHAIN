@@ -533,7 +533,6 @@ main .battle[data-hero=sumire] .controls{position:relative;z-index:15}
   padding:.09em 1.04em .13em;filter:drop-shadow(0 .12em .23em #230b3eb0)
 }
 .bjStandType{display:block;padding-left:3.7em;background:0 center/3.45em auto no-repeat}
-.foe .health .bjLoss{position:absolute;inset-block:0;transform-origin:left;pointer-events:none}
 .fx.hit.bjDamage{
   z-index:14;pointer-events:none;white-space:nowrap;paint-order:stroke fill;
   font:italic 900 min(var(--bj-limit),clamp(31px,min(4.7vw,8.9dvh),78px))/1 Georgia,serif;

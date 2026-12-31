@@ -600,8 +600,8 @@ const sumireFX=(()=>{
     };
   }
 
-  function damageLabel(el,unit,rect,actor,plan,hit){
-    const {data,at,follow}=plan,n=hit[3];
+  function damageLabel(el,rect,plan,hit){
+    const {data,follow}=plan,n=hit[3];
     el.classList.add('bjDamage');
     el.style.setProperty('--bj-limit',Math.max(21,rect.height*.35)+'px');
     if(!n)el.classList.add('bjBlocked');
@@ -610,17 +610,6 @@ const sumireFX=(()=>{
     el.style.top=rect.top+rect.height*.47+'px';
     // The next natural has a full-screen cut-in. Leave its portrait clear.
     if(data.cash)el.style.animationDuration=follow?'235ms':'430ms';
-
-    // After a normal redraw the bar already shows the new HP. Replay just
-    // the lost segment, never the raw payout or the remainder of a chain.
-    const foe=actor.enemies?.[hit[0]],bar=unit.querySelector('.health');
-    if(!bar||!foe?.hp||!n||follow||actor.coop&&actor!==game||foe.hp+n>foe.max)return;
-    const trail=layer(bar,'bjLoss');
-    trail.style.left=100*foe.hp/foe.max+'%';
-    trail.style.width=100*n/foe.max+'%';
-    tween(trail,[{background:'#ff797d',transform:'scaleX(1)'},{background:'#fff7d6',offset:.1},
-      {background:data.sum>=19?'#ffd673':'#d1a3ff',transform:'scaleX(1)',offset:.32},
-      {opacity:.3,transform:'scaleX(0)'}],340,at);
   }
 
   // Leave the new hand and buttons visible while the chips pay out.

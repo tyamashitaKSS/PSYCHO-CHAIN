@@ -1377,6 +1377,7 @@ function battle(skipDeal=false,inlineChoice=null){
  if(breath!=null)for(const a of main.querySelector('#unit-1 .sprite').getAnimations())if(a.animationName==='breathe')a.currentTime=breath;
  if(g.key==='ice')iceFX.sync(oldSpears);
  if(g.coop)window.online?.formation?.();
+ healthFX.mount(old.stage,g);
  finalBossFX.reveal(g,old.stage,resuming);
  sectorBossFX.reveal(g,old.stage,resuming);
  if(previousLines){
@@ -1839,7 +1840,7 @@ function animate(flight,cast,actor=game,root=main,events=actor.events,cardId,bos
    el.style.left=r.left+r.width/2+'px';
    const stageY=kind==='hit'&&i>=0?flight?.stageHitY?.(i):null;
    el.style.top=(stageY??(r.top+r.height*.52))+'px';
-   if(standHit)sumireFX.damageLabel(el,unit,r,actor,flight.bjStand,event);
+   if(standHit)sumireFX.damageLabel(el,r,flight.bjStand,event);
    if(incoming){
      const lanes=Math.min(3,bossHit.total);
      const lane=bossHit.index%lanes-(lanes-1)*.5;
@@ -1972,6 +1973,7 @@ function animate(flight,cast,actor=game,root=main,events=actor.events,cardId,bos
      for(const el of labels)for(const a of el.getAnimations())a.playbackRate=effectSpeed();
    }
  }
+ healthFX.contacts(flight,actor);
  gameAudio.action(actor.key,events,soundTiming(audioFlight||timing));
  return triggerTime;
 }
@@ -2357,9 +2359,12 @@ function fadeDefeated(flight){
    if(!unit||unit.classList.contains('infinityStopped'))continue;
    const delay=lastHit.get(enemy.i)??flight.impact;
    unit.style.pointerEvents='none';
-   unit.querySelector('.health div').animate([{width:'0%'}],{delay,duration:100,fill:'forwards'});
+   setTimeout(()=>{
+     if(unit.isConnected)combat.vitals(unit,0,enemy.max,0);
+   },delay/effectSpeed());
    for(const label of unit.querySelectorAll('.intent,.plate')){
-     label.animate([{opacity:1},{opacity:0}],{delay,duration:180,fill:'forwards'});
+     const hold=label.classList.contains('plate')?420:0;
+     label.animate([{opacity:1},{opacity:0}],{delay:delay+hold,duration:180,fill:'forwards'});
    }
    // Move the wrapper so the sprite's hit recoil can finish independently.
    unit.animate([
