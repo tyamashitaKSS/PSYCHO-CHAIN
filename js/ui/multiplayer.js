@@ -20,8 +20,8 @@ function partyPreview(room,i,shownSeq){
  if(!partyCanContinue(room,i,shownSeq))return null;
  return {player:Run.restore(room.players[i]),allies:room.players.filter((_,j)=>j!==i).map(p=>p.state)};
 }
-// Both transports paint the committed hand first. Only an in-progress input
-// can hold a refresh. Effects live outside the controls and never own busy.
+// A local cast owns the same controls as in solo play. Ally effects must
+// never take the input lock, even if several seats act on the same frame.
 const partyColors=['#72e6ff','#ffad67','#86ef94','#ff91cc'];
 function partyBattleControls(g){
  const {paused,finished}=online;
@@ -56,43 +56,99 @@ function partyVoteMarks(room,i){
    if(list.childElementCount)button.append(list);
  }
 }
-function partyFeedback(previous,room,i){
- const layer=document.getElementById('effects');
- const before=previous?.players[i].state,now=room.players[i].state;
- if(!before||before.phase!=='battle'||now.phase!=='battle'||before.floor!==now.floor||
-    before.sector!==now.sector||before.stage!==now.stage){
-   layer.querySelectorAll('.partyAction,.partyDelta').forEach(node=>node.remove());
-   return;
+function partyFormation({room,i,members,connected}){
+ const field=main.querySelector('.field');
+ const seats=room.players.map((_,j)=>j);
+ const others=seats.filter(j=>j!==i);
+ const positions=others.length===1?[[24,3,.82]]:others.length===2?[[26,1,.69],[19,8,.78]]:[[17,1,.59],[27.5,1.6,.65],[21,8,.76]];
+ const me=main.querySelector('#unit-1');
+ me.dataset.seat=i;me.style.setProperty('--seat',partyColors[i]);
+ me.classList.toggle('down',!game.hp);
+ for(const [n,j] of others.entries()){
+   const p=room.players[j].state;
+   const [x,y,size]=positions[n],unit=document.createElement('button');
+   unit.className='unit hero ally'+(p.hp?'':' down');
+   unit.dataset.seat=j;unit.dataset.hero=p.key;
+   if(members)unit.dataset.party='member-'+j;
+   else unit.dataset.net='partner';
+   unit.style.cssText='--seat:'+partyColors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
+   unit.title=(j+1)+'P '+(members?members[j].name+' ／ ':'')+heroes[p.key].name;
+   unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley,p.fullAwakening):'')+
+     (p.queenForge||p.queen?queenUI.sprite(p):p.concert?concertUI.sprite(p):p.koga?kogaUI.sprite(p):p.steam?steamUI.sprite():p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+     (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
+     '<span class="seatLabel">'+(j+1)+'P</span>'+
+     '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
+   field.append(unit);
+   if(p.key==='ice')iceFX.sync([],unit,p);
  }
- const entries=(room.effects||[]).filter(e=>e.id>(previous.effectId||0));
- const round=[],plays=new Map();
- for(const entry of entries){
-   const actor=room.players[entry.i].state;
-   if(entry.events.some(ev=>['enemyAction','infinityRevive','roundEnd'].includes(ev[2]))){
-     round.push({actor,events:entry.events});
-   }else{
-     // The server already committed these plays. Animate the latest pose
-     // per seat, with one sound clock and no input lock on the other seats.
-     gameAudio.action(actor.key,entry.events);
-     if(entry.card)plays.set(entry.i,entry);
+ for(const j of seats){
+   const unit=main.querySelector('[data-seat="'+j+'"]');
+   const offline=connected?.[j]===false;
+   if(!room.players[j].state.hp||room.done[j]||offline){
+     const badge=document.createElement('strong');badge.className='seatReady';
+     badge.textContent=offline?'切断':!room.players[j].state.hp?'戦闘不能':'✓ 終了';
+     unit.append(badge);
    }
  }
- if(round.length)combat.quickRound(round,now.stage);
- if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+}
+function partyFeedback(previous,room,i,entries,local){
+ const layer=document.getElementById('effects');
+ const before=previous?.players[i].state,now=room.players[i].state;
+ if(!before||before.phase!=='battle'||!main.querySelector('.battle')||before.floor!==now.floor||
+    before.sector!==now.sector||before.stage!==now.stage){
+   layer.querySelectorAll('.partyActions,.partyAction,.partyDelta').forEach(node=>node.remove());
+   return 0;
+ }
+ const plays=new Map(),damage=new Map();
+ let lastContact=0;
+ const inMotion=motion&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const entry of entries){
+   if(entry.i===i)continue;
+   const actor=room.players[entry.i].state;
+   const root=inMotion&&main.querySelector('[data-seat="'+entry.i+'"]');
+   if(root)lastContact=Math.max(lastContact,combat.ally(root,actor,entry));
+   else gameAudio.action(actor.key,entry.events);
+   if(local)for(const [target,,kind,amount] of entry.events){
+     if(kind==='hit'&&target>=0&&amount>0)damage.set(target,(damage.get(target)||0)+amount);
+   }
+   if(entry.card)plays.set(entry.i,entry);
+ }
+ if(!inMotion)return 0;
  const unit=j=>main.querySelector(j===i?'#unit-1':'[data-seat="'+j+'"]');
  // One short cue per actor and one net change per unit, even after a burst
  // of simultaneous attacks. New cues replace old ones in the same spot.
  function cue(sprite,key,label,color,card=false){
-   const r=sprite.getBoundingClientRect();
    layer.querySelector('[data-party-cue="'+key+'"]')?.remove();
    const el=document.createElement('span');
    el.className=card?'partyAction':'partyDelta';
    el.dataset.partyCue=key;
-   el.style.cssText='--seat:'+color+';left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*(card ? .17 : .52))+'px';
-   el.textContent=label;layer.append(el);
-   const anim=el.animate([{opacity:1,translate:'-50% 0'},{opacity:1,offset:.63},{opacity:0,translate:'-50% -1.5em'}],
+   el.style.setProperty('--seat',color);
+   el.textContent=label;
+   // On phones the three ally sprites can be narrower than a card name.
+   // Keep their labels in seat order above the row, clear of enemy targets.
+   const ally=card&&phoneBattle.portrait.matches&&sprite.closest('.ally');
+   let stack;
+   if(ally){
+     stack=layer.querySelector('.partyActions')||document.createElement('div');
+     stack.className='partyActions';
+     const column=unit(i).getBoundingClientRect();
+     stack.style.cssText='left:'+column.left+'px;width:'+column.width+'px;top:'+(ally.getBoundingClientRect().top-3)+'px';
+     el.style.order=ally.dataset.seat;
+     if(!stack.isConnected)layer.append(stack);
+     stack.append(el);
+   }else{
+     const r=sprite.getBoundingClientRect();
+     el.style.left=(r.left+r.width/2)+'px';
+     el.style.top=(r.top+r.height*(card ? .17 : .52))+'px';
+     layer.append(el);
+   }
+   const anim=el.animate(stack?[{opacity:1},{opacity:1,offset:.72},{opacity:0}]:
+     [{opacity:1,translate:'-50% 0'},{opacity:1,offset:.63},{opacity:0,translate:'-50% -1.5em'}],
      {duration:(card?760:520)/effectSpeed(),easing:'ease-out'});
-   anim.onfinish=anim.oncancel=()=>el.remove();
+   anim.onfinish=anim.oncancel=()=>{
+     el.remove();
+     if(stack&&!stack.childElementCount)stack.remove();
+   };
  }
  function change(sprite,key,a,b){
    if(!sprite||!a||!b)return;
@@ -109,10 +165,18 @@ function partyFeedback(previous,room,i){
    const name=entry.side!=null?yatoKit.faces[card.raw||entry.card][entry.side].name:
      entry.card===concertKit.lastChord.id?concertKit.lastChord.name:card?.name||'マックスへの命令';
    cue(sprite,'card'+j,(j+1)+'P　'+name,partyColors[j],true);
-   sprite.animate([{translate:'0'},{translate:'5% 0',offset:.35},{translate:'0'}],190/effectSpeed());
  }
- room.players.forEach(({state},j)=>change(unit(j)?.querySelector('.sprite'),'player'+j,previous.players[j].state,state));
- now.enemies.forEach((e,j)=>change(main.querySelector('#unit'+j+' .sprite'),'enemy'+j,before.enemies[j],e));
+ room.players.forEach(({state},j)=>{
+   if(j!==i||!local)change(unit(j)?.querySelector('.sprite'),'player'+j,previous.players[j].state,state);
+ });
+ // Solo playback already shows our own hits. Do not count them twice if
+ // the response also contains attacks made by teammates.
+ now.enemies.forEach((e,j)=>{
+   const sprite=main.querySelector('#unit'+j+' .sprite');
+   if(!local)return change(sprite,'enemy'+j,before.enemies[j],e);
+   if(damage.has(j)&&sprite)cue(sprite,'enemy'+j,'−'+damage.get(j),'#ff9c99');
+ });
+ return lastContact;
 }
 function partyPaint(room,i,previous,continuing){
  const old=game,save=room.players[i];
@@ -120,14 +184,60 @@ function partyPaint(room,i,previous,continuing){
  // reward picker, minigame or support dialogue.
  const unchanged=old?.coop&&old.phase!=='battle'&&previous&&(old.phase==='map'||previous.seq[i]===room.seq[i])&&
    JSON.stringify(previous.players[i])===JSON.stringify(save);
- if(!unchanged){
-   game=Run.restore(save);
-   if(old?.phase!==game.phase||old?.phase==='battle'&&!continuing&&dialog.open)dialog.close();
-   render(game.phase==='battle');
-   if(old?.phase==='event')showEventCard(game,old.deck.length);
+ if(unchanged){
+   if(game.phase==='map')partyVoteMarks(room,i);
+   return;
  }
+ const before=previous?.players[i].state;
+ const entries=before?.phase==='battle'&&old?.phase==='battle'&&before.floor===save.state.floor&&
+   before.sector===save.state.sector&&before.stage===save.state.stage?
+   (room.effects||[]).filter(e=>e.id>(previous.effectId||0)):[];
+ const plays=[],round=[];
+ for(const e of entries){
+   if(e.events.some(ev=>['enemyAction','infinityRevive','roundEnd'].includes(ev[2])))round.push(e);
+   else plays.push(e);
+ }
+ game=Run.restore(save);
+ if(old?.phase!==game.phase||old?.phase==='battle'&&!continuing&&dialog.open)dialog.close();
+ // Enemy turns start only after everyone has finished. Play them on the
+ // old battlefield so the local hero's counters and reactions still land.
+ const actor=game;
+ const streams=round.map(e=>({events:e.events,actor:e.i===i?actor:room.players[e.i].state,
+   root:main.querySelector(e.i===i?'#unit-1':'[data-seat="'+e.i+'"]'),remote:e.i!==i}));
+ const showRound=streams.length&&motion&&!document.hidden&&main.querySelector('.battle')?
+   ()=>combat.round(streams,actor,()=>{if(game===actor)render()}):null;
+ // Use the confirmed receipt, never game.play() a second time. The cast
+ // needs the old field for its aim, power card and last-hit animation.
+ // A teammate's potion can trigger a reuse on our seat in the same update.
+ // Retain the played card's aim and presentation as well as the extra hits.
+ const own=plays.filter(e=>e.i===i);
+ const local=own.find(e=>e.card)||own[0];
+ // A defeated enemy disappears on redraw. Anchor the ally attack to its
+ // old position first. Only a completed battle waits for the final hit.
+ if(!local&&!streams.length&&plays.length&&before.enemies.some((e,j)=>e.hp&&!game.enemies[j]?.hp)){
+   const ms=partyFeedback(previous,room,i,plays);
+   if(game.phase!=='battle'&&ms){
+     main.querySelector('.battle').inert=true;
+     setTimeout(()=>{if(game===actor)render()},ms/effectSpeed());
+   }else render(game.phase==='battle');
+   return;
+ }
+ if(local){
+   const {card,target,performer,poker,side}=local;
+   const events=structuredClone(own.flatMap(e=>e.events));
+   if(!streams.length)game.events=events;
+   resolveAction(card,target,performer,poker,side,events,showRound);
+ }else if(showRound){
+   showRound();
+ }else{
+   const opening=before&&before.phase!=='battle'&&game.phase==='battle';
+   render(game.phase==='battle'&&!opening);
+   if(opening&&!game.steam)combat.opening([{root:main.querySelector('#unit-1'),actor:game}]);
+ }
+ if(streams.length&&!showRound)combat.quickRound(streams,game.stage);
+ if(old?.phase==='event')showEventCard(game,old.deck.length);
  if(game.phase==='map')partyVoteMarks(room,i);
- partyFeedback(previous,room,i);
+ if(!showRound||plays.length)partyFeedback(previous,room,i,plays,local);
 }
 async function pasteInviteCode(input,notice){
  let code;
@@ -154,7 +264,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const bar=document.createElement('aside');
  bar.id='party';document.body.append(bar);
  let deferred=null;
- let state=null,token,socket,joined=false,ref=0,pending=false,timer,session=0,queued=false,end;
+ let state=null,token,socket,joined=false,ref=0,pending=null,timer,queued=false,end;
  let shownSeq,paintTimer,painted;
  const titleButton=()=>button('open','協力プレイ　2〜4人','primary');
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
@@ -215,38 +325,8 @@ window.addEventListener('DOMContentLoaded',()=>{
     '<p>'+room.log.slice(-10).reverse().join('<br>')+'</p></article>');
  }
  const colors=partyColors;
- const seat=j=>'[data-seat="'+j+'"]';
  function formation(){
-   if(!state?.room)return;
-   const {room,i,members}=state,field=el('.field');
-   const others=members.map((_,j)=>j).filter(j=>j!==i);
-   const positions=others.length===1?[[24,3,.82]]:others.length===2?[[26,1,.69],[19,8,.78]]:[[17,1,.59],[27.5,1.6,.65],[21,8,.76]];
-   const me=el('#unit-1');
-   me.dataset.seat=i;me.style.setProperty('--seat',colors[i]);
-   me.classList.toggle('down',!game.hp);
-   for(const [n,j] of others.entries()){
-     const p=room.players[j].state;
-     const [x,y,size]=positions[n],unit=document.createElement('button');
-     unit.className='unit hero ally'+(p.hp?'':' down');
-     unit.dataset.seat=j;unit.dataset.hero=p.key;unit.dataset.party='member-'+j;
-     unit.style.cssText='--seat:'+colors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
-     unit.title=(j+1)+'P '+members[j].name+' ／ '+heroes[p.key].name;
-     unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley,p.fullAwakening):'')+
-       (p.queenForge||p.queen?queenUI.sprite(p):p.concert?concertUI.sprite(p):p.koga?kogaUI.sprite(p):p.steam?steamUI.sprite():p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
-       (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
-       '<span class="seatLabel">'+(j+1)+'P</span>'+
-       '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
-     field.append(unit);
-     if(p.key==='ice')iceFX.sync([],unit,p);
-   }
-   for(const [j,m] of members.entries()){
-     const unit=el(seat(j));
-     if(!room.players[j].state.hp||room.done[j]||!state.connected[j]){
-       const badge=document.createElement('strong');badge.className='seatReady';
-       badge.textContent=!state.connected[j]?'切断':!room.players[j].state.hp?'戦闘不能':'✓ 終了';
-       unit.append(badge);
-     }
-   }
+   if(state?.room)partyFormation(state);
  }
  function status(p,j){
    if(!state.connected[j])return '切断';
@@ -331,7 +411,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const mine=room.players[i].state;
    if(game?.phase!==mine.phase||game?.turn!==mine.turn)clearPointers();
    for(const [j,item] of pointers)if(!connected[j])item.node.hidden=true;
-   document.body.classList.toggle('partyBattle',mine.phase==='battle');
+   if(mine.phase==='battle')document.body.classList.add('partyBattle');
    const previous=painted;
    painted=room;shownSeq=room.seq[i];
    partyPaint(room,i,previous,continuing);
@@ -386,37 +466,44 @@ window.addEventListener('DOMContentLoaded',()=>{
  // The old client cannot forecast fixed formations. A new client can still
  // restore rooms served by the previous rules during a staged rollout.
  let protocol=3;
- async function api(op,extra={},retry=true){
+ async function api(op,extra={},signal=AbortSignal.timeout(12000),retry=true){
    const res=await fetch(local?local.api:'https://'+host+'/functions/v1/psycho-chain',{method:'POST',headers:{'Content-Type':'application/json'},
-    signal:AbortSignal.timeout(12000),body:JSON.stringify({op,version:protocol,token,code:state?.code,rev:state?.rev,...extra})});
+    signal,body:JSON.stringify({op,version:protocol,token,code:state?.code,rev:state?.rev,...extra})});
    if(!res.ok)throw Error('通信できません。再試行してください');
    const result=await res.json();
-   if(retry&&result.error==='ページを更新してください'){
+   if(retry&&!signal.aborted&&result.error==='ページを更新してください'){
      protocol=protocol===3?2:3;
-     return api(op,extra,false);
+     return api(op,extra,signal,false);
    }
    return result;
  }
  async function request(op,extra={}){
    if(pending){
-     if(op==='sync')queued=true;
-     else if(pending==='sync'&&!deferred)deferred={op,extra};
-     else notice('処理中です');
-     return;
+     if(op==='sync'){queued=true;return}
+     // A battle command carries this seat's sequence and turn. The server
+     // validates it against the latest board and returns a fresh snapshot,
+     // so a teammate's read must never delay it. Never interrupt a write.
+     if(pending.op==='sync'&&op==='act'&&state?.room&&game?.phase==='battle'){
+       pending.controller.abort();
+     }else{
+       if(pending.op==='sync'&&!deferred)deferred={op,extra};
+       else notice('処理中です');
+       return;
+     }
    }
-   const current=session;
-   pending=op;
+   const current=pending={op,controller:new AbortController()};
+   const timeout=setTimeout(()=>current.controller.abort(),12000);
    if(op==='act')notice('送信中…');
    try{
-     // A play queued behind sync must use the snapshot that just arrived.
+     // A held card or a choice may still be using an older rendered aim.
      const action=extra.action;
      if(action?.op==='play'){
        const save=state.room.players[state.i];
        if(save.state.phase==='battle'&&!save.state.enemies[action.target]?.hp)
          action.target=Run.restore(save).partyTarget(action);
      }
-     const result=await api(op,extra);
-     if(current!==session)return;
+     const result=await api(op,extra,current.controller.signal);
+     if(current!==pending)return;
      if(result.error){
        if(op==='act')end=null;
        notice(result.error);
@@ -439,13 +526,15 @@ window.addEventListener('DOMContentLoaded',()=>{
      }
      else if(op==='sync'&&el('#partyLog')?.textContent.includes('通信エラー'))notice('接続しました');
    }catch(e){
-     if(current===session){
+     if(current===pending){
        if(op==='act')end=null;
        notice('通信エラー。'+(state?'再接続中…':'再試行してください'));queued=!!state&&op!=='sync';
      }
    }finally{
-     if(current===session){
-       pending=false;
+     clearTimeout(timeout);
+     // A late read (or an old room) must not release another action's lock.
+     if(current===pending){
+       pending=null;
        if(deferred){const d=deferred;deferred=null;request(d.op,d.extra)}
        if(end&&state){const q=end;end=null;if(game?.phase==='battle'&&game.turn===q.turn&&game.floor===q.floor&&!state.room.done[state.i])send('end',q.arg)}
        if(queued&&state){queued=false;request('sync')}
@@ -460,11 +549,12 @@ window.addEventListener('DOMContentLoaded',()=>{
    }
    clearPointers();document.body.classList.remove('partyBattle');
    clearTimeout(paintTimer);painted=shownSeq=null;
-   session++;state=socket=end=deferred=null;joined=pending=queued=false;clearTimeout(timer);
+   if(pending?.op==='sync')pending.controller.abort();
+   state=socket=end=deferred=pending=null;joined=queued=false;clearTimeout(timer);
    document.body.classList.remove('inParty');bar.innerHTML='';dialog.close();title();
  }
  function send(op,arg,extra={}){
-   if(pending&&op==='end'){end={floor:game.floor,turn:game.turn,arg};return}
+   if(pending&&pending.op!=='sync'&&op==='end'){end={floor:game.floor,turn:game.turn,arg};return}
    if(!state?.room||!state.connected.every(Boolean))return;
    request('act',{action:{op,arg,...extra,turn:game.turn,floor:game.floor,seq:state.room.seq[state.i]+1}});
  }
@@ -500,7 +590,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    const {room,i,connected}=state;
    return connected.every(Boolean)?partyPreview(room,i,shownSeq):null;
  }
- window.online={get concertBusy(){return !!(pending&&pending!=='sync'||deferred||!state?.connected.every(Boolean)||shownSeq!==state.room?.seq[state.i])},get seats(){return state?.room?.players.map(p=>p.state)},get seatIndex(){return state?.i},get paused(){return !state?.connected.every(Boolean)},get finished(){return state?.room?.done[state.i]},get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
+ window.online={get concertBusy(){return !!(pending&&pending.op!=='sync'||deferred||!state?.connected.every(Boolean)||shownSeq!==state.room?.seq[state.i])},get seats(){return state?.room?.players.map(p=>p.state)},get seatIndex(){return state?.i},get paused(){return !state?.connected.every(Boolean)},get finished(){return state?.room?.done[state.i]},get inkId(){return state?.code+'.'+state?.i},previewParty,formation,titleButton,reset(){},sync(){},get allies(){return state?.room?.players.filter((_,j)=>j!==state.i).map(p=>p.state)||[]},get duo(){return !!state?.room},command,leave,send};
  if(local)window.online.prefix=local.prefix;
  if(el('.title'))title();
  if(local?.code){

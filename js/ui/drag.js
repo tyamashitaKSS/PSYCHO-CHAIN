@@ -326,10 +326,11 @@ const cardCast=(()=>{
    }
    const reiji=valid&&motion&&game.key==='chain'&&d.mode!=='material'&&!d.returning&&!d.card.pick&&
      !d.card.returnFrom&&typeof reijiStyle!=='undefined'&&reijiStyle.supports(d.card);
+   let flying=false;
    function done(){
      main.classList.remove('lineAim');
-     if(reiji&&!game.coop&&!d.touch&&!d.pad&&!matchMedia('(prefers-reduced-motion: reduce)').matches)castFX.releaseCard(d);
-     else d.layer.remove();
+     if(reiji&&!d.touch&&!d.pad&&!matchMedia('(prefers-reduced-motion: reduce)').matches)castFX.releaseCard(d);
+     else if(!flying)d.layer.remove();
      d.source.classList.remove('castSource');
      if(!valid)return;
      busy=false;
@@ -341,8 +342,14 @@ const cardCast=(()=>{
      else useCard(d.index,d.material<0&&d.held);
      flushEnd();
    }
-   // Submit a party action immediately, before another seat changes the target.
-   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(game.coop||d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   // The spent card flies as in solo. Submit the aim immediately, while
+   // the detached visual finishes independently of the server response.
+   if(valid&&game.coop){
+     flying=true;
+     castFX.fly(d,dest,true,()=>d.layer.remove());
+     return done();
+   }
    castFX.fly(d,dest,valid,done);
  }
  function selection(source){

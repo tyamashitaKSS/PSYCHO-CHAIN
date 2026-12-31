@@ -1134,9 +1134,10 @@ const concertFX=(()=>{
    }
    if(p.calls.length&&!s.ally)callSheet(c,p,t,h,tall);
  }
- function play(events,selector,card,actor){
+ function play(events,selector,card,actor,ally=false){
    const last=events.find(e=>e[2]==='concertBeat'||e[2]==='concertFinal')?.[3]||actor.concert?.last;
    const plan=score(card,last,events);
+   if(ally&&(plan.crown||plan.cut||plan.encore?.cutIn))return null;
    const root=main.querySelector(selector);
    if(!root?.querySelector('.lcStage'))return null;
    const rect=main.getBoundingClientRect(),scale=rect.width/1280;

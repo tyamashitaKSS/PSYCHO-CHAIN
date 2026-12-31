@@ -656,12 +656,12 @@ const violetteTable=(()=>{
    c.restore();
  }
  const active=new Map();
- function play(events,selector,id,target,actor,poker){
+ function play(events,selector,id,target,actor,poker,ally=false){
    // A shared card can also interrupt the unblocked tail of a previous payout.
    active.get(selector)?.();
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const flight=violetteStyle.score(cards[id],events,poker||actor.violette,reduced);
-   if(!flight)return null;
+   if(!flight||ally&&(flight.card.scene||flight.card.art))return null;
    const p=flight.card,host=document.querySelector('#effects'),root=main.querySelector(selector);
    const sprite=root?.querySelector('.sprite'),rect=main.getBoundingClientRect();
    const unit=rect.width/1280;

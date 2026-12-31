@@ -324,8 +324,10 @@ const vialUI=(()=>{
   document.body.classList.remove('aiming','rxDragging');
   const choose=a&&['recover','seek','redraw'].includes(a.id);
   const fly=a&&a.op!=='drop'&&!choose;
+  const concurrent=fly&&motion&&game?.coop;
   function done(){
-   d.layer.remove();d.slot.classList.remove('castSource');
+   if(!concurrent)d.layer.remove();
+   d.slot.classList.remove('castSource');
    if(!a)return;
    if(fly)busy=false;
    if(d.slot.isConnected&&game.vials?.serial===a.serial){
@@ -334,7 +336,11 @@ const vialUI=(()=>{
    flushEnd();
   }
   if(fly)busy=true;
-  if(!motion||a&&(game.coop||!fly))return done();
+  if(concurrent){
+   castFX.fly(d,d.dest,true,()=>d.layer.remove());
+   return done();
+  }
+  if(!motion||a&&!fly)return done();
   castFX.fly(d,fly?d.dest:d.origin,!!fly,done);
  }
  function cancel(){finish(false)}

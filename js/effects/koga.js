@@ -549,9 +549,12 @@ const kogaFX=(()=>{
    }
    setTimeout(()=>el.remove(),(flight?.impact||0)/speed+750);
  }
- function flight(events,selector,cardId){
-   clearRibbon();
+ function flight(events,selector,cardId,ally=false){
+   if(!ally)clearRibbon();
    const job=cue(events,cardId);
+   // The bite and the three heads belong to the field. A remote combo
+   // must neither start a ribbon nor dismiss the local player's ribbon.
+   if(ally){job.cut=false;job.intro=0}
    const count=events.reduce((n,e)=>n+Number(hit(e)),0);
    if(!job.voice&&!job.attack)return null;
    const compact=count>7||job.combos.length>3;

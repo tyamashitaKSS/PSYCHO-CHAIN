@@ -522,12 +522,12 @@ const bloodStyle=(()=>{
    c.save();c.lineJoin='round';c.lineCap='round';
    c.globalAlpha*=part(left,0,83);
    c.translate(shake*sin(t*.15)*4,shake*cos(t*.09)*3);
-   atmosphere(c,s,t);
+   if(!s.ally)atmosphere(c,s,t);
    if(s.showBody!==false)actor(c,s,t);
    if(spec.attack)finish(c,s,t);
    else charge(c,s,t);
    c.restore();
-   c.save();ribbon(c,s,t);c.restore();
+   if(!s.ally){c.save();ribbon(c,s,t);c.restore()}
  }
  // A new draw can replace the actor node before the first animation frame.
  // Keep ownership on the bound sprite, not on the game or the roster slot.
@@ -541,6 +541,7 @@ const bloodStyle=(()=>{
    const tall=rect.height>rect.width*.9;
    const top=field?Math.max(0,(field.top-rect.top)*1280/rect.width):0;
    const s=scene(spec,b,foe||b,units,contacts,top,tall);
+   s.ally=root.classList?.contains('ally');
    s.scale=canvasScale(rect);
    let node;
    function release(){

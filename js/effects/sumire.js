@@ -405,7 +405,7 @@ const sumireFX=(()=>{
     // After a normal redraw the bar already shows the new HP. Replay just
     // the lost segment, never the raw payout or the remainder of a chain.
     const foe=actor.enemies?.[hit[0]],bar=unit.querySelector('.health');
-    if(!bar||!foe?.hp||!n||follow||actor.coop||foe.hp+n>foe.max)return;
+    if(!bar||!foe?.hp||!n||follow||actor.coop&&actor!==game||foe.hp+n>foe.max)return;
     const trail=layer(bar,'bjLoss');
     trail.style.left=100*foe.hp/foe.max+'%';
     trail.style.width=100*n/foe.max+'%';
@@ -435,6 +435,10 @@ const sumireFX=(()=>{
     const field=main.querySelector('.battle .field'),unit=root===main?main.querySelector('#unit-1'):root;
     const sprite=unit?.querySelector('.sprite'),card=cards[cardId];
     if(!list.length&&card?.owner!=='sumire')return 0;
+    if(root.classList.contains('ally')){
+      pose(sprite,card?.type==='攻撃'?attackPose(card.bj):list.length?'throw':'charge');
+      return 0;
+    }
     const paid=list.find(e=>e[3]?.cash||e[3]?.cashEnd)?.[3];
     const quiet=reduced()||!field;
     if(quiet){

@@ -1757,10 +1757,10 @@ const reijiStyle=(()=>{
    c.restore();
  }
  const active=new Map();
- function play(events,selector,cardId,targetIndex,actor,paint){
+ function play(events,selector,cardId,targetIndex,actor,paint,ally=false){
    const card=cards[cardId],quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const flight=score(card,events,quick,actor.played||0);
-   if(!flight)return null;
+   if(!flight||ally&&flight.card.cinema)return null;
    const p=flight.card;
    p.sounds=sounds(p);
    if(quick)return flight;

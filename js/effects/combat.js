@@ -254,7 +254,7 @@ const combat=(()=>{
      if(duration)return Math.max(duration,flight.impact+215);
    }
    if(flight?.lightningOnly&&cards[cardId]?.type!=='パワー')return flight.impact+215;
-   const howl=transform(unit,events);
+   const howl=unit?.classList?.contains('ally')?0:transform(unit,events);
    if(howl)return howl;
    if(actor.beast)unit?.querySelector('.sprite')?.classList.add('beast');
    const power=events.some(ev=>ev[2]==='activate');
@@ -287,6 +287,42 @@ const combat=(()=>{
    // A targeted debuff can trigger poker damage without being a sword attack.
    if(actor.key==='violette'&&cards[cardId]?.type==='スキル')return 0;
    return attackPose(unit,actor,events);
+ }
+ // Teammates share the field, not the local action queue. Reuse the card's
+ // attack, projectile and contact clocks without running any hand, camera,
+ // modal or turn logic. A stage-only move keeps its on-field attack pose.
+ function ally(unit,actor,{events,card,target,side,poker,performer}){
+   const selector='[data-seat="'+unit.dataset.seat+'"]';
+   const flight=throwFX.play(events,selector,card,target,actor,side,poker,true);
+   const sprite=unit.querySelector('.sprite');
+   if(flight){
+     flight.fxStart=performance.now();
+     if(flight.card?.alcor)flight.alcorStart=flight.fxStart;
+     if(flight.card?.jeff)flight.jeffStart=flight.fxStart;
+     flight.vtStart?.();
+   }
+   if(actor.key==='queen')queenFX.events(events,unit,flight);
+   else if(actor.key==='sumire')sumireFX.events(actor,events,unit,card);
+   else if(flight?.arsenal)steamFX.play(sprite,flight);
+   else if(flight?.card||flight?.kg||flight?.jeffCommand)attack(unit,actor,events,flight,card,performer);
+   else if(!attackPose(unit,actor,events)){
+     move(sprite,[{translate:'0 0'},{translate:'0 4%',offset:.32},
+       {translate:'2% -2%',filter:'brightness(1.4)',offset:.64},{translate:'0 0'}],365);
+   }
+   const contacts=flight||{hits:[],impact:0};
+   const hits=new Map();
+   for(const event of flight?.shown||events){
+     const [i,,kind,amount]=event;
+     if(i<0||kind!=='hit'||!(amount>0))continue;
+     const foe=main.querySelector('#unit'+i);
+     if(!foe)continue;
+     const n=hits.get(i)||0;
+     const delay=flight?.delays.get(event)??(170+n*72);
+     hitFX.add(foe,actor.key,amount,delay,n,contacts,event[4]==='lightning');
+     hits.set(i,n+1);
+   }
+   gameAudio.action(actor.key,flight?.shown||events,flight);
+   return hits.size?Math.max(170,contacts.impact||0)+210:0;
  }
  // Leave the fire trail in world space as the attacker steps back.
  function flameTrail(sprite){
@@ -331,7 +367,7 @@ const combat=(()=>{
      sprite.dataset.swing=events.some(([,id,t])=>t==='alcor'&&id==='極光剣')?'fire':
        shift?(shift[1]==='再起動'?'fire':'sword'):sprite.dataset.stance;
    }
-   const pierce=events.find(ev=>ev[2]==='deathPoint');
+   const pierce=!unit.classList?.contains('ally')&&events.find(ev=>ev[2]==='deathPoint');
    if(pierce){
      const duration=yatoFX.thrust(sprite,pierce[0]);
      if(duration)return duration;
@@ -498,6 +534,11 @@ const combat=(()=>{
    }
    if(!stream.root){gameAudio.action(stream.actor.key,events);return 0}
    const {root,actor}=stream;
+   if(stream.remote){
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&events.some(([i,,kind])=>i>=0&&kind==='hit'))ally(root,actor,{events});
+     else gameAudio.action(actor.key,events);
+     return 0;
+   }
    const selector=root.id?'#'+root.id:'[data-seat="'+root.dataset.seat+'"]';
    const flight=throwFX.play(events,selector,null,null,actor);
    const triggerTime=animate(flight,null,actor,root,events,undefined,bossHit);
@@ -570,7 +611,7 @@ const combat=(()=>{
      let duration=0;
      streams.forEach(({root,actor},j)=>{
        const ev=automatic[j][i];
-       if(ev&&root)duration=Math.max(duration,attack(root,actor,[],null,ev[1]));
+       if(ev&&root&&!streams[j].remote)duration=Math.max(duration,attack(root,actor,[],null,ev[1]));
      });
      if(duration)await wait(duration);
    }
@@ -708,7 +749,7 @@ const combat=(()=>{
          streams.forEach((s,j)=>{
            const hit=group[j]?.hits[h];
            if(!hit)return;
-           const duration=transform(s.root,hit.group);
+           const duration=s.remote?0:transform(s.root,hit.group);
            if(s.root)impact(s,hit.event,foe,duration>0);
            howl=Math.max(howl,duration);
          const beat=cast&&effects===sectorBossFX?{index:h,total:hits}:null;
@@ -721,7 +762,7 @@ const combat=(()=>{
        const recovery=Math.max(...streams.map((s,j)=>{
          const after=group[j]?.after;
          const duration=play(s,after)||0;
-         return after?.some(e=>e[2]==='revival')?Math.max(duration,transform(s.root,after)||0):0;
+         return !s.remote&&after?.some(e=>e[2]==='revival')?Math.max(duration,transform(s.root,after)||0):0;
        }));
        if(action.final){
          vitals(foe,action.final[1],max,action.final[3]);
@@ -767,5 +808,5 @@ const combat=(()=>{
      }
    }
  }
- return {revival,opening,round,quickRound,attack,eyeFlash,fadeDuration,get playing(){return playing}};
+ return {vitals,revival,opening,round,quickRound,attack,ally,eyeFlash,fadeDuration,get playing(){return playing}};
 })();

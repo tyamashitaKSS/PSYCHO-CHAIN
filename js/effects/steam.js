@@ -23,11 +23,11 @@ const steamFX=(()=>{
  const isEvent=ev=>typeof ev[2]==='string'&&ev[2].startsWith('steam')||ev[2]==='strength'&&ev[3]?.steam===true;
  function opening(events,target,quiet=reduced()){
   if(!events.some(e=>e[2]==='steamBury'||e[2]==='steamCard'&&e[3]?.why!=='channel'))return null;
-  return plan(events,null,target,quiet,true);
+  return plan(events,null,target,quiet,{opening:true});
  }
  // A batch keeps its physical copies in draw order until a different action
  // interrupts it. Only a batch with a burial needs a card flight.
- function plan(events,id,target,quiet=reduced(),opening=false){
+ function plan(events,id,target,quiet=reduced(),{opening=false,ally=false}={}){
   const groups=[{events:[],id}],moves=[],marks=[],burials=[],reuses=[],reuseBlocks=[],delays=new Map();
   let source=id,summoned=false,batch=null;
   for(const e of events){
@@ -82,7 +82,7 @@ const steamFX=(()=>{
     span=readTime;lead=Math.round(span*.245);
     reuses.push({ev:g.event,delay:at,life:span,impact:at+lead,mode});
    }
-   const prelude=names[mode]?360:0;
+   const prelude=!ally&&names[mode]?360:0;
    if(mode){
     // The illustration clears before the joints extend. Rapid automatic
     // repeats go straight to the weapon, without another pause.
@@ -971,7 +971,7 @@ const steamFX=(()=>{
 
   if(cinema)return {rocket,drill,cannon,minigun,pileBunker,hammer,glow,glint,shock,dial,burst,line,steam,polygon};
   return (m,targets,t)=>{
-   const special=!!names[m.mode];
+   const special=m.prelude>0;
    const color=m.mode==='rocket'?red:m.mode==='drill'?rose:teal;
    if(special)shade(t+m.prelude,m.span+m.prelude,color);
    if(t>=0){
@@ -1240,7 +1240,7 @@ const steamFX=(()=>{
  // its own presentation. The Run and its event list are never modified.
  function capture(flight,actor){
   const score=flight.arsenal;
-  if(score.quiet||actor.coop||!score.moves.length)return flight;
+  if(score.quiet||actor.coop&&actor!==game||!score.moves.length)return flight;
   const tracks=new Map();
   for(const [event,at] of flight.delays){
    const [i,,kind,amount]=event;

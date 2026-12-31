@@ -140,7 +140,8 @@ const queenRose=(()=>{
   const start=times[0],end=times.at(-1);
   const crimson='#f52a67',ice='#a3eaff',gold='#ffc763';
   const palace=code==='D08',rain=code==='U17',many=times.length>2;
-  const palaceArt=palace&&!compact&&tools.loadStrip('rose-palace');
+  const ally=actor?.classList?.contains('ally');
+  const palaceArt=palace&&!ally&&!compact&&tools.loadStrip('rose-palace');
   const court=Array.from(targets.values());
   const forge=code==='B01'||code==='B02'||code==='C03';
   const major=palace||code==='D12';
@@ -159,12 +160,12 @@ const queenRose=(()=>{
    strikes.push({hit,life,last,beat,x,y,r,seed,sign,cx,cy});
   }
   let dimmer,skyline;
-  if(!compact&&major){
+  if(!compact&&!ally&&major){
    dimmer=c.createLinearGradient(0,0,0,h);
    dimmer.addColorStop(0,'#12031e00');dimmer.addColorStop(.19,'#210421ae');
    dimmer.addColorStop(.55,'#26021c88');dimmer.addColorStop(.78,'#23032000');
   }
-  if(!compact&&palace&&court.length){
+  if(!compact&&!ally&&palace&&court.length){
    const center=court.reduce((a,b)=>a+b.x,0)/court.length;
    const floor=Math.min(...court.map(p=>p.y-p.size*.06));
    const width=Math.min(w*(h>w?.64:.57),Math.max(0,floor)*2.76);

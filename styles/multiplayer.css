@@ -67,6 +67,8 @@ dialog:has(#partyMenu){width:min(54em,90vw)}
 .cursorMark{position:absolute;left:0;top:0;transition:transform 85ms linear;width:0;height:0}
 .partyPointer svg{position:absolute;width:1.55em;height:1.8em;fill:var(--seat);stroke:#120d22;stroke-width:1.6;filter:drop-shadow(0 1px 2px #110822)}
 .partyAction{white-space:nowrap;padding:.22em .55em;border:1px solid var(--seat);background:#0d0a21ed;border-radius:.42em;box-shadow:0 .15em .55em #000a;translate:-50% -50%;font-weight:800}
+.partyActions{position:fixed;translate:0 -100%;display:flex;flex-direction:column;gap:2px;align-items:center;pointer-events:none;z-index:35}
+.partyActions .partyAction{position:static;translate:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.85vw,12px)}
 .partyDelta{position:fixed;pointer-events:none;z-index:35;white-space:nowrap;font-size:clamp(16px,1.8vw,30px);font-weight:900;color:var(--seat);text-shadow:0 1px 3px #08051e,0 0 6px #08051e;paint-order:stroke fill;-webkit-text-stroke:.12em #100c24}
 .battle .controls .primary.cancelEnd{background:linear-gradient(135deg,#4b3562,#2a234d);border-color:#efc488;color:#ffeac3}
 .battle .controls .primary.cancelEnd:hover{border-color:#fff4cf;filter:brightness(1.2)}

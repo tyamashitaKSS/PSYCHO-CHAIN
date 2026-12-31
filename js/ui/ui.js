@@ -289,7 +289,7 @@ function title(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>
  <a class="prologueLink" href="opening.html${journal.isPreview?'?trial=sumire':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 1 15 8 3 15Z"/></svg>オープニング</a>
- <a href="patch-notes.html?v=20261231-fixes">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ <a href="patch-notes.html?v=20261231-coop">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
@@ -1224,9 +1224,6 @@ function battleSupply(g,showChord){
 function battle(skipDeal=false,inlineChoice=null){
  sectorSkin(game);
  const g=game, c=cards[g.hand[selected]],old=handFX.capture();
- // Co-op renders can also originate from local choices or a layout change.
- // Never let a deal or fusion disable the new hand during another seat's play.
- if(g.coop)skipDeal=true;
  const formation=(g.foe.genesis||g.foe.infinity||g.foe.justice||g.foe.maria||g.foe.drive||g.foe.command||g.foe.poles||g.foe.wings||g.foe.brood)&&g.enemies.length===3?[g.enemies[1],g.enemies[0],g.enemies[2]]:g.enemies;
  const focus=g.enemies[g.target]?.stage??g.stage, spec=encounters[focus];
  const unlinked=g.enemies[0].stage!=null&&spec.sector===3&&!g.enemies.some(e=>e.hp&&e.owner===(g.enemies[g.target]?.owner??g.target));
@@ -1339,10 +1336,8 @@ function battle(skipDeal=false,inlineChoice=null){
  if(breath!=null)for(const a of main.querySelector('#unit-1 .sprite').getAnimations())if(a.animationName==='breathe')a.currentTime=breath;
  if(g.key==='ice')iceFX.sync(oldSpears);
  if(g.coop)window.online?.formation?.();
- if(!g.coop){
-   finalBossFX.reveal(g,old.stage);
-   sectorBossFX.reveal(g,old.stage);
- }
+ finalBossFX.reveal(g,old.stage);
+ sectorBossFX.reveal(g,old.stage);
  if(previousLines){
    seals.guide(g,previousLines);
    seals.revealLines(previousLines);
@@ -1423,10 +1418,10 @@ function render(skipDeal=false,jeffDelay=0){
  if(game?.phase==='battle'&&game.concert)concertUI.sync(game);
  if(game.phase==='map'&&previousRoom?.matches('.aliceGifts'))showAliceUpgrades(game);
  if(typeof incidentFX!=='undefined')incidentFX.render(game,previousRoom,main.firstElementChild);
- if(awakening&&game.awake&&!game.coop)journey.cut(game,awakening);
+ if(awakening&&game.awake)journey.cut(game,awakening);
  if(game?.phase==='battle'){
    // Steam burials also occur in event fights and the second boss battle.
-   if(game.steam&&!game.coop&&!skipDeal&&game.turn===1&&!previousRoom?.matches('.battle')){
+   if(game.steam&&!skipDeal&&game.turn===1&&!previousRoom?.matches('.battle')){
      combat.opening([{root:main.querySelector('#unit-1'),actor:game}]);
    }
    if(game.foe.rematch){
@@ -1434,11 +1429,11 @@ function render(skipDeal=false,jeffDelay=0){
      battle.dataset.kuon=game.enemies[0].form;
      battle.style.setProperty('--kuon-sky',battleArt.scene('jeff/battlement.png','../'));
    }
-   if(!game.coop&&opening&&game.foe.rematch){
+   if(opening&&game.foe.rematch&&(!game.coop||game.jeff)){
      const seat=game.key==='jeff'?'#unit-1':'[data-seat="'+window.online?.seats?.findIndex(p=>p.key==='jeff')+'"]';
      jeffUI.clash(main.querySelector(seat));
    }
-   if(!game.coop&&game.jeff&&count!=null){
+   if(game.jeff&&count!=null){
      const full=+count<12&&game.pillars.length===12,transform=game.jeff.mega&&!wasMega;
      if(full||transform)rite=jeffStyle.ceremony(game,full,transform,jeffDelay);
    }
@@ -1447,6 +1442,7 @@ function render(skipDeal=false,jeffDelay=0){
  return rite;
 }
 function renderRoom(skipDeal=false){
+ if(game.coop&&game.phase!=='battle')document.body.classList.remove('partyBattle');
  if(game.bj&&game.phase!=='battle')sumireUI.reset();
  battleArt.upcoming(game);
  sectorSkin(game);
@@ -1480,7 +1476,7 @@ function renderRoom(skipDeal=false){
  if(g.phase==='aliceCards')return aliceGifts(g);
  if(['map','rest','event','shop'].includes(g.phase))return cityRoom(g);
  const fromBattle=!!main.querySelector('.battle');
- const playResult=fromBattle&&motion&&!g.coop;
+ const playResult=fromBattle&&motion;
  const reward=g.phase==='reward', win=g.phase==='won';
  if((reward||win)&&fromBattle)victoryUnlockAt=performance.now()+300;
  // Lab and party runs do not enter the solo archive.
@@ -2284,14 +2280,14 @@ function openingRose(flight,cast,actor,events,cardId){
  }
  return flight.rose.ms;
 }
-function resolveAction(cardId,target,performer,poker,side,events=game.events){
+function resolveAction(cardId,target,performer,poker,side,events=game.events,afterCast){
  // A new battlefield can still be waiting for its first frame. If the
  // compositor has fallen behind, the attack can otherwise expire unseen.
  // The card is already spent. Give visuals and audio a chance to start
  // together, but never leave hand updates and turn end waiting on a paint.
  const frameLimit=100;
  const actor=game,stamp=document.timeline?.currentTime;
- if(cardId&&motion&&!document.hidden&&!actor.coop&&!window.online?.duo&&actor.phase==='battle'&&
+ if(cardId&&motion&&!document.hidden&&actor.phase==='battle'&&
     (actor.queenForge||actor.steam)&&actor.turn===1&&stamp!=null&&
     performance.now()-stamp>frameLimit&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    busy=true;
@@ -2307,22 +2303,24 @@ function resolveAction(cardId,target,performer,poker,side,events=game.events){
      clearTimeout(deadline);
      if(game!==actor)return;
      busy=false;
-     playAction(cardId,target,performer,poker,side,events);
+     playAction(cardId,target,performer,poker,side,events,afterCast);
      flushEnd();
    }
    return;
  }
- playAction(cardId,target,performer,poker,side,events);
+ playAction(cardId,target,performer,poker,side,events,afterCast);
 }
-function playAction(cardId,target,performer,poker,side,events){
- busy=game.phase!=='battle';
+function playAction(cardId,target,performer,poker,side,events,afterCast){
+ // A forced turn end may arrive in the same receipt as the card that
+ // triggered it. Keep the current field until the next sequence starts.
+ busy=!!afterCast||game.phase!=='battle';
  const cast=capturePower(events);
  const parts=motion&&game.jeff&&jeffUI.apolloParts(events);
  if(parts){
    const actor=game;
    busy=true;
    jeffUI.playApollo(parts,actor,'#unit-1',cardId,target,cast,()=>game===actor,fadeDefeated)
-     .finally(()=>{if(game===actor){busy=false;render();flushEnd()}});
+     .finally(()=>{if(game===actor){busy=false;(afterCast||render)();flushEnd()}});
    return;
  }
  const flight=motion&&throwFX.play(events,'.hero',cardId,target,game,side,poker);
@@ -2333,7 +2331,7 @@ function playAction(cardId,target,performer,poker,side,events){
  const rite=!busy&&!removed&&!chord?render(false,flight?.card?.jeff?Math.max(0,flight.card.ms-95):0):0;
  const attack=combat.attack(main.querySelector("#unit-1"),game,events,flight,cardId,performer);
  const opening=!busy&&!removed&&flight?.rose&&!flight.rose.compact&&game.first&&game.turn===1&&game.played===1&&
-   !document.hidden&&!game.coop&&!window.online?.duo&&phoneBattle.mobile.matches&&!game.foe?.rematch&&
+   !document.hidden&&phoneBattle.mobile.matches&&!game.foe?.rematch&&
    !events.some(e=>e[2]==='queen'&&e[1]!=='forgeRose');
  const triggerTime=opening?openingRose(flight,cast,game,events,cardId):animate(flight,cast,game,main,events,cardId);
  const fadeEnd=removed?fadeDefeated(flight):0;
@@ -2361,7 +2359,10 @@ function playAction(cardId,target,performer,poker,side,events){
      if(finalCut)await finalCut;
      if(game!==actor)return;
      if(kgBattle)delete kgBattle.dataset.kgResolving;
-     busy=false;if(chord||removed&&!forging||game.phase!=='battle')render();flushEnd();
+     busy=false;
+     if(afterCast)afterCast();
+     else if(chord||removed&&!forging||game.phase!=='battle')render();
+     flushEnd();
    },delay/effectSpeed());
  }
 }

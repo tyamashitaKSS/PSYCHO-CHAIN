@@ -88,13 +88,13 @@ const eliasStyle=(()=>{
    const top=(field.top-rect.top)/scale,h=field.height/scale;
    const box=before?.getBoundingClientRect()||field;
    const hero=(box.left+box.width*.5-rect.left)/scale,center=(box.top+box.height*.43-rect.top)/scale;
-   const tall=h>760,coop=document.body.classList.contains('partyBattle');
+   const tall=h>760,ally=before?.closest('.ally');
    const nearest=Math.min(1280,...units.map(u=>u.x));
-   const k=Math.min(tall?2.05:1.05,h/(tall?810:378))*(coop?.78:1);
+   const k=Math.min(tall?2.05:1.05,h/(tall?810:378));
    const x=tall?640:Math.min(900,Math.max(310,hero+Math.min(245,Math.max(156,(nearest-hero)*.54))));
    const y=tall?top+Math.max(138*k,Math.min(h*.215,center-top-222*k)):top+h*.333;
    const sheet=battleArt.image('elias/cards-atlas.webp'),cell=seals.eliasCell(s.base);
-   const scene={s,sheet,cell,x,y,k,hero,center,top,h,units,flight,coop,tall,paths:[],targets:[]};
+   const scene={s,sheet,cell,x,y,k,hero,center,top,h,units,flight,tall,paths:[],targets:[]};
    flight.card=s;
    // Never retime the embedded hits of Mira, a burial, or a relic.
    for(const ev of events){
@@ -124,7 +124,7 @@ const eliasStyle=(()=>{
      }
    };
    return (c,t)=>{
-     if(t<s.ms)draw(c,scene,t);
+     if(t<s.ms&&!ally)draw(c,scene,t);
      if(s.kind==='waltz')waltz(c,scene,t);
      for(const hit of flight.hits){
        if(hit.lightning)continue;
@@ -468,14 +468,14 @@ const eliasStyle=(()=>{
    }
  }
  function draw(c,scene,t){
-   const {s,x,y,k,top,h,coop}=scene,u=t/s.ms;
+   const {s,x,y,k,top,h}=scene,u=t/s.ms;
    const alphaIn=fade(u,0,.18,.68,1);
    c.save();c.lineCap='round';c.lineJoin='round';
    c.beginPath();c.rect(0,top,1280,h);c.clip();
    const dim=c.createLinearGradient(0,top,0,top+h);
    dim.addColorStop(0,'#02121500');dim.addColorStop(.28,'#031719');
    dim.addColorStop(.6,'#031619');dim.addColorStop(.93,'#03161900');
-   alpha(c,alphaIn*(coop?.12:s.kind==='parting'?.48:.31),()=>{
+   alpha(c,alphaIn*(s.kind==='parting'?.48:.31),()=>{
      c.fillStyle=dim;c.fillRect(0,top,1280,h);
    });
    threads(c,scene,t);

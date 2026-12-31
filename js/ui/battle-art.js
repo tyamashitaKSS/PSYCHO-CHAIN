@@ -517,7 +517,6 @@ const battleArt=(()=>{
    firstBattle(run).then(()=>{
      if(game!==run||!motion||saveData()||!['alice','aliceCards','map'].includes(run.phase))return;
      battlePaint.prime(run);
-     if(run.coop)return;
      prepareActor(run);
    });
  }
@@ -604,15 +603,15 @@ const battleArt=(()=>{
    }));
  }
  function nextArt(run){
-   if(!run.coop&&motion&&typeof sectorBossFX!=='undefined'&&sectorBossFX.handles(run.stage)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(motion&&typeof sectorBossFX!=='undefined'&&sectorBossFX.handles(run.stage)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      warm([sectorBossFX.art(run.stage),sectorBossFX.art(run.stage,true)]);
    }
    if(run.foe.rematch){
      const form=run.enemies[0].form;
      if(form<3)load('jeff/kuon'+(form+1)+'.png');
-     else if(motion&&!run.coop)batch(['jeff/kuon3ten.png','jeff/ten.png','jeff/kuon-ten.png','jeff/abyss.png','jeff/tenth.png']);
-     if(motion&&!run.coop&&!run.enemies[0].partner)load('jeff/kuon-revival.png');
-     if(motion&&!run.coop&&form<3)load('jeff/13-hades.png');
+     else if(motion)batch(['jeff/kuon3ten.png','jeff/ten.png','jeff/kuon-ten.png','jeff/abyss.png','jeff/tenth.png']);
+     if(motion&&!run.enemies[0].partner)load('jeff/kuon-revival.png');
+     if(motion&&form<3)load('jeff/13-hades.png');
    }else if(run.stage===50)load('eden-eclipse.png');
    else if(run.stage===52)load('sector-3-boss-forms.png');
    else if(run.foe.genesis)for(const unit of run.enemies){
@@ -621,7 +620,7 @@ const battleArt=(()=>{
    }
    // The rematch and the first fight in an A10 double battle cannot trigger
    // the ending. Save the epilogue download for the actual final boss.
-   if(motion&&!run.coop&&run.foe.sector===3&&run.foe.kind==='boss'&&(run.turn>1||run.enemies[0].hp<run.enemies[0].max/2)&&
+   if(motion&&run.foe.sector===3&&run.foe.kind==='boss'&&(run.turn>1||run.enemies[0].hp<run.enemies[0].max/2)&&
       (run.ascent<10||run.secondBoss!=null))finale.preload(run.key);
  }
  function upcoming(run){
@@ -675,7 +674,7 @@ const battleArt=(()=>{
    }
    if(['reward','won','lost'].includes(run.phase)){
      load(world(run,run.sector>1?'map':'battle'),'high');
-     if(!run.coop&&run.phase==='won'&&run.sector===3)batch(['finale/sky.webp','finale/cut.webp'],'high');
+     if(run.phase==='won'&&run.sector===3)batch(['finale/sky.webp','finale/cut.webp'],'high');
      return;
    }
    if(run.phase==='battle'){
@@ -693,7 +692,7 @@ const battleArt=(()=>{
        if(run.stage==='boxer')poses.push('boxer-down');
        batch(poses.map(key=>'events/s1-'+key+'.webp'));
      });
-     if(!motion||run.coop)return;
+     if(!motion)return;
      // The first picture may be needed as soon as the hand is interactive.
      // Keep the large effects and backgrounds behind the visible combatants.
      if(run.alcor&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -701,6 +700,11 @@ const battleArt=(()=>{
      ready.then(()=>{
        if(game!==run||run.phase!=='battle'||!motion)return;
        prepareActor(run);
+       // Only this seat needs to anticipate unlocks and cinematic assets.
+       // Warm teammates' field poses without traversing their full decks.
+       if(run.coop&&!saveData())for(const ally of window.online?.allies||[]){
+         if(ally.key!==run.key)prepare(ally.key);
+       }
        if(!saveData()){
          if(!run.first||run.turn>1||run.hp<=run.max/2)defeatFX.preload(run.key);
          if(run.elias&&!run.elias.severed&&(!run.first||run.turn>1||run.elias.strength>0)){

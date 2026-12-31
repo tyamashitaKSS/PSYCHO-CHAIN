@@ -906,6 +906,11 @@ const queenFX=(()=>{
   const cues=list.filter(e=>e[2]==='queen'&&scenes[e[1]]);
   const host=root.closest?.('.battle')||main.querySelector('.battle')||main;
   const compact=reduced();
+  if(root.classList.contains('ally')){
+   if(flight?.rose)return queenRose.play(host,root,flight.rose,{makeSurface,loadStrip,origin,gesture,clock,spray});
+   if(cues.length)gesture(root,host,cues[0][1]);
+   return 0;
+  }
   proceedings(host,root,list,compact,cues);
   const promotion=cues.filter(e=>e[1]==='evolve').at(-1);
    const trial=!compact&&list.find(e=>e[2]==='queen'&&['forgeShatter','forgeSalvo','forgeOrder'].includes(e[1]));

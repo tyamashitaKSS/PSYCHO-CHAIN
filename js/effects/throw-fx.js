@@ -243,29 +243,29 @@ const throwFX=(()=>{
  }
 
  // Snapshot the units before a lethal hit removes one or shifts the other.
- function play(events,selector='.hero',cardId,targetIndex,actor=game,side,poker){
+ function play(events,selector='.hero',cardId,targetIndex,actor=game,side,poker,ally=false){
    if(actor?.key==='steam'&&typeof steamFX!=='undefined'){
-     const flight=steamFX.plan(events,cardId,targetIndex);
+     const flight=steamFX.plan(events,cardId,targetIndex,undefined,{ally});
      if(flight)return steamFX.capture(flight,actor);
    }
    if(actor?.key==='violette'&&cardId&&typeof violetteTable!=='undefined'){
-     const flight=violetteTable.play(events,selector,cardId,targetIndex,actor,poker);
-     if(flight)return flight;
+     const flight=violetteTable.play(events,selector,cardId,targetIndex,actor,poker,ally);
+     if(flight||ally)return flight;
    }
    if(actor?.key==='chain'&&typeof reijiStyle!=='undefined'&&(cardId||events.some(ev=>ev[2]==='chain'))){
-     const flight=reijiStyle.play(events,selector,cardId,targetIndex,actor,paint);
-     if(flight)return flight;
+     const flight=reijiStyle.play(events,selector,cardId,targetIndex,actor,paint,ally);
+     if(flight||ally)return flight;
    }
    if(actor?.key==='queen'){
      const timing=queenFX.timing(events);
      if(timing)return timing;
    }
-   if(actor?.key==='koga')return kogaFX.flight(events,selector,cardId);
+   if(actor?.key==='koga')return kogaFX.flight(events,selector,cardId,ally);
    if(actor?.key==='concert'&&typeof concertFX!=='undefined'&&
       (cardId===concertKit.lastChord.id||events.some(e=>e[2]==='concertBeat'&&e[1]===cardId))&&
      !matchMedia('(prefers-reduced-motion: reduce)').matches){
-     const live=concertFX.play(events,selector,cardId===concertKit.lastChord.id?concertKit.lastChord:cards[cardId],actor);
-     if(live)return live;
+     const live=concertFX.play(events,selector,cardId===concertKit.lastChord.id?concertKit.lastChord:cards[cardId],actor,ally);
+     if(live||ally)return live;
    }
    const stand=actor.key==='sumire'&&typeof sumireFX!=='undefined'&&sumireFX.stand(events);
    const bolts=events.filter(ev=>ev[2]==='hit'&&ev[4]==='lightning');
@@ -287,6 +287,9 @@ const throwFX=(()=>{
      actor.key==='ice'?iceStyle.select(cardId,card,events,cardFX.get(cardId),matchMedia('(prefers-reduced-motion: reduce)').matches):
      actor.key==='eye'?eyeStyle.select(card?.origin||card?.base||cardId,actor,events,cardFX.get(cardId)):
      yatoStyle.select(cardId,card,actor,directHit,cardFX.get(cardId),side));
+   // Decide before allocating a canvas or binding a sprite. A cinematic
+   // that takes over the stage gets a field attack on the other screens.
+   if(ally&&(spec?.cutMs||spec?.form>=0||spec?.focus||spec?.notice||spec?.shift))return null;
    const waves=1+Math.max(0,...events.filter(ev=>ev[2]==='lanceFX').map(ev=>ev[1]));
    const intensity=Math.min(5,waves);
    const volleys=events.filter(ev=>ev[2]==='throw');
@@ -297,7 +300,6 @@ const throwFX=(()=>{
      const b=(el.querySelector('.sprite')||el).getBoundingClientRect();
      return {size:b.height/scale,x:(b.left+b.width/2-rect.left)/scale,y:(b.top+b.height*(piercing ? .42 : .54)-rect.top)/scale};
    };
-   // The local two-player HUD represents the partner with a portrait.
    const source=main.querySelector(selector)||(stand&&document.querySelector(selector));
    if(!source)return null;
    const from=point(source);if(!stand)from.x+=60;
