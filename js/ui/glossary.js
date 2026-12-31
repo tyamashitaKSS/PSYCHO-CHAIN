@@ -559,6 +559,9 @@ function setupTooltips(){
      if(press||inspected||e.target.closest('[data-prize],[data-term]'))return;
    }else if(press)return;
    const node=document.body.classList.contains('rxDragging')?null:e.target.closest(selector);
+   // A captured bottle still receives moves over the battlefield. Hovering
+   // it here would leave its old description behind after the drop.
+   if(node?.matches('.rxSlot')&&node.hasPointerCapture(e.pointerId))return;
    if(node!==current)show(node);
  },true);
  document.addEventListener('pointerout',e=>{

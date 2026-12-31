@@ -16,6 +16,9 @@ const vialUI=(()=>{
  function info(id){
   const v=book[id];return tiers[v.tier]+' ｜ '+v.name+'　'+effect(id);
  }
+ function detail(id){
+  return '<div class="relicRow detailVial">'+flask(id)+'<span class="relicCopy"><strong>'+book[id].name+'</strong><small>'+tiers[book[id].tier]+'</small><span>'+effect(id)+'</span></span></div>';
+ }
  function button(op,label,i=0,off=false,title=''){
   return '<button data-rx="'+op+'" data-index="'+i+'" title="'+title+'" '+(off?'disabled':'')+'>'+label+'</button>';
  }
@@ -28,7 +31,9 @@ const vialUI=(()=>{
   }).join('')+'</div>';
  }
  function stockButton(id,i,op){
-  return button(op,flask(id)+book[id].name+'<small>'+tiers[book[id].tier]+'</small>',i,false,info(id));
+  return '<div class="rxOffer"><button data-view-vial="'+id+'" aria-haspopup="dialog" title="'+info(id)+'">'+
+   flask(id)+'<span>'+book[id].name+'<small>'+tiers[book[id].tier]+'</small></span></button>'+
+   button(op,op==='trade'?'交換する':'受け取る',i)+(op==='accept'?button('pass','見送り',i):'')+'</div>';
  }
  function rewards(g,until){
   const l=g.vials.loot;
@@ -51,7 +56,7 @@ const vialUI=(()=>{
    const v=g.vials;
    const div=document.createElement('div');
    div.className='rxRack';
-   div.innerHTML=v.slots.map((id,i)=>id?'<button class="rxSlot t'+book[id].tier+'" data-slot="'+i+'" aria-label="'+info(id)+'">'+flask(id)+'<sup>'+seals[book[id].tier]+'</sup></button>':'<span class="rxSlot empty">◇</span>').join('');
+   div.innerHTML=v.slots.map((id,i)=>id?'<button class="rxSlot t'+book[id].tier+'" data-slot="'+i+'" aria-haspopup="dialog" aria-label="'+info(id)+'">'+flask(id)+'<sup>'+seals[book[id].tier]+'</sup></button>':'<span class="rxSlot empty">◇</span>').join('');
    bar.insertBefore(div,bar.querySelector(':scope > .line'));
    const hp=bar.querySelector('.life');
    if(hp)hp.dataset.rxSeat=window.online?.seatIndex??0;
@@ -66,7 +71,7 @@ const vialUI=(()=>{
   }
   if(v.pending.length){
    root.insertAdjacentHTML('beforeend','<aside class="rxPending"><div><strong>薬瓶を入手</strong><p>所持枠に入れる薬瓶を選んでください</p>'+
-    v.pending.map((id,i)=>'<div>'+stockButton(id,i,'accept')+button('pass','見送り',i)+'</div>').join('')+'</div></aside>');
+    v.pending.map((id,i)=>stockButton(id,i,'accept')).join('')+'</div></aside>');
   }
  }
  function notify(msg){
@@ -110,7 +115,45 @@ const vialUI=(()=>{
   };
   ok.onclick=()=>act({...a,picks:[...picks]});
  }
+ // After a drag, a browser may deliver a touch release without a click.
+ // Only synthesize inspections, never the adjacent pickup or purchase.
+ let inspection;
+ document.addEventListener('touchstart',ev=>{
+  const button=ev.target.closest('[data-view-vial],[data-rx="inspect"]');
+  const t=ev.touches[0];
+  inspection=button&&ev.touches.length===1?{button,id:t.identifier,x:t.clientX,y:t.clientY}:null;
+ },{passive:true});
+ function moved(t){
+  return !t||t.identifier!==inspection.id||Math.hypot(t.clientX-inspection.x,t.clientY-inspection.y)>10;
+ }
+ document.addEventListener('touchmove',ev=>{
+  if(inspection&&moved(ev.touches[0]))inspection=null;
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>inspection=null);
+ document.addEventListener('touchend',ev=>{
+  if(!inspection)return;
+  const {button}=inspection;
+  const tap=!moved(ev.changedTouches[0]);
+  inspection=null;
+  if(!tap||!button.isConnected||!ev.cancelable)return;
+  ev.preventDefault();
+  button.click();
+ },{passive:false});
+ // Pointer releases handle rack taps even when Safari omits the following click.
+ // Keep keyboard activation and click-only input, but never reopen after a drag.
+ let pointerSlot;
  document.addEventListener('click',ev=>{
+  const slot=ev.target.closest('.rxSlot[data-slot]');
+  if(slot){
+   if(!ev.detail||slot!==pointerSlot)select(slot);
+   pointerSlot=null;
+   return;
+  }
+  const view=ev.target.closest('[data-view-vial]');
+  if(view){
+   const back=view.closest('dialog')?button('exchange','戻る'):btn('close','戻る');
+   return modal('ポーション',detail(view.dataset.viewVial)+'<nav>'+back+'</nav>');
+  }
   const b=ev.target.closest('[data-rx]');
   if(!b||busy||b.disabled||!game?.vials)return;
   const {vials:v}=game,op=b.dataset.rx,i=+b.dataset.index;
@@ -124,12 +167,12 @@ const vialUI=(()=>{
    if(game.phase!=='shop'||!id)return;
    const price=game.vialPrice(id),missing=price-game.gold,full=!v.slots.includes(null);
    const label=full?'薬瓶の所持枠が満杯です':missing>0?'所持金不足（あと '+missing+' G）':price+' G で購入';
-   return modal('ポーションの購入','<div class="relicRow detailVial">'+flask(id)+'<span class="relicCopy"><strong>'+book[id].name+'</strong><small>'+tiers[book[id].tier]+'</small><span>'+effect(id)+'</span></span></div>'+
+   return modal('ポーションの購入',detail(id)+
      marketPayment(game,price,button('buy',label,i,full||missing>0)));
   }
   if(op==='exchange'){
    const options=v.slots.map((id,j)=>id&&book[id].tier<2?stockButton(id,j,'trade'):'').join('');
-   return modal('調合する薬瓶を選択','<nav>'+(options||'交換できる薬瓶がありません')+'</nav>');
+   return modal('調合する薬瓶を選択','<nav class="rxTrade">'+(options||'交換できる薬瓶がありません')+'</nav>');
   }
   if(['buy','accept','claim'].includes(op)&&!v.slots.includes(null))return notify('満杯です。上の薬瓶を使用または破棄してください');
   if(op==='next')choosing=null;
@@ -177,7 +220,7 @@ const vialUI=(()=>{
      resolveVial(a);
    }
    const buttons=choices.map(({text},j)=>'<button data-use-vial="'+j+'">'+text+'</button>').join('');
-   const targets='<p>'+effect(id)+'</p><nav class="padVial">'+(buttons||note)+'</nav>';
+   const targets='<nav class="padVial">'+(buttons||note)+'</nav>';
    return {i,id,item,choices,note,targets,run,drop:{op:'drop',i,id,serial}};
  }
  function select(slot){
@@ -185,7 +228,8 @@ const vialUI=(()=>{
       game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
    const bottle=vialActions(slot);
    if(!bottle)return;
-   modal(bottle.item.name,bottle.targets+'<nav>'+btn('close','戻る')+'<button data-dispose-vial>捨てる…</button></nav>');
+   const aim=bottle.choices.some(c=>c.action.target!=null)?'<p>使用する対象を選択</p>':'';
+   modal('所持ポーション',detail(bottle.id)+aim+bottle.targets+'<nav>'+btn('close','戻る')+'<button data-dispose-vial>捨てる…</button></nav>');
    for(const b of dialog.querySelectorAll('[data-use-vial]'))b.onclick=()=>bottle.run(bottle.choices[b.dataset.useVial].action);
    dialog.querySelector('[data-dispose-vial]').onclick=()=>bottle.run(bottle.drop);
  }
@@ -214,7 +258,7 @@ const vialUI=(()=>{
        show(item.name+'を捨てますか？','<nav><button data-vial-back>戻る</button><button id="rxDrop">捨てる</button></nav>');
        content.querySelector('#rxDrop').onclick=()=>run(drop);
      }else if(item.mode==='enemy'||item.mode==='ally'){
-       show(item.name,targets+'<nav><button data-vial-back>戻る</button></nav>');
+       show(item.name,'<p>'+effect(bottle.id)+'</p>'+targets+'<nav><button data-vial-back>戻る</button></nav>');
        for(const b of content.querySelectorAll('[data-use-vial]'))b.onclick=()=>run(choices[b.dataset.useVial].action);
      }else return run(choices[0].action);
      content.querySelector('[data-vial-back]').onclick=()=>list(i,op);
@@ -317,7 +361,10 @@ const vialUI=(()=>{
   if(!d)return;
   drag=null;
   if(d.slot.hasPointerCapture(d.pointer))d.slot.releasePointerCapture(d.pointer);
-  if(!d.layer)return;
+  if(!d.layer){
+   if(commit&&d.slot.isConnected&&game?.vials?.serial===d.serial&&game.vials.slots[d.i]===d.id)select(d.slot);
+   return;
+  }
   const a=commit&&d.slot.isConnected&&d.action;
   mark(d.highlight,false);
   d.zone?.classList.remove('dropZone');
@@ -347,6 +394,7 @@ const vialUI=(()=>{
  function cancel(){finish(false)}
  document.addEventListener('pointerdown',ev=>{
   const slot=ev.target.closest('[data-slot].rxSlot');
+  if(ev.isPrimary)pointerSlot=slot;
   if(!slot||!ev.isPrimary||ev.button!==0||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||
     game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
   ev.preventDefault();ev.stopPropagation();

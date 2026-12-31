@@ -29,7 +29,25 @@ img.rxFlask{display:block;margin:0;width:2.38em;height:2.7em;object-fit:contain;
 .rxPending{position:absolute;inset:5cqw 0 0;display:grid;place-items:center;background:#030517c9;z-index:16}
 .rxPending>div{padding:2cqw;border:1px solid #b99df5;border-radius:.8em;background:#0c0e25;text-align:center}
 .rxPending>div>div,.rxPick,.rxSeats{display:flex;gap:.55em;margin:.55em 0}
-.rxPending [data-rx=accept]{min-width:19em}
+.rxOffer{display:flex;align-items:stretch;gap:.5em;min-width:0}
+.rxOffer [data-view-vial]{display:flex;align-items:center;flex:1;min-width:0;gap:.6em;text-align:left;white-space:normal}
+.rxOffer [data-view-vial] small{display:block;font-size:.8em;letter-spacing:0;color:#d7b8ff}
+.rxOffer button[data-rx]{flex:none;white-space:nowrap}
+.rxRows .rxOffer button::after{display:none}
+.rxPending>div{width:min(96vw,36em)}
+.rxPending .rxOffer button{padding:.35em .6em}
+dialog .rxTrade{display:grid;grid-template-columns:1fr;gap:.55em}
+dialog:has(>.detailVial,>.rxTrade){width:min(92vw,36em);padding:clamp(12px,2vw,26px);font-size:clamp(15px,1.15vw,18px)}
+dialog>.detailVial{margin-bottom:1em}
+dialog>.detailVial~nav:last-child{margin-bottom:0}
+dialog>.detailVial~.padVial{justify-content:center}
+dialog>.detailVial .relicCopy small{display:block;margin:0 0 .32em}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .rxPending>div{font-size:14px;max-width:96vw;padding:10px}
+ .rxPending .rxOffer{gap:4px}
+ .rxPending .rxOffer button{padding:4px;gap:4px;min-height:42px}
+ .rxOffer [data-view-vial] .rxFlask{width:2em;height:2.3em}
+}
 .rxPick{flex-wrap:wrap;max-width:70vw}
 .rxBin,.rxMessage,.rxSeats{position:fixed;z-index:9999;background:#0c0d22f5;border:1px solid #c3a9ff;padding:.7em 1em;border-radius:.5em;box-shadow:0 4px 18px #0007}
 .rxMessage{pointer-events:none}
