@@ -439,7 +439,7 @@ const throwFX=(()=>{
      const elapsed=Math.max(0,now-(flight.eliasStart??flight.jeffStart??flight.alcorStart??flight.fxStart??begin))*effectSpeed();
      if(foreground&&(spec.alcor?elapsed>=spec.ms:spec.ice?spec.land==null&&elapsed>=spec.cutMs:
        spec.rare?elapsed>=spec.beats[0]:!(spec.form>=0||spec.eye||duet)&&elapsed>=spec.cutMs)){canvas.style.zIndex='8';foreground=false}
-     if(elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!canvas.isConnected||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
+     if(drawCard?.finished||elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!canvas.isConnected||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
      // Browsers can discard a canvas while the tab is out of view. Resume
      // the same committed animation without replaying its damage or sounds.
      if(c.isContextLost?.()){

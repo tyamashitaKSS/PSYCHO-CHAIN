@@ -233,12 +233,6 @@ dialog:has(.qfChoice,.qfRules,.qfExtraList)>nav:first-child{margin-top:0}
  .qfOption{gap:.35em;padding:.65em}
 }
 
-/* Keep the formation note outside the shared rose/blood slot on tall phones. */
-@media (orientation:portrait) and (max-width:700px) and (min-height:740px){
- body:not(.partyBattle) .battle[data-lineup][data-forge] .formationBrief{
-  left:calc(2.5% + clamp(92px,29cqw,156px) + 4px);
- }
-}
 /* Same field anchors and scale as Koga's blood resource. Leave the footer free. */
 .qfRose .qfBud,.qfPayment i{
  display:inline-block;flex:none;aspect-ratio:1;
@@ -264,6 +258,11 @@ dialog:has(.qfChoice,.qfRules,.qfExtraList)>nav:first-child{margin-top:0}
 /* Zoomed cards in the library and deck use the same scale as the energy cost. */
 :is(dialog,.shelves) .qfCard .qfPayment{font-size:1.5cqw}
 .qfCard .qfPayment.qfShort{color:#ffb3ab;border-color:#ff777b;background:#340518}
+.qfCard .qfEvolution{
+ padding:0 .26em;color:#fff9da;border-color:#ffde99;background:linear-gradient(145deg,#ba2645,#59062e 75%);
+ box-shadow:0 0 .5em #ec3459a6,inset 0 0 .3em #ffbc5d70;font-family:inherit;font-variant-numeric:tabular-nums;
+}
+.qfBoons strong{color:#ffecaf}
 .qfCard:has(.qfPayment) .gem{top:19%;right:3%}
 @media(max-width:700px),(pointer:coarse) and (max-width:1100px){
  .battle[data-forge] .qfRose .qfBud{width:clamp(35px,11cqw,61px)}

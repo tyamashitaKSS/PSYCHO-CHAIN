@@ -69,7 +69,7 @@ const battleArt=(()=>{
  const decks={
    queen:['queen/rose-basics.webp'],
    chain:['deck-chain1.jpg','cards.png'],blood:['deck-blood1.jpg','deck-mixed.jpg'],
-   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],steam:['steam/basics.webp','steam/cards-ink.webp'],
+   ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],steam:['steam/basics.webp','steam/cards-ink.webp','steam/cards-memories.webp'],
    sumire:Array.from({length:6},(_,i)=>'sumire/cards/card-'+i+'.webp'),yato:[],koga:[],
    concert:['concert/basics.webp','thumb/deck-concert4.png'],
    alcor:['deck-alcor-blade.png','deck-alcor-support.png'],kanade:['deck-kanade1.jpg'],
@@ -430,9 +430,9 @@ const battleArt=(()=>{
      }
    }
    if(actor.key==='concert'){
-     if(actor.energy>=6||ids.some(id=>cards[id]?.cost>=9))prepare('concert-stage');
+     if(actor.concert?.live?actor.concert.chord>=1||hand.some(id=>cards[id]?.soloLevel>=9):actor.energy>=6||ids.some(id=>cards[id]?.cost>=9))prepare('concert-stage');
      if(!saving&&!reducedMotion&&hand.some(id=>cards[id]?.score?.duet))warm(['concert/limit-duet.webp'],false);
-     if(actor.energy>=15)prepare('concert-solo');
+     if(actor.concert?.live?actor.concert.chord>=4:actor.energy>=15)prepare('concert-solo');
    }
    if(!saving&&['chain','ice','eye','alcor','kanade','jeff','yato','concert','violette','blood'].includes(actor.key)){
      // Cinematic attacks reuse the opponent already visible on the field.
@@ -579,6 +579,29 @@ const battleArt=(()=>{
      if(device)files.push(device);
    }
    return files;
+ }
+ // A saved battle bypasses travel and may already be in another form.
+ // Decode the current field before replacing the title, without warming attacks.
+ function resumeBoss(run){
+   const files=battleFiles(run,run.stage);
+   if(run.foe.rematch)files.push('jeff/battlement.png','jeff/kuon'+run.enemies[0].form+'.png');
+   for(const e of run.enemies){
+     if(!e.hp||!e.device)continue;
+     if(e.sun)files.push('eden-eclipse.png');
+     else if(e.replica)files.push('sector-3-boss-forms.png');
+     else if(run.foe.genesis){
+       const file=sectorArt.file(e.nucleus?({創世核:'防壁',生命核:'修復',終末核:'動力'})[e.device]:e.device);
+       if(file)files.push(file);
+     }
+   }
+   if(run.key==='chain')files.push('fighters.png');
+   else if(run.elias){
+     const stage=eliasUI.growth(run.elias.strength).stage;
+     for(const actor of ['E','M'])files.push('elias/battle/'+actor+stage+'1.webp');
+   }else if(run.jeff)files.push(run.jeff.mega?'jeff/jeff-solo.png':'jeff/normal.png');
+   else files.push(...combatants(run));
+   if(run.alcor?.fire)files.push('aurora-fire.png');
+   return batch([...new Set(files)],'high');
  }
  function destination(run,node,priority='low'){
    if(!node)return;
@@ -730,7 +753,7 @@ const battleArt=(()=>{
  function overlayScale(w,h){
    return Math.min(globalThis.devicePixelRatio||1,2,1440/w,Math.sqrt(1280000/(w*h)));
  }
- return {sizeEffect,overlayScale,register,upcoming,source:element,background,scene,card,portrait,foe,boss,cityStage,eventPicture,title,select,firstBattle,load,image,texture,snapshot,warm,destination,follow};
+ return {sizeEffect,overlayScale,register,upcoming,source:element,background,scene,card,portrait,foe,boss,cityStage,eventPicture,title,select,firstBattle,resumeBoss,load,image,texture,snapshot,warm,destination,follow};
 })();
 
 // A cold GPU can spend more than a frame compiling each combination of

@@ -28,16 +28,29 @@ const journal=(()=>{
    const level=read('level',0);
    return Number.isInteger(level)?Math.max(0,Math.min(10,level)):0;
  }
+ function lastAscent(){
+   const entry=current();
+   let level=entry?.lastAscent;
+   if(level==null){
+     // Older saves only recorded the chosen ascent in the run or its history.
+     const previous=entry?.save?.state?.record??history()?.[0];
+     if(previous?.rules===12)level=previous.difficulty;
+   }
+   return Number.isInteger(level)?Math.max(0,Math.min(level,unlockedLevel())):0;
+ }
  function init(g){
    g.record={marketFrom:0,thirdCity:true,secondCity:true,firstCity:true,rules:g.ascension?12:g.vials?11:10,bossHPVersion:g.bossHPVersion,formationVersion:g.formationVersion,groupEncounters:g.groupEncounters,singleOpening:g.singleOpening,uniqueRoutes:g.uniqueRoutes,balancedRoutes:g.balancedRoutes,eventShops:g.eventShops,lateRests:g.lateRests,limitEvents:g.limitEvents,longRoutes:g.longRoutes,scaledElites:g.scaledElites,id:crypto.randomUUID(),key:g.key,seed:g.seed,difficulty:g.difficulty,ms:0,actions:[],fights:[],offers:[],uses:[],upgrades:[],draws:[],found:[],seenRelics:[]};
-   g.record.bossPowersFrom=0;g.record.wheelFrom=0;g.record.justiceFrom=0;g.record.infinityFrom=0;
-   if(g.queenRules==='forge')g.record.queenScarredFrom=0;
+   g.record.bossPowersFrom=0;g.record.wheelFrom=0;g.record.justiceFrom=0;g.record.infinityFrom=0;g.record.nautilusFrom=0;g.record.edenFrom=0;
+   if(g.queenRules==='forge'){g.record.queenScarredFrom=0;g.record.queenEvolutionFrom=0;g.record.queenU20From=0;g.record.queenC10From=0;g.record.queenBalanceFrom=0}
+   if(g.key==='steam'){g.record.steamBuilds=true;g.record.steamFlashFrom=0}
+   if(g.key==='koga'){g.record.kogaReleaseCardFrom=0;g.record.kogaComboFrom=0}
    g.record.omniscienceFrom=0;
    g.record.reviveVialFrom=0;
    g.record.supportFrom=0;
    if(revisedAwakenings.has(g.key))g.record.awakeningFrom=0;
-   if(g.key==='sumire'){g.record.sumireBetFrom=0;g.record.sumirePayoutFrom=0;g.record.sumireFreeFrom=0;g.record.sumireStarterFrom=0;g.record.sumireRefillFrom=0}
+   if(g.key==='sumire'){g.record.sumireBetFrom=0;g.record.sumirePayoutFrom=0;g.record.sumireFreeFrom=0;g.record.sumireStarterFrom=0;g.record.sumireRefillFrom=0;g.record.sumireBuildsFrom=0;g.record.sumireValuesFrom=0;g.record.sumireAreaFrom=0;g.record.sumireChainFrom=0;g.record.sumireSupportFrom=0}
    if(g.key==='concert'){
+     if(g.concertRules)g.record.concertRules=g.concertRules;
      g.record.liveFrom=0;g.record.liveBalanceFrom=0;g.record.chordAllFrom=0;g.record.concertDexFrom=0;
      g.record.limitDuetFrom=0;g.record.concertCardsFrom=0;g.record.concertRaresFrom=0;g.record.concertUncommonsFrom=0;
    }
@@ -63,17 +76,20 @@ const journal=(()=>{
    if(done&&!write(archive,[r,...history().filter(h=>h.id!==r.id)].slice(0,60)))return;
    if(g.phase==='won'&&g.sector===3)finale.record(g);
    const next=crypto.randomUUID();
-   if(write(slot,{revision:next,save:done?null:g.snapshot()})){
+   if(write(slot,{revision:next,lastAscent:g.ascent,save:done?null:g.snapshot()})){
      revision=next;
      if(window.online)online.sync();
    }
  }
- function begin(key,seed,difficulty=0){
+ function begin(key,seed,difficulty=lastAscent()){
    difficulty=Math.min(difficulty,unlockedLevel());
    const g=new Solo(key,seed).setAscension(difficulty).campaign().enableVials();init(g);last=Date.now();revision=current()?.revision??null;stopped=false;g.meetAlice();return g;
  }
  function resetJusticeCarry(g){
    if(g.phase==='battle'&&g.foe?.justice)g.enemies[0].justiceCards=g.played;
+ }
+ function keepNautilusSpectral(g){
+   if(g.phase==='battle'&&g.foe?.nautilus&&g.enemies[0].burstTurn===g.turn)g.enemies[0].spectral=true;
  }
  function resume(){
    const entry=current();
@@ -85,6 +101,11 @@ const journal=(()=>{
        g.expandedSupport=true;
      }
      if(g.record)g.record.marketFrom??=g.record.actions.length;
+     if(g.record&&g.key==='steam')g.record.steamFlashFrom??=g.record.actions.length;
+     if(g.record&&g.key==='koga'){
+       g.record.kogaReleaseCardFrom??=g.record.actions.length;
+       g.record.kogaComboFrom??=g.record.actions.length;
+     }
      if(g.record)g.record.reviveVialFrom??=g.record.actions.length;
      if(g.record&&revisedAwakenings.has(g.key))g.record.awakeningFrom??=g.record.actions.length;
      if(g.key==='concert'&&g.record){
@@ -101,12 +122,22 @@ const journal=(()=>{
      if(g.record)g.record.bossPowersFrom??=g.record.actions.length;
      if(g.record)g.record.omniscienceFrom??=g.record.actions.length;
      if(g.record)g.record.infinityFrom??=g.record.actions.length;
+     if(g.record)g.record.edenFrom??=g.record.actions.length;
+     if(g.record&&g.record.nautilusFrom==null){
+       g.record.nautilusFrom=g.record.actions.length;
+       keepNautilusSpectral(g);
+     }
      if(g.record&&g.key==='sumire'){
        g.record.sumireBetFrom??=g.record.actions.length;
        g.record.sumirePayoutFrom??=g.record.actions.length;
        g.record.sumireFreeFrom??=g.record.actions.length;
        g.record.sumireStarterFrom??=g.record.actions.length;
        g.record.sumireRefillFrom??=g.record.actions.length;
+       g.record.sumireBuildsFrom??=g.record.actions.length;
+       g.record.sumireValuesFrom??=g.record.actions.length;
+       g.record.sumireAreaFrom??=g.record.actions.length;
+       g.record.sumireChainFrom??=g.record.actions.length;
+       g.record.sumireSupportFrom??=g.record.actions.length;
      }
      if(g.queenRules==='forge'&&g.record){
        g.record.queenMajestyFrom??=g.record.actions.length;
@@ -119,6 +150,10 @@ const journal=(()=>{
        g.record.queenCrownFrom??=g.record.actions.length;
        g.record.queenRecallFrom??=g.record.actions.length;
        g.record.queenScarredFrom??=g.record.actions.length;
+       g.record.queenEvolutionFrom??=g.record.actions.length;
+       g.record.queenBalanceFrom??=g.record.actions.length;
+       g.record.queenU20From??=g.record.actions.length;
+       g.record.queenC10From??=g.record.actions.length;
      }
      if(g.record&&g.record.justiceFrom==null){
        g.record.justiceFrom=g.record.actions.length;
@@ -165,9 +200,11 @@ const journal=(()=>{
      const action={op,args,turn:op==='visit'?this.turn:turn,floor:((sector||1)-1)*this.floorCount+(sector===this.sector?this.floor:priorFloor),card,target,details:battle?this.breakdown:[],hp:this.hp};
      if(r.rules===4)r.sharedFrom??=r.actions.length;
      if(op==='rematch'&&i)r.kuonHP=this.foe.hp;
+     if(phase==='battle'&&this.phase==='duelWon')r.duelReward=true;
      r.actions.push(action);
      if(card&&this.key!=='steam')r.uses.push(base(card));
      if(op==='amaneChoice'&&i==='polish')r.upgrades.push(...args[1].map(slot=>base(before[slot])));
+     if(op==='duelContinue'&&Array.isArray(i))r.upgrades.push(...i.map(slot=>base(before[slot])));
      if(op==='amaneChoice'&&i==='light')this.lightOffers.forEach((row,j)=>r.offers.push({ids:row.map(base),choice:base(args[1][j])}));
      if(op==='upgrade')r.upgrades.push(base(before[i]));
      if(op==='choose'&&sector===1&&this.sector===2&&r.rules===9)r.rules=10;
@@ -248,9 +285,10 @@ const journal=(()=>{
    return rows;
  }
  function line(a){
-   const verbs={bjAction:({bet:'BET '+a.args[0]?.bet,hit:'ヒット',cash:'連打',stand:'スタンド',burst:'バースト',select:'交換候補を選択',cancel:'交換を取消',confirm:'すり替え確定',second:'勝者の余裕',redraw:'引き直し',allIn:'オールイン',choose:'技の選択'})[a.args[0]?.type],forgeEnd:'ターン終了時の選択を確定',concertAction:a.args[0]?.kind==='queue'?'演奏を予約':'予約終了',lastChord:'ラストコード',queenAction:({white:'白の巨剣・赦し',black:'黒の巨剣・断罪',revoke:'恩赦撤回',pick:'裁判の選択'})[a.args[0]?.kind],kogaAction:({release:'解き放て',memory:'王の号令',direct:'王の采配',feast:'狩りの宴'})[a.args[0]?.kind]+(a.args[0]?.command?'・'+a.args[0].command+'撃':''),zenAction:'天頂管理区画',seaAction:'水没地下都市',vAction:'怪盗の札を選択',nextBoss:'最終決戦・第2戦',vial:({use:'使用',cash:'換金',drop:'破棄',buy:'購入',trade:'調合',claim:'薬瓶獲得',accept:'薬瓶獲得',pass:'見送り',gold:'ゴールド獲得',relic:'異常物品獲得',next:'報酬終了'}[a.args?.[0]?.op]||'薬瓶')+(a.op==='vial'?(pharmacy.book[a.args[0].id]?.name||''):''),itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
+   const verbs={rematch:a.args[0]?'久遠と再戦':'再戦を見送る',duelContinue:a.args[0]?.length?'再戦報酬・カード'+a.args[0].length+'枚強化':'再戦報酬',
+     bjAction:({bet:'BET '+a.args[0]?.bet,hit:'ヒット',cash:'連打',stand:'スタンド',burst:'バースト',select:'交換候補を選択',cancel:'交換を取消',confirm:'すり替え確定',second:'勝者の余裕',redraw:'引き直し',allIn:'オールイン',choose:'技の選択'})[a.args[0]?.type],forgeEnd:'ターン終了時の選択を確定',concertAction:a.args[0]?.kind==='queue'?'演奏を予約':'予約終了',lastChord:'ラストコード',queenAction:({white:'白の巨剣・赦し',black:'黒の巨剣・断罪',revoke:'恩赦撤回',pick:'裁判の選択'})[a.args[0]?.kind],kogaAction:({smash:'強撃を解放',release:'解き放て',memory:'王の号令',direct:'王の采配',feast:'狩りの宴'})[a.args[0]?.kind]+(a.args[0]?.command?'・'+a.args[0].command+'撃':''),zenAction:'天頂管理区画',seaAction:'水没地下都市',vAction:'怪盗の札を選択',nextBoss:'最終決戦・第2戦',vial:({use:'使用',cash:'換金',drop:'破棄',buy:'購入',trade:'調合',claim:'薬瓶獲得',accept:'薬瓶獲得',pass:'見送り',gold:'ゴールド獲得',relic:'異常物品獲得',next:'報酬終了'}[a.args?.[0]?.op]||'薬瓶')+(a.op==='vial'?(pharmacy.book[a.args[0].id]?.name||''):''),itomeChoice:'身体機能の修繕・拡張',amaneChoice:'天音の手ほどき',supplyChoice:'久世の支給品',awaken:'異能覚醒',redraw:'予備兵装',selectFinale:'合体技を選択　'+(a.args?.[1]?'攻撃型':'防御型'),selectPerformer:'使用者を選択　'+(duetKit.roles[a.args?.[1]]||''),meetAlice:'アリスとの出会い',takeGift:'アリスの贈り物',visit:'移動',end:'ターン終了',wheelDiscard:'運命の輪・廃棄',aim:'照準',choose:'報酬',rest:'休憩',upgrade:'強化',buy:'購入',buyRelic:'物品購入',remove:'削除',respond:'イベント',leave:'退出',treat:'治療'};
    const extra=a.op==='forgeEnd'?a.args[0].map((n,i)=>n?'　敵'+(i+1)+'に'+n+'個':'').join('')+(a.args[1]?.length?'　保留'+a.args[1].length+'枚':''):'';
-   return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(a.op==='steamAction'?(a.args[0].op==='channel'?'蘇生・':'フラッシュバック・'):a.op==='concertAction'&&a.card?'予約演奏・':'')+(a.op==='play'&&a.args[1]?.kind==='cross'?'交差斬り':(cards[a.card]?.flip?yatoKit.faces[cards[a.card].raw||a.card][a.args[1]?.side||0].name:cards[a.card]?.name)||verbs[a.op]||a.op)+extra+(a.args[1]==='prelude'?'　前奏':'')+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
+   return '地点 '+a.floor+'　T'+(a.turn||1)+'　'+(a.op==='steamAction'?(a.args[0].op==='channel'?'蘇生・':'フラッシュバック・'):a.op==='concertAction'&&a.card?'予約演奏・':'')+(a.op==='play'&&a.args[1]?.kind==='cross'?'交差斬り':(cards[a.card]?.flip?yatoKit.faces[cards[a.card].raw||a.card][a.args[1]?.side||0].name:cards[a.card]?.name)||verbs[a.op]||a.op)+extra+(cards[a.card]?.liveSong&&a.args[1]==='full'?'　本奏':a.args[1]==='prelude'?'　前奏':'')+(cards[a.card]?.owner==='kanade'&&!cards[a.card].bossPower?'　'+(a.card==='knFinal'?(a.args[1]?.actor?'攻撃型':'防御型'):duetKit.roles[a.args[1]?.actor??cards[a.card].actor])+(a.args[1]?.slot!=null?'　選択 '+(a.args[1].slot+1):''):'')+'　HP '+a.hp+
      (a.details||[]).map(d=>'　'+d.target+' '+d.attack+' − ブロック '+d.shield+(d.overkill?' − 超過 '+d.overkill:'')+' ＝ '+d.damage+(d.pierce?'（貫通）':'')).join(' / ');
  }
  function show(){
@@ -281,8 +319,8 @@ const journal=(()=>{
  }
  function replay(index){
    const r=history()[index];if(!r)return;
-   if(!Number.isInteger(r.rules)||r.rules<4||r.rules>12)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
-   const g=new Run(r.key,r.seed,r.rules===4,r.queenRules??'legacy'),frames=[];
+   if(!Number.isInteger(r.rules)||r.rules<4||r.rules>12||r.key==='steam'&&!r.steamBuilds)return modal('旧ルールの戦績','<article>戦闘ルールの変更前のため、記録時の行動履歴を表示します。<br>'+r.actions.map(line).join('<br>')+'</article>'+btn('records','戻る'));
+   const g=new Run(r.key,r.seed,r.rules===4,(r.key==='concert'?r.concertRules:r.queenRules)??'legacy'),frames=[];
    const forgeAttacksFrom=r.queenReleaseFrom??r.queenFixedCostFrom??Infinity;
    const petalsFrom=r.queenPetalsFrom??Infinity;
    const limitDuetFrom=r.limitDuetFrom??Infinity;
@@ -290,11 +328,12 @@ const journal=(()=>{
    const concertRaresFrom=r.concertRaresFrom??Infinity;
    const concertUncommonsFrom=r.concertUncommonsFrom??Infinity;
    function concertHeroAt(step){
+     if(r.concertRules==='live')return heroes.concert;
      if(step<limitDuetFrom)return concertKit.priorHero;
      if(step<concertCardsFrom)return concertKit.duetHero;
      if(step<concertRaresFrom)return concertKit.preTrimHero;
      if(step<concertUncommonsFrom)return concertKit.preUncommonHero;
-     return heroes.concert;
+     return concertKit.classicHero;
    }
    if(g.key==='concert')g.hero=concertHeroAt(0);
    if(g.queenRules==='forge'&&petalsFrom>0){
@@ -310,11 +349,20 @@ const journal=(()=>{
    if(r.rules>=11)g.enableVials();
    g.formationVersion=r.formationVersion||0;
    g.bossHPVersion=r.bossHPVersion||0;
-   if(g.key==='jeff')g.replayKuonHP=r.kuonHP??2000;
+   if(g.key==='jeff'){
+     g.replayKuonHP=r.kuonHP??2000;
+     g.legacyDuelReplay=!r.duelReward;
+   }
    g.groupEncounters=!!r.groupEncounters;g.singleOpening=!!r.singleOpening;g.legacyKuon=!r.actions.some(a=>a.op==='itomeChoice');g.legacyKuze=r.rules<10&&!r.actions.some(a=>a.op==='amaneChoice');
    for(const a of r.actions){
      g.expandedSupport=frames.length>=(r.supportFrom??Infinity);
      if(revisedAwakenings.has(g.key))g.legacyAwakeningReplay=frames.length<(r.awakeningFrom??Infinity);
+     if(g.key==='steam')g.legacySteamFlashReplay=frames.length<(r.steamFlashFrom??Infinity);
+     if(g.key==='koga'){
+       g.legacyKogaReleaseReplay=frames.length<(r.kogaReleaseCardFrom??Infinity);
+       g.legacyKogaComboReplay=frames.length<(r.kogaComboFrom??Infinity);
+       if(g.koga&&frames.length===r.kogaReleaseCardFrom)kogaKit.migrate(g);
+     }
      if(g.key==='concert'){
        g.legacyConcert=frames.length<(r.liveFrom??Infinity);
        g.oldConcertBalance=frames.length<(r.liveBalanceFrom??Infinity);
@@ -334,12 +382,20 @@ const journal=(()=>{
      g.legacyOmniscienceReplay=frames.length<(r.omniscienceFrom??Infinity);
      g.legacyJusticeReplay=frames.length<(r.justiceFrom??Infinity);
      g.legacyInfinityReplay=frames.length<(r.infinityFrom??Infinity);
+     g.legacyEdenReplay=frames.length<(r.edenFrom??Infinity);
+     g.legacyNautilusReplay=frames.length<(r.nautilusFrom??Infinity);
+     if(frames.length===r.nautilusFrom)keepNautilusSpectral(g);
      if(g.key==='sumire'){
        g.legacySumireReplay=frames.length<(r.sumireBetFrom??Infinity);
        g.legacySumirePayout=frames.length<(r.sumirePayoutFrom??Infinity);
        g.legacySumirePaid=frames.length<(r.sumireFreeFrom??Infinity);
        g.legacySumireStarter=frames.length<(r.sumireStarterFrom??Infinity);
        g.legacySumireRefillReplay=frames.length<(r.sumireRefillFrom??Infinity);
+       g.legacySumireBuilds=frames.length<(r.sumireBuildsFrom??Infinity);
+       g.legacySumireValues=frames.length<(r.sumireValuesFrom??Infinity);
+       g.legacySumireArea=frames.length<(r.sumireAreaFrom??Infinity);
+       g.legacySumireChain=frames.length<(r.sumireChainFrom??Infinity);
+       g.legacySumireSupport=frames.length<(r.sumireSupportFrom??Infinity);
        if(frames.length===r.sumireStarterFrom&&g.bj)sumireKit.updateStarter(g);
      }
      if(g.queenRules==='forge'){
@@ -353,8 +409,13 @@ const journal=(()=>{
        g.legacyQueenPetalsReplay=frames.length<petalsFrom;
        g.legacyQueenCrownReplay=frames.length<(r.queenCrownFrom??Infinity);
        g.legacyQueenRecallReplay=frames.length<(r.queenRecallFrom??Infinity);
+       g.legacyQueenEvolutionReplay=frames.length<(r.queenEvolutionFrom??Infinity);
+       g.legacyQueenBalanceReplay=frames.length<(r.queenBalanceFrom??Infinity);
+       if(g.queenForge&&frames.length===r.queenBalanceFrom)delete g.queenForge.oldBalance;
+       g.legacyQueenU20Replay=frames.length<(r.queenU20From??Infinity);
+       g.legacyQueenC10Replay=frames.length<(r.queenC10From??Infinity);
        if(frames.length===petalsFrom)g.hero=queenForgeKit.hero;
-       if(g.queenForge&&[r.queenFixedCostFrom,r.queenOffenseFrom,r.queenOrdersFrom,petalsFrom,r.queenCrownFrom].includes(frames.length))
+       if(g.queenForge&&[r.queenFixedCostFrom,r.queenOffenseFrom,r.queenOrdersFrom,petalsFrom,r.queenCrownFrom,r.queenEvolutionFrom].includes(frames.length))
          queenForgeKit.migrate(g.queenForge,g.legacyQueenOffenseReplay,g.legacyQueenOrdersReplay,g.legacyQueenPetalsReplay,g);
      }
      if(frames.length===r.justiceFrom)resetJusticeCarry(g);
@@ -406,5 +467,5 @@ const journal=(()=>{
    a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:format==='csv'?'text/csv':'application/json'}));
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
  }
- return {isPreview,storagePrefix,slot,archive,save,read,write,unlockedLevel,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
+ return {isPreview,storagePrefix,slot,archive,save,read,write,unlockedLevel,lastAscent,personal,collection,replay,share,begin,resume,current,show,download,Solo,init,warn};
 })();

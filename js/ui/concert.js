@@ -2,9 +2,315 @@
 const concertUI=(()=>{
  const live='kanade-another-live.png';
  const circle=['①','②','③'];
+ // Only the one-card opt-out is local. A teammate's update can replace
+ // the Run object. Keep the choice until a play or a new turn, never a slot.
+ let saving=null;
+ function stamp(g){return [g.seed,g.sector,g.floor,g.stage,g.stats.turns,g.turn,g.played,g.concert.heat].join('/')}
+ function ready(g){return !!g?.concert?.live&&g.concert.heat>=concertKit.live.heatCost}
+ function armed(g){
+   return ready(g)&&!(saving&&saving.key===stamp(g)&&saving.run===(g.coop?null:g));
+ }
+ function mode(g,c,full=armed(g)){return c.liveSong&&full?'full':undefined}
+ function toggle(g){
+   if(!ready(g)||busy||dialog.open||pendingEnd||selected>=0||handSelection||combat.playing||
+     window.online?.finished||typeof cardCast!=='undefined'&&cardCast.active)return;
+   saving=armed(g)?{key:stamp(g),run:g.coop?null:g}:null;
+   battle(true);
+ }
+ function liveStatus(g){
+   const h=g.concert;
+   return '熱狂 '+h.heat+'/6　本奏 '+h.chord+'/5'+(h.reflect?'　反響中':'')+
+     (h.cheer?'　次の攻撃＋'+h.cheer:'')+'　'+Object.entries(concertKit.live.styles).map(([key,s])=>s.name+h.counts[key]+'種').join(' ・ ');
+ }
+ // Shapes identify the sets even on small cards or without colour.
+ const marks={
+   riff:'<path fill="currentColor" d="M14 2h7l-7 8h5L6 23l4-10H6z"/><path d="M3 6h5M1.5 10h3"/>',
+   echo:'<path d="M12 2 21 6v5c0 4.6-3.7 8.6-9 11-5.3-2.4-9-6.4-9-11V6z"/><path d="M6.5 12H9l1.8-4 2.4 8 1.8-4h2.5"/>',
+   grand:'<path d="M3 7l5 4 4-8 4 8 5-4-2.5 10h-13zM6 21h12"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/>',
+   fan:'<path fill="currentColor" stroke="none" d="M12 21C9 19 2 14 2 8.5 2 3 9 1.5 12 7c3-5.5 10-4 10 1.5C22 14 15 19 12 21Z"/><path stroke="#28223e" d="M6 10h3l2 4 2-6 2 4h2"/>'
+ };
+ function mark(key){
+   return '<svg class="lsMark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+marks[key]+'</svg>';
+ }
+ function statusMarks(h){
+   return Object.entries(concertKit.live.styles).map(([key,s])=>{
+     const n=h.counts[key];
+     if(!n)return '';
+     const title=s.name+'セット　'+n+'種';
+     const hint=n<3?'あと'+(3-n)+'種で発動。'+s.base:s.base+(n<5?' 上位まであと'+(5-n)+'種。':' '+s.plus);
+     return '<span class="lsCount ls'+key+(n>=3?' active':'')+'" data-ls-family="'+key+'" data-status="'+s.name+'セット" '+
+       'data-title="'+title+'" data-hint="'+hint+' 押すと応援札を表示。" aria-label="'+title+'">'+mark(key)+n+(n>=5?'<sup>★</sup>':'')+'</span>';
+   }).join('');
+ }
+ const words=text=>terms(text,'concert',{liveSong:true});
+ function supportDetail(code,count){
+   const kit=concertKit.live,c=cards['ls'+code];
+   const state=count?count+'枚所持'+(count>1?' ・ 同名強化済み':''):'未入手';
+   const [,one,two]=kit.supports[code];
+   const next=count>=2?'3枚目以降も応援は2枚分です。':'同名強化（2枚目）　'+one+' → '+two;
+   return '<div><strong>'+c.name+'</strong><small>'+state+'</small></div>'+
+     '<p>'+(count?'':'入手後　')+words(kit.supportText(code,Math.max(count,1)))+'。</p><small>'+words(next)+'</small>';
+ }
+ function sets(g,h=concertKit.live.profile(g.deck),focus){
+   const kit=concertKit.live,groups=Object.entries(kit.styles);
+   const selected=focus||groups.reduce((a,b)=>h.counts[b[0]]>h.counts[a[0]]?b:a)[0];
+   const tabs=groups.map(([key,s])=>{
+     const n=h.counts[key],state=n>=5?'上位発動中':n>=3?'基本発動中':'あと'+(3-n)+'種';
+     return '<h4 class="ls'+key+'"><button type="button" data-ls-group="'+key+'" aria-pressed="'+(key===selected)+'">'+
+       '<span>'+mark(key)+s.name+'</span><b>'+n+'種</b> <small>'+state+'</small></button></h4>';
+   }).join('');
+   const pages=groups.map(([key,s])=>{
+     const n=h.counts[key],codes=Object.keys(kit.supports).filter(code=>kit.supports[code][0]===key);
+     const first=codes.find(code=>h.copies[code])||codes[0];
+     const tokens=codes.map(code=>{
+       const c=cards['ls'+code],num=h.copies[code]||0;
+       const label=c.name+'　'+(num?num+'枚所持':'未入手');
+       return '<button type="button" class="lsToken '+(num?'owned':'missing')+'" data-ls-code="'+code+'" data-copies="'+num+
+         '" aria-label="'+label+'" aria-pressed="'+(first===code)+'">'+cardThumbnail(c,'lsThumb')+
+         (num?'<b>×'+num+'</b>':'')+'</button>';
+     }).join('');
+     const levels=[s.base,s.plus].map((effect,j)=>{
+       const need=3+j*2;
+       return '<p class="lsLevel'+(n>=need?' active':'')+'"><b>'+need+'種</b><span>'+words(effect)+'</span></p>';
+     }).join('');
+     return '<section class="ls'+key+'" data-ls-page="'+key+'"'+(key===selected?'':' hidden')+'>'+
+       '<div class="lsLevels">'+levels+'</div><div class="lsTokens" role="group" aria-label="'+s.name+'の応援札">'+tokens+'</div>'+
+       '<div class="lsDetail" aria-live="polite">'+supportDetail(first,h.copies[first]||0)+'</div></section>';
+   }).join('');
+   return '<div class="lsSets"><div class="lsTabs">'+tabs+'</div>'+pages+
+     '<p class="lsKey">絵柄を押すと効果を表示。×は所持枚数、灰色は未入手。★は上位効果が発動中です。</p></div>';
+ }
+ function bindSets(root){
+   const book=root.querySelector('.lsSets');
+   if(!book)return;
+   book.addEventListener('click',ev=>{
+     const group=ev.target.closest('[data-ls-group]'),token=ev.target.closest('[data-ls-code]');
+     if(group){
+       for(const el of book.querySelectorAll('[data-ls-group]'))el.setAttribute('aria-pressed',el===group);
+       for(const page of book.querySelectorAll('[data-ls-page]'))page.hidden=page.dataset.lsPage!==group.dataset.lsGroup;
+       book.querySelector('section:not([hidden]) .lsLevels').scrollIntoView({block:'nearest'});
+     }else if(token){
+       const page=token.closest('section');
+       for(const el of page.querySelectorAll('.lsToken'))el.setAttribute('aria-pressed',el===token);
+       const detail=page.querySelector('.lsDetail');
+       detail.innerHTML=supportDetail(token.dataset.lsCode,+token.dataset.copies);
+       detail.scrollIntoView({block:'nearest'});
+     }
+   });
+ }
+ function removal(g,i){
+   const c=cards[g.deck[i]];
+   if(g.concertRules!=='live'||!c?.family)return '';
+   const {n,before,after,unlock}=concertKit.live.offer(g.deck.filter((_,j)=>i!==j),c);
+   const impact=n>=2?'応援は2枚分のままです。':n===1?'同名強化を失います。残る応援は「'+concertKit.live.supportText(c.code)+'」。':
+     after+'→'+before+'種。'+(unlock?(after===5?'上位':'基本')+'効果を失います。':'この札の応援がなくなります。');
+   return '<p class="lsLoss ls'+c.family+'"><b>'+mark(c.family)+c.theme+'</b>　'+impact+'</p>';
+ }
+ function wordGuide(){
+   const groups=[
+     ['シオンの応援',['追撃','守り','デッキ応援','同名強化','応援セット']],
+     ['攻撃と防御',['連撃','各打','軽い攻撃','貫通','防御札','反響','大曲']],
+     ['カナデの演奏',['熱狂','本奏','温存','ラストコード']],
+     ['カードの扱い',['パワー','保留','廃棄']]
+   ];
+   return '<details class="lsWords"><summary>用語集　追撃・連撃・反響など</summary>'+groups.map(([title,list])=>
+     '<h4>'+title+'</h4><dl>'+list.map(key=>'<dt>'+key+'</dt><dd>'+concertTerms[key]+'</dd>').join('')+'</dl>').join('')+'</details>';
+ }
+ function liveHelp(g,focus){
+   const h=g.phase==='battle'&&g.concert?.live?g.concert:null;
+   const profile=h||concertKit.live.profile(g.deck);
+   const bonuses=Object.entries(concertKit.live.styles).filter(([key])=>profile.counts[key]>=3)
+     .map(([key,s])=>'<span class="ls'+key+'">'+mark(key)+s.name+(profile.counts[key]>=5?'★':'')+'</span>').join('');
+   const intro='<div class="lsBasics"><p><b>本奏</b>熱狂3以上なら、金色の曲をそのまま出すだけ。</p>'+
+     '<p><b>温存</b>次の1枚だけ通常で使います。出す前なら「本奏に戻す」で取り消せます。</p>'+
+     '<p><b>ラストコード</b>本奏2回で光る全体攻撃。今すぐ無料で撃つか、5回まで育てるかを選べます。</p></div>';
+   const basics='<h4>シオンの自動応援　<span class="lsTipHint">下線で用語を確認</span></h4><p>'+words('攻撃札1枚につき、シオンが同じ敵にもう1発（追撃2）。攻撃以外なら2ブロック（守り2）を足します。')+'</p>'+
+     '<div class="lsExample">《短い旋律》の本奏　<b>5 × 3</b> ＋ '+words('追撃')+' <b>2</b> ＝ <strong>17</strong>　<small>補正なし</small></div>';
+   const book='<details class="lsSupport"'+(focus||!h?' open':'')+'><summary>応援セット'+(bonuses?'　発動中 '+bonuses:'と同名強化')+'</summary>'+
+     '<p>'+words('デッキ応援は持つだけで有効。同名の2枚目で強化。同じマークの別々の曲を3種、5種と集めると追加効果が発動します。')+'</p>'+
+     sets(g,profile,focus)+'</details>';
+   modal('熱狂ライブ　／　カナデとシオン','<article class="lsGuide">'+
+     (h&&!focus?intro+basics+book:book+basics)+wordGuide()+
+     '<details><summary>熱狂の増減とラストコードの威力</summary>'+
+     (h&&!focus?'':intro)+
+     (h?'<p class="lsNow">'+liveStatus(g)+'</p>':'')+
+     '<p>熱狂3で開幕。本奏は通常と同じエネルギーで熱狂を3使います。どの手札も使うたびに熱狂＋1。最大6まで持ち越せます。熱狂5なら本奏を続けて2回。多段攻撃やコピーも手札1枚分です。</p>'+
+     '<p>ラストコードは'+[2,3,4,5].map(n=>{const t=concertKit.live.chordInfo(n,g.sector);return n+'回で全体'+t.damage+(t.follow?'＋'+t.follow:'')}).join('、')+'。4回以上なら全体に2発当たり、層が進むと威力が上がります。使うまで回数を持ち越し、発動後は回数だけ0に戻ります。</p>'+
+     '</details></article>');
+   bindSets(dialog);
+ }
+ function modeLabel(g){
+   if(!ready(g))return 'あと'+(concertKit.live.heatCost-g.concert.heat)+'で本奏';
+   return armed(g)?'♪ 自動で本奏':'次の1枚は通常';
+ }
+ function afterPlay(g,before){
+   const next=g.concert.chord>=2&&before.concert.chord<2?'ラストコード解禁':
+     ready(g)?(armed(before)?'次も本奏':'次は本奏'):modeLabel(g);
+   return ['使用後　残りE '+g.energy,next];
+ }
+ function liveMeter(g,before=null){
+   const h=g.concert;
+   const lamps=Array.from({length:6},(_,i)=>'<i class="'+(i<h.heat?'lit':'')+'"></i>').join('');
+   const [note,next]=before?afterPlay(g,before):[modeLabel(g)];
+   const detail=(h.reflect?'反響中　':'')+(h.cheer?'次撃＋'+h.cheer+'　':'');
+   return '<span class="lcHeat"><b>熱狂 '+h.heat+'/6</b>'+lamps+'</span><span class="lsSummary"><b>'+note+'</b>'+
+      '<span>'+(before?next:detail+'シオンの応援 ›')+'</span></span>';
+ }
+ function liveGauge(g){
+   const active=armed(g),can=ready(g),savingNow=can&&!active;
+   const action=active?'温存':can?'本奏に戻す':'通常';
+   const sub=active?'1枚だけ通常':can?'温存中':'熱狂 ＋1';
+   return '<div class="lsControls'+(active?' lsAuto':'')+'">'+btn('lcFull','<b>'+action+'</b><small>'+sub+'</small>',
+     'lsFull'+(savingNow?' armed':''),'aria-pressed="'+savingNow+'" aria-label="'+action+'　'+sub+'"'+(can?'':' disabled'))+
+     btn('lcHelp',liveMeter(g),'lcGauge lsMeter','aria-label="'+modeLabel(g)+'　'+liveStatus(g)+'　遊び方とシオンの応援"')+'</div>';
+ }
+ function chordText(g,n){
+   const {damage,follow}=concertKit.live.chordInfo(n,g.sector);
+   return damage+(follow?'＋'+follow:'');
+ }
+ function liveChord(g){
+   const n=g.concert.chord,ready=g.canLastChord(),name=concertKit.lastChord.name;
+   const label=n<2?'本奏あと'+(2-n)+'回で全体'+chordText(g,2):'全体'+chordText(g,n)+(n<5?' → '+chordText(g,n+1):'　最大');
+   const pips=Array.from({length:5},(_,j)=>'<i class="'+(j<n?'lit':'')+'"></i>').join('');
+   return btn('lcLastChord','<b>'+name+' '+n+'/5</b><span aria-hidden="true">'+pips+'</span><small>'+label+'</small>',
+     'lcChord lsChord'+(ready?' ready':''),'aria-label="'+name+'　本奏'+n+'回　'+label+'" '+(ready?'data-lc-show="'+(n-2)+'"':'disabled'));
+ }
+ // Collapsed hands have room for one effect. Use the same modified
+ // numbers as the face. The target preview adds Shion and enemy effects.
+ function quickEffect(g,p){
+   const s=p.score;
+   if(s.hit)return (s.all?'全体':'攻撃')+g.displayedAttack(s.hit+p.boost)+(s.hits?'×'+s.hits:'');
+   if(s.block)return '防御'+g.blockGain(s.block,true);
+   if(s.weak)return '弱体'+s.weak;
+   if(s.cheer)return '次撃＋'+s.cheer;
+   if(s.draw)return s.draw+'枚引く';
+   return '';
+ }
+ function lightUp(old){
+   if(!motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!old?.querySelector('.lsAuto')){
+     const songs=main.querySelectorAll('.hand .card.lsArmed:enabled');
+     songs.forEach((el,i)=>handFX.flash(el,'0 0 .9em #ffda77, inset 0 0 1.2em #ffe4908a',400,i*42));
+   }
+   const chord=main.querySelector('.lsChord.ready');
+   if(chord&&!old?.querySelector('.lsChord.ready'))handFX.flash(chord,'0 0 1.2em #ffcf6c, inset 0 0 1.3em #ffe6ad',540);
+ }
+ function liveRibbon(g,c,hand,offer,full=armed(g)){
+   if(hand){
+     if(!c.liveSong)return '';
+     const p=concertKit.live.plan(g,c,full);
+     const count=g.concert.copies[c.code]||0;
+     const family=c.family?'<span class="lsHandMark" data-status="'+c.theme+'" data-title="'+c.theme+'セット　'+c.name+
+       '" data-hint="'+(count?'デッキ応援　'+concertKit.live.supportText(c.code,count):'デッキに入れると応援が有効になります。')+
+       '" aria-label="'+c.theme+'セット">'+mark(c.family)+'</span>':'';
+     return family+'<span class="lcRibbon lsForecast'+(p.full?' lsArmed':'')+'"><span class="lsHeatResult">熱狂→'+p.heat+
+       '</span><span class="lsFigure">'+quickEffect(g,p)+'</span></span>';
+   }
+   if(!c.family)return '';
+   let note=c.theme;
+   const count=g?.concertRules==='live'?concertKit.live.offer(g.deck,c):null;
+   if(count){
+     if(offer)note+=' '+(count.n>=2?'応援MAX':count.n?'同名強化':count.before+'→'+count.after+'種');
+     else note+=' '+count.before+'種'+(count.n>=2?'・同名強化':'');
+   }
+   return '<span class="lcRibbon lsFamily ls'+c.family+(offer&&count?.unlock?' lsUnlock':'')+'">'+mark(c.family)+note+'</span>';
+ }
+ function liveText(g,c,hand,offer,{damageShown=false,full=armed(g),result}={}){
+   const kit=concertKit.live;
+   if(hand){
+     const p=kit.plan(g,c,full),s=p.score;
+     if(damageShown)delete s.hit;
+     else if(s.hit)s.hit=g.displayedAttack(s.hit+p.boost);
+     if(result)s.block=Math.max(0,result.block-g.block);
+     else if(s.block)s.block=g.blockGain(s.block,true);
+     const extras=[];
+     if(!result&&p.block)extras.push((p.guard?'守り':'ブロック')+g.blockGain(p.block,false));
+     if(!damageShown){
+       if(p.times)extras.push('追撃'+p.follow+(p.times>1?'×'+p.times:''));
+       if(p.area)extras.push('全体'+p.area);
+       if(p.extra)extras.push('追加'+p.extra);
+     }
+     if(p.reflect&&!s.reflect)extras.push('反響');
+     if(p.draw||p.riff)extras.push((p.draw+Number(p.riff))+'枚引く');
+     if(p.energy)extras.push('E＋'+p.energy);
+     const bonus=extras.map((v,i)=>'<span>'+(i?'・':'＋ ')+v+'</span>').join('');
+     return kit.describe(s,c.code)+(bonus?'<span class="lsWith">'+bonus+'</span>':'');
+   }
+   const count=g?.concertRules==='live'?kit.offer(g.deck,c):null;
+   const support=c.family?kit.supportText(c.code,Math.max(1,(count?.n||0)+Number(offer)),offer):'';
+   const power=kit.powerText[c.code];
+   const part=text=>power?text.replace(power+'。',''):text;
+   return '<span class="lsNormal"><b>通常</b> '+part(c.baseText)+'</span><span class="lsSolo"><b>本奏</b> '+part(c.fullText)+'</span>'+
+     (power?'<span class="lsPower">どちらも'+power+'。</span>':'')+
+     (support?'<span class="lsPassive"><b>デッキ応援</b> '+support+'</span>':'')+
+     (offer&&count?.unlock?'<span class="lsBonus">'+(count.after===3?'基本':'上位')+'解放　'+count.unlock+'</span>':'');
+ }
+ // A gamepad can switch the preview while aiming, without changing
+ // the hand or the player's choice if the cast is cancelled.
+ function castFace(d,g){
+   const {card:c,ghost,full}=d;
+   const p=concertKit.live.plan(g,c,full);
+   ghost.classList.toggle('lsArmed',full);
+   ghost.querySelector('.lsHandMark')?.remove();
+   ghost.querySelector('.lsForecast').outerHTML=liveRibbon(g,c,true,false,full);
+   ghost.querySelector('small').textContent=(c.grand?'大曲・':'')+(full?'本奏':'通常')+'・'+c.type;
+   const desc=ghost.querySelector('.desc');
+   desc.innerHTML=terms(liveText(g,c,true,false,{full}),'concert',c);
+   desc.classList.toggle('dense',desc.textContent.length>36);
+   d.layer.classList.add('lsCast');
+   d.layer.classList.toggle('lsSoloCast',full);
+   // Self and area casts have no target arrow. Follow the player's
+   // gesture with a note, leaving the card and meter clear of enemy HP.
+   if(!d.pad&&d.mode!=='single'){
+     d.note=document.createElement('span');
+     d.note.className='lsCursor';
+     d.note.textContent=full?'♫':'♪';
+     d.layer.append(d.note);
+   }
+   d.hint.innerHTML='<div><b>'+(full?'♪ 本奏':'通常')+'</b> '+c.name+' <span>熱狂 '+g.concert.heat+' → '+p.heat+'</span></div>'+
+      '<div class="lsOutcome"></div><div class="lsRelease"></div><div class="lsNext"></div>';
+   d.action=d.hint.querySelector('.lsRelease');
+   d.outcome=d.hint.querySelector('.lsOutcome');
+   d.after=d.hint.querySelector('.lsNext');
+   d.outcome.innerHTML=desc.innerHTML;
+   placeHint(d);
+ }
+ function placeHint(d){
+   const controls=main.querySelector('.battle .controls').getBoundingClientRect();
+   d.songFloor=controls.bottom+90*d.unit;
+   if(!phoneBattle.mobile.matches){
+     // Use the unselected half of the rack and leave HP and meters visible.
+     d.hint.style.top=(controls.bottom+main.getBoundingClientRect().bottom)/2+'px';
+     return;
+   }
+   const tight=phoneBattle.portrait.matches&&[...main.querySelectorAll('.battle .unit .plate')]
+     .some(el=>controls.top-el.getBoundingClientRect().bottom<110);
+   d.layer.classList.toggle('lsTight',tight);
+   d.hint.style.top=(tight?controls.bottom:controls.top)+'px';
+   d.hint.style.minHeight=tight?controls.height+'px':'';
+ }
+ function compare(panel,g,c){
+   if(!c?.liveSong||!g.concert?.live)return;
+   const full=!armed(g),ready=concertKit.live.canFull(g.concert,c);
+   const label=full?(ready?'本奏に戻すと':'本奏まで熱狂あと'+(concertKit.live.heatCost-g.concert.heat)):'温存すると';
+   const note=document.createElement('div');
+   note.className='lsCompare';
+   const count=g.concert.copies[c.code]||0;
+   const support=c.family&&count?'<div class="lsPhoneSupport ls'+c.family+'">'+mark(c.family)+c.theme+'　'+
+     words(concertKit.live.supportText(c.code,count))+'</div>':'';
+   note.innerHTML='<b>'+label+'</b>'+words(liveText(g,c,true,false,{full}))+support;
+   if(panel.querySelector('[data-tap-term]')||note.querySelector('[data-tap-term]'))note.insertAdjacentHTML('beforeend','<span class="lsTipHint">下線をタップで用語を確認</span>');
+   panel.append(note);
+   if(panel.closest('.field'))return;
+   // The comparison must leave the hand and the save button tappable.
+   const controls=main.querySelector('.battle .controls').getBoundingClientRect();
+   const top=panel.offsetParent.getBoundingClientRect().top;
+   panel.style.maxHeight=(controls.top-top-10)+'px';
+   panel.style.top=Math.max(4,Math.min(panel.offsetTop,controls.top-top-panel.offsetHeight-6))+'px';
+ }
  function sprite(g){
    const bars=Array.from({length:23},(_,i)=>'<i style="--h:'+(18+Math.abs(Math.sin(i*4.2)*Math.cos(i*.4))*80).toFixed(1)+'%;--n:'+i+'"></i>').join('');
-   return '<div class="sprite lcStage" data-heat="'+g.concert.heat+'" role="img" aria-label="鍵盤を弾くカナデと、後ろでサイリウムを振るシオン">'+
+   return '<div class="sprite lcStage" data-heat="'+(g.concert.live?Math.floor(g.concert.heat/3):g.concert.heat)+'" role="img" aria-label="鍵盤を弾くカナデと、後ろでサイリウムを振るシオン">'+
      '<div class="lcScreen" aria-hidden="true">'+
      '<i class="lcIdleFan" style="background-image:'+battleArt.background('concert/shion.png')+'"></i>'+
      '<i class="lcIdleSolo" style="background-image:'+battleArt.background('concert/poses.png')+'"></i></div>'+
@@ -12,6 +318,7 @@ const concertUI=(()=>{
  }
  function status(g){
    const h=g.concert;
+   if(h.live)return liveStatus(g);
    return '　熱狂 '+h.heat+'/2　次 '+circle[h.beat]+concertKit.beats[h.beat]+
      '　応援強化 ＋'+(h.ovation||0)+'（次ターン ＋'+concertKit.build.nextOvation(g)+'）　反響 '+(h.echo||0)+'/30　'+liveLabel(g)+'　最高消費 '+h.record+'　次の攻撃＋'+h.cheer+
      '　クレッシェンド '+h.steps+'回　影の護り '+(h.guardUses??0)+'/'+concertKit.guardLimit(g)+'回使用';
@@ -42,6 +349,7 @@ const concertUI=(()=>{
      (preview?'残り '+g.energy:'記録 '+h.record)+'<b>'+(h.holdVoice?'温存＋':h.banked?'解放＋':'次撃＋')+h.cheer+'</b></span>';
  }
  function gauge(g){
+   if(g.concert.live)return liveGauge(g);
    const h=g.concert,note=liveLabel(g),bonus=ovationLabel(g);
    if(note)return btn(h.queue?'lcQueue':'lcHelp','<b>'+note+'</b><small>記録 '+h.record+'　声援＋'+h.cheer+'　'+concertKit.beats[h.beat]+(bonus?'　'+bonus:'')+'</small>','lcGauge lcLive');
    return btn('lcHelp',meter(g),'lcGauge','aria-label="シオンの合いの手'+status(g)+'　詳細を表示"');
@@ -59,9 +367,10 @@ const concertUI=(()=>{
        warmingChord=false;
        if(!motion||game!==g||!g.canLastChord())return;
        const {width,height}=main.getBoundingClientRect();
-       concertFX.prepareChord(skill.name,g.energy,height*1280>width*1400);
+       concertFX.prepareChord(skill.name,g.energy,height*1280>width*1400,g.concert?.live?concertKit.live.chordInfo(g.concert.chord,g.sector):null);
      });
    }
+   if(g.concert?.live)return liveChord(g);
    const label=spent?'使用済み':ready?'全体 '+(g.energy*skill.rate+concertKit.build.chord(g))+'・全消費':skill.cost+'以上で全体攻撃';
    return btn(skill.id,'<b>'+skill.name+'</b><small>'+label+'</small>',
      'lcChord'+(ready?' ready':spent?' spent':''),
@@ -71,18 +380,25 @@ const concertUI=(()=>{
    const g=game;
    if(dialog.open||busy||pendingEnd||selected>=0||handSelection||combat.playing||main.querySelector('.dealing')||!g?.canLastChord())return;
    const anchor=g.enemies.find(e=>e.hp>0).i;
-   if(window.online?.duo)return online.send('lastChord',anchor,{energy:g.energy});
+   if(window.online?.duo)return online.send('lastChord',anchor,g.concert.live?{chord:g.concert.chord}:{energy:g.energy});
    if(g.lastChord())resolveAction(concertKit.lastChord.id,anchor);
  }
- function preview(sim){
+ function preview(sim,d){
    const el=main.querySelector('.lcGauge');
    if(!el||!game?.concert)return;
    const active=!!sim?.concert;
+   if(game.concert.live){
+     if(d?.after)d.after.textContent=active?afterPlay(sim,game).join('　'):'';
+     el.innerHTML=liveMeter(active?sim:game,active?game:null);
+     el.classList.toggle('lcPreview',active);
+     return;
+   }
    if(!active&&el.classList.contains('lcLive')){el.outerHTML=gauge(game);return}
    el.innerHTML=meter(active?sim:game,active);
    el.classList.toggle('lcPreview',active);
  }
- function help(g){
+ function help(g,focus){
+   if(g.concertRules==='live')return liveHelp(g,focus);
    const h=g.concert,p=h.last;
    const result=p?'<p>直前　'+(p.prelude?'前奏　':'')+trail(p)+
      (p.refund?'　回復＋'+p.refund:'')+(p.selected.length?'　選曲《'+p.selected.map(k=>cards[k].name).join('》《')+'》':'')+'</p>':'';
@@ -106,6 +422,7 @@ const concertUI=(()=>{
      '<p>消費量が増えるほどライブも華やかに。12で金色の照明、16で巨大な鍵盤、20以上で奏の専用カットインと虹色の光、花火が加わります。</p></article>');
  }
  function ribbon(g,c,i){
+   if(g.concert.live)return liveRibbon(g,c,true,false);
    if(concertKit.build.canCue(g,c,i))return '<span class="lcRibbon lcPick">合いの手 ＋2</span>';
    if(c.playingPrelude)return '<span class="lcRibbon">前奏 <i>→'+cards[c.id].cost+'</i></span>';
    const p=g.concert.last,key=g.handKeys[i];
@@ -139,11 +456,12 @@ const concertUI=(()=>{
        '#ff85cb','1em',q.at+95,480);
    }
    const delay=p.calls[0].at;
-   for(const lamp of [...main.querySelectorAll('.lcHeat i')].slice(0,p.heat)){
+   for(const lamp of [...main.querySelectorAll('.lcHeat i')].slice(0,p.remaining??p.heat)){
      handFX.flash(lamp,'0 0 1em #e4fdff',p.ms-delay,delay,{background:'linear-gradient(#fff 35%,#f584f6)'});
    }
  }
  function printed(g,c,i){
+   if(c.liveSong)return liveText(g,c,true,false);
    const s={...concertKit.build.effects(g,c)},h=g.concert;
    const keep=concertKit.build.canCue(g,c,i)||c.playingPrelude&&h.savePrelude||h.holdVoice&&c.cost>=3;
    const bonus=(s.perStep||0)*h.steps;
@@ -466,5 +784,5 @@ const concertUI=(()=>{
    return draft;
  }
 
- return {sync,reserve,arranging,bindScore,closeChoice,sprite,status,gauge,chordButton,playLastChord,preview,help,printed,use,relic,ribbon,pulse};
+ return {mode,toggle,armed,sets,bindSets,statusMarks,removal,liveText,liveRibbon,castFace,placeHint,compare,lightUp,sync,reserve,arranging,bindScore,closeChoice,sprite,status,gauge,chordButton,playLastChord,preview,help,printed,use,relic,ribbon,pulse};
 })();

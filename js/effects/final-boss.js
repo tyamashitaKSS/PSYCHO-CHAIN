@@ -9,7 +9,7 @@ const finalBossFX=(()=>{
  };
  // The same score drives the full animation and the sound-only quick round.
  const skills=new Map(Object.entries({
-   監視光線:'scan',多重掃討:'sweep',都市防衛:'city',終末光線:'dusk',
+   権限剥奪:'lockdown',監視光線:'scan',多重掃討:'sweep',都市防衛:'city',終末光線:'dusk',
    執行剣:'edge',断罪連撃:'flurry',正義の布告:'edict',絶対断罪:'cleave',無慈悲なる執行:'cross',
    小攻撃:'bolt',共鳴光線:'echo',増殖命令:'clone',多重照射:'salvo',
    次元切断:'slice',位相転換:'shift',位相干渉:'warp',多重次元切断:'shred',空間侵食:'erode',
@@ -77,13 +77,13 @@ const finalBossFX=(()=>{
  }
  // Persist the displayed form on the battle element, not on the run. An
  // ordinary hand redraw must not replay a transformation or alter a save.
- function reveal(g,previous){
+ function reveal(g,previous,resuming=false){
    if(!forms[g.stage])return;
    const stage=main.querySelector('.battle'),core=g.enemies[0];
    const form=core.epoch||core.infinityForm||(core.absolute||core.night?2:1);
    const token=[g.stage,form,!!core.heartOpen].join('/');
    stage.dataset.bossForm=token;
-   if(!motion||!core.hp||previous?.dataset.bossForm===token||(!previous&&g.turn!==1))return;
+   if(resuming||!motion||!core.hp||previous?.dataset.bossForm===token||(!previous&&g.turn!==1))return;
    const sprite=stage.querySelector('#unit0 .sprite');
    if(!sprite)return;
    const ink=forms[g.stage][form-1][1];
@@ -101,7 +101,8 @@ const finalBossFX=(()=>{
    const form=slot?(stage===52?2:1):info.form;
    const profile=forms[stage][form-1],id=info?.reveal?'reveal':skill(stage,{i:slot,cast:info});
    const scene=grand.has(id)?id:null;
-   if(!profile||!id||(!hits&&!wards.has(id)&&!['sunset','night','chains','reveal'].includes(id)))return;
+   const targeted=id==='chains'||id==='lockdown';
+   if(!profile||!id||(!hits&&!targeted&&!wards.has(id)&&!['sunset','night','reveal'].includes(id)))return;
    const [base,color]=profile,white='#fffde9',dark='#080520';
    const ink=slot?['#ff8842','#ff4744','#1cfacf','#ffdb79'][stage-50]:color;
    const style=slot||['core','echo','pulse','decree'].includes(id)?'beam':id==='divide'?'slash':base;
@@ -363,6 +364,14 @@ const finalBossFX=(()=>{
        }else{
          lance(px-102*cos(angle),py-102*sin(angle),px,py,id==='gun'?10:14,p,a);
        }
+     }else if(id==='lockdown'){
+       const radius=68+62*(1-p)**2;
+       dial(x,y,radius,-p,.94);
+       for(const offset of [-1,1])local(x,y+offset*14,0,()=>{
+         const spread=24+36*(1-p);
+         line([-spread,-12,0,10,spread,-12],9,ink);
+         line([-spread,-12,0,10,spread,-12],2,white);
+       });
      }else if(id==='chains'){
        for(const s of [-1,1])local(x,y,s*.56,()=>{
          const span=170*p;
@@ -761,7 +770,7 @@ const finalBossFX=(()=>{
          if(group[j]?.hits[hit.h])aftermath(x,y,clamp((age-hit.at)/hit.duration),hit.h);
        }
        if(hits&&!group[j]?.hits[beat])continue;
-       if(!scene&&(hits||id==='chains')){
+       if(!scene&&(hits||targeted)){
          c.save();c.globalAlpha*=(1-t)**1.5;
          strike(x,y,p,t,beat);c.restore();
        }else if(scene&&beat){

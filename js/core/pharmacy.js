@@ -242,7 +242,7 @@ const pharmacy=(()=>{
    if(source){
     const max={seek:2,recover:1,redraw:3}[id]*k;
     if(!Array.isArray(picks)||picks.length>max||new Set(picks).size!==picks.length||
-      !picks.every(j=>Number.isInteger(j)&&this[source][j])||
+      !picks.every(j=>Number.isInteger(j)&&this[source][j]&&!steamKit.generated(this[source][j]))||
       source!=='hand'&&(!picks.length||this.hand.length+picks.length>this.handLimit))return false;
    }
    this.vials.slots[i]=null;
@@ -282,7 +282,7 @@ const pharmacy=(()=>{
     }
     case 'redraw':
      for(const j of [...picks].sort((a,b)=>b-a)){
-      this.discardCard(this.hand.splice(j,1)[0]);
+      this.discardCard(this.hand.splice(j,1)[0],this.handKeys[j]);
       this.handKeys.splice(j,1);this.discounts.splice(j,1);
      }
      this.cleanVHand();this.take(picks.length+2*k);break;

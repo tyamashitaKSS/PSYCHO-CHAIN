@@ -8,7 +8,6 @@ function createConcert(heroes,cards){
    hint:'カナデのソロライブ。攻撃の支払額がそのターンの新記録かつ3コスト以上でクレッシェンド発動。支払額の1.5倍のエネルギーを回復。影の護りは毎ターン2回まで。クレッシェンド5回で3回目が解禁。',
    initial:'lcB01 lcB02 lcB02 lcB03 lcB04 lcB04 lcB05 lcB05 lcB05 lcB06'.split(' '),
    opening:[],tiers,rares:tiers.rare};
- Object.defineProperty(heroes,'concert',{value:hero});
  const beats=['影の護り','選曲','声援'];
  // 数値の組は通常版と強化版。コストは強化しても変えず、曲順を保つ。
  const songs=[
@@ -116,8 +115,7 @@ function createConcert(heroes,cards){
        targetMode:target?'single':part.all?'area':'self',tune:{cost},score:part,prelude,
        exile:!!part.exile,keep:!!part.keep||up&&['U20','R13'].includes(code),desc:describe(part)+extra+(prelude?' 前奏（3） '+describe(prelude)+introText:''),
        ...(up?{base}:{upgrade:base+'+'})};
-     if(retired.has(code))Object.defineProperty(cards,id,{value:card});
-     else cards[id]=card;
+     Object.defineProperty(cards,id,{value:card,configurable:true});
    }
  }
  hero.pool=[...tiers.common,...tiers.uncommon,...tiers.rare];
@@ -363,7 +361,9 @@ function createConcert(heroes,cards){
    return {id,target};
  }
 
- return {build,queueAction,beats,lastChord,rises,fresh,begin,available,face,describe,prepare,resolve,support,guard,guardLimit,voice,preludeEnergy,priorHero,duetHero,preTrimHero,preUncommonHero};
+ const live=(typeof module!=='undefined'?require('./concert-live.js'):createConcertLive)(cards,hero);
+ Object.defineProperty(heroes,'concert',{value:live.hero});
+ return {live,classicHero:hero,build,queueAction,beats,lastChord,rises,fresh,begin,available,face,describe,prepare,resolve,support,guard,guardLimit,voice,preludeEnergy,priorHero,duetHero,preTrimHero,preUncommonHero};
 }
 // A concert queue contains stable hand keys, never mutable hand indexes.
 // Keep all state JSON-safe so previews, saves and co-op run the same rules.

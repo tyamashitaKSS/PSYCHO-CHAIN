@@ -53,14 +53,15 @@ const seaUI=(()=>{
      const picked=s.vote===i||c.op==='top'&&s.tops.includes(c.data)||c.op==='stake'&&s.slots.includes(c.data);
      const off=s.vote!=null||!g.allowed(c),prize=choicePrize(c,g);
      const attrs=off?'disabled':['top','stake'].includes(c.op)?'aria-pressed="'+!!picked+'"':'';
-     return btn('respond:'+i,thumb(c,prize)+'<span><strong>'+(s.vote===i?'投票済み　':'')+c.label+'</strong><small>'+prizeText(c.desc,true,prize?[prize]:[])+'</small></span>'+icon(picked?'check':'arrow'),
+     const pip=c.op==='slot'||c.op==='stake'?cardFace.eventPip(prize):'';
+     return btn('respond:'+i,thumb(c,prize)+'<span><strong>'+(s.vote===i?'投票済み　':'')+pip+c.label+'</strong><small>'+prizeText(c.desc,true,prize?[prize]:[])+'</small></span>'+icon(picked?'check':'arrow'),
        'seaChoice '+(c.op==='card'?'seaCardOption':c.op)+(picked?' chosen':''),attrs+(prize?' '+prizeAttrs(prize):''));
    }).join('');
  }
  function stakes(s,g){
    return '<div class="seaStakes">'+tides.map((name,i)=>{
      const c=cards[s.stake?.[i]||g.deck[s.slots[i]]];
-     return '<div class="'+(g.phase==='battle'&&g.tide===i?'active':'')+'"><b>'+name+'　'+['12','6×2','22'][i]+'</b><strong>'+(c?prizeName(c):'未選択')+'</strong><small>'+(c?seaKit.effect(c.type)+' ・ '+(c.upgrade?'強化':'30G'):'預け札 '+(i+1))+'</small></div>';
+     return '<div class="'+(g.phase==='battle'&&g.tide===i?'active':'')+'"><b>'+name+'　'+['12','6×2','22'][i]+'</b><strong>'+(c?(g.phase==='event'?cardFace.eventPip(c):'')+prizeName(c):'未選択')+'</strong><small>'+(c?seaKit.effect(c.type)+' ・ '+(c.upgrade?'強化':'30G'):'預け札 '+(i+1))+'</small></div>';
    }).join('')+'</div>';
  }
  function auction(s){
@@ -152,7 +153,9 @@ const seaUI=(()=>{
  function question(i,id,held,material){
    const g=game,b=g.seaFight;
    if(!b||b.oath==null||b.oath===2||b.broken)return false;
-   const raw=cards[id],c=raw.flip&&g.yato?yatoKit.face(g,raw,material?.side??g.yato.turn.faces[g.handKeys[i]]):held?g.heldCard(i):g.handCard(i);
+   const raw=cards[id],c=raw.flip&&g.yato?yatoKit.face(g,raw,material?.side??g.yato.turn.faces[g.handKeys[i]]):
+     raw.actor===2&&material?.actor!=null?duetKit.perform(raw,material.actor):
+     held&&id===duetKit.finale&&material?.actor!=null?g.finaleCard(material.actor):held?g.heldCard(i):g.handCard(i);
    if(!c||!seaCombat.breaks(g,c))return false;
    const turn=g.turn,key=g.handKeys[i],target=g.target;
    modal('誓いを破りますか？','<p>《'+c.name+'》を使うと'+oaths[b.oath]+'の誓いが破れ、勝利時に《'+relics['s2_'+seaKit.oathItems[b.oath]].name+'》を受け取れません。</p><nav>'+btn('close','やめる')+'<button class="primary seaBreak">このカードを使う</button></nav>');

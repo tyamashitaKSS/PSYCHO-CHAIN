@@ -15,6 +15,12 @@ header,footer,nav,.controls,.prompt,.tags{display:flex;align-items:center;gap:1e
 header{height:5cqw;padding:0 2.5cqw;background:linear-gradient(#060518ed,#09051f85);border-bottom:1px solid #c2aaff38}
 header strong{letter-spacing:.09em;font-family:Arial,sans-serif}
 header strong svg{color:#ba8aff;font-size:1.23em}
+main header>button.ascentBadge[data-do]{
+ order:-2;flex:none;min-width:2.75em;padding:.38em .48em;font-family:Arial,sans-serif;
+ color:#ffe2a5;border-color:#f6b867ac;background:linear-gradient(#482739,#281a34);
+ font-variant-numeric:tabular-nums;letter-spacing:.04em
+}
+main header>button.ascentBadge:is(:hover,:focus-visible){border-color:#ffe4a6;background:#613744}
 .line,footer span{flex:1}
 .tool{padding:.58em}
 .tool svg{margin:0}
@@ -223,6 +229,11 @@ u[data-term]:hover,[data-foe]:hover{color:#fff2bf;text-decoration-color:#ffd67f;
 #termTip .generatedArt{flex:none;width:min(5em,14dvh,20vw);margin:0}
 @media(max-height:480px){#termTip.generatedTip{font-size:12px;line-height:1.25;padding:.5em}}
 #termTip strong{display:block;color:#ffdb93;font-size:1.12em;margin-bottom:.22em}
+.phonePreview [data-tap-term]{pointer-events:auto;cursor:help}
+@media(pointer:coarse){
+ #termTip.tapTermTip{pointer-events:auto}
+ #termTip.tapTermTip::after{content:'タップで閉じる';display:block;text-align:right;font-size:.8em;color:#cfc9ee;margin-top:.45em}
+}
 
 /* Card targeting */
 .hand .card{touch-action:none;user-select:none}

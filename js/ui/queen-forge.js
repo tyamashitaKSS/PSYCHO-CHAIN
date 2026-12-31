@@ -3,11 +3,14 @@
 const queenForgeUI=(()=>{
  const F=queenForgeKit;
  const enemies={pack:'群れの怒り',single:'暴走した異能力者',gaius:'黒鉄の剣聖・ガイウス',aul:'日輪天使アウル'};
+ const [[flurry,hits],,[heavy]]=encounters[17].moves;
+ const flurryPower=loss=>enemyPower(Math.max(0,flurry-loss));
+ const volley=loss=>flurryPower(loss)+' × '+hits;
  const openings=[
-  ['pack','群れの怒り','2ターン目','白の巨剣で一掃するか、次の一撃に備えるか。'],
-  ['flurry','ガイウスの連斬','6 × 3','筋力を下げると連撃の全てに効く。'],
-  ['heavy','ガイウスの居合','32 × 1','筋力を下げ、大剣を受け止める。'],
-  ['cross','日輪天使アウル','鍛造 53','《明日の約束＋》で交差斬りの好機。']
+  ['pack','群れの怒り','2ターン目','今すぐ白で削るか、もう一度鍛造して進化後に一掃するか。'],
+  ['flurry','ガイウスの連斬',volley(0),'筋力を下げると連撃の全てに効く。'],
+  ['heavy','ガイウスの居合',enemyPower(heavy)+' × 1','筋力を下げ、大剣を受け止める。'],
+  ['cross','日輪天使アウル','鍛造 77','《明日の約束＋》で交差斬りの好機。']
  ];
  const form=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'];
  const names={white:'白の巨剣',black:'黒の巨剣',red:'紅の巨剣'};
@@ -16,8 +19,8 @@ const queenForgeUI=(()=>{
  const storeKey='pc19.queenForge.practice.1';
  let options={...defaultTrial};
  const intros={
-  forge:['白で薙ぎ、黒で穿つ。','双剣の鍛造','攻撃しながら鍛造で両剣の威力を上げる。','両剣は各2コスト。交差斬りは合計4コスト。'],
-  shard:['その剣、散ることを許す。','巨剣の粉砕','剣を砕いて花弁を得る。白の巨剣で威圧、黒の巨剣で弱体。','もう一方を振れば復活し、花弁も残る。'],
+  forge:['白で薙ぎ、黒で穿つ。','双剣の鍛造','毎ターン最初の鍛造に＋8、4ブロック。鍛造30と50で進化し、50以上で基礎威力3倍。','両剣は各2コスト。交差斬りは合計4コスト。'],
+  shard:['その剣、散ることを許す。','巨剣の粉砕','剣を砕いて花弁を得た後、鍛造20。白の巨剣で威圧、黒の巨剣で弱体。','もう一方を振れば復活し、花弁も残る。'],
   audience:['満ちるまで、待ちましょう。','花弁の嵐','花弁を貯めて《花時雨》の連撃や《花降る宮殿》の全体攻撃を放つ。','巨剣を作らずに戦う10枚。']
  };
  function build(g=game){return g?.queenTrial?.build||(g?.queenRules==='forge'?'journey':'forge')}
@@ -52,7 +55,7 @@ const queenForgeUI=(()=>{
   }
   modal('続きから遊べません','<p>保存内容を読み直すため、いったん冒険の入口に戻ります。</p>'+btn('qfJourney','戻る'));
  }
- const shardTip='粉砕は手札から1ターンに1本まで。形態Ⅰ／Ⅱ／Ⅲに応じて花弁を3／5／10枚得る。白の巨剣なら敵全体に威圧5、黒の巨剣なら敵全体に弱体1。残った巨剣を振ると砕いた巨剣が捨て札に復活し、花弁は残る。';
+ const shardTip='粉砕は手札から1ターンに1本まで。形態Ⅰ／Ⅱ／Ⅲに応じて花弁を3／5／10枚得た後、鍛造20。白の巨剣なら敵全体に威圧5、黒の巨剣なら敵全体に弱体1。融合しなければ、残った巨剣を振ると砕いた巨剣が捨て札に復活し、花弁は残る。';
  const recallTip='《白黒の戴冠》があると、《白よ、散れ》で白を砕いた時は黒の巨剣を、融合後に使った時は紅の巨剣を山札か捨て札から手札に戻す。毎ターン最初に条件を満たした時だけ判定し、使用済みか手札が満杯なら回収しない。';
  const petalTip='花弁は戦闘開始時に3枚。上限はなく、次のターンに持ち越す。消費札にはエナジーと花弁が両方必要。';
  function gauge(g){
@@ -64,6 +67,10 @@ const queenForgeUI=(()=>{
    '<strong'+(n>=100?' class="qfMany"':'')+'>'+n+'</strong></div></aside>';
  }
  function badge(c,g){
+  if(c.sword&&g?.queenForge?.evolutions){
+   const multiplier=1+g.queenForge.evolutions;
+   return '<span class="qfPayment qfEvolution" aria-label="次の巨剣 '+multiplier+'倍">×'+multiplier+'</span>';
+  }
   if(!c.petalCost)return '';
   const n=F.petalCost(g,c),all=c.petalCost==='all',short=g&&n>g.queenForge?.petals;
   const label=all?'全':n;
@@ -81,7 +88,7 @@ const queenForgeUI=(()=>{
  function review(title,id,actions){
   const c=cards[id];
   const note=c.bossPower?'ボス撃破時のレア報酬限定。次の自ターンから戦闘終了まで、交差斬りと融合後の紅の巨剣も0コスト。':
-   c.sword==='red'?'覚醒《白黒の戴冠》で鍛造100に達すると双剣が融合。2コストで敵全体に（10＋鍛造）×3ダメージ。振ると捨て札へ。':
+   c.sword==='red'?'覚醒《白黒の戴冠》で鍛造100に達すると双剣が融合。全体に鍛造値の9倍。進化を3回分温存すると初撃はさらに4倍。':
    c.sword?'最初の鍛造で手札に加わる。各2コスト。使用後は捨て札へ。交差斬りは通常4コスト、《白黒の戴冠》で3コスト。':
    c.code==='C16'?shardTip+recallTip:
    c.group==='粉砕'||c.code==='U15'?shardTip:
@@ -89,9 +96,9 @@ const queenForgeUI=(()=>{
    c.code==='U19'?'初期の花弁札2枚と報酬の花弁関連札26種が対象。同名札も1枚ずつ数える。戦闘中に作った複製や巨剣は含まない。':
    c.code==='D11'?'プレートの値だけターン終了時にブロックを得て、その後プレートが1減る。':
    c.petal?petalTip:
-   c.code==='C10'?'強化前後とも、1コストで敵全体の筋力をターン終了時まで8下げる。使用後は廃棄。':
-   ['C05','C12','C13','U07'].includes(c.code)?'筋力はマイナスになり、連撃の各攻撃に反映される。敵の行動後、下げた分だけ戻る。':
-   c.group==='鍛造'?'鍛造1で白の巨剣の威力＋1、黒の巨剣の威力＋2。戦闘中ずっと残る。両剣は各2コスト。':'';
+   c.code==='C10'?'通常版は使用後に廃棄。強化すると捨て札に入り、引き直して再使用できる。':
+   ['C05','C12','C13','U07','U20'].includes(c.code)?'筋力はマイナスになり、連撃の各攻撃に反映される。敵の行動後、下げた分だけ戻る。':
+   c.group==='鍛造'?'毎ターン最初の鍛造に＋8、4ブロック。基礎威力は白が鍛造値の1倍、黒が2倍。鍛造50以上は白が3倍、黒が6倍。鍛造30と50で進化。次の巨剣は強化込みで2倍、2回分を重ねると3倍。':'';
   modal(title+'　／　'+c.name,upgradeComparison(c)+(note?'<p>'+note+'</p>':'')+'<nav class="rqTake">'+actions+'</nav>');
  }
  const openingsBySeed={
@@ -187,11 +194,11 @@ const queenForgeUI=(()=>{
  }
  function compareBuilds(){
   const examples=[
-   ['forge','二振りを残す','《耳障りだ＋》と《深紅の研磨》を使う。','被害3。鍛造16で、白の巨剣と黒の巨剣を手札に残す。'],
-   ['shard','白の巨剣を砕く','《深紅の研磨》《別れの一片》で白の巨剣を砕く。','威圧5で連斬を1×3に抑え、花弁は6枚。0コストの《花時雨》で追撃できる。'],
+   ['forge','二振りを残す','《耳障りだ＋》と《深紅の研磨》を使う。','被害'+Math.max(0,flurryPower(5)*hits-4)+'。鍛造24で、白の巨剣と黒の巨剣を手札に残す。'],
+   ['shard','白の巨剣を砕く','《深紅の研磨》《別れの一片》で白の巨剣を砕く。','威圧5で連斬を'+volley(5)+'に抑え、4ブロック。花弁は6枚、鍛造は44。0コストの《花時雨》で追撃できる。'],
    ['audience','花弁を連撃に変える','《こちらを見よ》《ひとひら》で引き直し、《こちらを見よ》をもう一度使う。','18ダメージを与えて花弁8枚。0コストの《花時雨》を重ねるか、防御に使うか。']
   ];
-  modal('同じ連斬で比べる',`<article class="qfChoice qfCompare"><p>ガイウスの連斬 6 × 3　／　エナジー 3　／　A0</p>
+  modal('同じ連斬で比べる',`<article class="qfChoice qfCompare"><p>ガイウスの連斬 ${volley(0)}　／　エナジー 3　／　A0</p>
    ${examples.map(([key,title,steps,outcome])=>`<div class="qfExample">
     <div><h4>${title}</h4><p>${steps}</p><small>${outcome}</small></div>
     ${btn('qfTry:'+key,F.builds[key]+'で試す',key===options.build?'primary':'')}</div>`).join('')}
@@ -281,15 +288,18 @@ const queenForgeUI=(()=>{
    <p>複製は花弁を支払う。複製時にコストを0にする効果がある場合は《花時雨》以外は花弁も無料。コスト軽減では必要な花弁は減らない。追加発動は最初の支払枚数を使う。</p>
    <h3>巨剣を砕く</h3><p>${shardTip}</p>
    <h3>異能覚醒</h3>
-   <p>《白黒の戴冠》毎ターン最初の鍛造＋5。交差斬りは1コスト軽減。進化時に巨剣を回収し、鍛造100で《紅の巨剣》に融合。白の巨剣と黒の巨剣の強化が両方乗り、全体に基礎威力の3倍。粉砕と交差斬りはできない。</p>
+   <p>《白黒の戴冠》毎ターン最初の鍛造にさらに＋5（合計＋13）。交差斬りは1コスト軽減。進化時に巨剣を回収し、鍛造100で《紅の巨剣》に融合。白の巨剣と黒の巨剣の強化が両方乗り、全体に鍛造値の9倍。粉砕と交差斬りはできない。</p>
    <p>${recallTip}</p>
-   <p>《散華の女王》戦闘開始時に《別れの一片＋》を得る。粉砕した巨剣は単独斬りの後に本来の威力の半分で追撃し、手札に戻る。白の巨剣は全体、黒の巨剣は残りHPが最も多い敵を狙う。</p>
-   <p>《永遠の薔薇園》花弁5枚で開始。毎ターン合計3枚を支払うと1回だけエナジー＋1、1枚引く。ターン終了時に支払った花弁の半分を回収する（端数切り捨て）。</p>
+   <p>《散華の女王》戦闘開始時に《別れの一片＋》を得る。粉砕した巨剣は単独斬りの後に基礎威力の100％で追撃し、手札に戻る。白の巨剣は全体、黒の巨剣は残りHPが最も多い敵を狙う。</p>
+   <p>《永遠の薔薇園》花弁5枚で開始。毎ターン最初の花弁消費で鍛造20。消費1枚につき4ブロック（毎ターン3枚まで）。毎ターン合計3枚を支払うと1回だけエナジー＋1、1枚引く。ターン終了時に支払った花弁の半分を回収する（端数切り捨て）。</p>
    <h3>威圧と筋力</h3>
-   <p>《口を慎め》は敵全体の筋力を8下げる。筋力はマイナスになり、連撃の1発ごとに効く。敵の行動後に低下分だけ戻る。《緋の幕》なら防御予告も下げられる。</p>
+   <p>《口を慎め》は敵全体の筋力を8下げる。強化すると使用後に捨て札に入る。筋力はマイナスになり、連撃の1発ごとに効く。敵の行動後に低下分だけ戻る。《緋の幕》なら防御予告も下げられる。</p>
    <p>初期札《女王の眼差し》は弱体と脱力を与える。《退屈だ》は敵1体の攻撃を全て0にする。</p>
    <h3>鍛造で威力を上げる</h3>
-   <p>最初の鍛造で白の巨剣と黒の巨剣を作る。どちらも保留。白の巨剣は敵全体に10＋累計鍛造、黒の巨剣は敵1体にその2倍。鍛造30と50で両剣が進化。振っても威力と形態は戦闘中ずっと残る。</p>
+   <p>最初の鍛造で白の巨剣と黒の巨剣を作る。どちらも保留。毎ターン最初の鍛造は自動鍛造も含めて＋8、4ブロック。白は敵全体に鍛造値の1倍、黒は敵1体に2倍。鍛造50以上なら白は3倍、黒は6倍。振っても鍛造値は残る。</p>
+   <h3>進化後の一振り</h3>
+   <p>鍛造30と50で進化するたび、次の巨剣の威力が強化札込みで＋100％。1回で2倍、温存すれば3倍、《白黒の戴冠》で鍛造100の融合まで重ねると4倍。ターンを終えたり、剣を砕いたりしても残る。</p>
+   <p>白と黒で共有し、振るとすべて消費する。交差斬りでは両方に乗る。再発動と粉砕した剣の追撃には乗らない。</p>
     <p>両剣は最初から各2コスト。使うと捨て札へ。山札・捨て札にある間も鍛造で強くなる。</p>
    <h3>振る瞬間を決める</h3>
    <p>セツナを押すと累計鍛造と両剣の所在を確認できる。交差斬りができるときだけ、巨剣を押して単独と交差斬りを選べる。単独なら白の巨剣は敵全体へ、黒の巨剣は狙った敵へ。ドラッグなら常に1本だけ振る。交差斬りは基本4コストで、敵全体を白の巨剣で斬り、選んだ敵に黒の巨剣を重ねる。攻撃カード1枚分。各剣は通常1ターンに1回まで。</p>
@@ -306,7 +316,7 @@ const queenForgeUI=(()=>{
    (goal?'<p>次の形態まであと鍛造'+(goal-q.total)+'</p>':'')+
    (q.fused?'<p>白の巨剣と黒の巨剣の強化は《紅の巨剣》に適用。粉砕・交差斬りは不可。</p>':'')+
    '<h3>花弁 '+q.petals+'枚　／　'+F.bloom(q.petals)+'</h3><p>'+
-   (F.awakened(g,2)?'永遠の薔薇園　今ターンの消費 '+paid+'枚。'+(paid>=3?'追加効果発動済み。':'あと'+(3-paid)+'枚でエナジー＋1、1枚引く。')+'終了時に'+Math.floor(paid/2)+'枚回収。':petalTip)+'</p>'+
+   (F.awakened(g,2)?'永遠の薔薇園　毎ターン最初の消費で鍛造20。1枚につき4ブロック（3枚まで）。今ターンの消費 '+paid+'枚。'+(paid>=3?'追加効果発動済み。':'あと'+(3-paid)+'枚でエナジー＋1、1枚引く。')+'終了時に'+Math.floor(paid/2)+'枚回収。':petalTip)+'</p>'+
    (q.pendingPetals||q.grow?'<p>次のターンに花弁＋'+((q.pendingPetals||0)+(q.grow||0))+'枚</p>':'')+
    (q.plate?'<p>プレート '+q.plate+'　ターン終了時に'+q.plate+'ブロックを得て、プレートが1減る。</p>':'')+
    (q.created?F.activeColors(q).map(k=>{
@@ -319,16 +329,21 @@ const queenForgeUI=(()=>{
    (boons(g)||'')+'<nav>'+btn('qfHelp','使い方')+btn('close','戻る','primary')+'</nav></div>');
  }
  function boons(g){
-  const {next,lasting}=g.queenForge,lines=[];
-  if(next.both.damage)lines.push('次の巨剣　＋'+next.both.damage+'（交差は両方）');
-  if(next.white.cut)lines.push('次の白の巨剣　命中した敵の筋力−'+next.white.cut+'（ターン終了時まで）');
-  if(next.black.draw)lines.push('次の黒の巨剣　'+next.black.draw+'枚引き、エネルギー＋'+next.black.energy);
+  const {next,lasting,fused}=g.queenForge,lines=[];
+  const white=fused?names.red:names.white,black=fused?names.red:names.black;
+  if(g.queenForge.evolutions)lines.push('<strong>次の巨剣 ×'+(1+g.queenForge.evolutions)+'</strong>　強化込み'+(g.queenForge.fused?'':'・交差は両方'));
+  if(next.both.damage)lines.push('次の巨剣　＋'+next.both.damage+(fused?'':'（交差は両方）'));
+  if(next.white.cut)lines.push('次の'+white+'　命中した敵の筋力−'+next.white.cut+'（ターン終了時まで）');
+  if(next.black.draw)lines.push('次の'+black+'　'+next.black.draw+'枚引き、エネルギー＋'+next.black.energy);
   if(g.queenForge.single)lines.push('次の単独斬り　＋'+g.queenForge.single);
   if(g.queenForge.dance)lines.push('単独斬りの翌ターン　'+(g.queenForge.fused?'紅の巨剣':'反対の剣')+'が0コスト');
   if(g.queenForge.danceNext)lines.push('次のターン　'+names[g.queenForge.danceNext]+'を0コストで手札へ');
-  if(next.white.weak)lines.push('次の白の巨剣　弱体'+next.white.weak+'・攻撃予告中は増加分2倍');
-  if(next.black.damage)lines.push('次の黒の巨剣　＋'+next.black.damage+'ダメージ');
-  if(lasting.white.block)lines.push('戦闘中　白の巨剣の発動時に'+lasting.white.block+'ブロック');
+  if(next.white.weak)lines.push('次の'+white+'　弱体'+next.white.weak+'・攻撃予告中は増加分2倍');
+  for(const k of F.activeColors(g.queenForge)){
+   const n=fused?(next.white.damage||0)+(next.black.damage||0):next[k].damage;
+   if(n)lines.push('次の'+names[k]+'　＋'+n+'ダメージ');
+  }
+  if(lasting.white.block)lines.push('戦闘中　'+white+'の発動時に'+lasting.white.block+'ブロック');
   return lines.length?'<div class="qfBoons">'+lines.map(line=>'<span>'+line+'</span>').join('')+'</div>':'';
  }
  function why(g,i){
@@ -354,8 +369,8 @@ const queenForgeUI=(()=>{
   const sim=g.previewPlay(i,enemy,false,mode);
   const target=cross||c.target;
   const blade=names[c.sword];
-  const power=k=>F.blade(g.queenForge,k).power-(cross?g.queenForge.single||0:0);
-  const description=(cross||!c.target?'全体 '+power('white'):'')+(cross?' ＋ ':'')+(target?'単体 '+power('black'):'');
+  const power=k=>F.blade(g.queenForge,k,cross).power;
+  const description=cross?'全体 '+power('white')+' ＋ 単体 '+power('black'):(c.target?'単体 ':'全体 ')+power(c.sword);
   const name=cross?'交差斬り':blade;
   return `<div class="qfOption ${cross?'both':c.sword}"><h4>${name}<strong>${cost} コスト</strong></h4>
    <small>${description}</small>
@@ -398,7 +413,7 @@ const queenForgeUI=(()=>{
    const sim=g.previewPlay(i,enemy);
    if(sim)note='<p>'+g.enemies[enemy].name+'　HP '+g.enemies[enemy].hp+' → '+sim.enemies[enemy].hp+'　鍛造 '+g.queenForge.total+' → '+sim.queenForge.total+'</p>';
   }
-  if(!reason&&c.group==='威圧'){
+  if(!reason&&(c.group==='威圧'||c.tune.strLoss)){
    const sim=g.previewPlay(i,enemy);
    if(sim)note='<ul>'+foes.filter(e=>!c.target||e.i===enemy).map(e=>{
     const t=sim.enemies[e.i],before=g.intent(e),after=sim.intent(t);
@@ -422,26 +437,34 @@ const queenForgeUI=(()=>{
   if(!phoneBattle.mobile.matches)return label;
   const n=c.tune.amount;
   const b=c.sword?F.blade(g.queenForge,c.sword):null;
-  if(F.isForge(c)&&c.code!=='G06'){
-   const hit=c.tune.hit?(c.target?'単':'全')+c.tune.hit+(c.tune.hits?'×'+c.tune.hits:'')+' ':'';
-   const amount=F.forgeValue(g,c)+(F.awakened(g,0)&&!g.queenForge.firstForge?5:0);
-   return hit+'鍛造'+amount+(c.code==='C02'?' 次＋1':'');
+  if(c.code==='U06'||c.code==='SCARRED')return '鍛造'+(c.bossPower?F.scarredForge:n)+'<br>次から毎ターン';
+  if(F.isForge(c)){
+   const hit=c.tune.hit?(c.target?'単':'全')+c.tune.hit+(c.tune.hits?'×'+c.tune.hits:''):'';
+   const bonus=F.forgeBonus(g),amount=F.forgeValue(g,c)+bonus;
+   const extra=hit||(c.code==='G06'?'防御'+n:c.code==='C02'?'次＋1':'');
+   return '鍛造'+amount+(bonus?' 防'+F.firstForgeBlock:'')+(extra?'<br>'+extra:'');
   }
   // Give the full blade name and its effect their own lines on narrow cards.
   if(c.breakColor){
    const k=c.breakColor;
-   if(c.recallSword)return c.recallSword==='red'?'弱体 '+n+'<br>紅を回収':'花弁＋'+F.breakYield(g.queenForge)+'<br>黒を回収';
-   return F.canBreak(g,k)?names[k]+'<br>花弁＋'+F.breakYield(g.queenForge):(k==='black'?'防御 ':'弱体 ')+n;
+   if(c.recallSword==='red')return '弱体 '+n+'<br>紅を回収';
+   if(!F.canBreak(g,k))return (k==='black'?'防御 ':'弱体 ')+n;
+   return (c.recallSword?'黒を回収':names[k])+'<br>花＋'+F.breakYield(g.queenForge)+' 鍛造'+(F.shatterForge+F.forgeBonus(g));
   }
-  return b?(b.spent?'使用済み':(c.target?'単体 ':'全体 ')+b.power):
-    ({B07:'弱・脱'+n+' 花＋2',B08:'防御 '+n,B03:'防御 '+n,B04:'初撃−'+n,B05:'各−'+n,B06:'全員−'+n,
-      A04:'次＋'+n,G01:'防御 '+n,G06:'防'+n+' 鍛'+c.tune.forge,H08:names.white+'<br>防御'+n,G08:names.black+'<br>威力＋'+n,
+  if(c.pick==='qfBreak')return (c.code==='U14'?'砕く・残り0':'巨剣を砕く')+'<br>鍛造'+(F.shatterForge+F.forgeBonus(g));
+  if(b){
+   const power=b.spent?'使用済み':(c.target?'単体 ':'全体 ')+b.power;
+   const notes=c.bladeLabels;
+   return [power,...(notes.length>3?[...notes.slice(0,2),'ほか'+(notes.length-2)+'件']:notes)].join('<br>');
+  }
+  return ({B07:'弱・脱'+n+' 花＋2',B08:'防御 '+n,B03:'防御 '+n,B04:'初撃−'+n,B05:'各−'+n,B06:'全員−'+n,
+      A04:'次＋'+n,G01:'防御 '+n,H08:names.white+'<br>防御'+n,G08:names.black+'<br>威力＋'+n,
       F06:names.white+'<br>＋'+c.tune.bonus+' 弱体'+n,L09:'再使用',C05:names.white+'<br>筋力−'+n,C06:names.black+'<br>引'+n+' ⚡＋2',
       C10:'全筋力−'+n,C11:'防'+n+' 次'+c.tune.nextShield,C12:'筋力−'+n+' 引1',C13:'筋・防−'+n,
       C14:'防'+n+' 次引'+c.tune.nextDraw,C17:'花＋1 引'+n,C18:'単'+n+' 花＋2',C19:'花＋1 次＋3',
-      U10:n+'枚から'+c.tune.limit+'枚',U13:'巨剣を砕く',U14:'砕く・残り0',
+      U10:n+'枚から'+c.tune.limit+'枚',
       U16:'防'+n+' 引1',U17:'乱 '+n+'×'+g.queenForge.petals,U18:'単'+n+' 花＋2',
-      U19:'単体 '+(c.tune.hit+n*F.petalCount(g)),U21:'使用毎 花＋1',
+      U19:'単体 '+(c.tune.hit+n*F.petalCount(g)),U20:'防御'+n+'<br>筋力−'+c.tune.strLoss,U21:'使用毎 花＋1',
       D08:'全体 '+n+'×10',D09:'単独＋'+n,D10:'毎ターン 花＋2',D11:'プレート'+n,D12:'単体 '+n,
       U07:'全筋力−'+n,D06:'攻撃0'})[c.code]||label;
  }
@@ -449,8 +472,8 @@ const queenForgeUI=(()=>{
   const g=game,key=g.handKeys[i],turn=g.turn;
   const buttons=choice.refs.map(({color},j)=>{
    const blade=names[color];
-   const extra=c.code==='U14'?names[color==='white'?'black':'white']+'がこのターン0コスト。':'';
-   return '<h4>'+blade+'</h4><p>'+F.breakText(g.queenForge,color)+extra+'</p><nav>'+btn('qfPiece:'+j,blade+'を砕く')+'</nav>';
+   const extra=c.code==='U14'?'残った巨剣はこのターン0コスト。':'';
+   return '<h4>'+blade+'</h4><p>'+F.breakText(g.queenForge,color,g)+extra+'</p><nav>'+btn('qfPiece:'+j,blade+'を砕く')+'</nav>';
   }).join('');
   modal(c.name,'<div class="qfChoice qfPieces">'+buttons+'<nav>'+btn('close','戻る')+'</nav></div>');
   for(const b of dialog.querySelectorAll('.qfPieces [data-do^="qfPiece:"]'))b.onclick=()=>{
@@ -536,7 +559,7 @@ const queenForgeUI=(()=>{
   if(cmd==='qfStart'||cmd==='qfCase')return start(F.trial(Run,arg?{setup:arg,build:options.build}:options));
   if(cmd==='qfMenu')return modal(F.builds[build()]+'　／　'+enemies[game.queenTrial.stage],switcher(game)+
    (game.queenTrial.stage==='gaius'?'<p>同じ手札で予告を比べる　／　威圧札入り・A0</p><nav>'+
-    btn('qfCase:flurry','連斬 6×3')+btn('qfCase:guard','守り 25')+btn('qfCase:heavy','居合 32')+'</nav>':'')+'<nav>'+
+    btn('qfCase:flurry','連斬 '+volley(0))+btn('qfCase:guard','守り 25')+btn('qfCase:heavy','居合 '+enemyPower(heavy))+'</nav>':'')+'<nav>'+
    btn('qfRetry','同じ手札で再戦')+(game.queenTrial.setup?'':btn('qfShuffle','手札を変えて再戦'))+
    btn('qfHelp','使い方')+btn('qfLobby','試遊に戻る')+btn('close','続ける','primary')+'</nav>');
   if(cmd==='qfRetry'||cmd==='qfShuffle'){

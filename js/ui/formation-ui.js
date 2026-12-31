@@ -23,21 +23,59 @@ const formationUI=(()=>{
    const tide=g.foe.sector===2?['干潮','増水','満潮'][g.tide]+'　':'';
    return tide+g.formationInfo.title+'　<b class="formationDamage">攻撃計 '+power+'</b>';
  }
+ // Formations reuse sprites but have their own rules and thresholds.
+ const hints={
+   '1-01':'残りHP9以下で攻撃＋4',
+   '1-02':'残ったブロックで突進強化\n突進前に削ろう',
+   '1-03':'初撃でHPを失うと次のドロー−2枚',
+   '1-04':'残り1体で各ヒット＋2',
+   '1-05':'1ターンにHPを12削ると再生阻止',
+   '1-06':'カード4枚目から敵の攻撃＋3ずつ\n毎ターン最大＋12',
+   '1-07':'大物は4ターン目から行動',
+   '1-08':'加速で連撃強化\n下っ端は2手目に脱力を付与',
+   '1-09':'大技のターンに時計のHPを8削ると弱体化',
+   '1-10':'信号弾を防ぐと増援を阻止',
+   '1-11':'鉄皮が交互に異形を守る',
+   '1-12':'前列と後列が交互に攻撃\n片方の列を先に倒そう',
+   '2-01':'満潮に殻を閉じて防御。干潮に開く',
+   '2-02':'結界1。干潮は敵へのダメージ1.5倍',
+   '2-03':'作業兵が人魚を守る\n増水の歌で被弾するとドロー−2枚',
+   '2-04':'増水ごとに幼体が1体増える\n親を倒せば増殖停止',
+   '2-05':'増水中にブロックを壊すと\n満潮の攻撃が1回に減る',
+   '2-06':'満潮は直接攻撃1ヒットで負傷1枚\n1ターンに各自3枚まで',
+   '2-07':'機雷を先に壊すと実験体に30ダメージ\n干潮は実験体へのダメージ1.5倍',
+   '2-08':'増水の歌を防いでドロー減少を阻止\n潜伏中の防御を壊すと連撃が1回に',
+   '2-09':'満潮に卵が孵化。親を倒しても卵は残る',
+   '2-10':'捕食で被弾すると冒険終了まで最大HP−3\n増水時は完全防御を狙おう',
+   '2-11':'機雷を先に壊すと初回の殻を無効化\n満潮はクラゲがダメージを反射',
+   '2-12':'5ターン目の逃走前に盗賊を倒そう',
+   '3-01':'毎ターン攻撃が強化\n装置破壊で増幅解除、筋力−3',
+   '3-02':'結界2。ブロックを壊すと突進が弱まる',
+   '3-03':'3手目に狙撃。照準破壊で次の攻撃中止',
+   '3-04':'分身が毎ターン追撃\n破壊で本体に20ダメージ、脱力1',
+   '3-05':'拘束弾で被弾すると次の手札1枚を封印',
+   '3-06':'衛兵がドローンを守る\n照準を壊すと次の攻撃中止',
+   '3-07':'初手で捨て札に瓦礫10枚\n1エナジーで1枚廃棄',
+   '3-08':'管理機を倒すと回復と結界補充が停止',
+   '3-09':'カード使用ごとに筋力・敏捷−1\nターン終了か装置破壊で解除',
+   '3-10':'3手目に副砲が一斉射撃\n副砲破壊で砲台に25ダメージ',
+   '3-11':'防壁破壊で衛兵の防御解除、弱体2\n分身破壊で天使に20ダメージ、脱力1',
+   '3-12':'3手目は燃料で攻撃強化、4手目は副砲\n装置を壊すと各本体にダメージ'
+ };
+ function summary(id){return hints[id]||formationRules.sets[id].tip}
  function tip(g){
-   const set=g.formationInfo;
    if(g.lineup==='2-12'){
      const thief=g.enemies[0];
      if(!thief.hp)return thief.escaped?(g.theft?.lost?cards[g.theft.id].name+'を盗まれた。':'盗賊は逃走した。'):'盗賊を撃破。カードを守った。';
-     return (g.theft?'狙いは「'+cards[g.theft.id].name+'」。':'対象なし。')+(g.turn>5?'次の敵行動で逃走。':'5ターン目の敵行動で逃走。')+(g.coop?'各自から最大1枚。':'');
+     return (g.theft?'狙いは「'+cards[g.theft.id].name+'」':'対象なし')+'\n'+(g.turn>5?'次の敵行動':'5ターン目')+'に逃走'+(g.coop?'（各自1枚まで）':'');
    }
-   if(g.lineup==='3-09'&&!g.enemies[1].hp)return '解析装置が停止。筋力と敏捷への影響は解除された。';
-   return set.tip;
+   if(g.lineup==='3-09'&&!g.enemies[1].hp)return '解析停止。筋力・敏捷が元に戻った';
+   return summary(g.lineup);
  }
  function forecast(g,e){
    const p=g.intent(e,g.coop?[g,...(window.online?.allies||[])]:undefined);
    const damage=p.hits>1?p.attack+' × '+p.hits:p.attack;
-   const action=p.value>0?(p.move.name||'攻撃')+' '+damage:p.value<0?'ブロック '+p.guard:p.move.name;
-   return action+(p.notice?'　'+p.notice:'');
+   return p.value>0?(p.move.name||'攻撃')+' '+damage:p.value<0?'ブロック '+p.guard:p.move.name;
  }
  function cycle(g,e){
    if((e.device&&!['副砲','分身'].includes(e.device))||['fry','larva','reinforcement'].includes(e.role))return '';
@@ -79,13 +117,13 @@ const formationUI=(()=>{
    const set=g.formationInfo;
    const enemies=g.enemies.filter(e=>e.hp);
    const tide=g.foe.sector===2?'　'+['干潮','増水','満潮'][g.tide]+'（干潮 → 増水 → 満潮）':'';
-   const rules=[tip(g)];
+   const rules=[set.tip];
    if(enemies.some(e=>e.ward))rules.push(ward);
    if(enemies.some(e=>e.device))rules.push('本体を倒すと対応する装置は停止し、破壊時の効果は発生しない。全ての本体を倒すと勝利。');
    modal(set.id+'　'+set.title+'　／　T'+g.turn+tide,
-     '<article class="formationGuide"><p>'+rules.join('<br>')+'</p>'+
+     '<article class="formationGuide"><p class="enemyBrief">'+tip(g)+'</p>'+
      enemies.map(e=>detail(g,e)).join('')+
-     '<small>上段は現在の予告。基本行動は強化や弱体、装置、難度の補正を受ける前の値。</small></article>');
+     '<details><summary>詳しい効果</summary>'+rules.join('<br>')+'</details></article>');
  }
- return {show,tip,heading,ward};
+ return {show,tip,summary,heading,ward};
 })();

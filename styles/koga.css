@@ -27,6 +27,20 @@ img:is([src*="koga/card-8.webp"],[src*="koga/card-9.webp"],[src*="koga/card-10.w
 .card.framed.kgCard .desc i{font-weight:700}
 .kgEffect{color:#ffdfa9;font-weight:700}
 .kgEffect u{color:inherit}
+.kgEffect .kgGuard{display:inline-block;max-width:100%}
+.kgPromise{display:block;margin:.15em auto 0;line-height:1.2;color:#f8eed7;font-weight:700;text-wrap:balance}
+.kgPromise>span{display:block;background:#181223e8;border-radius:.3em;padding:.12em .15em}
+.kgPromise>span>span{display:inline-block;white-space:nowrap}
+.kgPromise b{color:#ffda86}
+.kgPromise [data-kg="攻"] b{color:#ff998a}
+.kgPromise [data-kg="追"] b{color:#87e4ff}
+@media (min-width:701px) and (pointer:fine){
+ .hand .card.framed.kgCard .desc:has(.kgPromise):has(.kgEffect){font-size:.82cqw;line-height:1.15;letter-spacing:-.025em}
+ .hand .card.framed.kgCard .desc:has(.kgPromise) .kgEffect{text-wrap:balance}
+}
+.kgConsole[data-actions="5"] .kgMax,.kgConsole[data-actions="5"] .kgCount{display:none}
+.kgConsole[data-actions="5"] .kgGauge{gap:.5em;padding-left:1.3em}
+.kgConsole[data-actions="5"] .kgAction{padding-inline:.35em}
 .card.kgCard .desc:has(.kgEffect){text-wrap:pretty}
 .kgBadge,.kgQueue{display:inline-flex;align-items:center;justify-content:center;gap:.23em}
 .kgBadge{position:absolute;z-index:2;top:1.6%;left:50%;translate:-50% 0;color:#fff;white-space:nowrap;padding:.15em .32em;border-radius:1em;border:1px solid #d6bc8999;background:#0d071bf2;font-size:.84cqw;line-height:1;box-shadow:0 1px 4px #160f14aa;pointer-events:none}
@@ -245,6 +259,9 @@ dialog:has(.kgBook)>nav .tool{order:1}
 .kgChoose :is(p,h3,h4){margin:.58em 0}
 .kgSummary img{display:none}
 .kgSummary h3{color:#ffdaae}
+.kgGuardTotal{color:#ffdfad;white-space:nowrap}
+.kgGuardNote{white-space:pre-line;font-size:.9em;line-height:1.55;color:#d7cfe3}
+.kgGuardNote::first-line{color:#ffdfad;font-weight:700}
 .kgStep .kgMark{margin-right:.4em}
 .kgStep+.kgStep{margin-top:.42em}
 .kgStep{display:flex;align-items:center;gap:.4em}
@@ -302,14 +319,19 @@ dialog:has(.kgBook)>nav .tool{order:1}
  .battle .hand .kgBadge:has(em){top:20px}
  /* Phone hands have room for a single additional effect line above the title. */
  main .battle .rack .hand .card.kgCard{container-type:inline-size}
- main .battle .rack .hand .card.kgCard .desc:has(.kgEffect){
+ main .battle .rack .hand .card.kgCard .desc:is(:has(.kgEffect),:has(.kgPromise)){
    display:block;font-size:0;line-height:0;inset:auto 0 19px;pointer-events:none;padding:0;
    white-space:nowrap;overflow:hidden;background:#120b19db;text-align:center
  }
- main .battle .rack .hand .card.kgCard .desc:has(.kgEffect)>:not(.kgEffect),
+ main .battle .rack .hand .card.kgCard .desc:is(:has(.kgEffect),:has(.kgPromise))>:not(.kgEffect,.kgPromise),
+ main .battle .rack .hand .card.kgCard .kgPromise>*,
  main .battle .rack .hand .card.kgCard .kgEffect>*{display:none}
+ main .battle .rack .hand .kgPromise::after{
+   content:attr(data-mini);display:block;white-space:normal;overflow-wrap:anywhere;
+   font:800 clamp(8px,13cqw,11px)/1.24 "Yu Gothic UI","Meiryo",sans-serif;color:#fff0bb
+ }
  main .battle .rack .hand .kgEffect::after{
-   content:attr(data-brief);display:block;font:800 clamp(8px,14cqw,12px)/1.27 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:-.04em
+   content:attr(data-brief);display:block;white-space:pre-line;font:800 clamp(8px,14cqw,12px)/1.27 "Yu Gothic UI","Meiryo",sans-serif;letter-spacing:-.04em
  }
  @container (max-width:62px){
    .battle .rack .hand .kgBadge{font-size:9px;padding:1px 2px}

@@ -231,8 +231,11 @@ function partyPaint(room,i,previous,continuing){
    showRound();
  }else{
    const opening=before&&before.phase!=='battle'&&game.phase==='battle';
-   render(game.phase==='battle'&&!opening);
-   if(opening&&!game.steam)combat.opening([{root:main.querySelector('#unit-1'),actor:game}]);
+   render(game.phase==='battle'&&!opening,0,()=>{
+     if(opening&&!game.steam)combat.opening([{root:main.querySelector('#unit-1'),actor:game}]);
+     if(old?.phase==='event')showEventCard(game,old.deck.length);
+     if(game.phase==='map')partyVoteMarks(room,i);
+   });
  }
  if(streams.length&&!showRound)combat.quickRound(streams,game.stage);
  if(old?.phase==='event')showEventCard(game,old.deck.length);

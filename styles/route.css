@@ -120,20 +120,36 @@ dialog .purchase.aliceUpgrades{flex-wrap:wrap;gap:1.8em 4cqw;padding:1em 0 0}
   --rail-top:.22cqw;
   --rail-bottom:.37cqw;
   display:flex;
-  flex-wrap:wrap;
-  align-content:flex-start;
+  flex-wrap:nowrap;
   gap:var(--relic-gap);
-  max-height:calc(2 * var(--relic-size) + var(--relic-gap) + var(--rail-top) + var(--rail-bottom));
-  overflow:hidden auto;
+  overflow:auto hidden;
   scrollbar-width:none;
-  scroll-snap-type:y mandatory;
-  scroll-padding-top:var(--rail-top);
-  touch-action:pan-y;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pinch-zoom;
   transition:none;
   position:absolute;left:1.35cqw;top:5cqw;z-index:6;max-width:44cqw;padding:var(--rail-top) .4cqw var(--rail-bottom);border:none;background:none
 }
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+ /* Keep the field and hand in place. The relics use the bottom of the
+    former 5cqw header and the gap above the units. */
+ .battle:has(>.relicRail){--battle-header:3.1cqw}
+ .battle:has(>.relicRail)>header{
+  height:var(--battle-header);margin-bottom:calc(5cqw - var(--battle-header))
+ }
+ .battle:has(>.relicRail)>header button:not(.rxSlot){padding-block:.32em}
+ .battle:has(>.relicRail)>header .rxSlot{height:2.65cqw}
+ .battle:has(>.relicRail)>header .rxFlask{height:2.36cqw;width:2.05cqw}
+ /* These sprites normally extend above the field. Scale from their feet
+    so the health bars stay aligned with the rest of the party. */
+ .battle:has(>.relicRail) .hero .kgSprite{scale:.93}
+ .battle:has(>.relicRail) .ally .sprite.alFighter{scale:1}
+ .battle>.relicRail{
+  top:var(--battle-header);max-width:calc(100% - 2.7cqw);
+  --relic-size:1.8cqw;--rail-top:.16cqw;--rail-bottom:.32cqw
+ }
+}
 .relicRail:hover{background:none;box-shadow:none}
-.relicRail .relicIcon{width:var(--relic-size);height:var(--relic-size);scroll-snap-align:start;border:1px solid #bf996baf;border-radius:.45cqw;position:relative}
+.relicRail .relicIcon{width:var(--relic-size);height:var(--relic-size);border:1px solid #bf996baf;border-radius:.45cqw;position:relative}
 .relicRail .relicIcon:hover{border-color:#ffdf76;box-shadow:0 0 .8em #eae1a368}
 .relicIcon i{display:none}
 .relicRail i{display:block;position:absolute;right:-.28cqw;bottom:-.26cqw;background:#332352;border:1px solid #ab92dd;border-radius:50%;width:1.25cqw;font:700 .9cqw/1.1cqw Arial;pointer-events:none}
@@ -190,7 +206,13 @@ dialog[open]>.upgradeBar{
 .bossIntel,.trait,.tags .notice{background:#31152ce8;border-color:#e37394aa;color:#ffb9c7}
 .tags .countBlood{width:78%;text-align:center;color:white;border-color:#fd7395;background:linear-gradient(90deg,#b4204b var(--fill),#2c1022 var(--fill));text-shadow:0 1px 3px #180818;font-variant-numeric:tabular-nums}
 .bossIntel{font-size:1.03cqw}
-.trait{font-size:1.02cqw;padding:.52em 1em}
+.tags .trait{
+ max-width:100%;padding:.28em .58em;border-style:solid;border-width:1px;border-radius:.35em;
+ line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;cursor:pointer
+}
+@media (hover:hover){
+ .tags .trait:hover{background:#532039;border-color:#ffb9c7}
+}
 .battle .location{font-size:1cqw}
 .battle .intent{font-size:1.03cqw;padding:0 .7em}
 .specimens{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25cqw}
@@ -205,6 +227,15 @@ dialog[open]>.upgradeBar{
 .foeDetail article h4{margin-top:1em}
 .foeDetail small{color:#c4bde0}
 .foeDetail p{color:#ffda9e}
+.enemyBrief{line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.foeDetail .enemyBrief{margin:.4em 0;color:#efedf9}
+.foeDetail details{margin:.8em 0}
+@media(max-width:600px){
+ .foeDetail{display:block}
+ .foeDetail .foeArt{float:left;width:4.5em;margin:0 .9em .5em 0}
+ .foeDetail article h4{margin:.3em 0}
+ .foeDetail .enemyBrief{clear:both}
+}
 .sequence{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
 .sequence b{padding:.3em .8em;border:1px solid #a693d961;background:#201c39;border-radius:.3em;font-size:.94em}
 .sequence .current{border-color:#f5b163;color:#ffdc96}
@@ -223,8 +254,6 @@ dialog:has(.bossGuide)>nav{margin-bottom:.65em}
 .bossGuide h4{color:#d1bcff;font-size:1.04em;margin:.3em 0}
 .bossGuide h4 small{margin-left:1em;color:#bcb6d4;font-size:.82em;font-weight:500}
 .bossGuide p{margin:.3em 0;color:#efedf9}
-.bossGuide .bossTip{color:#ffdb96}
-.bossGuide .bossNext{color:#c7c2df;font-size:.94em}
 .bossStatus{font-variant-numeric:tabular-nums;color:#a1eafa;font-weight:800}
 .bossGuide p+h4{margin-top:.82em}
 .bossMoves{list-style:none;margin:.35em 0 .65em;padding:0;font-variant-numeric:tabular-nums}
@@ -234,11 +263,11 @@ dialog:has(.bossGuide)>nav{margin-bottom:.65em}
 .bossMoves strong{color:#eeeaff;font-weight:600}
 .bossMoves .current{border-color:#f5b163;background:#382736}
 .bossMoves .current :is(b,span,strong){color:#ffdc96}
-.bossGuide details{border-top:1px solid #ab9add45}
-.bossGuide summary{padding:.56em 0;color:#d1bcff;cursor:pointer;font-weight:700}
-.bossGuide summary:is(:hover,:focus-visible){color:#fff}
-.bossGuide ul{padding-left:1.3em;margin:.1em 0 .75em}
-.bossGuide ul li+li{margin-top:.38em}
+:is(.bossGuide,.foeDetail,.zenFoe,.formationGuide) details{border-top:1px solid #ab9add45}
+:is(.bossGuide,.foeDetail,.zenFoe,.formationGuide) summary{padding:.56em 0;color:#d1bcff;cursor:pointer;font-weight:700}
+:is(.bossGuide,.foeDetail,.zenFoe,.formationGuide) summary:is(:hover,:focus-visible){color:#fff}
+:is(.bossGuide,.foeDetail,.zenFoe) ul{padding-left:1.3em;margin:.1em 0 .75em}
+:is(.bossGuide,.foeDetail,.zenFoe) ul li+li{margin-top:.38em}
 .bossLinks{margin-top:.55em}
 .bossLinks button{padding:.48em 1.15em}
 @media(max-width:700px){dialog:has(.bossGuide){padding:12px}}
@@ -354,7 +383,6 @@ main .battle .enemies .infinityReplica.device .sprite{background-size:200% 100%!
 .genesisCore.core2{--glow:#50ffbf}
 .creationMeter{font-size:.9em;text-align:center;margin-top:.3em;line-height:1.35;border-radius:.25em;border:1px solid #ffca79;background:linear-gradient(90deg,#984118 var(--level),#291c35 var(--level));text-shadow:0 1px 2px black}
 .plate .heartMeter{margin-top:.35em;background:linear-gradient(90deg,#881035 var(--pulse),#241124 var(--pulse));border:1px solid #ff648b;border-radius:.3em;text-align:center;color:#fff3dc;text-shadow:0 1px 2px #260418}
-.heartAlert{color:#ffafbd}
 .foe:is(.infinityHeart,.infinityFinal) .sprite{height:15.5cqw;width:15.5cqw}
 .infinityHeart .sprite{filter:drop-shadow(0 0 .65cqw #fa2850)}
 main .battle .field .foe:is(.infinityStopped,.infinityRising){pointer-events:none;opacity:1;filter:none}
@@ -383,9 +411,6 @@ main .battle .field .foe:is(.infinityStopped,.infinityRising){pointer-events:non
 .stability span{display:flex;gap:.16em;margin:.24em 0}
 .stability i{flex:1;height:.5em;background:#64efff;box-shadow:0 0 .4em #21bcff;transform:skew(-14deg)}
 .stability i.spent{background:#38365c;box-shadow:none}
-.syncWarning{color:#fff3c9;background:#a52144;padding:.15em .5em;border-radius:.3em}
-.justiceCount{color:#ffdf8f;line-height:1.5}
-.justiceCount.urgent{color:#fff;background:#a9213b;border-radius:.3em;padding:.15em .4em}
 .absoluteJustice .sprite{filter:contrast(1.2) saturate(1.55) drop-shadow(0 0 .7cqw #ffad35)}
 .absoluteJustice .intent{border-color:#ffc56c;color:#ffe2ad}
 .battle:has(.edenSky){position:relative;isolation:isolate}

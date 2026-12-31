@@ -1,5 +1,5 @@
 'use strict';
-function damageDescription(html,rows){
+function damageDescription(html,rows,owner){
  const hits=rows.filter(r=>r.hits||r.damage||r.block);
  if(!hits.length)return html;
  const power=r=>r.power??r.damage;
@@ -10,6 +10,7 @@ function damageDescription(html,rows){
    'ダメージ '+hits.map(r=>String.fromCharCode(65+r.i)+':'+value(r)).join(' / ');
  const exposed=hits.find(r=>r.heartDamage!=null);
  const prediction='<em class="predictedDamage">'+total+amount+(exposed?'（心臓に'+exposed.heartDamage+'）':'')+'</em>';
+ if(!html)return prediction;
  // Remove glossary markup before matching formulas, then restore it on the remaining effects.
  const text=html.replace(/<\/?u\b[^>]*>/g,'');
  if(/(?:独奏|掛け合い)　/.test(text)){
@@ -26,7 +27,7 @@ function damageDescription(html,rows){
    /(?:4ごとに)?\d+\s*ダメージ(?:を\d+回)?(?:。(?:獣化中は\d+回|獣化時は\d+|陽\d+以上で\d+|最低1回|残りエネルギーが0なら追加で\d+ダメージ))?/,
    /\d+×\d+/
  ];
- for(const pattern of patterns)if(pattern.test(text))return terms(text.replace(pattern,prediction));
+ for(const pattern of patterns)if(pattern.test(text))return terms(text.replace(pattern,prediction),owner);
  return prediction+'<br>'+html;
 }
 
@@ -115,6 +116,10 @@ const cardCast=(()=>{
    document.body.append(layer);
    Object.assign(d,{layer,ghost,origin,target:null,path:layer.querySelector('svg'),
      hint:layer.querySelector('.castHint'),unit:main.clientWidth/1280});
+   if(d.card.liveSong&&d.material<0){
+     d.full=concertUI.armed(game);
+     concertUI.castFace(d,game);
+   }
    d.path.style.visibility='hidden';
    d.zone=main.querySelector(d.mode==='discard'?'[data-do=draw]':d.mode==='area'?'.enemies':'.rack');
    d.layer.classList.toggle('upward',d.mode==='material'||d.mode==='self');
@@ -135,7 +140,7 @@ const cardCast=(()=>{
      d.originalGauge=null;
    }else if(game?.yato)yatoUI.preview(null);
    if(game?.koga)kogaUI.preview(null);
-   if(game?.concert)concertUI.preview(null);
+   if(game?.concert)concertUI.preview(null,d);
    if(game?.violette)violetteUI.preview(null);
    if(game?.steam){
      steamUI.setChainCount(d.ghost,Number(d.source.dataset.stChainCount)||0);
@@ -146,6 +151,7 @@ const cardCast=(()=>{
    if(d.originalDesc){
      d.ghost.querySelector('.desc').replaceWith(d.originalDesc);
      d.originalDesc=null;
+     if(d.outcome)d.outcome.innerHTML=d.ghost.querySelector('.desc').innerHTML;
    }
  }
  function preview(d){
@@ -165,7 +171,7 @@ const cardCast=(()=>{
    }
    const target=d.mode==="single"?Number(d.target.id.slice(4)):player.target;
    if(player[d.pile][d.index]!==d.id)return;
-   const choice=d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
+   const choice=d.card.liveSong?concertUI.mode(game,d.card,d.full):d.card.form!=null?{actor:d.card.form}:d.card.duetArt!=null?{actor:d.card.actor}:d.material>=0?d.index:['reserve','discard'].includes(d.card.returnFrom)?0:d.card.returnFrom==='hand'?(d.index===0?1:0):undefined;
    const sim=d.reuse?eliasUI.preview(player,d.index,target):
      player.steam&&d.card.pick?steamUI.previewHand(player,d.index,target):
      player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
@@ -178,7 +184,7 @@ const cardCast=(()=>{
      yatoUI.preview(sim);
    }
    if(player.koga)kogaUI.preview(sim,d.card,player);
-   if(player.concert)concertUI.preview(sim);
+   if(player.concert)concertUI.preview(sim,d);
    if(player.violette)violetteUI.preview(sim);
    if(player.steam&&sim){
      steamUI.setChainCount(d.ghost,steamUI.hasReuse(sim)?sim.steam.last:0);
@@ -195,13 +201,21 @@ const cardCast=(()=>{
    }
    if(d.returning==='reserve'&&sim)d.bonus='　'+(sim.hand.length-player.hand.length+1)+'枚ドロー';
    if(sim?.block>player.block)d.bonus+='　防御 ＋'+(sim.block-player.block);
-   if(d.mode==='self'&&!(d.reuse&&player.steam)||d.mode==='discard')return;
+   // 応援セットの防御札でもシオンの追撃が敵に当たる。
+   if(d.mode==='self'&&!(d.reuse&&player.steam)&&!player.concert?.live||d.mode==='discard')return;
    const rows=player.previewDamage(d.index,target,d.held,allies,sim);
    const desc=d.ghost.querySelector('.desc');
-   if(desc&&rows.length){
+   if(desc&&(rows.length||d.outcome&&sim)){
      d.originalDesc=desc.cloneNode(true);
-     desc.innerHTML=damageDescription(desc.innerHTML,rows);
+     // 本奏の多段や追撃を合計に含めたら、元の「×3」「＋追撃」は重ねて表示しない。
+     if(d.outcome){
+       const damageShown=rows.some(r=>r.hits);
+       const rest=concertUI.liveText(player,d.card,true,false,{damageShown,full:d.full,result:sim});
+       const effect=terms(rest,'concert',d.card);
+       desc.innerHTML=damageShown?damageDescription('',rows)+(effect?'<br>'+effect:''):effect;
+     }else desc.innerHTML=damageDescription(desc.innerHTML,rows);
      desc.classList.toggle('dense',desc.textContent.length>36);
+     if(d.outcome)d.outcome.innerHTML=desc.innerHTML;
    }
    for(const result of rows){
      const unit=document.getElementById('unit'+result.i);
@@ -277,7 +291,8 @@ const cardCast=(()=>{
    // the rack so that the enemy HP and all predicted changes stay readable.
    const cy=d.pad?(phoneBattle.mobile.matches?o.y:main.getBoundingClientRect().bottom-126*u):
      d.cutPreview&&!d.touch?Math.max(o.y+dy*.2,main.getBoundingClientRect().top+535*u):piercing?o.y+dy*.23:o.y+dy*.4;
-   d.ghost.style.transform=position(cx,cy,Math.max(-15,Math.min(15,dx/32)),piercing||d.cutPreview ? .72 : .91);
+   const rack=d.outcome&&!d.pad,cardY=rack?Math.max(d.songFloor,cy):cy;
+   d.ghost.style.transform=position(cx,cardY,Math.max(-15,Math.min(15,dx/32)),piercing||d.cutPreview||rack ? .72 : .91);
    d.layer.classList.toggle('locked',!!target);
    d.hint.style.left=(innerWidth/2+(cx>innerWidth/2 ? -286 : 250)*u)+'px';
    const label=single&&target?game.enemies[Number(target.id.slice(4))].name:area?'敵全体':d.mode==='discard'?'山札':d.returning==='reserve'?'氷弾を破壊':d.returning?'山札へ戻す':d.mode==='material'?(d.pad?d.card.name:'上へ'):d.material>=0?'素材':'自分';
@@ -286,8 +301,14 @@ const cardCast=(()=>{
    const hint=d.clickAim&&phoneBattle.mobile.matches?'敵を選んで攻撃':
      target?label+d.bonus+'　／　'+(d.clickAim?'敵を選んで':d.pad?'決定で':'離して')+action:
        (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
-   if(d.hint.textContent!==hint)d.hint.textContent=hint;
-   if(single)castFX.arrow(d,cx,cy,end);
+   if(d.action){
+     const prompt=target?(d.pad?'決定で':'離して')+(d.full?'本奏':'発動'):
+       single?'敵に重ねて離す':area?'敵の方へドラッグ':'上にドラッグして離す';
+     const message=target?label+(d.pad&&single?d.bonus:'')+'　／　'+prompt:prompt+' ・ 手札で離すと取消';
+     if(d.action.textContent!==message)d.action.textContent=message;
+   }else if(d.hint.textContent!==hint)d.hint.textContent=hint;
+   if(single)castFX.arrow(d,cx,cardY,end);
+   else if(d.note)d.note.style.transform=position(x,y-(d.touch?34:20));
  }
  function finish(commit,target=drag?.target){
    const d=drag;
@@ -306,17 +327,17 @@ const cardCast=(()=>{
    d.zone.classList.remove('dropZone');
    d.target?.classList.remove('castTarget');
    clearPreview(d);
-   d.path.remove();d.hint.remove();
+   d.path.remove();d.hint.remove();d.note?.remove();
    if(d.wager){
      d.layer.remove();
      d.source.classList.remove('castSource');
      if(commit&&target?.isConnected&&d.source.isConnected&&game?.hand[d.index]===d.id)
-       sumireUI.open(d.index,d.source,Number(target.id.slice(4)));
+       sumireUI.open(d.index,d.source,d.mode==='area'?undefined:Number(target.id.slice(4)));
      return;
    }
    const valid=commit&&target?.isConnected&&d.source.isConnected&&!dialog.open&&game?.phase==='battle'&&selected===d.material&&
      (d.id!=='deathPoint'||game.pointDamage(game.enemies[Number(target.id.slice(4))]))&&
-     game[d.pile][d.index]===d.id&&(d.reuse?eliasUI.usable(game,d.index):game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held));
+     game[d.pile][d.index]===d.id&&(d.reuse?eliasUI.usable(game,d.index):game.canPlay(d.material>=0?d.material:d.index,d.material<0&&d.held,d.full?'full':undefined));
    if(!valid)main.classList.remove('lineAim');
    const destination=d.returning==='reserve'?target?.querySelector('.sprite'):d.returning?main.querySelector('[data-do=draw]'):d.mode==='area'?target:target?.querySelector('.sprite');
    const dest=valid?center(destination):d.origin;
@@ -339,7 +360,7 @@ const cardCast=(()=>{
        castFX.impact(dest);
      }
      if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(target.id.slice(4)):undefined);
-     else useCard(d.index,d.material<0&&d.held);
+     else useCard(d.index,d.material<0&&d.held,d.modeTarget,d.full);
      flushEnd();
    }
    if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
@@ -361,8 +382,9 @@ const cardCast=(()=>{
    const card=pile==='hand'?game.handCard(index):held?game.heldCard(index):cards[game[pile][index]],returning=selected>=0&&cards[game.hand[selected]].returnFrom;
    if(selected>=0&&(returning?pile!==returning||pile==='hand'&&index===selected:held||!card.atk))return;
    const wager=source.dataset.bjBet;
-   const mode=wager?'single':reuse?eliasUI.targetMode(game,card):pile==='discard'?'discard':selected>=0?'self':
+   let mode=wager?(sumireKit.areaPayout(game)?'area':'single'):reuse?eliasUI.targetMode(game,card,index):pile==='discard'?'discard':selected>=0?'self':
      card.flip&&!card.chosen?'self':card.playingPrelude||card.flip||card.breakColor||card.duetArt!=null||card.form!=null?card.targetMode:game.targetMode(card.id);
+   if(game.steam&&cmd==='play'&&selected<0)mode=steamUI.aimMode(game,cmd,index,mode);
    return {source,reuse,held,index,pile,card,returning,wager,id:game.elias?game[pile][index]:card.id,sourceKey:game.handKeys[index],material:selected,mode};
  }
  function select(source,clickAim=false){
@@ -391,11 +413,21 @@ const cardCast=(()=>{
    if(!d?.pad)return;
    if(!d.source.isConnected||!d.target?.isConnected||action==='back')return finish(false);
    if(action==='ok')return finish(true);
+   if(action==='inspect'&&canSwitch()){
+     clearPreview(d);
+     d.full=!d.full;
+     concertUI.castFace(d,game);
+     preview(d);
+     return showTarget(d,d.target,center(d.target));
+   }
    const sign=['left','up','prev','leftBumper'].includes(action)?-1:['right','down','next','rightBumper'].includes(action)?1:0;
    if(!sign||d.targets.length<2)return;
    const i=d.targets.indexOf(d.target);
    const target=d.targets[(i+sign+d.targets.length)%d.targets.length];
    showTarget(d,target,center(target));
+ }
+ function canSwitch(){
+   return !!(drag?.pad&&drag.card.liveSong&&drag.material<0&&game.canPlay(drag.index,false,'full'));
  }
  document.addEventListener('pointerdown',ev=>{
    if(!ev.isPrimary||ev.button!==0)return;
@@ -479,6 +511,11 @@ const cardCast=(()=>{
        game.hand[index]===id&&game.canPlay(index))yatoUI.choose(index);
      return;
    }
+   // A mode may turn out to be self-only. Keep the drop as a suggestion until then.
+   if(drag.layer&&(drag.card.flip&&!drag.card.chosen||drag.card.actor===2)){
+     const foe=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.battle .foe:not(.regrowing)');
+     if(foe&&validTarget(drag,foe,game))drag.modeTarget=Number(foe.id.slice(4));
+   }
    // Resolve the real release point even when Android coalesces every move
    // into one frame. A final damage preview must not gate a touch release.
    if(drag.layer&&drag.touch)return finish(true,targetAt(drag,ev));
@@ -527,6 +564,7 @@ const cardCast=(()=>{
    if(!d.touch||d.width!==innerWidth||!d.source.isConnected)return finish(false);
    if(d.layer){
      d.origin=center(d.source);
+     if(d.outcome)concertUI.placeHint(d);
      move(d,d.latest);
    }
  });
@@ -537,7 +575,7 @@ const cardCast=(()=>{
    }
  },true);
  for(const type of ['blur','contextmenu'])window.addEventListener(type,()=>finish(false));
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag?.touch)finish(false)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(drag?.touch||drag?.card.liveSong))finish(false)});
  document.addEventListener('keydown',ev=>{
    if(ev.key==='Escape')return finish(false);
    if(!drag?.clickAim||ev.repeat)return;
@@ -549,5 +587,12 @@ const cardCast=(()=>{
      ev.preventDefault();ev.stopImmediatePropagation();
    }
  },true);
- return {select,choose,startTouch,get active(){return !!drag},get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
+ // Long-press inspection must cancel a stationary touch before release can play it.
+ function cancelTap(source){
+   if(!drag)return true;
+   if(!drag.touch||drag.layer||drag.source!==source)return false;
+   finish(false);
+   return true;
+ }
+ return {select,choose,canSwitch,startTouch,cancelTap,get active(){return !!drag},get aiming(){return !!drag?.pad},get multi(){return drag?.targets?.length>1}};
 })();

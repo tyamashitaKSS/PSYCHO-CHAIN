@@ -60,7 +60,7 @@ const specs=[
 // Name, cost, activation, held effect.
 const weapons=[
 ["ヘラ",2,"敵全体に神器の錬成数×6ダメージ。","他の神器を使うたび8ブロック。"],
-["アテナ",2,"15ブロックを得る。このターン、ブロックした攻撃によるダメージを、攻撃してきた敵に跳ね返す。","自分のターン開始時に5ブロックを得る。"],
+["アテナ",2,"15ブロック。反響。","自分のターン開始時に5ブロックを得る。"],
 ["アポロン",1,"敵1体に18ダメージ。与えたHPダメージ分のブロックを得る。","毎ターン最初の雷を1回コピーする。"],
 ["アフロディテ",1,"次の敵ターン終了まで敵全体の筋力−6。","手札にある間、敵全体の筋力−1。"],
 ["アレス",2,"敵1体に6ダメージ×5回。","攻撃の各ヒットに＋2ダメージ。"],
@@ -181,10 +181,10 @@ function hit(g,e,n,pierce=false,light=false,bonus=0){
 function spread(g,e,damage){
  for(const other of live(g))if(other!==e)effect(g,other,Math.floor(damage/2));
 }
-function effect(g,e,n,cap){
+function effect(g,e,n){
  if(!e?.hp||!n)return;
  const attack=g.resolvingAttack;g.resolvingAttack=false;
- try{g.hurt(e,n,false,'effect',false,cap)}finally{g.resolvingAttack=attack}
+ try{g.hurt(e,n,false,'effect')}finally{g.resolvingAttack=attack}
 }
 // The number attached to ライトニング is damage, never the number of triggers.
 function boltDamage(card,mega){
@@ -511,7 +511,7 @@ function cleaned(g){
  sync(g);
 }
 function reflect(g,e,n,blocked){
- if(g.jeff.t.athenaReflect)effect(g,e,blocked,blocked);
+ if(g.jeff.t.athenaReflect&&e?.hp)g.reflectBlock([e],blocked);
  if(blocked>0&&g.jeff.mega)for(const a of powers(g,47))bolts(g,1,false,blocked,e);
 }
 return {start,sync,turn,begin,bonus,view,generate,drawWeapon,choose,discount,freeIndex,discardable,copyFirst,before,after,resolve,onBlock,end,cleaned,reflect,has,weapons,weaponDescription,wid,ids,weapon,pick};

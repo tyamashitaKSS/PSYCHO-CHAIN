@@ -297,7 +297,7 @@ const yatoUI=(()=>{
      '<p><b>'+progress(t)+'</b>　残心込みで雪・月・花を各3個以上集め、同じターンに印付きの剣技を4種類以上使うと九重雪月花が使えます。表裏は別の技。強化版や複製は同じ技です。奥義と追加発動は数えません。</p>'+
      '<table><thead><tr><th>累計</th><th>第一開眼</th><th>第二開眼</th><th>第三開眼</th></tr></thead><tbody>'+
      signs.map(s=>'<tr><th>'+marks(s)+s+' × '+t.count[s]+'</th>'+[1,2,3].map(k=>'<td>'+eyeText(yatoKit.eye(s,k,g.awake)).split('</b> ')[1]+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table><p>最後の剣技の印をすべて次の自ターンに得る。残心では魔眼は開かない。返し刃はタップか上へのドラッグで表裏を選ぶ。</p>'+
+     '</tbody></table><p>最後の剣技の印をすべて次の自ターンに得る。残心では魔眼は開かない。返し刃はタップか上へのドラッグで両面を確認し、使う面を選ぶと発動。</p>'+
      (next.length?'<p>次のターン　'+next.join(' ／ ')+'</p>':'')+
      (g.owns('s1_encore')?'<p>アンコール　ターン最初の攻撃が奥義なら、その場でもう1回発動する。</p>':'')+
      '<h4>奥義は各1枚まで・0コスト・ターン終了時に消滅</h4>'+
@@ -324,33 +324,24 @@ const yatoUI=(()=>{
    const live=same(g,i,held);
    return Object.keys(saved).every(k=>live[k]===saved[k]);
  }
- function choose(i){
+ function choose(i,initialTarget=game.target){
    const saved=same(game,i,false),id=saved.id;
-   const parts=[0,1].map(side=>{
-     const face=yatoKit.face(game,cards[id],side);
-     const sim=game.previewPlay(i,game.target,false,{side},true);
-     return '<section data-side="'+side+'">'+tile(id,'','performCard',{...face,cost:game.cost(i)})+
-       '<div class="yaForecast">'+prediction(game,sim)+'</div>'+
-       '<button class="yaPick">'+(side?'裏技':'表技')+'・'+face.name+'を選択</button></section>';
+   const faces=[0,1].map(side=>yatoKit.face(game,cards[id],side));
+   const parts=faces.map((face,side)=>{
+     return '<section data-card-mode data-side="'+side+'">'+tile(id,'','performCard',{...face,cost:game.cost(i)})+
+       '<div class="yaForecast" data-mode-preview></div>'+
+       '<button class="yaPick">'+(side?'裏技':'表技')+'・'+face.name+'を使う</button></section>';
    });
-   modal('返し刃　／　使う面を選択','<div class="yaChoices">'+parts.join('')+'</div>'+
-     '<nav><span class="pointerOnly">選んだ札をドラッグして使用。タップで選び直せます。</span>'+
-     '<span class="padOnly">表裏を決めたら、手札から同じ札を選んで使用します。</span>'+btn('close','取消')+'</nav>');
-   for(const section of dialog.querySelectorAll('[data-side]')){
-     const side=Number(section.dataset.side);
-     for(const b of section.querySelectorAll('button'))b.onclick=()=>{
-       dialog.close();
-       if(!current(game,i,false,saved))return;
-       if(window.online?.duo)online.send('selectYatoFace',i,{id,side,key:saved.key});
-       else if(game.selectYatoFace(i,side)){journal.save(game);battle()}
-     };
-   }
+   cardModeDialog('返し刃　／　使う面を選択','<div class="yaChoices">'+parts.join('')+'</div>',faces,initialTarget,
+     (side,target)=>prediction(game,game.previewPlay(i,target,false,{side},true)),
+     (side,target)=>{
+       if(current(game,i,false,saved))use(i,false,target,faces[side]);
+     });
  }
- function use(i,held){
-   const c=held?game.heldCard(i):game.handCard(i);
-   if(c.flip&&!c.chosen)return choose(i);
+ function use(i,held,target=game.target,c=held?game.heldCard(i):game.handCard(i)){
+   if(c.flip&&!c.chosen)return choose(i,target);
    const material=c.flip?{side:c.side}:undefined;
-   const saved=same(game,i,held),target=game.target;
+   const saved=same(game,i,held);
    const allowShift=c.marks&&yatoKit.canShift(game);
    const inspect=m=>game.previewPlay(i,target,held,m,true);
    const first=(allowShift||yatoKit.needsPick(game,c))&&inspect(material);

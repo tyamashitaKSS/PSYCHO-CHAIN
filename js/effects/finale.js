@@ -39,7 +39,7 @@ const finale=(()=>{
      contacts:[[1660,30],[1960,35],[2260,40],
        [2630,45],[2760,45],[3060,50],[3190,50],[3490,55],[3620,55],
        [3950,60],[4060,60],[4170,60],[4430,65],[4540,65],[4650,65],[4910,75],[5030,75],[5270,270]]},
-   concert:{portrait:'concert/cuts.png',lead:'クレッシェンド',name:'砕星の終楽章',
+   concert:{portrait:'concert/cuts.png',lead:'熱狂ライブ',name:'砕星の終楽章',
      contacts:[[1620,60],[2300,90],[2890,120],[3400,150],[3830,180],[4210,240],[5260,360]]},
    eye:{sample:'eye-ending-point',portrait:'eye/sight-point-single.webp',lead:'魔眼・死点',name:'死点穿ち',
      contacts:[[3840,1200]]},

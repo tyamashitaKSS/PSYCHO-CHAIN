@@ -307,7 +307,8 @@ const concertFX=(()=>{
  // The committed spend is still available on replays and companions after
  // the owner's energy has dropped to zero. Keep the particle budget bounded
  // even in custom battles, and let every extra unit move the lights further.
- function encoreFor(paid){
+ function encoreFor(paid,charge){
+   if(charge>=2)paid=[9,12,16,20][Math.min(5,charge)-2];
    const extra=Math.max(0,paid-9),power=extra/(extra+8);
    const tier=paid>=20?3:paid>=16?2:paid>=12?1:0;
    return {tier,power,cutIn:tier===3?soloFile:null,accent:[pink,gold,cyan,pink][tier],
@@ -316,6 +317,17 @@ const concertFX=(()=>{
  // Share one clock with the stage, the gauge and the sounds. Use the peak
  // before heat decays. At most one of each call can occur on the same card.
  function callsFor(play,startAt){
+   if(play?.live){
+     const calls=[];
+     const add=(beat,gain)=>calls.push({beat,gain,at:startAt+calls.length*95,span:405});
+     if(play.guard)add(0,play.guard);
+     if(play.drawn){
+       add(1,play.drawn);
+       calls.at(-1).drawKey=play.drawKey;
+     }
+     if(play.times)add(2,play.cheer);
+     return calls;
+   }
    const heat=play?.heat??0;
    const gap=[409,266,187][heat];
    return Array.from({length:play?.count||0},(_,j)=>{
@@ -331,10 +343,10 @@ const concertFX=(()=>{
    const attack=card.type==='攻撃',power=card.type==='パワー';
    const lastChord=card.code==='LAST';
    const prelude=!!play?.prelude,paid=play?.paid??card.cost;
-   const level=prelude?3:card.cost;
+   const level=play?.live?play.level:prelude?3:card.cost;
    const crown=attack&&!prelude&&level>=9;
    const field=crown&&!!card.score?.all;
-   const duet=!!(card.score?.duet&&play?.refund);
+   const duet=!!(card.score?.duet&&(play?.refund||play?.full));
    const family=Object.keys(profiles).find(k=>profiles[k].includes(card.code))||'pulse';
    const type=lastChord?'lastChord':!attack?power?'power':card.score?.block?'guard':'lift':prelude?'prelude':crown?field?'orbit':'nova':family;
    const large=attack&&level>=6,cut=large||prelude||power;
@@ -359,7 +371,7 @@ const concertFX=(()=>{
    const calls=callsFor(play,crown?972:cut?Math.max(55,first-171):24);
    const ms=Math.max(length,...calls.map(q=>q.at+q.span));
    return {id:card.id,code:card.code,concert:true,title:card.name,paid,level,attack,power,prelude,crown,field,duet,large,cut,type,first,
-     ms,calls,heat:play?.heat??0,lastChord,encore:lastChord?encoreFor(paid):null,impact,delays,contacts,
+     ms,calls,live:!!play?.live,full:!!play?.full,times:play?.times,remaining:play?.remaining,charge:play?.chord,damage:play?.damage,follow:play?.follow,heat:play?.heat??0,lastChord,encore:lastChord?encoreFor(paid,play?.chord):null,impact,delays,contacts,
      // Keep the combined area of overlapping flashes bounded, even with
      // several enemies. Each foe still receives its own beam and accents.
      finalHit:lastChord&&play?.perfect?(play.flourish||0)+1:0,
@@ -887,7 +899,7 @@ const concertFX=(()=>{
  function callSheet(c,p,t,h,tall){
    const age=t-p.calls[0].at;
    if(age<=0)return;
-   const colours=['#85f8ff','#ffe091','#ffa1ef'],names=['影の護り','選曲','声援'];
+   const colours=['#85f8ff','#ffe091','#ffa1ef'],names=p.live?['守り','ドロー','追撃']:['影の護り','選曲','声援'];
    const tone=['#d6d5ff','#ffadea','#ffe479'][p.heat];
    const x=tall?640:110,y=tall?h*.203:p.crown?107:123;
    c.save();c.translate(x,y);
@@ -903,7 +915,8 @@ const concertFX=(()=>{
    const wide=tall?520:185;
    plate(wide,tall?73:34,tone);
    c.fillStyle=tone;font(tall?38:17,900);
-   c.fillText(['シオン　熱狂 0','シオン　熱狂 1','シオン　熱狂 MAX'][p.heat],0,1,wide*.8);
+   const heat=p.live?'シオン　熱狂 '+p.remaining+'/6':['シオン　熱狂 0','シオン　熱狂 1','シオン　熱狂 MAX'][p.heat];
+   c.fillText(heat,0,1,wide*.8);
    if(p.heat===2)for(const d of [-1,1])star(c,d*wide*.45,0,tall?25:12,tone,t*.005);
    for(const [i,q] of p.calls.entries()){
      if(t<=q.at)continue;
@@ -915,8 +928,9 @@ const concertFX=(()=>{
      font(tall?43:19,900);c.fillStyle=col;
      c.fillText(names[q.beat],0,tall?-26:-10);
      const title=typeof cards!=='undefined'&&cards[q.pick]?.name;
-     const result=q.beat===0?(q.limited?'上限に到達':'ブロック ＋'+q.gain):q.beat===1?(q.pick?title||'手札に追加':'対象なし'):
-       '次撃 ＋'+q.gain+(q.drawn?'　1枚引く':'');
+     const result=q.beat===0?(q.limited?'上限に到達':'ブロック ＋'+q.gain):
+       q.beat===1?(p.live?q.gain+'枚引く':q.pick?title||'手札に追加':'対象なし'):
+       p.live?'威力 '+q.gain+(p.times>1?' × '+p.times:''):'次撃 ＋'+q.gain+(q.drawn?'　1枚引く':'');
      font(tall?36:15);c.fillStyle=ivory;c.fillText(result,0,tall?25:12,tall?334:163);
      c.restore();
    }
@@ -1007,10 +1021,10 @@ const concertFX=(()=>{
  // Rasterize the call and title while the button is ready. Cache just one
  // title. A change of energy, screen shape or colour rebuilds it on demand.
  const chordBanner={};
- const chordLabel=paid=>'全消費　'+paid+' × 2 ＝ '+paid*2;
- function prepareChord(title,paid,tall){
+ const chordLabel=(paid,info)=>info?.charge?'本奏 '+info.charge+'回　全体 '+info.damage+(info.follow?' ＋ '+info.follow:''):'全消費　'+paid+' × 2 ＝ '+paid*2;
+ function prepareChord(title,paid,tall,info){
    shoutArt(tall);
-   bannerArt(chordBanner,title,chordLabel(paid),encoreFor(paid).accent,tall);
+   bannerArt(chordBanner,title,chordLabel(paid,info),encoreFor(paid,info?.charge).accent,tall);
  }
  function encore(c,s,t,y,tall){
    const {plan:p,cuts,h}=s;
@@ -1039,7 +1053,7 @@ const concertFX=(()=>{
      }
      c.drawImage(shoutArt(tall),-360,-141);c.restore();
    }
-   const label=chordLabel(p.paid);
+   const label=chordLabel(p.paid,p.live?p:null);
    const top=tall?h*.422:Math.min(h*.24,Math.max(82,h*.758-s.from.size*1.38-64));
    banner(c,p.title,label,phase(t,solo?1060:835,p.first+398),top,p.encore.accent,tall,chordBanner);
    if(solo)soloCut(c,s,t,stacked?shionY+575:h*.5);
@@ -1123,7 +1137,7 @@ const concertFX=(()=>{
      const band=Math.min(560,h*.72);
      if(p.duet&&s.duetArt?.naturalWidth)portrait(c,s.duetArt,(t-515)/730,4,y,band,28);
      else portrait(c,cuts,(t-574)/415,2,y,262,-54);
-     const label=p.level+'コスト　／　'+(p.duet?'二人の合唱':p.field?'全体':'独奏');
+     const label=(p.live?'本奏':p.level+'コスト')+'　／　'+(p.duet?'二人の合唱':p.field?'全体':'独奏');
      const titleY=p.duet?Math.min(h-75,y+band/2+90):tall?h*.39:h*.888;
      banner(c,p.title,label,phase(t,477,1435),titleY,col,tall);
    }else if(p.cut){
@@ -1287,7 +1301,7 @@ const concertFX=(()=>{
      portrait(c,cuts,t/900,0,213,284,45);
      portrait(c,cuts,(t-247)/867,1,496,283,-42,true);
      portrait(c,cuts,(t-867)/629,2,348,268,51);
-     banner(c,'クレッシェンド','奏　＆　シオン',phase(t,160,1520),367,cyan);
+     banner(c,'熱狂ライブ','奏　＆　シオン',phase(t,160,1520),367,cyan);
      if(t>1330&&t<length-180){
        c.save();c.globalAlpha=fade(t,1330,length-180,211);
        for(let j=0;j<7;j++){

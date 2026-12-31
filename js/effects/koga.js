@@ -56,12 +56,12 @@ const kogaFX=(()=>{
    const bite=heads.some(e=>e[3]==='右');
    const moves=orders.length||heads.length||eventsOf(events,'rewrite').length;
    const attack=events.some(hit);
-   const s=full||featured?kogaKit.commands[(full||featured)[3]%3]:orders.at(-1)?.[3]||heads.at(-1)?.[4]||'攻';
+   const s=releases.length?'強':full||featured?kogaKit.commands[(full||featured)[3]%3]:orders.at(-1)?.[3]||heads.at(-1)?.[4]||'攻';
    const color=full?'#ffcc56':palette[s];
    const cut=!!(finisher||rage||combos.length);
    const voice=finisher||rage||active||moves||attack||cardId;
    const pose=rage?'roar':finisher?'finish':active?'power':combos.length?'lunge':attack?'attack':guard?'guard':bite?'lunge':'whistle';
-   const caption=victory?'最後の遠吠え':full?'FULL COMBO!!':rank?kogaKit.comboCaption(featured[3]):
+   const caption=victory?'最後の遠吠え':releases.length?'強撃解放　×'+releases[0][3]:full?'FULL COMBO!!':rank?kogaKit.comboCaption(featured[3]):
      rage?'暴走　×'+rage[3]:crown?'CERBERUS':echo?'二つの心臓　×'+echo[3]:c?.special?c.name:'';
    const intro=full||victory||rage?405:releases.length||s==='追'&&rank?135:rank?40:0;
    return {combos,rank,full:!!full,orders,heads,color,attack,guard,bite,rage,moves,cut,caption,finisher,voice,pose,s,
@@ -459,8 +459,8 @@ const kogaFX=(()=>{
      if(e[2]==='koga'){
        if(e[1]==='order'){s=e[3];area=false}
        if(e[1]==='combo'){s=kogaKit.commands[e[3]%3];area=e[3]>=6;group=null}
-       if(e[1]==='follow'){kind=e[3];area=false}
-       if(e[1]==='smash')kind='smash';
+       if(e[1]==='follow'){kind='assist';area=e[3]==='area';group=null}
+       if(e[1]==='release'){s='強';kind='smash';area=false}
      }
      if(!hit(e))continue;
      const i=e[0];
@@ -469,7 +469,7 @@ const kogaFX=(()=>{
        beats.push(group);
      }
      last.set(i,beats.length-1);
-     group.hits.push({i,event:e,s:kind&&kind!=='smash'?'追':s,kind,side:beats.length%2?1:-1});
+     group.hits.push({i,event:e,s:group.kind&&group.kind!=='smash'?'追':s,kind:group.kind,side:beats.length%2?1:-1});
      kind='';
    }
    if(!beats.length)return [];

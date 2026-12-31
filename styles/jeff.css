@@ -137,7 +137,13 @@
 }
 @keyframes kuonShadow{to{filter:drop-shadow(0 -.3cqw .5cqw #ff093b) drop-shadow(0 0 .2cqw #ff093b);color:#ff5871}}
 .jfFocus{filter:brightness(1.6) drop-shadow(0 0 .65cqw #fff6b9)!important;z-index:5}
-.jfTip{position:absolute;bottom:6%;left:39%;width:25cqw;z-index:18;background:#0a1028fa;border:1px solid #ffdb83;border-radius:.6cqw;color:white;padding:1cqw;font-size:1.2cqw;pointer-events:none}
+.jfTip{position:absolute;left:50%;transform:translateX(-50%);width:25cqw;z-index:18;background:#0a1028fa;border:1px solid #ffdb83;border-radius:.6cqw;color:white;padding:1cqw;font-size:1.2cqw;pointer-events:none}
+.jfTip.jfTouch{
+ width:min(94%,22em);max-height:42dvh;overflow:auto;
+ padding:.62em .85em;font-size:14px;line-height:1.5;border-radius:8px;pointer-events:auto;overscroll-behavior:contain
+}
+.jfTip p{margin:.3em 0 0}
+.jfTip .jfRule{border-top:1px solid #82dffe55;padding-top:.36em;color:#bcedff;line-height:1.45}
 .jfTip b,.jfHistory b,.jfDuel h1,.jfDuel h3,.jfChoice h2{color:#ffe19d}
 .jfRing{position:absolute;width:8cqw;height:8cqw;z-index:-1;opacity:.48;animation:jfRotate 25s linear infinite;pointer-events:none}
 .jfRing b{position:absolute;inset:0;transform:rotate(var(--a));text-align:center}
@@ -219,13 +225,24 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
  70%{opacity:.43;scale:.68}
 }
 @keyframes jfAnswer{0%,41%,100%{opacity:0}57%{opacity:.97}}
-.jfDuel.jfMeeting article{position:relative;width:90cqw;display:grid;grid-template-columns:60cqw 1fr;column-gap:2cqw;line-height:1.5;text-shadow:0 1px 5px #020515}
+.jfDuel.jfMeeting article{position:relative;width:90cqw;display:grid;grid-template-columns:48cqw 1fr;column-gap:2cqw;line-height:1.5;text-shadow:0 1px 5px #020515}
 .jfMeeting article :is(small,h1,p){grid-column:1;margin:.2cqw 0}
 .jfMeeting article h1{font-size:3.3cqw;line-height:1.2}
-.jfMeeting article strong{grid-area:3/2/5/3;align-self:end;text-align:center;color:#ffcdc3}
-.jfDuel.jfMeeting nav{grid-area:5/2;align-self:center;text-align:center;margin:1cqw 0 0}
+.jfDecision{grid-area:1/2/6/3;align-self:end}
+.jfRewards{padding:.72em 1em;background:linear-gradient(110deg,#151932f5,#0c1028df);border:1px solid #f3ca805c;border-radius:.65em}
+.jfBenefits{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25em .6em;border-bottom:1px solid #e1c18a42;padding-bottom:.5em;font-weight:700}
+.jfBenefits b,.jfRewardRelic b{color:#ffe19d}
+.jfBenefits span:first-of-type{color:#86fbd3}
+.jfRewardRelic{display:flex;align-items:center;gap:.85em;margin-top:.65em;font-size:.9em;color:#e2e5ff;text-wrap:balance}
+.jfRewardRelic b{display:block;margin-bottom:.15em;font-size:1.1em}
+.jfRewardRelic .relicIcon{display:block;width:3.7em;box-shadow:0 0 0 1px #e5b66688;pointer-events:none}
+.jfRisk{display:block;margin:.6em 0;text-align:center;color:#ffcdc3}
+.jfDuel.jfMeeting nav{display:flex;justify-content:center;gap:1em;margin:0}
 .jfDuel article{width:48cqw;line-height:1.85;font-size:1.4cqw}
 .jfDuel nav{margin-top:3cqw}
+.jfDuel .jfPrize{display:flex;flex-wrap:wrap;gap:.2em 1.5em}
+.jfPrize b{color:#86fbd3}
+.jfDuel .jfPrize+nav{display:flex;gap:.75em;margin-top:1.2em}
 /* Keep both faces, the stakes and the decision buttons in view on a phone. */
 @media (max-width:700px) and (orientation:portrait), (pointer:coarse) and (max-width:1100px) and (orientation:portrait){
  main:has(>.jfDuel){width:100%;height:100dvh;aspect-ratio:auto}
@@ -267,10 +284,21 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
  .jfDuel article h1,.jfDuel.jfMeeting article h1{font-size:clamp(26px,7.8cqw,42px);margin:.18em 0 .48em;line-height:1.32}
  .jfDuel article p,.jfDuel.jfMeeting article p{margin:.53em 0}
  .jfDuel article h3{font-size:1.05em;margin:1.1em 0}
- .jfDuel.jfMeeting article strong{display:block;font-size:.88em;margin:1.4em 0 .5em}
+ .jfDecision{font-size:.91em;margin-top:1em}
+ .jfRewards{padding:.7em .8em}
+ .jfRewardRelic{font-size:.96em;line-height:1.5}
+ .jfRewardRelic .relicIcon{width:3.15em}
  .jfDuel nav,.jfDuel.jfMeeting nav{display:flex;gap:12px;margin:12px 0 0}
  .jfDuel nav button{flex:1;min-height:48px;font-size:1em;margin:0}
  .jfDuel nav button.primary{border-color:#eac97a}
+ @media (max-height:730px){
+  .jfFacing{flex-basis:46cqw;min-height:140px}
+  .jfDuel.jfMeeting article{padding:0 4cqw max(12px,env(safe-area-inset-bottom));line-height:1.42;font-size:14px}
+  .jfDuel.jfMeeting article h1,.jfDuel.jfMeeting article p{margin:.25em 0}
+  .jfDecision{margin-top:.6em}
+  .jfDuel.jfMeeting nav{margin-top:6px}
+  .jfDuel.jfMeeting nav button{min-height:42px}
+ }
  .encounter.kuon.jfArrival:has(.conversation){
   background-size:auto 76%;background-position:39% top;background-repeat:no-repeat;background-color:#070d22;
  }
@@ -286,6 +314,9 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
 .jfArrival .conversation small{color:#a0dfff}
 .jfCard .desc,.jfTip p,.jfHistory article p,.jfChoice small{white-space:pre-line}
 .jfCard .desc [data-term="威光"],.jfTip [data-term="威光"],.jfHistory [data-term="威光"],.jfChoice [data-term="威光"]{color:#ffdf82;font-weight:900}
+:is(.jfCard,.jfTip,.jfHistory,.jfChoice) [data-term="反響"]{color:#95edff;font-weight:900}
+.jfTip:not(.jfTouch) [data-tap-term]{pointer-events:none;text-decoration:none}
+.battle .unit .tags .jfEcho{color:#baf4ff;background:#082740;border:1px solid #70e4ff;border-radius:.38em;padding:.2em .42em;white-space:nowrap}
 .jfCard .art{background-color:#102351}
 .jfCard .art[style*="--jf-icon"]::before{
  content:"";position:absolute;inset:3% 0 27%;background:var(--jf-icon) center/contain no-repeat;

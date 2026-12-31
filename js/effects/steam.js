@@ -2,14 +2,8 @@
 // The boiler, weapon and return spring use a single clock. A move can have
 // several contacts (area damage), but it never creates a new game event.
 const steamFX=(()=>{
- const base=id=>(id||'').replace(/\+$/,'');
- const weapons={
-  stFuneral:'rocket',stRose:'drill',stLast:'cannon',
-  stNeedle:'minigun',stHail:'minigun',stChamber:'minigun',stTurret:'minigun',stMagazine:'minigun',
-  stFist:'hook',stThruster:'hook',stBit:'auger',stBore:'auger',
-  stMortar:'shell',stBattery:'shell',stWaltz:'shell',
-  stPiston:'pile',stPiercer:'pile',stAnchor:'pile',stMaul:'hammer',stMeteor:'hammer',stEnd:'hammer'
- };
+ const base=id=>(id||'').split('~')[0].replace(/\+$/,'');
+ const weapons=(typeof module!=='undefined'?require('../core/steam'):createSteam).weapons;
  const weaponNames={rocket:'ロケットパンチ',hook:'ロケットパンチ',drill:'ドリル',auger:'ドリル',
   cannon:'キャノン砲',shell:'キャノン砲',minigun:'ミニガン',pile:'パイルバンカー',hammer:'巨大ハンマー'};
  const weaponName=id=>weaponNames[weapons[base(id)]];
@@ -22,57 +16,64 @@ const steamFX=(()=>{
  const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const isEvent=ev=>typeof ev[2]==='string'&&ev[2].startsWith('steam')||ev[2]==='strength'&&ev[3]?.steam===true;
  function opening(events,target,quiet=reduced()){
-  if(!events.some(e=>e[2]==='steamBury'||e[2]==='steamCard'&&e[3]?.why!=='channel'))return null;
+  if(!events.some(e=>e[2]==='steamMill'||e[2]==='steamBury'||e[2]==='steamCard'&&e[3]?.why!=='channel'))return null;
   return plan(events,null,target,quiet,{opening:true});
  }
- // A batch keeps its physical copies in draw order until a different action
- // interrupts it. Only a batch with a burial needs a card flight.
+ // A flight belongs to the draw-to-discard move itself, even without a burial.
+ // Leave ordinary hit and shield events with the action that produced them.
  function plan(events,id,target,quiet=reduced(),{opening=false,ally=false}={}){
-  const groups=[{events:[],id}],moves=[],marks=[],burials=[],reuses=[],reuseBlocks=[],delays=new Map();
-  let source=id,summoned=false,batch=null;
+  let action={events:[],id},source=id,summoned=false,batch=null;
+  const groups=[action],moves=[],marks=[],burials=[],reuses=[],reuseBlocks=[],delays=new Map();
   for(const e of events){
    const [,,kind,info]=e;
-   if(!isEvent(e)){groups.at(-1).events.push(e);continue}
-   if(kind==='steamMill'){(batch??={ids:[]}).ids.push(e[1]);continue}
+   if(!isEvent(e)){action.events.push(e);continue}
+   if(kind==='steamMill'){
+    if(!batch||info?.first){
+     batch=[];
+     groups.push({mill:batch});
+    }
+    batch.push(e[1]);continue;
+   }
    if(kind==='steamBury'){
     source=null;
-    groups.push({event:e,events:[],mill:batch&&!batch.started?batch.ids:null,repeat:batch?.started});
-    if(batch)batch.started=true;
-    continue;
+    action={event:e,events:[],afterMill:!!batch};
+   }else{
+    batch=null;
+    if(kind==='steamCard'||kind==='steamFlash'||kind==='steamPower'||kind==='steamRepeat'){source=info.id;summoned=info.why==='channel'}
+    action={event:e,events:[],id:source,summoned};
    }
-   batch=null;
-   if(kind==='steamCard'||kind==='steamFlash'||kind==='steamPower'){source=info.id;summoned=info.why==='channel'}
-   groups.push({event:e,events:[],id:source,summoned});
+   groups.push(action);
   }
+  const frame=(ev,at)=>(typeof module!=='undefined'?require('../ui/elias'):eliasUI).triggerFrame(ev,at);
   const bullets=new Map();
   const n=events.filter(e=>e[2]==='steamCard').length;
   const beat=n>7?190:n>4?255:340;
   let at=0,impact=0;
   for(const g of groups){
    const type=g.event?.[2],info=g.event?.[3],key=base(g.id);
+   if(g.mill){
+    const move=frame([-1,'','elMill',g.mill,0,0],at);
+    burials.push(move);at+=move.life;
+    continue;
+   }
    const hits=g.events.filter(e=>e[0]>=0&&e[2]==='hit'&&e[4]!=='lightning');
    const hand=!g.event,channel=type==='steamCard'&&info.why==='channel',flash=type==='steamFlash';
    const mira=type==='steamHit',grave=type==='steamCard';
    const reuse=grave&&!channel,start=at;
    let mode,span=hand?0:type==='strength'?76:beat,lead=hand?0:Math.min(span,50);
    if(type==='steamBury'){
-    const ui=typeof module!=='undefined'?require('../ui/elias'):eliasUI;
-    if(g.repeat)at=burials.at(-1).next;
-    if(g.mill){
-     const move=ui.triggerFrame([-1,'','elMill',g.mill,0,0],at);
-     burials.push(move);at=move.next;
-    }
+    if(g.afterMill)at=burials.at(-1).next;
     const gain=info.block||0;
     const result=info.block!=null?'＋'+gain+'ブロック':info.down?'脱力'+info.down:'脱力 無効';
-    const frame=ui.triggerFrame([-1,info.id,'burial',result,0,gain],at);
-    burials.push(frame);span=frame.life;lead=frame.impact-at;
+    const reveal=frame([-1,info.id,'burial',result,0,gain],at);
+    burials.push(reveal);span=reveal.life;lead=reveal.impact-at;
    }else if(mira){
     if(info.auto)mode='dive';
     else if(key==='stFuneral')mode=g.summoned?'rocket':'hook';
     else if(key==='stPulse'||key==='stEngine')mode='hook';
     else mode='piston';
-   }else if(hits.length&&(hand||grave||flash||type==='steamPower')&&key.startsWith('st')){
-    mode=weapons[key]||({stBell:'piston',stCinder:'piston'})[key]||'bolt';
+   }else if(hits.length&&(hand||grave||flash||type==='steamPower'||type==='steamRepeat')&&key.startsWith('st')){
+    mode=weapons[key]||({stBell:'piston',stCinder:'piston',stWaltz:'shell'})[key]||'bolt';
     if(grave&&!channel)mode=mode==='drill'?'auger':mode==='rocket'?'hook':mode;
    }
    const readTime=reuse?Math.max(700,900-(info.count-1)*54):0;
@@ -127,12 +128,12 @@ const steamFX=(()=>{
    }
    at+=span;
   }
-  if(!marks.length&&!moves.length)return null;
+  if(!marks.length&&!moves.length&&!burials.length)return null;
   // A conclusion belongs to the last actual chain. Flashback spends the
   // record but must never replay the counter or grant another follow-up.
   const last=reuses.at(-1)?.ev[3];
   const finish=last?.count>=2&&!quiet?{count:last.count,at:at-86,span:450}:null;
-  const ms=quiet?0:finish?finish.at+finish.span:at+(marks.length&&marks.at(-1).event[2]!=='steamBury'?80:0);
+  const ms=quiet?0:finish?finish.at+finish.span:at+(marks.length&&!groups.at(-1).mill&&marks.at(-1).event[2]!=='steamBury'?80:0);
   return {arsenal:{moves,marks,burials,reuses,reuseBlocks,bullets,finish,ms,quiet,opening},impact:quiet?0:impact,delays,hits:[],lances:new Set()};
  }
  // Coordinates below are the source pixels of the WebP sheets.
@@ -144,7 +145,7 @@ const steamFX=(()=>{
   cannon:{file:'steam/cut-cannon.webp',eye:[.325,.337],crop:.444}
  };
  function sheets(ids){
-  const modes=new Set(ids.map(id=>weapons[base(id)]).filter(Boolean));
+  const modes=new Set(ids.map(id=>base(id)==='stWaltz'?'shell':weapons[base(id)]).filter(Boolean));
   const files=[...art];
   if(modes.has('minigun')||modes.has('hammer'))files.push(arms);
   if(modes.has('pile'))files.push(ram);

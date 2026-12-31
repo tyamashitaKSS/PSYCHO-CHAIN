@@ -278,69 +278,57 @@ const duetUI=(()=>{
      anim.onfinish=anim.oncancel=()=>note.remove();
    }
  }
- function choose(i,c,held,performer){
+ function choose(i,c,held,performer,initialTarget=game.target){
    const turn=game.turn,floor=game.floor,key=game.handKeys[i];
+   function current(){
+     return game.phase==='battle'&&game.turn===turn&&game.floor===floor&&
+       (held?game.reserve:game.hand)[i]===c.id&&(held||game.handKeys[i]===key)&&game.canPlay(i,held);
+   }
    function commit(actor,slot,target=game.target){
      dialog.close();
-     if(game.phase!=='battle'||game.turn!==turn||game.floor!==floor||
-        (held?game.reserve:game.hand)[i]!==c.id||!held&&game.handKeys[i]!==key||
-        !game.enemies[target]?.hp||!game.canPlay(i,held))return;
+     if(!current()||!game.enemies[target]?.hp)return;
      if(target!==game.target)game.aim(target);
      commitCard(i,c.id,held,actor==null&&slot==null?undefined:{actor,slot});
    }
-   function face(a){
-     const variant=held?game.finaleCard(a):duetKit.perform(c,a);
-     variant.cost=game.cost(i,held);
-     return tile(c.id,'','performCard',variant);
-   }
    function compare(){
-     const columns=[0,1].map(a=>{
+     const faces=[0,1].map(a=>held?game.finaleCard(a):duetKit.perform(c,a));
+     const disabled=!game.canPlay(i,held);
+     const columns=faces.map((face,a)=>{
+       const label=held?(a?'攻撃型':'防御型'):duetKit.roles[a];
+       return `<div class="partChoice" data-card-mode>${tile(c.id,'','performCard',{...face,cost:game.cost(i,held)},disabled)}
+         <div class="partResult" data-mode-preview></div>
+         <button class="partName" data-option="${a}" ${disabled?'disabled':''}>${label}で使う</button></div>`;
+     });
+     function forecast(a,target){
+       if(disabled)return '発動にはエネルギー'+game.cost(i,held)+'が必要です';
        const s=held?{}:duetKit.mode(game,c,a);
        const tag=s.relay?'掛け合い':s.solo?'独奏':s.change?'交代':'';
-       const result=held&&!game.canPlay(i,true)?'発動にはエネルギー2が必要です':summary(simulate(i,held,a),i,held);
-       const label=held?(a?'攻撃型':'防御型'):duetKit.roles[a];
-       return `<div class="partChoice">${face(a)}
-         <div class="partResult">${tag?'<b>'+tag+'</b> ':''}${result}</div>
-         <button class="partName" data-option="${a}">${label}を選択　›</button></div>`;
-     });
-     const hint='<span class="pointerOnly">'+(held?'保留枠から攻撃型は敵エリアへ、防御型は上へドラッグ':'選んだカードは手札からドラッグして使用')+'</span>'+
-       '<span class="padOnly">'+(held?'保留枠':'手札')+'から同じカードを選んで使用します。</span>';
-     modal(c.name+'　／　'+(held?'合体技を選択':'使用者を選択'),'<div class="partCompare">'+columns.join('')+'</div><nav><span>'+hint+'</span>'+btn('close','取消')+'</nav>');
-     dialog.querySelectorAll('.partChoice').forEach((col,a)=>{
-       col.querySelector('.performCard').onclick=col.querySelector('.partName').onclick=()=>{
-         dialog.close();
-         if(game.phase!=='battle'||game.turn!==turn||game.floor!==floor)return;
-         if(held){
-           if(game.reserve[i]!==c.id)return;
-           gameAudio.play(a?'chooseStrike':'chooseGuard');
-           if(window.online?.duo)online.send('selectFinale',i,{id:c.id,actor:a});
-           else if(game.selectFinale(i,a))battle();
-           return;
-         }
-         if(game.hand[i]!==c.id||game.handKeys[i]!==key)return;
-         gameAudio.play(a?'chooseS':'chooseK');
-         if(window.online?.duo)online.send('selectPerformer',i,{id:c.id,key,actor:a});
-         else if(game.selectPerformer(i,a))battle();
-       };
-     });
+       return (tag?'<b>'+tag+'</b> ':'')+summary(simulate(i,held,a,target),i,held);
+     }
+     cardModeDialog(c.name+'　／　'+(held?'合体技を選択':'使用者を選択'),
+       '<div class="partCompare">'+columns.join('')+'</div>',faces,initialTarget,forecast,(a,target)=>{
+         if(!current())return;
+         gameAudio.play(held?(a?'chooseStrike':'chooseGuard'):(a?'chooseS':'chooseK'));
+         next(a,target);
+       });
    }
    function menu(title,items,callback){
      const buttons='<div class="performers">'+items.map(([value,text])=>'<button data-option="'+value+'">'+text+'</button>').join('')+'</div>';
      modal(c.name+'　／　'+title,buttons+btn('close','取消'));
      for(const b of dialog.querySelectorAll('[data-option]'))b.onclick=()=>callback(+b.dataset.option);
    }
-   function next(actor){
+   function next(actor,target=game.target){
      const q=held?null:duetKit.choices(game,i,actor);
-     if(!q?.slots.length)return commit(actor);
+     if(!q?.slots.length)return commit(actor,undefined,target);
      if(c.n===19){selected=i;return battle(true)}
      if(c.n!==21&&c.n!==26)return chooseInHand(c.name,{
        kind:'retain',min:q.optional?0:1,slots:q.slots,faces:q.ids,variants:q.faces,sourceIndex:i
-     },([slot])=>commit(actor,slot));
+     },([slot])=>commit(actor,slot,target));
      const items=q.slots.map(j=>{
        const card=q.faces[j],role=card.duetArt!=null?duetKit.roles[card.actor]+'・':'';
        return [j,'<b>'+role+card.name+'</b>'+card.desc];
      });
-     menu('手札に戻す',items,j=>commit(actor,j));
+     menu('手札に戻す',items,j=>commit(actor,j,target));
    }
    if(c.actor===2)return performer==null?compare():next(performer);
    if(held)return compare();

@@ -177,11 +177,6 @@
      return mark(main.querySelector('.heroDetails .primary'));
    }
    if(el.matches('.rxSlot[data-slot]'))return vialUI.select(el);
-   if(el.matches('.bjFoe[data-do]'))return el.click();
-   if(el.matches('.battle .foe')){
-     const enemy=game.enemies[Number(el.id.slice(4))];
-     if(enemy)return enemyInfo(enemy.stage??game.stage);
-   }
    if(inHand(el)&&!handSelection&&!el.matches('[data-do^="elPick:"]'))return cardCast.select(el);
    if(el.matches('.card[data-do=""]')&&!el.onclick)return inspect(el);
    if(root.matches('dialog')&&el.matches('.list [data-do^="inspect:"],[data-do^="deckCard:"],[data-do^="upgradePreview:"],[data-do^="offerUpgrades:"]')){
@@ -229,12 +224,35 @@
      return phoneBattle.show(el);
    }
    const terms=[...(el.matches(selector)?[el]:[]),...el.querySelectorAll(selector)];
-   if(!terms.length&&root.matches('dialog'))terms.push(...root.querySelectorAll(selector));
+   if(!terms.length&&root.matches('dialog')){
+     const book=el.closest('.lsSets');
+     if(book){
+       // Inspect the highlighted song first, even before pressing A.
+       if(el.getAttribute('aria-pressed')==='false')el.click();
+       const page=book.querySelector('[data-ls-page]:not([hidden])');
+       const sections=el.matches('.lsToken')?['.lsDetail','.lsLevels']:['.lsLevels','.lsDetail'];
+       const seen=new Set();
+       for(const section of sections)for(const node of page.querySelectorAll(section+' [data-term]')){
+         if(seen.has(node.dataset.term))continue;
+         seen.add(node.dataset.term);
+         terms.push(node);
+       }
+     }else{
+       for(const node of root.querySelectorAll(selector)){
+         if(node.closest('.lsSets')&&!node.getClientRects().length)continue;
+         terms.push(node);
+       }
+     }
+   }
    if(!terms.length)return;
    if(el.matches('.card'))terms.sort((a,b)=>Number(a.dataset.term==='コスト')-Number(b.dataset.term==='コスト'));
    term=terms[terms.indexOf(term)+1]||null;
    if(term)nav.reveal(term);
-   signal(term);
+   if(term?.hasAttribute('data-tap-term')){
+     // A scroll event from reveal() would otherwise immediately dismiss the tip.
+     const selectedTerm=term;
+     requestAnimationFrame(()=>{if(term===selectedTerm&&term.isConnected&&term.getClientRects().length)signal(term)});
+   }else signal(term);
  }
  function slider(el,dir){
    const sign=dir==='left'?-1:1;
@@ -377,6 +395,7 @@
    }else if(aiming()){
      if(cardCast.multi)add('← →','対象');
      add(a,'決定');add(b,'取り消す');
+     if(cardCast.canSwitch())add(detail,'通常 / 本奏');
    }else if(root?.matches('dialog')&&root.querySelector('.padPotions')){
      if(root.querySelector('.padBottle button:enabled')){
        add('↑ ↓','薬瓶');add('← →','使用・捨てる');add(a,'決定');
@@ -397,11 +416,11 @@
      const field=focus?.matches('input[type=range]');
      const picking=playing&&(handSelection||selected>=0||main.querySelector('[data-do=elConfirm]'));
      add(field?'← →':'十',field?'調整':'選択',playing);
-     if(!field)add(a,focus?.disabled?'使用不可':focus?.matches('.bjWagerCard')?'BETで開始':focus?.matches('.bjFoe[data-do]')?'標的を選択':inHand(focus)&&!picking?'カード選択':'決定');
+     if(!field)add(a,focus?.disabled?'使用不可':focus?.matches('.bjWagerCard')?'BETで開始':focus?.matches('.bjFoe[aria-pressed=false]')?'標的を選択':focus?.matches('.unit[data-do]')?'状態を確認':inHand(focus)&&!picking?'カード選択':'決定');
      add(b,'戻る');
      if(!notes&&switchStyle(focus))add(x,'スタイル切替');
      else if(focus&&!notes&&(alternatives(focus)||inHand(focus)&&phoneBattle.mobile.matches||focus.matches(selector)||focus.querySelector(selector)||root.matches('dialog')&&root.querySelector(selector))){
-       add(battlefield()?detail:x,alternatives(focus)?'選び直す':'詳細');
+       add(battlefield()?detail:x,alternatives(focus)?'モード選択':'詳細');
      }
      if(playing){
        if(!game?.bj?.round&&!game?.bj?.pending&&(!picking||main.querySelector('[data-do=end]:enabled,[data-do=elConfirm]:enabled')))add(y,picking?'決定へ':main.querySelector('.cancelEnd')?'長押しで取消':'長押しで終了');

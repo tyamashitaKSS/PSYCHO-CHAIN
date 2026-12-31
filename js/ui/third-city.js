@@ -32,7 +32,8 @@ const zenUI=(()=>{
  function option(g,c,i){
    const s=g.zen,locked=s.vote!=null||c.locked,selected=c.order>0||s.vote===i;
    const badge=c.order?'<b class="zenOrder">'+c.order+'</b>':icon(selected?'check':'arrow');
-   const name=c.op==='slot'?'<em>'+String(c.data+1).padStart(2,'0')+'</em> '+c.label:c.label;
+   const pip=cardFace.eventPip(cards[c.card]);
+   const name=(c.op==='slot'?'<em>'+String(c.data+1).padStart(2,'0')+'</em> ':'')+pip+c.label;
    const title=(s.vote===i?'投票済み　':'')+name;
    const prize=choicePrize(g,c);
    const names=c.op==='books'?s.offers.map(id=>cards[id]):c.op==='freeBox'?s.boxes.filter(Boolean).map(id=>relics[id]):prize?[prize]:[];
@@ -51,7 +52,10 @@ const zenUI=(()=>{
      const names={route:'道',card:'力',get:'男の正体'};
      return '今までの願い　交差点 ／ '+(names[g.cityAnswer]||'―')+'　　海の底 ／ '+(names[g.seaAnswer]||'―');
    }
-   if(s.step==='pick'&&s.pick==='linkSkill')return '連結するアタック　'+cards[g.deck[s.first]].name;
+   if(s.step==='pick'&&s.pick==='linkSkill'){
+     const first=cards[g.deck[s.first]];
+     return '連結するアタック　'+cardFace.eventPip(first)+first.name;
+   }
    return '';
  }
  function room(g){
@@ -63,6 +67,8 @@ const zenUI=(()=>{
    const preserve=same||s.step==='light'&&main.firstElementChild?.dataset.step==='light';
    const offset=same?main.querySelector('.seaOptions')?.scrollTop||0:0,view=preserve?main.firstElementChild.scrollTop:0;
    const notice=status(g),wide=!!mini||s.step==='pick'||s.step==='books'||s.step==='graft';
+   const pip=s.step==='engrave'||s.step==='graft'?cardFace.eventPip(cards[g.deck[s.pending]]):'';
+   const story=pip&&s.step==='engrave'?s.story.replace(/(付与[前後]　)/g,'$1'+pip):pip+s.story;
    let list='',bar='';
    for(const [i,c] of g.choices.entries()){
      const line=option(g,c,i);
@@ -72,7 +78,7 @@ const zenUI=(()=>{
    main.innerHTML='<section class="venue event seaRoom zenRoom" data-zen="'+key+'" data-step="'+s.step+'">'+cityHeader(g)+
     '<div class="seaScene'+(wide?' wide':'')+'"><div class="seaArt"><img src="assets/images/'+battleArt.eventPicture(3,s)+'" fetchpriority="high" alt=""></div>'+
     '<article><div class="seaCaption">天頂管理区画　／　'+String(s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
-    '<h2>'+s.title+'</h2><p>'+prizeText(s.story)+'</p>'+(notice?'<div class="zenInfo" role="status">'+notice+'</div>':'')+mini+
+    '<h2>'+s.title+'</h2><p>'+prizeText(story)+'</p>'+(notice?'<div class="zenInfo" role="status">'+notice+'</div>':'')+mini+
     (list?'<div class="seaOptions'+(dense?' compact':'')+'">'+list+'</div>':'')+
     (bar?'<div class="zenBar">'+bar+'</div>':'')+'</article></div></section>';
    if(offset)main.querySelector('.seaOptions').scrollTop=offset;
@@ -126,7 +132,7 @@ const zenUI=(()=>{
      return '<li class="'+(p.index===i||id==='zenBell'?'current':'')+'">'+line+(seal?'<small>'+seal+'</small>':'')+'</li>';
    }).join('');
    const live=e.mirror?p.notice:p.move.name+'　'+(p.attack?p.attack+(p.hits>1?'×'+p.hits:''):p.guard?'防御 '+p.guard:'中止')+'　'+p.notice;
-   modal(name(e)+'　／　HP '+e.hp+' / '+e.max,'<div class="zenFoe"><aside><div style="'+enemy(id)+'"></div><b>'+spec.trait+'</b><p>'+spec.rule+'</p><p>'+spec.tip+'</p></aside><article>'+
+   modal(name(e)+'　／　HP '+e.hp+' / '+e.max,'<div class="zenFoe"><aside><div style="'+enemy(id)+'"></div><b>'+spec.trait+'</b>'+enemyBrief(id)+enemyDetails(spec)+'</aside><article>'+
      '<h4>今回の予告　'+live+'</h4><p>'+(e.mirror?'使用順　／　途中で引く札を含む':'基本行動　／　強化・弱体の適用前')+'</p><ol>'+rows+'</ol></article></div>');
  }
  function validFlower(id){return ['攻撃','スキル'].includes(cards[id]?.type)}

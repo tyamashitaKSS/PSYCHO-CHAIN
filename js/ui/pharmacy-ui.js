@@ -40,9 +40,9 @@ const vialUI=(()=>{
    l.relic?button('relic',relicIcon(l.relic)+relics[l.relic].name+'<small>異常物品</small>',0,false,relics[l.relic].desc):''
   ].join('');
   const heading=g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利';
-  main.innerHTML='<section class="summary rxSummary"><header><b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
-    '<small>'+sectorName(g)+'　／　'+(g.formationInfo?.title||g.foe.name)+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択':heading)+'</h2>'+
-    (picking?'<div class="offers">'+g.offers.map(rewardCard).join('')+'</div><nav>'+button('back','戻る')+(g.key==='queen'?queenUI.offerButton(g):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
+  main.innerHTML='<section class="summary rxSummary"><header>'+ascentBadge(g)+'<b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
+    '<small>'+sectorName(g)+'　／　'+(g.formationInfo?.title||g.foe.name)+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択'+(g.concertRules==='live'?'<span class="lsTipHint">下線で用語を確認</span>':''):heading)+'</h2>'+
+    (picking?'<div class="offers">'+g.offers.map(rewardCard).join('')+'</div><nav>'+button('back','戻る')+(g.key==='queen'?queenUI.offerButton(g):'')+(g.concertRules==='live'?btn('lcHelp','応援一覧'):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
     '<div class="rxRows">'+rows+'</div><nav>'+(rows?'<small>残した報酬は失われます</small>'+button('next','次へ　›'):'')+'</nav>')+'</section>';
   const root=main.firstElementChild;
   if(until>performance.now()){root.inert=true;setTimeout(()=>root.inert=false,until-performance.now())}
@@ -98,8 +98,9 @@ const vialUI=(()=>{
   }
   const source=a.id==='seek'?'draw':'discard';
   const max=Math.min((a.id==='seek'?2:1)*boost,g.handLimit-g.hand.length);
-  if(!max||!g[source].length)return notify('対象のカードか手札の空きがありません');
-  modal(book[a.id].name+'　／　最大'+max+'枚を選択','<div class="rxPick">'+g[source].map((x,j)=>'<button data-pick="'+j+'" title="'+cards[x].desc+'">'+cards[x].name+'</button>').join('')+'</div><nav><button class="primary" id="rxConfirm">決定</button>'+btn('close','キャンセル')+'</nav>');
+  const slots=source==='discard'?g.recoverableSlots():g.draw.map((_,j)=>j);
+  if(!max||!slots.length)return notify('対象のカードか手札の空きがありません');
+  modal(book[a.id].name+'　／　最大'+max+'枚を選択','<div class="rxPick">'+slots.map(j=>'<button data-pick="'+j+'" title="'+cards[g[source][j]].desc+'">'+cards[g[source][j]].name+'</button>').join('')+'</div><nav><button class="primary" id="rxConfirm">決定</button>'+btn('close','キャンセル')+'</nav>');
   const picks=new Set(),ok=dialog.querySelector('#rxConfirm');
   ok.disabled=true;
   for(const b of dialog.querySelectorAll('[data-pick]'))b.onclick=()=>{

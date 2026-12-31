@@ -6,18 +6,11 @@ const kogaUI=(()=>{
  const path=s=>battleArt.background('koga/'+s+'.webp');
  const tier=id=>cards[id].special||cards[id].bossPower||cards[id].code?.[0]==='G'||cards[id].code==='Forge'?'orders':cards[id].rarity;
  const short={
-   R01:['初回と1コンボで2命令保持。1コンボで全体技3種。','初回と1コンボで2命令保持。1コンボで全9技。'],
-   R02:['1枚引く。初コンボで血液＋3／暴走＋5。血液の増減分を全体の傷に。','2枚引く。初コンボで血液＋3／暴走＋5。血液の増減分を全体の傷に。'],
-   R03:Array(2).fill('三つの首が揃うと毎ターン1度、E＋1、3枚引く。以後、毎命令に全ての首が参加。'),
-   R04:Array(2).fill('傷4→全量拡散。傷を全体化。連撃・追撃の先頭4発に全敵の傷加算（各＋8まで）。毎打全体に傷1。'),
-   R05:['8ダメージ。強撃技をコンボ数だけ放つ。傷を最大66加算。','8ダメージ。強撃技をコンボ数だけ放つ。毎回傷を倍化（＋22まで）し威力に最大66加算。'],
-   R06:['全体8（単体16）ダメージ。成立済み全種を再現。','保留。9種達成で即勝利。未達なら全体8（単体16）＋成立全種。'],
-   R07:['3×3回。傷4ごとに＋1回（最大＋5）。先行追撃ごとに＋1回。追撃技も同数。','3×3回。傷4ごとに＋1回（最大＋5）。先行追撃・支払う血液1ごとに＋1回。血液＋7。追撃技も同数。'],
-   R08:['同じ命令を3回。締め別に技を記憶。毎ターン2技まで自動連携。記憶消費で再現。','同じ命令を3回。締め別に記憶。毎ターン2技まで自動連携。消費で再現、毎ターン初回はE＋1、2枚引く。'],
-   R09:['倍化（＋12まで）し全体に同値（最大36）。1回持越し。','倍化（＋18まで）し全体に同値（最大54）。毎回持越し。'],
-   R10:['血液＋8。今ターン血液4で山札の命令札を直接使用。','血液＋8。今ターン血液4で山札・捨て札の命令札を三つの首で使用。'],
-   R11:['自傷4。暴走、1枚引く。解き放てを毎ターン3回まで使用可。前ターン分を毎回再現。','自傷4。暴走、1枚引く。解き放てを毎ターン3回まで使用可。全ターン分を毎回再現。'],
-   R12:['暴走中は全体8。今ターン手札の有料命令札3枚まで無料・使用後廃棄。自身も廃棄。','全体8。今ターン手札の有料命令札を次の3枚まで無料化。自身は廃棄。']
+   R01:['初回と3種混合で2枠保持。毎ターン初の3種混合で他の全体2技を再現。','初回と3種混合で2枠保持。毎ターン初の3種混合で他の8技を再現。'],
+   R02:['1枚引く。初コンボで血液＋3、維持費完納で全体に傷3。暴走中は各5。','2枚引く。初コンボで血液＋3、維持費完納で全体に傷3。暴走中は各5。'],
+   R07:['3×3回。傷6以上なら＋2回。','3×3回。傷6以上なら＋2回。血液2ごとに＋1回（最大＋2）。'],
+   R08:['同じ命令×3。締め別に技を記憶。毎ターン1回、記憶を消費して再現。','同じ命令×3。締め別に記憶。毎ターン1回、記憶消費で再現、E＋1、1枚引く。'],
+   R11:['自傷4。暴走、1枚引く。血液5で全首に命令（毎ターン3回）。次ターン末尾1件を再発令。','自傷4。暴走、1枚引く。血液5で全首に命令（毎ターン3回）。次ターン末尾2件を再発令。']
  };
  const mark=(s,ghost=false,label=s||'·')=>'<i class="kgMark'+(ghost?' kgGhost':'')+'" data-kg="'+s+'"><b>'+label+'</b></i>';
  const seq=s=>[...s].map(x=>K.title(x)).join(' → ')||'空欄';
@@ -35,7 +28,7 @@ const kogaUI=(()=>{
    const used=new Set(g?.koga?.turn.usedHeads);
    return (c.steps||[]).map(([s,h])=>{
      if(!h)return '';
-     if(h==='中')return {long:K.effectText(h),brief:''};
+     if(h==='中')return {long:K.guardText(K.guardBonus(c,g)),brief:'',guard:true};
      const triple=g?.awake==='koga2'&&!used.has(h);
      used.add(h);
      const n=headStrength(s,g),long=K.effectText(h,n)+(triple?' ×3':'');
@@ -51,12 +44,17 @@ const kogaUI=(()=>{
  function withBlock(c,g,body,hasBlock=K.cardBlock(c,g)>0){
    if(!hasBlock)return body;
    const n=shownBlock(c,g);
-   const rest=c.code==='C07'&&g&&g.blood<K.fee(g)?'血液不足の＋3を含む。':body.replace(/^\d+ブロック。/,'');
+   const rest=c.code==='C07'&&g?.koga?.followReady?'待機分＋3込み。':c.code==='U03'&&g?.koga?.smashReady?'解放待ち＋5込み。':body.replace(/^\d+ブロック。/,'');
    return (n===c.kogaBlock?n:'<em class="reducedBlock">'+n+'</em>')+'ブロック。'+rest;
  }
  function printed(c,g){
+   if(c.id===K.smashCard&&g?.koga){
+     const power=K.smashPower(g),charge=g.koga.charge;
+     return '蓄積'+charge+'を全て消費。<br><span class="kgEffect" data-brief="威力'+power+'">'+power+'ダメージ。</span><br>保留。廃棄。';
+   }
    const effects=additions(c,g).filter(Boolean);
-   let body=short[c.code]?.[+!!c.base]??c.body;
+   const compact=short[c.code]?.[+!!c.base];
+   let body=compact?(c.grantsGuard?K.guardActivation:'')+compact:c.body;
    if(c.special)body=['全体の防御破壊。12＋破壊合計ダメージ。','防いだ値の2倍を返す。','全体に傷6。1体ごとに血液＋3。'][+c.code[1]-1]+'締めで3技。エセリアル。';
    if(c.code==='R06'&&c.base&&g?.koga?.seen.length===9)return '9種達成。この戦闘に勝利する。';
    if(c.code==='R07'&&g?.koga){
@@ -70,28 +68,63 @@ const kogaUI=(()=>{
    if(c.ethereal&&!body.includes('エセリアル'))body+=' エセリアル。';
    if(!effects.length&&!hasBlock)return body||K.orderText(c.steps);
    const same=effects.length===2&&effects[0].long===effects[1].long;
-   const line=same?effects[0].long+(effects[0].brief?' ×2':''):effects.map(x=>x.long).join(' → ');
+   const line=same?effects[0].long+(effects[0].brief?' ×2':''):effects.map(x=>x.brief?x.long:'<span class="kgGuard">'+x.long+'</span>').join(' → ');
    // スマホでは本文が隠れる。番犬が2回参加しても札のブロックは1回だけ表示する。
-   const brief=same&&effects[0].brief?[effects[0].brief+'×2']:effects.map(x=>x.brief||(hasBlock?'':'番犬'));
-   if(hasBlock)brief.unshift('防'+shownBlock(c,g));
-   const mini=brief.filter(Boolean).join('→');
+   const parts=same&&effects[0].brief?[effects[0].brief+'×2']:effects.map(x=>x.brief).filter(Boolean);
+   if(hasBlock)parts.unshift('防'+shownBlock(c,g));
+   const bonus=K.guardBonus(c,g);
+   let mini=parts.join('→');
+   if(effects.some(x=>x.guard)){
+     mini+=(parts.length>1?'\n':parts.length?'・':'')+'番犬'+(bonus?'＋'+bonus:'');
+   }
    return body+(body&&line?'<br>':'')+'<span class="kgEffect" data-brief="'+mini+'">'+line+'</span>';
  }
- const waiting=k=>k.followReady?'追撃待機中':'追撃なし';
- const stock=k=>'強撃 ×'+(k.charge??0)+' / '+K.chargeLimit+'　'+waiting(k);
+ const waiting=k=>k.followReady?({strong:'強化追撃',area:'全体追撃'}[k.followReady]||'追撃')+'待機':'追撃なし';
+ const stock=k=>'連鎖 '+k.turn.chain+'　蓄積 '+k.charge+' / '+K.chargeLimit+(k.smashReady?' 解放可':'')+'　'+waiting(k);
+ // Read the formation events, never the replayed techniques, from a cloned play.
+ function promise(g,c,i,sim){
+   if(!g?.koga||!c?.steps?.length||g.phase!=='battle')return '';
+   const k=g.koga;
+   if(!sim&&k.orders.length+c.steps.length*(c.mod===2?2:1)<3)return '';
+   if(!sim&&c.steps[0]==='選')return '<span class="kgPromise" data-mini="命令選択">命令選択で技を予告</span>';
+   if(!sim){
+     if(i==null||g.hand[i]!==c.id)return '';
+     const cost=g.cost(i);
+     if(g.energy<cost){g=g.previewBattle(g.target);g.energy=cost}
+     sim=g.previewPlay(i,g.target);
+   }
+   if(!sim)return '';
+   const lines=[],mini=[];
+   for(const x of sim.events){
+     if(x[2]!=='koga'||x[1]!=='combo'||x[4])continue;
+     const id=x[3],effect=x[8];
+     if(!effect)continue;
+     const {orders,draw,block,charge,kind,finished}=effect;
+     const area=id>=6?'全体':'',dmg=area+x[6];
+     const extra=finished?'撃破':id%3===0?'2枠保持'+(draw?'・1枚引く':''):
+       id%3===1?'<span>次の連撃に</span><span>毎打'+(kind==='area'?'全体':'')+'追撃'+K.followPower(kind,K.scale(sim))+'</span>':
+       id===2?(effect.generated?'「強撃解放」を生成':'強撃解放を保留中'):(block?'<span>防御＋'+block+'</span>・':'')+'<span>'+(charge?'蓄積＋'+charge:'蓄積最大')+'</span>';
+     const brief=finished?'撃破':id%3===0?'保持'+(draw?'＋引1':''):id%3===1?(kind==='area'?'全':'')+'追'+K.followPower(kind,K.scale(sim)):
+       id===2?(effect.generated?'解放札＋1':'保留中'):(block?'防'+block:'')+(charge?'蓄'+charge:'満');
+     const guard=!lines.length&&!k.turn.combos&&!g.legacyKogaComboReplay?'・初回防御＋'+K.comboGuard:'';
+     lines.push('<span data-kg="'+orders[2]+'"><b>'+orders+'</b> '+dmg+'・'+extra+guard+'</span>');
+     mini.push(dmg+' '+brief);
+   }
+   return lines.length?'<span class="kgPromise" data-mini="'+mini.join('／')+'">'+lines.join('')+'</span>':'';
+ }
  // 実際に解決した打撃だけを数える。途中撃破や複数回成立も選択画面と同じ結果を使う。
  function finishInfo(g,sim){
    const events=sim.events,k=sim.koga;
    const marks=events.filter(e=>e[2]==='koga');
    const releases=marks.filter(e=>e[1]==='release').map(e=>e[3]);
    const extra=marks.filter(e=>e[1]==='follow');
-   const overflow=extra.filter(e=>e[3]==='overflow').length;
    const hits=events.filter(e=>e[0]>=0&&e[2]==='hit'&&Number.isFinite(e[3])).length;
    const info=[];
    if(marks.some(e=>e[1]==='order'||e[1]==='rewrite'))info.push(['queue','次の命令欄 '+[...k.orders].join('・')]);
-   if(releases.length)info.push(['charge','強撃 '+releases.join(' → ')+'回分解放']);
+   if(k.smashReady&&!g.koga.smashReady)info.push(['charge','「強撃解放」を手札に追加']);
+   if(releases.length)info.push(['charge','蓄積'+releases.join(' → ')+'を消費']);
    if((k.charge??0)!==(g.koga.charge??0)&&(!releases.length||k.charge))info.push(['charge','強撃 ×'+k.charge]);
-   if(extra.length)info.push(['follow','追撃 ＋'+extra.length+'発'+(overflow?'（余剰＋'+overflow+'）':'')]);
+   if(extra.length)info.push(['follow','追撃 ＋'+extra.length+'発']);
    if(k.followReady!==g.koga.followReady||extra.length)info.push(['follow',k.followReady?waiting(k):'待機消費']);
    if(hits>1)info.push(['hit',hits+' HIT']);
    return info;
@@ -128,13 +161,13 @@ const kogaUI=(()=>{
    const action=(kind,note,disabled)=>actions.push(btn('kgAction:'+kind,labels[kind]+'<small>'+note+'</small>','kgAction',disabled?'disabled':''));
    if(g.awake==='koga0')action('direct','残り '+(2-t.free)+' 回',t.free>=2);
    if(K.level(g,'R11'))action('release','血液5・残'+K.releasesLeft(g)+'回',g.blood<5||!K.releasesLeft(g));
-   if(K.level(g,'R08'))action('memory','記憶 '+k.memory.length+(K.memoryReward(g)?'・＋1 E':''),!k.memory.length);
-   if(t.feast)action('feast','血液 4',g.blood<4||!K.feastSlots(g).length);
+   if(K.level(g,'R08'))action('memory','記憶 '+k.memory.length+(K.memoryReward(g)?'・＋1 E':''),!k.memory.length||t.memoryPaid);
+   if(t.feast)action('feast','血液4・残'+(2-t.feasts)+'枚',g.blood<4||!K.feastSlots(g).length);
    const note=t.gale?'疾風 残り'+(t.galeRemaining??K.galeLimit)+'枚':k.extraKeep?'2枠保持 ×'+k.extraKeep:u.rounds?'再現 ×'+u.rounds:
-     k.attackChain&&k.orders==='攻攻'?'攻 '+K.comboHit(0,K.scale(g),0,true)+'×3':'コンボ表';
+     t.chain?'連鎖 '+t.chain+'・次 '+K.comboPower(0,K.scale(g),t.chain,g.legacyKogaComboReplay):'コンボ表';
    const help=portrait(k)+'<span class="kgState"><b>'+(k.rage?'暴走 ×'+K.scale(g):'マックス')+'</b><small>'+note+'</small></span>'+
      '<span class="kgQueue">'+slots(k.orders)+'</span>'+
-     '<span class="kgStock"><b class="kgCharge" style="--level:'+((k.charge??0)/K.chargeLimit)+'">強撃 ×'+(k.charge??0)+'<small> / '+K.chargeLimit+'</small></b>'+
+     '<span class="kgStock"><b class="kgCharge" style="--level:'+((k.charge??0)/K.chargeLimit)+'">蓄積 ×'+(k.charge??0)+'<small> / '+K.chargeLimit+'</small></b>'+
        '<b class="kgWait" data-ready="'+!!k.followReady+'">'+(k.followReady?'◆ ':'◇ ')+waiting(k)+'</b></span>'+
      '<span class="kgCount"><b>'+n+' <small>/ 9</small></b><small>コンボ達成</small></span>';
    return '<div class="kgConsole" data-actions="'+actions.length+'">'+btn('kgHelp',help,'kgGauge'+(n===9?' kgReady':''),
@@ -142,14 +175,10 @@ const kogaUI=(()=>{
  }
  function forecast(){return '<aside class="kgForecast" aria-live="polite" hidden></aside>'}
  const comboArt=id=>battleArt.source('koga/combo-'+id+'.webp');
- // 表では1体あたりの合計、詳細では同じ計算で1発分を表示する。
- const power=(id,mult,perHit=false,k)=>{
-   const hits=perHit?1:K.comboCount(id);
-   const low=K.comboHit(id,mult,0,k?.attackChain&&k.orders==='攻攻')*hits;
-   return low+(id%3===2?'〜'+K.comboHit(id,mult,8)*hits:'');
- };
+ const power=(id,mult,perHit=false,k,legacy=false)=>K.comboPower(id,mult,k?.turn.chain||0,legacy);
+ const chainSteps=g=>[0,1,2,3,4].map(n=>K.comboPower(0,1,n,g.legacyKogaComboReplay)).join('→');
  function matrix(g,sim){
-   const k=g.koga,next=sim?.koga?.seen||[],mult=K.scale(g);
+   const k=g.koga,next=sim?.koga?.seen||[];
    const heading='<tr><th scope="col">最後の命令</th>'+signs.map(s=>'<th scope="col">'+mark(s,false,K.title(s))+'</th>').join('')+'</tr>';
    return '<table class="kgMatrix" aria-label="締めの固有効果を除くコンボの合計ダメージ"><thead>'+heading+'</thead><tbody>'+[2,1,0].map(row=>{
      const line=K.matrix[row];
@@ -158,7 +187,7 @@ const kogaUI=(()=>{
        const id=row*3+col,done=k.seen.includes(id),adding=!done&&next.includes(id);
        const possible=!sim&&k.orders.length===2&&K.comboId(k.orders+signs[col])===id;
        const cls=(done?'kgKnown':adding?'kgNext':'')+(possible?' kgReachable':'');
-       const value=power(id,mult,false,k);
+       const value=power(id,K.scale(g),false,k,g.legacyKogaComboReplay);
        const state=(done?'成立済み':adding?'今回成立':'未成立')+(possible?'、次の命令で成立':'');
        const label=K.comboName(id)+'、'+caption+'、'+K.comboCount(id)+'ヒット、計'+value+'ダメージ、'+state;
        const tile='<img alt="" src="'+comboArt(id)+'"><strong>'+value+'</strong>'+
@@ -172,15 +201,14 @@ const kogaUI=(()=>{
    const k=g.koga,done=k.seen.includes(id),mult=K.scale(g),col=id%3;
    const path=K.comboPath(g,id);
    const hits=K.comboCount(id),target=hits===1?'敵全体に各':'敵1体に計';
-   const breakdown=power(id,mult,true,k)+'ダメージ × '+hits+'ヒット';
-   const description=id===0?'攻攻攻は初回'+power(0,mult)+'、連続時は'+K.comboHit(0,mult,0,true)*3+'。別のコンボで初回に戻る。':
-     col===2?'傷を最大8まで合計威力に加算。':
-     hits>1?'撃破後は最も傷の多い敵を狙う。':'';
-   const finish=['末尾の2命令を順に保持。あと1命令で次のコンボ。',
-     '敵1体に追撃し、次の連撃を待つ。'+(hits===1?'待機中なら追加でもう1発。':'待機中は各打に'+Math.floor(K.assistPower*mult)+'ダメージの追撃。'),
-     '強を出すたびに1蓄積。全て使い、対象ごとの最終打に蓄積×'+K.chargePower+'を加算（倍率適用前）。'][col];
+   const breakdown=hits+'ヒット';
+   const description=['攻締めごとに連鎖。通常時の威力は'+chainSteps(g)+'。次のターンにリセット。','次の連撃を強化。','「強撃解放」は1枚まで。保留中も蓄積は増える。','毎ターンこの技の初回に1枚引く。','次の連撃を援護。','追加で5ブロック、蓄積＋1。','次の命令に備える。','次の連撃に全体追撃。','命中した敵1体につき追加で蓄積＋1。'][id];
+   const finish=['末尾2命令を保持。あと1命令で次のコンボ。',
+     '次の連撃札1枚の各打に'+(id===7?'全体':'単体')+K.followPower(id===1?'strong':id===7?'area':'single',mult)+'の追撃。待機は最新の1回分。',
+     '強ごとに蓄積＋1。強強強で0コストの「強撃解放」を手札に加える。保留・廃棄。'][col];
    return '<div class="kgIllustration"><img alt="" src="'+comboArt(id)+'"><b>'+K.comboName(id)+'</b></div>'+
-     '<div class="kgExplanation"><strong>本体　'+target+power(id,mult,false,k)+'ダメージ</strong>'+
+     '<div class="kgExplanation"><strong>本体　'+target+power(id,mult,false,k,g.legacyKogaComboReplay)+'ダメージ</strong>'+
+     (!g.legacyKogaComboReplay&&!k.turn.combos?'<div>今ターン最初のコンボ成立で'+K.comboGuard+'ブロック。</div>':'')+
      '<div>'+breakdown+(description?'<br>'+description:'')+'</div>'+
      '<div class="kgFinish" data-kg="'+signs[col]+'">'+finish+'</div>'+
      '<h4>'+(path.length===1?'次の命令で成立':'今の命令欄からの手順')+'</h4>'+
@@ -203,16 +231,19 @@ const kogaUI=(()=>{
      '<section class="kgFocus" aria-live="polite"></section></div>'+
      '<details class="kgRules"><summary>コンボ・命令・血液のルール</summary>'+
      '<p>最も多い命令の数がコンボ数。攻追強は1コンボ、攻攻追は2コンボ、攻攻攻は3コンボ。最後の命令で技と締めの効果が決まる。通常は最後の1枠を残す。命令欄・強撃の蓄積・追撃待機は次ターンに持ち越す。技の再現では締めの効果は出ない。</p>'+
-     '<p><b>攻撃</b>　末尾2枠を保持。首の効果は繰り返さず、「もう一声」の予約も消費しない。攻攻攻の通常時の威力は初回が'+K.comboHit(0)+'×3、連続時は'+K.comboHit(0,1,0,true)+'×3。ターンをまたいでも続き、別のコンボを決めると初回の威力に戻る。</p>'+
-     '<p><b>強撃</b>　新たに強を出すたびに1蓄積（最大'+K.chargeLimit+'）。強で締めると、その強を含めて全解放。1回分につき基本威力＋'+K.chargePower+'を各対象の最後の一撃に加える。</p>'+
-     '<p><b>追撃</b>　マックスが1体を威力'+K.followPower+'で追撃し、次の連撃札か2ヒット以上の追撃コンボの各打にも1回ずつ追撃する。待機からの追撃は最初の'+K.assistLimit+'発が威力'+K.assistPower+'、以降は'+K.followPower+'。待機が重なった分はすぐに威力'+K.followPower+'でもう1発。いずれも暴走前の値。追加打には「血の包囲網」の傷補正は乗らない。</p>'+
-     '<div class="kgHeads">'+[...K.heads].map((h,i)=>'<div style="--art:'+'url('+new URL(battleArt.source('koga/card-'+(61+i)+'.webp'),document.baseURI).href+')'+'"><b>'+['追加ダメージ','番犬','傷付与'][i]+'</b><small>'+['せっかちな喧嘩屋','冷静な番犬','甘えん坊の狩人'][i]+'</small><strong>'+(h==='中'?'番犬の勘に対応':signs.map(s=>s+' '+headStrength(s,g)).join('　'))+'</strong></div>').join('')+'</div>'+
+     (g.legacyKogaComboReplay?'':'<p>毎ターン最初のコンボ成立で'+K.comboGuard+'ブロック。技の再現は対象外。</p>')+
+     '<p><b>攻撃</b>　末尾2枠を保持。攻で締めるたびに攻攻攻の通常時の威力が'+chainSteps(g)+'と上昇。連鎖は毎ターンリセット。</p>'+
+     '<p><b>強撃</b>　強ごとに1蓄積、上限6。強強強で「強撃解放」を手札に1枚だけ加える。保留でき、使うと蓄積を全消費して敵1体を攻撃し、廃棄。'+
+     (k.smashRate>K.chargePower?'次の解放は蓄積×'+k.smashRate+'。':'蓄積4までは1つにつき'+K.smashRate(k,4)+'、5以上なら全てが1つにつき'+K.smashRate(k,5)+'。')+
+     '通常時の威力は'+[3,4,5,6].map(n=>n+'個で'+n*K.smashRate(k,n)).join('、')+'。</p>'+
+     '<p><b>追撃</b>　次の連撃札の各打にマックスが追撃。通常3、強化6、全体2。待機は最新の1回分を持ち越す。コンボ技や追加打は対象外。</p>'+
+     '<div class="kgHeads">'+[...K.heads].map((h,i)=>'<div style="--art:'+'url('+new URL(battleArt.source('koga/card-'+(61+i)+'.webp'),document.baseURI).href+')'+'"><b>'+['追加ダメージ','番犬','傷付与'][i]+'</b><small>'+['せっかちな喧嘩屋','冷静な番犬','甘えん坊の狩人'][i]+'</small><strong>'+(h==='中'?'「番犬の勘」に対応':signs.map(s=>s+' '+headStrength(s,g)).join('　'))+'</strong></div>').join('')+'</div>'+
      '<p>命令の追加効果はカード本文の金色の行に表示。命令のみの札もある。指定した相手が倒れたら、最も傷の多い敵を狙う。</p>'+
-     '<p>番犬は中央の首。「番犬の勘」は番犬が担当する札1枚につき1回、ブロックの記載がない札にも加算。敏捷は有効。暴走や三つの首の同時参加でブロックは増えない。</p>'+
+     '<p><b>番犬</b>　'+glossary.番犬.replaceAll('\n','<br>')+'</p>'+
      '<p>失ったHPと同量の血液を得る（上限20）。自ターン終了時の維持費は通常7、暴走中10。不足分はHPで支払い、血液には戻らない。HP半分以下で戦闘終了までマックスが暴走する。</p>'+
-     '<p>表は敵1体あたりの合計ダメージ。基本の攻撃回数はコンボ数と同じ。1発ごとに端数を切り上げる。手順は今の保持効果で命令を続ける場合の一例。カード固有の効果や実際の攻撃結果は使用前の予告で確認できる。</p></details>'+
-     (K.level(g,'R08')?'<p>記憶　'+(k.memory.map(K.comboName).join(' ／ ')||'なし')+'　自動連携 残り'+(K.royalLimit-(k.turn.royalCount??0))+'技</p>':'')+
-     (k.history.length?'<p>次の自ターンの自動命令　'+seq((K.level(g,'R11')===2?k.history:k.turn.manual).map(x=>x.command).join(''))+'</p>':'')+
+     '<p>表は敵1体あたりの合計ダメージ。基本の攻撃回数はコンボ数と同じ。複数回攻撃では合計値を各打に分配。手順は今の保持効果で命令を続ける場合の一例。カード固有の効果や実際の攻撃結果は使用前の予告で確認できる。</p></details>'+
+     (K.level(g,'R08')?'<p>記憶　'+(k.memory.map(K.comboName).join(' ／ ')||'なし')+'　再現 残り'+Number(!k.turn.memoryPaid)+'回</p>':'')+
+     (k.history.length?'<p>次の自ターンの自動命令　'+seq(k.turn.manual.slice(-K.level(g,'R11')).map(x=>x.command).join(''))+'</p>':'')+
      '<div class="kgThisTurn">このターン　命令 '+stats.issued+'　成立 '+stats.combos+'回　放った技 '+stats.techniques.length+'</div></div>');
    const buttons=dialog.querySelectorAll('[data-combo]');
    function choose(id){
@@ -284,10 +315,10 @@ const kogaUI=(()=>{
      '血液 '+g.blood+' → '+sim.blood,sim.koga.rage&&!g.koga.rage?'暴走 ×'+K.scale(sim):''].filter(Boolean);
    out.push('<div>'+effect.join('　')+'</div>');
    if(action?.kind==='release'){
-     const list=K.level(sim,'R11')===2?k.history:k.turn.manual;
+     const list=k.turn.manual.slice(-K.level(sim,'R11'));
      out.push('<div>支払直後の血液 '+(g.blood-5)+'　次の自動命令　'+seq(list.map(x=>x.command).join(''))+'</div>');
    }
-   if(action?.kind==='memory')out.push('<div>消費　'+K.comboName(action.slot)+(K.memoryReward(g)?'　＋1 E、2枚引く':'')+'</div>');
+   if(action?.kind==='memory')out.push('<div>消費　'+K.comboName(action.slot)+(K.memoryReward(g)?'　＋1 E、1枚引く':'')+'</div>');
    if(sim.defeated()&&sim.hp)out.push('<strong class="kgWin">戦闘勝利　維持費なし</strong>');
    else if(!sim.hp)out.push('<strong class="kgLethal">戦闘不能</strong>');
    else{
@@ -389,20 +420,30 @@ const kogaUI=(()=>{
  }
  function cardSummary(c,g){
    const art=battleArt.source('koga/card-'+c.art+'.webp');
-   return '<div class="kgSummary"><img alt="" src="'+art+'"><div><h3>'+c.name+'</h3>'+
-     details(c,g)+'</div></div>';
+   const guardInfo=c.code==='U17'?'「番犬」の札を使うたび、命令前に1回発動。\n「番犬の連携」とレアパワー全種でも通常版が発動。':
+     c.grantsGuard?'番犬の勘　'+glossary.番犬の勘:c.steps?.some(s=>s[1]==='中')?glossary.番犬:'';
+   const note=guardInfo?'<p class="kgGuardNote">'+guardInfo+'</p>':'';
+   const name=c.code==='U17'?terms(c.name,'koga'):c.name;
+   return '<div class="kgSummary"><img alt="" src="'+art+'"><div><h3>'+name+'</h3>'+
+     details(c,g)+'</div></div>'+note;
  }
  function details(c,g){
+   if(c.id===K.smashCard&&g?.koga){
+     const k=g.koga,next=k.charge<5&&K.smashRate(k,5)>K.smashRate(k)?'蓄積5まで待つと威力'+Math.floor(5*K.smashRate(k,5)*K.scale(g))+'。':'';
+     return '<p>'+terms('保留。蓄積'+k.charge+'を全て消費し、敵1体に威力'+K.smashPower(g)+'の攻撃。廃棄。'+next,'koga')+'</p>';
+   }
    const effects=additions(c,g);
-   const rules=withBlock(c,g,c.body??c.desc)+(c.special?'　3枠目に使うと同じ締めの3技を放つ。エセリアル。':'')+(c.exile?'　廃棄。':'');
+   const rules=withBlock(c,g,c.body??c.desc)+(c.special?'　3枠目に使うと同じ締めの3技を放つ。エセリアル。':'')+(c.exile&&!c.body?.includes('廃棄')?'　廃棄。':'');
+   const bonus=K.guardBonus(c,g);
    const steps=c.code==='R08'?'<div class="kgStep">'+mark('選',false,'選択 ×3')+'</div>':
-     (c.steps||[]).map(([s],i)=>'<div class="kgStep">'+mark(s,false,K.title(s))+
-       (effects[i]?'<span>'+terms(effects[i].long,'koga')+'</span>':'')+'</div>').join('');
-   return (rules?'<p>'+terms(rules,'koga')+'</p>':'')+steps;
+     (c.steps||[]).map(([s,h],i)=>'<div class="kgStep">'+mark(s,false,K.title(s))+
+       (effects[i]?'<span>'+terms(h==='中'?'番犬':effects[i].long,'koga')+'</span>':'')+'</div>').join('');
+   const total=bonus?' <span class="kgGuardTotal">（'+terms(K.guardText(bonus),'koga')+'）</span>':'';
+   return (rules?'<p>'+terms(rules,'koga')+total+'</p>':'')+steps;
  }
  function inspect(id){
    const c=cards[id],other=c.upgrade||c.base;
-   const how=c.code==='Forge'?'天音礼生の錬成':c.special?'CERBERUSの必殺技':c.code?.[0]==='G'?'「合図を待て」で生成':
+   const how=c.id===K.smashCard?'「強強強」で生成':c.code==='Forge'?'天音礼生の錬成':c.special?'CERBERUSの必殺技':c.code?.[0]==='G'?'「合図を待て」で生成':
      c.bossPower?'ボス報酬限定':c.rarity==='basic'?'初期デッキ':tierLabels[c.rarity];
    const related=c.bossPower?['kgS1','kgS2','kgS3']:c.code==='U13'?['kgG1','kgG2','kgG3']:[];
    modal('鬼灯 紅牙（アナザー）　／　'+how,'<div class="detail kgDetail">'+tile(id)+'<article>'+
@@ -426,7 +467,7 @@ const kogaUI=(()=>{
    if(kind==='feast'){
      const candidates=K.feastSlots(g);
      if(!candidates.length||g.blood<4)return;
-     modal('狩りの宴　／　血液4で直接使用','<p>血液 '+g.blood+' → '+(g.blood-4)+'　'+(g.koga.turn.feast===2?'各命令に三つの首が全て参加。':'山札から1枚を選ぶ。')+'</p>'+
+     modal('狩りの宴　／　血液4で直接使用','<p>血液 '+g.blood+' → '+(g.blood-4)+'　'+(g.koga.turn.feast===2?'山札・捨て札から1枚を選ぶ。':'山札から1枚を選ぶ。')+'</p>'+
        ['draw','discard'].map(pile=>{
          const group=candidates.map((e,i)=>e.pile===pile?button('card',i,cards[e.id].name+'　'+K.orderText(cards[e.id].steps)):'').join('');
          return group?'<h4>'+(pile==='draw'?'山札':'捨て札')+'</h4><div class="kgOptions">'+group+'</div>':'';
@@ -434,7 +475,8 @@ const kogaUI=(()=>{
      for(const b of dialog.querySelectorAll('[data-kg-card]'))b.onclick=()=>configure(g,{kind,...candidates[+b.dataset.kgCard]});
      return;
    }
-   if(kind==='memory'&&!g.koga.memory.length)return;
+   if(kind==='memory'&&(!g.koga.memory.length||g.koga.turn.memoryPaid))return;
+   if(!Object.hasOwn(labels,kind))return;
    if(kind==='release'&&(g.blood<5||!K.releasesLeft(g)))return;
    configure(g,{kind});
  }
@@ -446,30 +488,31 @@ const kogaUI=(()=>{
    const targetDefault=targets?g.target:null;
    let target=targetDefault,command='攻',slot=kind==='memory'?k.memory[0]:null;
    const choice=K.choice(c),data=c?K.defaults(g,c,cardIndex):null;
-   const maxSpend=g.blood-(kind==='feast'?4:0);
+   const signPlays=choice==='command'||choice==='generate';
+   const maxSpend=Math.min(4,2*Math.floor((g.blood-(kind==='feast'?4:0))/2));
    const a=()=>kind==='feast'?{...request,target,material:data}:
      {kind,command,slot,target:kind==='direct'&&slot!=null?null:target};
    const inspect=()=>kind?g.previewKoga(a()):g.previewPlay(i,target??g.target,false,data);
    const valid=()=>available(g)&&turn===g.turn&&(!kind?g.handKeys[i]===request.key&&g.hand[i]===id&&g.canPlay(i):true);
    function update(){
      const sim=inspect();
-     dialog.querySelector('.kgResult').innerHTML=results(g,sim,kind?a():null)+
+     dialog.querySelector('.kgResult').innerHTML=(sim&&c?promise(g,c,i,sim):'')+results(g,sim,kind?a():null)+
        (sim&&(c?.code==='R06'||kind==='direct')?matrix(g,sim):'');
-     dialog.querySelector('[data-kg-play]').disabled=!sim||!valid();
+     if(!signPlays)dialog.querySelector('[data-kg-play]').disabled=!sim||!valid();
    }
    function choose(){
      const direct=kind==='direct',memory=kind==='memory';
-     const chooseSign=direct||kind==='release'||choice==='command'||choice==='generate';
+     const chooseSign=direct||kind==='release'||signPlays;
      const m=kind==='release'?'血液5を使い、三つの首に命令し、追加ダメージと傷を与える。今ターン残り'+K.releasesLeft(g)+'回。':
        direct?'追加は命令だけを1つ出す。変更は選んだ1枠を書き換える。残り '+(2-k.turn.free)+' 回。':
        memory?'消費した記憶でコンボを再現する。命令欄は変わらない。':'';
      const controls=[];
      if(direct)controls.push('<div class="kgOptions">'+button('slot',-1,'追加',slot==null)+[...k.orders].map((s,n)=>button('slot',n,(n+1)+'枠目 '+K.title(s)+'を変更',slot===n)).join('')+'</div>');
      if(memory)controls.push('<div class="kgOptions">'+k.memory.map(n=>button('slot',n,K.comboName(n),slot===n)).join('')+'</div>');
-     if(chooseSign)controls.push((choice==='generate'?'<h4>手札に加える0コスト札</h4>':'')+'<div class="kgOptions">'+
+     if(chooseSign)controls.push((signPlays?'<h4>'+(choice==='generate'?'手札に加える0コスト札':'命令')+'を選ぶと発動します</h4>':'')+'<div class="kgOptions">'+
        signs.map((s,j)=>button('sign',s,mark(s,false,K.title(s))+(choice==='generate'?'　'+(j===1?shownBlock(cards.kgG2,g)+'ブロック':K.effectText(K.heads[j],headStrength(s,g))):''),s===(data?.command??command),direct&&k.orders[slot]===s)).join('')+'</div>');
      if(choice==='spend')controls.push('<label class="kgRange">追加で支払う血液　<output>'+data.spend+'</output> / '+maxSpend+
-       '<input type="range" aria-label="追加で支払う血液" min="0" max="'+maxSpend+'" value="'+data.spend+'"></label>');
+       '<input type="range" aria-label="追加で支払う血液" min="0" step="2" max="'+maxSpend+'" value="'+data.spend+'"></label>');
      if(targets&&!(direct&&slot!=null)){
        const living=g.enemies.filter(e=>e.hp);
        if(living.length>1)controls.push('<h4>対象を選ぶ</h4><div class="kgOptions">'+living.map(e=>button('target',e.i,e.name+'　HP '+e.hp+'・傷 '+e.wound,target===e.i)).join('')+'</div>');
@@ -479,16 +522,21 @@ const kogaUI=(()=>{
      modal(label+'　／　'+cost,'<div class="kgChoose">'+(c?'<div>'+tile(c.id,'','kgInspect',c)+'</div>':'')+
        '<article>'+(c?cardSummary(c,g):'<p>'+m+'</p>')+controls.join('')+
        '<section class="kgResult" aria-live="polite"></section>'+
-       '<nav><button type="button" data-kg-play class="primary">'+(kind==='feast'?'血液4で使う':kind==='memory'?'記憶を消費':kind?'命令する':'この札を使う')+'</button>'+
+       '<nav>'+(signPlays?'':'<button type="button" data-kg-play class="primary">'+(kind==='feast'?'血液4で使う':kind==='memory'?'記憶を消費':kind?'命令する':'この札を使う')+'</button>')+
        (kind==='feast'?btn('kgAction:feast','選び直す'):'')+btn('close','キャンセル')+'</nav></article></div>');
      for(const b of dialog.querySelectorAll('.kgOptions button'))b.onclick=()=>{
        const d=b.dataset;
+       if(!dialog.open||!dialog.contains(b))return;
+       if(signPlays&&d.kgSign){
+         data.command=d.kgSign;
+         return play();
+       }
        if(d.kgTarget!=null)target=+d.kgTarget;
        if(d.kgSlot!=null){
          slot=+d.kgSlot===-1?null:+d.kgSlot;
          if(direct&&k.orders[slot]===command)command=signs.find(s=>s!==command);
        }
-       if(d.kgSign){if(data)data.command=d.kgSign;else command=d.kgSign}
+       if(d.kgSign)command=d.kgSign;
        const y=dialog.scrollTop;
        choose();dialog.scrollTop=y;
      };
@@ -498,7 +546,16 @@ const kogaUI=(()=>{
        dialog.querySelector('.kgRange output').textContent=input.value;
        update();
      };
-     dialog.querySelector('[data-kg-play]').onclick=play;
+     if(signPlays){
+       const buttons=dialog.querySelectorAll('[data-kg-sign]');
+       for(const b of buttons){
+         b.onpointerenter=b.onfocus=()=>{
+           data.command=b.dataset.kgSign;
+           for(const el of buttons)el.setAttribute('aria-pressed',String(el===b));
+           update();
+         };
+       }
+     }else dialog.querySelector('[data-kg-play]').onclick=play;
      update();
    }
    function play(){
@@ -518,8 +575,8 @@ const kogaUI=(()=>{
    }
    if(choice==='keep'){
      const slots=K.keepSlots(g,c,cardIndex);
-     if(!slots.length)return play();
-     return chooseInHand(c.name,{kind:'retain',slots,min:c.code==='C11'?0:1},([slot=-1])=>{
+     if(!slots.length||c.code==='U02'&&!inspect()?.koga?.followReady)return play();
+     return chooseInHand(c.name,{kind:'retain',slots,min:c.code==='U14'?1:0},([slot=-1])=>{
        data.keep=slot;
        play();
      });
@@ -538,5 +595,5 @@ const kogaUI=(()=>{
    };
    return true;
  }
- return {sprite,blood,mark,slots,comboArt,power,badge,printed,status,forecast,gauge,finishInfo,preview,bind,help,inspect,select,open,warnEnd};
+ return {sprite,blood,mark,slots,comboArt,power,badge,printed,promise,status,forecast,gauge,finishInfo,preview,bind,help,inspect,select,open,warnEnd};
 })();

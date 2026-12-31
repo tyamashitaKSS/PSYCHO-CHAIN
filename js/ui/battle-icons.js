@@ -63,6 +63,7 @@ const battleIcons=(()=>{
  kgU17:['fff1ba','ff8758',shield+at(13,14,.58,paw)],
  kgU18:['ffb5c9','bd1152',paw+at(27,25,.56,heart)],
  kgU19:['e4ffff','3bd6ea',turn(-18,slash)+at(3,26,.58,waves)],
+ kgU20:['cffaff','4084e4',paw+at(20,23,.68,waves)],
  kgR01:['fff5b7','e83f51',at(-1,12,.61,paw)+at(26,12,.61,paw)+at(13,-4,.59,paw)],
  kgR02:['ffb5c9','c71d47',heart+waves],
  kgR03:['fff4be','cc7124',ray+at(8,7,.76,paw)],
@@ -71,13 +72,13 @@ const battleIcons=(()=>{
  kgR11:['fff2ba','e5204d',turn(-17,chain)+at(11,11,.66,heart)],
  CERBERUS:['ffdb91','a62235',path('M7 1L23 19 32 11 41 19 57 1 53 34 59 38 32 61 5 38 11 34Z')+
    path('M9 22L28 31 21 36Z M55 22L36 31 43 36Z',gold,2)+path('M25 43L32 50 39 43Z',ink)+at(22,-1,.31,star)],
- lcU17:['a3fcff','1e56dd',path('M9 7L36 4 45 24 17 35Z')+path('M16 35L46 23 61 55 6 59Z',blue)+at(18,16,.56,star)],
- lcU18:['fff4fb','ef3abd',at(0,5,.81,note)+line('M42 22Q54 32 42 43M49 13Q68 33 49 52',white,4)],
- lcU19:['ffc3a8','e74861',line('M5 17H59M5 51H59',red,6)+line('M3 34H17L24 22 33 47 42 29 46 34H61',gold,5)],
- lcU21:['fff090','33bbff',path('M7 18H57L53 40H11Z')+line('M32 40V54M17 58L32 51L47 58',gold,4)+line('M14 26H49M14 32H49',ink,2)+at(23,0,.38,star)],
- lcU23:['ffc1ea','e14087',at(5,3,.81,heart)+line('M4 34H20L26 20L34 45L41 29L46 34H59',white,4)],
- lcU25:['ed71ff','5726a5',path('M4 4H30Q26 31 11 38L24 60H4ZM60 4H34Q38 31 53 38L40 60H60Z')+at(18,19,.44,star)+line('M4 37H16M48 37H60',gold,4)],
- lcR12:['fadfff','7c3aff',dot(32,32,28,'url(#paint)')+dot(23,23,20,ink)+at(0,0,.7,note)],
+ lsU17:['a3fcff','1e56dd',path('M9 7L36 4 45 24 17 35Z')+path('M16 35L46 23 61 55 6 59Z',blue)+at(18,16,.56,star)],
+ lsU18:['fff4fb','ef3abd',at(0,5,.81,note)+line('M42 22Q54 32 42 43M49 13Q68 33 49 52',white,4)],
+ lsU19:['ffc3a8','e74861',line('M5 17H59M5 51H59',red,6)+line('M3 34H17L24 22 33 47 42 29 46 34H61',gold,5)],
+ lsU21:['fff090','33bbff',path('M7 18H57L53 40H11Z')+line('M32 40V54M17 58L32 51L47 58',gold,4)+line('M14 26H49M14 32H49',ink,2)+at(23,0,.38,star)],
+ lsU23:['ffc1ea','e14087',at(5,3,.81,heart)+line('M4 34H20L26 20L34 45L41 29L46 34H59',white,4)],
+ lsU25:['ed71ff','5726a5',path('M4 4H30Q26 31 11 38L24 60H4ZM60 4H34Q38 31 53 38L40 60H60Z')+at(18,19,.44,star)+line('M4 37H16M48 37H60',gold,4)],
+ lsR12:['fadfff','7c3aff',dot(32,32,28,'url(#paint)')+dot(23,23,20,ink)+at(0,0,.7,note)],
  FORTISSIMO:['edfcff','18b0fc',turn(-16,at(-1,0,.91,note))+at(20,19,.72,star)+at(42,2,.31,star)],
  REQUIEM:['d1fff7','13cbb7',note+at(0,0,.45,star)],
  APOCALYPSE:['ffdc98','f54f00',flame+at(11,7,.68,blade)],
@@ -145,6 +146,8 @@ const battleIcons=(()=>{
  status.stGuard=['a9f9dd','286a60',path('M32 3Q45 13 58 12Q57 47 32 61Q7 47 6 12Q20 13 32 3Z')+dot(32,29,15,ink)+line('M24 27l7 7 10-11',mint,5)];
  status.stTwin=['ffb886','e31b3b',at(0,0,.72,heart)+at(18,17,.72,heart)+line('M8 32h13l4-9 7 20 5-11h17',white,3)];
  status.stVigil=['b6ffff','009b92',path('M23 14V9a9 9 0 0 1 18 0v5H54L48 52h4v7H12v-7h4l-6-38Z',gold)+path('M17 20h30l-5 31H22Z',ink)+at(15,18,.53,flame)];
+ status.stDrive=['ffda95','93351b',dot(32,32,29,'url(#paint)')+path('M36 5 13 36H27L23 59 52 24H36Z',ink)];
+ status.stEncore=['98ffdd','224d68',dot(32,32,29,'url(#paint)')+path('M17 16 34 32 17 48ZM34 16 51 32 34 48Z',ink)];
  status.stWaltz=['9bffed','257995',dot(32,32,29,'url(#paint)')+dot(32,32,21,ink)+[0,120,240].map(a=>turn(a,dot(32,9,7,gold))).join('')+at(11,11,.66,star)];
  status.stBelt=['fff09b','ce6824',turn(25,[14,32,50].map((x,i)=>at(x-8,i===1?4:11,.85,path('M2 50V14L9 1 16 14V50Z')+line('M3 15H15M2 44H16',ink)+line('M7 20V37',white,2))).join(''))];
  status.stVow=['ffbfdc','b71660',heart+turn(45,at(7,7,.78,chain))+line('M6 8L17 19M5 20L12 23M58 9L48 19',gold,4)];
@@ -189,6 +192,10 @@ const battleIcons=(()=>{
  }
  const icons=Object.fromEntries(Object.entries(status).map(([id,art])=>[id,image(art)]));
  Object.defineProperty(icons,'OMNISCIENCE',{value:image(['ffffff','95969f',dot(32,32,29,'#fff')+dot(32,32,25,ink)+path('M3 32Q32 4 61 32Q32 60 3 32Z')+dot(32,32,12,ink)+path('M32 21L35 29 43 32 35 35 32 43 29 35 21 32 29 29Z','#fff',0)])});
+ // 旧ライブの記録も同じ絵で再生する。
+ for(const id of Object.keys(icons)){
+   if(/^ls[UR]\d+$/.test(id))Object.defineProperty(icons,'lc'+id.slice(2),{value:icons[id]});
+ }
  // A saved battle may still have the retired opening power in play.
  Object.defineProperty(icons,'lcR11',{value:image(['ffd47f','e85a27',ray+at(9,11,.73,heart)+at(26,27,.4,star)])});
  // Forge ids are non-enumerable, just like the rest of the queen's card set.
@@ -228,7 +235,7 @@ function powerIcons(g){
    if(copies[0].owner==='queen'){
      const c=copies[0],number=c.law&&c.law<13?'第'+c.law+'条　':'';
      const title=number+cards[id].name+'　×'+n;
-     const hint=id==='SCARRED'?(g.bossPower===id?'毎ターン開始時に':'次のターンから毎ターン開始時に')+c.lines.slice(1).join(''):
+     const hint=id==='SCARRED'?c.lines[0]+(g.bossPower===id?'毎ターン開始時に得る。':c.lines[1])+c.lines[2]:
        id==='qfH08'?'白の巨剣の発動ごとに'+sum('amount')+'ブロックを得る。':
        id==='qfU21'?'カードを1枚使うたびに花弁を'+sum('petalsOnPlay')+'枚得る。':
        id==='qfD10'?'毎ターン開始時に花弁を'+sum('amount')+'枚得る。':
@@ -288,21 +295,25 @@ function powerIcons(g){
    else if(copies[0].steam?.power){
      const total=copies.reduce((s,c)=>s+c.steam.power.value,0);
      badge=(id==='stWaltz'?'×':'+')+total;
-     if(id==='stGuard')text='捨て札からカードを使うたびブロック'+badge;
+     if(id==='stGuard')text='捨て札からカードを使うたびブロック'+badge+'。生成札は＋'+copies.reduce((s,c)=>s+(c.base?3:2),0);
+     if(id==='stDrive'){badge=(g.steam?.weapons||0)%3+'/3';text=copies[0].desc}
+     if(id==='stEncore'){badge=g.steam?.channeled?'済':'1';text=copies[0].desc}
      if(id==='stTwin')text='毎ターンの蘇生回数＋'+total+'。このターンは残り'+(g.steam?.channel??1+total)+'回';
      if(id==='stVigil')text='埋葬が発動するたび、ミラの筋力が合計で＋'+total+'され、ミラが'+n+'回攻撃';
      if(id==='stWaltz')text='3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×'+total+'ダメージ';
-     if(id==='stBelt')text='ミニガンの1発ごとのダメージ＋'+total+'。蘇生・再利用にも有効';
+     if(id==='stBelt')text='ミニガンの1発ごとのダメージ＋'+total+'。蘇生・再利用・フラッシュバック・追加攻撃にも有効';
      if(id==='stVow')text='ミラが攻撃するたび、その敵に弱体'+total+'と脱力'+total+'を付与';
    }
    else if(cards[id].bossPower){
      const active=cards[id].shared?g.omniscience:g.bossPower===id;
-     text=(active?'':'次のターンから発動。')+cards[id].lines.join('').replace(/。$/,'');
+     const lines=id==='FORTISSIMO'&&g.key==='concert'&&!g.concertRules?['クレッシェンドのたびに',cards[id].lines[1]]:cards[id].lines;
+     text=(active?'':'次のターンから発動。')+lines.join('').replace(/。$/,'');
      if(id==='BERSERK'&&g.bossPower===id)badge=g.berserkUsed?'済':'可';
    }
-   else text=copies[0].desc.replace(/。$/,'');
+   else if(copies[0].liveSong)text=copies[0].powerText;
+   else text=copies[0].desc.replace(/^戦闘終了まで、/,'').replace(/。$/,'');
    const title=cards[id].name+'　×'+n;
-   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
+   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1&&!copies[0].liveSong?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
    const glow=copies[0].owner==='jeff'&&copies[0].reproduced?' jfMegaPower':'';
    return '<span class="powerToken'+glow+'" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+(id==='s1wish'?'assets/images/events/s1-wish.webp':battleIcons[id])+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
  }).join('');
@@ -316,4 +327,56 @@ function statusIcon(name,value,detail='',hint=activeTerm(name)){
 function debuffIcons(weak,down){
  return (weak?statusIcon('弱体',weak,'残り'+weak+'ターン'):'')+
    (down?statusIcon('脱力',down,'残り'+down+'ターン'):'');
+}
+
+// Reuse the unit's own status and power descriptions, including stack counts
+// and character-specific modifiers. The intent and its future effects are separate.
+function unitEffects(g,e,unit){
+ const buffs=[],debuffs=[],powers=[],other=[];
+ const add=(list,title,hint=activeTerm(title))=>list.push({title,hint});
+ const actor=e||g;
+ if(actor.block)add(buffs,'ブロック　'+actor.block,'受けるダメージをこの数値分だけ肩代わりします。');
+ for(const node of unit.querySelectorAll('.tags [data-status],.tags [data-eye-cuts],.powerRow [data-power]')){
+   const {status,title,hint,power,eyeCuts}=node.dataset;
+   let list=buffs;
+   if(power)list=powers;
+   else if(eyeCuts!=null||status==='強制終了'||status==='終了時ダメージ'||(status==='連射'&&g.volley===1))list=other;
+   else if(['弱体','脱力','凍結','傷','拘束','音紋'].includes(status)||
+     (status==='筋力'&&(e?e.str:g.strength)<=0)||(status==='敏捷'&&g.dexterity<=0))list=debuffs;
+   list.push({title,hint,img:node.querySelector('img')?.src});
+ }
+ if(e){
+   const reduction=g.jeffReduction(e,[g,...(g.coop?window.online?.allies||[]:[])]);
+   if(reduction)add(debuffs,'筋力低下　−'+reduction,'ジェフの効果で、攻撃の各ヒットの威力が下がります。');
+   if(e.suppressed)add(debuffs,'抑制霧　−'+e.suppressed,'このターン、攻撃の各ヒットの威力が下がります。');
+   if(e.extraHits)add(buffs,'連撃　＋'+e.extraHits+'回','攻撃のヒット数が増えます。');
+   if(e.spectral)add(buffs,'霊体化');
+   if(e.parrying&&e.block)add(buffs,'反撃　3','ブロックが残っている間、攻撃カードに反撃します。');
+   if(g.stage===17&&e.brokenOn!=null)add(debuffs,'体勢崩壊','受けるダメージが1.5倍になります。');
+   if(g.foe.drive&&!e.device&&e.coolOn===g.turn)add(debuffs,'強制冷却','このターン、受けるダメージが1.5倍になります。');
+   if(g.lineup){
+     if(e.role==='exposed'&&g.tide===0)add(debuffs,'露出','干潮の間、受けるダメージが1.5倍になります。');
+     if(e.role==='reflect'&&g.tide===2)add(buffs,'反射　2','満潮の間、攻撃を受けるたびに2ダメージを返します。');
+     if(e.role==='jelly'&&g.tide===2&&g.jellyHits<3)add(buffs,'負傷付与　残り'+(3-g.jellyHits)+'回','攻撃を受けるたびに、攻撃した相手の山札に負傷を1枚加えます。');
+   }
+   if(unit.querySelector('.rqStay'))add(debuffs,'執行猶予',queenLexicon.meaning('執行猶予'));
+ }else{
+   if(g.free)add(buffs,'次のカード　0コスト','次に使うカードのコストが0になります。');
+   if(g.repeat)add(buffs,'残響');
+   if(g.beast)add(buffs,'獣化');
+   if(g.koga?.rage)add(buffs,'暴走');
+   if(g.counter)add(buffs,'抜刀反撃　'+g.counter+'回',activeTerm('抜刀反撃'));
+   if(g.void)add(buffs,'大居合');
+   if(g.openEye)add(buffs,'天眼開放');
+   if(g.dance)add(buffs,'剣舞　'+g.dance,activeTerm('剣舞'));
+   if(g.nextShield)add(buffs,'次のブロック　＋'+g.nextShield,'次のターン開始時にブロックを得ます。');
+   if(g.vialBattle?.repeat)add(buffs,'次の攻撃　＋'+g.vialBattle.repeat+'回','次の攻撃カードを追加で発動します。');
+   if(g.fullCarry||g.carry)add(buffs,'ブロック持ち越し','次のターンにブロックを'+(g.fullCarry?'全て':'半分')+'持ち越します。');
+   if(g.debt)add(g.debt>0?debuffs:buffs,'次のエネルギー　'+delta(-g.debt),'次のターン開始時のエネルギーが変化します。');
+   if(g.drawDebt)add(g.drawDebt>0?debuffs:buffs,'次のドロー　'+delta(-g.drawDebt),'次のターン開始時に引く枚数が変化します。');
+   if(g.analysisLoss)add(debuffs,'解析　−'+g.analysisLoss,'解析装置が稼働している間、筋力と敏捷が下がります。');
+   if(g.lightChain&&g.foe.genesis)add(debuffs,'束縛',g.chainSpent?'束縛中のカードは使用済みです。':'束縛中のカードからは1枚だけ使えます。');
+   if(g.queenForge?.stopAfter!=null)add(debuffs,'使用制限　残り'+Math.max(0,g.queenForge.stopAfter-g.played)+'枚','このターンに使えるカードの枚数が制限されています。');
+ }
+ return {buffs,debuffs,powers,other};
 }

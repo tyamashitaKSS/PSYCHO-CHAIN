@@ -293,13 +293,13 @@ const eliasUI=(()=>{
   };
   const living=g.enemies.filter(e=>e.hp);
   if(target!=null&&g.enemies[target]?.hp)return next(target);
-  if(targetMode(g,c)==='single'&&living.length>1)return targets(next);
+  if(living.length>1&&targetMode(g,c,slot)==='single')return targets(next);
   if(living.length)next(g.steam&&g.enemies[g.target]?.hp?g.target:living[0].i);
  }
  function targets(done){
   show('対象を選択','使用する対象を選んでください。',game.enemies.filter(e=>e.hp).map(e=>[e.name+'　HP '+e.hp,()=>done(e.i)]));
  }
- function targetMode(g,c){return g.steam?steamUI.targetMode(c):c.targetMode}
+ function targetMode(g,c,slot){return g.steam?steamUI.targetMode(c,g,slot):c.targetMode}
  let shown=null;
  function showing(g){
   return picking(g)||!!shown&&shown.battle===(g.elias||g.steam)&&shown.turn===g.turn;
@@ -325,7 +325,7 @@ const eliasUI=(()=>{
    return Number(!!b.mode)-Number(!!a.mode)||(a.mode?a.cost-b.cost||b.slot-a.slot:0);
   });
   return entries.map(({id,slot,mode,cost})=>{
-   const card=g.steam?{...cards[id],steamSlot:slot}:cards[id];
+   const card=g.steam?{...cards[id],steamSlot:slot,cost:cards[id].steam?.flash??cards[id].cost}:cards[id];
    if(!mode)return tile(id,'','elUnavailable',card,true);
    return tile(id,'elUse:'+slot,mode==='echo'?'elFlashback':'elRevival',{...card,cost});
   });

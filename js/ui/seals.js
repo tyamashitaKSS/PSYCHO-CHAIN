@@ -138,7 +138,7 @@ const seals=(()=>{
  };
  function basicArt(c,thumbnail){
    const id=c.base||c.id;
-   const row=basicRows[c.owner],cell=row?.indexOf(id);
+   const row=basicRows[c.owner],cell=row?.indexOf(c.liveSong?id.replace(/^ls/,'lc'):id);
    if(cell>=0){
      const folder=c.owner==='concert'&&typeof battleArt!=='undefined'?'':'web/';
      const sheet=c.owner==='queen'?'queen/rose-basics':folder+c.owner+'/basics';
@@ -194,6 +194,7 @@ const seals=(()=>{
    if(c.bossPower)return 'background:url(assets/images/boss-powers/'+(c.base||c.id)+'.png) 50% 6% / 69% auto no-repeat';
    if(c.owner==='steam'){
      // Keep the printed artwork when a starter changes tiers.
+     if(c.steam&&c.art>=59)return cardGrid('web/steam/cards-memories',4,4,c.art-59,thumbnail);
      if(c.steam&&c.art>=2&&c.art<22){
        const panel=cardGrid('web/steam/cards-ink',5,4,c.art-2,thumbnail);
        // 逆巻く時計の矢印は反時計回りに見せる。文字盤に数字はない。
@@ -219,7 +220,7 @@ const seals=(()=>{
        const file=(typeof battleArt==='undefined'?'web/':'')+'concert/card-'+c.code+'.webp';
        return 'background:url(assets/images/'+file+') center / cover no-repeat';
      }
-     const i=c.origin==='lcB01'?57:c.art,slot=i%16,row=Math.floor(slot/4);
+     const i=c.origin==='lcB01'||c.origin==='lsB01'?57:c.art,slot=i%16,row=Math.floor(slot/4);
      return panelArt({cols:4,x:slot%4,top:row+.015,bottom:row+.985,height:4},thumbnail,'deck-concert'+(1+Math.floor(i/16))+'.png');
    }
    if(c.owner==='koga'||c.owner==='yato'){
@@ -658,5 +659,5 @@ const seals=(()=>{
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
    eliasCell:id=>eliasCells.get(id),
-   hasPanel:c=>c.owner==="steam"||c.owner==="sumire"||c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48:c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.owner==="steam"||c.owner==="sumire"||c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48||c.rarity==="uncommon":c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

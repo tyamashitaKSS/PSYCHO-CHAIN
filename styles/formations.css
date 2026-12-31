@@ -21,16 +21,10 @@
 :is(.formationMember,.foe)[data-role=scout] :is(.sprite,.foeArt){filter:hue-rotate(120deg) saturate(1.65)}
 .foe[data-device=解析] .sprite{filter:hue-rotate(70deg) drop-shadow(0 0 .45em #ff43e480)}
 .foe[data-device=結界] .sprite{filter:hue-rotate(45deg) drop-shadow(0 0 .45em #4edfff80)}
-.formationBrief{display:none}
 .formationDamage{font-variant-numeric:tabular-nums;color:#ffb6bd}
 @media (orientation:portrait) and (max-width:700px){
  @media (min-height:740px){
    body:not(.partyBattle) .battle[data-lineup] .field{position:relative}
-   body:not(.partyBattle) .battle[data-lineup] .formationBrief{
-     display:block;position:absolute;pointer-events:none;inset:3px 4% auto;
-     padding:.45em .75em;font-size:11px;line-height:1.5;color:#fff0d2;
-     background:#100e25de;border-left:3px solid #ffcd84;border-radius:3px;text-wrap:pretty
-   }
  }
  .formationGuide .formationMember{padding:.5em;gap:.5em}
  .partyBattle main .battle[data-lineup]:not([data-hero=yato],[data-hero=queen],[data-hero=kanade]) #unit-1 .sprite{

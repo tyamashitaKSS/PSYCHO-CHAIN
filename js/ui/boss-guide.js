@@ -177,14 +177,14 @@ const bossGuide=(()=>{
      d.effects=[deep?'26・霊体化':'22・霊体化',deep?'18・魚雷7発':'14・魚雷6発','8×残った魚雷の数'+(deep?'・霊体化':'')];
      if(second){
        d.trait='冥海航行';
-       d.rule=waiting?'次の水位から行動が強化され、干潮に加えて満潮でも霊体化する。':'干潮と満潮で霊体化。1ヒットのダメージは最大1。軽減した分だけ霊魂がたまる。';
+       d.rule=waiting?'次の水位から行動が強化され、干潮に加えて満潮でも霊体化する。':'干潮と満潮はターン終了まで霊体化。1ヒットのダメージは最大1。軽減した分だけ霊魂がたまる。';
      }else d.next='HPが半分以下になると、次の水位から満潮でも霊体化する。';
      if(g?.tide===1){
        d.tip=e.torpedoes===2?'魚雷は残り2発。これ以上は壊せないので、満潮の攻撃に備えよう。':
          '本体のHPを15削るたびに魚雷を1発破壊。'+(e.detonated?'誘爆済み。さらに1発壊せる。':'4発壊すと誘爆し、本体に20ダメージ。');
-     }else if(g&&e.burstTurn===g.turn)d.tip='霊魂が暴走し、敵の行動は中止。今は通常どおりダメージが通る。';
+     }else if(g&&e.burstTurn===g.turn)d.tip='暴走で行動中止。ターン終了まで1ヒット最大1。今ターンはもう霊魂がたまらない。';
      else if(g?.tide===2&&!e.spectral)d.tip='残った魚雷の数だけ連撃が来る。次の干潮で再び霊体化する。';
-     d.details=['霊魂は敵の行動後に本体への貫通ダメージに変わる。20未満は半分、40以上なら弱体1も付与。60なら即座に60ダメージと弱体2を与え、行動を止める。',
+     d.details=['霊魂は敵の行動後に本体への貫通ダメージに変わる。20未満は半分、40以上なら弱体1も付与。60で即座に暴走し、60ダメージと弱体2を与えて行動を止める。暴走は1ターンに1回。霊体化はターン終了まで続く。',
        '干潮終了時に霊魂が20未満なら本体に40ブロックと筋力＋2。20～39なら20ブロック。',
        '増水中、本体のHPを15削るごとに魚雷が1発減る（残り2発まで）。4発壊すと誘爆で本体に20ダメージ。満潮の魚雷でHPを失っても弱体1を受けずに済む。'];
    }else if(s.dagon){
@@ -220,6 +220,10 @@ const bossGuide=(()=>{
  function eden(d,s,g){
    const e=g?.enemies[0],night=d.phase===2;
    d.art={night};
+   if(e?e.edenStep===-1:!night){
+     d.opening=s.eden.opening;
+     d.order='初手の後は繰り返し';
+   }
    if(night){
      d.name='終焉管理AI・EDEN';
      d.trait='永久夜';
@@ -400,6 +404,7 @@ const bossGuide=(()=>{
 
  function effect([v,h=1,m={}],d){
    if(m.interrupted)return '行動なし';
+   if(m.lockdown)return '弱体'+m.lockdown+'・脱力'+m.lockdown;
    if(m.sunset)return '日没・筋力＋3・斜陽1枚追加';
    if(m.judgment)return '20＋斜陽の枚数×5';
    if(m.verdict)return d.verdict;
@@ -423,6 +428,10 @@ const bossGuide=(()=>{
    const lines=d.moves.map((move,i)=>({
      step:i+1,name:d.names?.[i]||move[2].name,effect:d.effects?.[i]||effect(move,d)
    }));
+   if(d.opening){
+     lines.unshift({step:'初手',name:d.opening[2].name,effect:effect(d.opening,d),current:plan?.index===-1});
+     return lines;
+   }
    if(!plan)return lines;
    const m=plan.move;
    // These actions replace the normal rotation for just this turn.

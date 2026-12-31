@@ -1201,12 +1201,15 @@ const gameAudio=(()=>{
      if(actor.lab)return [...new Set([...used,...ids,'lcBloom'])];
      for(const id of [...(actor.hand||[]),...(actor.deck||[])]){
        const c=cards[id];
-       if(c?.owner==='concert'&&c.type==='攻撃')used.add(concertPatch({code:c.code,level:c.cost}));
+       if(c?.owner==='concert'&&c.type==='攻撃'){
+         used.add(concertPatch({code:c.code,level:c.cueLevel??c.cost}));
+         if(c.liveSong)used.add(concertPatch({code:c.code,level:c.soloLevel}));
+       }
      }
-     if(used.has('lcFinal')||used.has('lcOrbit')||actor.energy>=6){
+     if(actor.concert?.live||used.has('lcFinal')||used.has('lcOrbit')||actor.energy>=6){
        used.add('lcFinal');used.add('lcHalo');
      }
-     if(actor.energy>=12){used.add('lcPrism');used.add('lcBloom')}
+     if(actor.concert?.live?actor.concert.chord>=2:actor.energy>=12){used.add('lcPrism');used.add('lcBloom')}
      return [...used];
    }
    if(actor.key==='queen')return ['rqThrone','ya-blade','chain','iai','rqGuilt','fingerSnap',...ids];
@@ -1542,6 +1545,7 @@ const gameAudio=(()=>{
      if(id==='rise50')layer(.12,.75,84,66,.19,.58,.1);
      if(id==='rise52')for(let i=0;i<6;i++)layer(.14*i,.09,270+i*87,132,.14,.003,4,.09,2);
    }else switch(id){
+     case 'lockdown':metal(640,.24,.15);metal(320,.38,.16,.09);layer(0,.32,1320,120,.16,.005,4,.08);break;
      case 'scan':laser(2320,.32,.94);break;
      case 'sweep':laser(1560,.18,.78);break;
      case 'sun':laser(2850,.14,.59);break;

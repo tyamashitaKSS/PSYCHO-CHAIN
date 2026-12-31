@@ -449,6 +449,11 @@ const incidentFX=(()=>{
      show();
    });
  }
+ function hasIntro(g,from){
+   const s=g.zen||g.sea||g.city;
+   return s&&s.vote==null&&s.step!=='fall'&&themes[g.zen?3:g.sea?2:1][s.n-1]?.[0]==='wish'&&
+     (g.lab||from?.matches('.city,.summary,.venue,.market,.treasureRoom,.battle'));
+ }
  function scene(g,s,root,prev,now,from){
    const art=root.querySelector('.seaArt,.scene-art');
    if(!art)return;
@@ -477,8 +482,7 @@ const incidentFX=(()=>{
      if(!timed&&intro&&theme[0]==='wish')cue('create',.96);
    };
    // Restoring a save or updating a vote should show the current room directly.
-   if(!prev&&theme[0]==='wish'&&s.vote==null&&!document.hidden&&
-     (g.lab||from?.matches('.city,.summary,.venue,.market,.treasureRoom,.battle')))return wishIntro(g,from,root,show);
+   if(!prev&&!document.hidden&&hasIntro(g,from))return wishIntro(g,from,root,show);
    show();
    if(!prev)return;
    if(special&&reveal)cue(s.wins===2?'punch':'create',1.1);
@@ -529,6 +533,6 @@ const incidentFX=(()=>{
    else if(g.zen?.n===13)items='<i class="incFloor" style="--floor:'+g.zen.level+'"></i>';
    return items?'<div class="incStage" aria-hidden="true">'+items+'</div>':'';
  }
- return {render,stage,themes,caption,gains};
+ return {render,stage,themes,caption,gains,hasIntro};
 })();
 if(typeof module!=='undefined')module.exports=incidentFX;

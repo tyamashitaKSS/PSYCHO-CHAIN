@@ -67,6 +67,12 @@
  .roster .heroIcons span small:not(:empty){font-size:9px}
  .roster .heroIcons .heroStars{position:static;margin-top:auto;padding:.3em 0 0;background:none;font-size:clamp(9px,3.2vw,14px);letter-spacing:0}
 }
+/* Keep all six roster controls on one row on narrow phones. */
+@media(orientation:portrait) and (max-width:405px){
+ .roster header{gap:4px;padding-inline:4px;font-size:clamp(11px,3.25vw,12px)}
+ .roster header button{padding-inline:5px}
+ .roster header .relicButton svg{display:none}
+}
 .battle[data-hero=kanade] .field{position:relative}
 .field:has(> .duetBackdrop){isolation:isolate;position:relative}
 .duetBackdrop{position:absolute;inset:-17% 0 -13%;pointer-events:none;z-index:-1;background-size:200% 200%;background-repeat:no-repeat;mask-image:linear-gradient(transparent,#000 28% 74%,transparent);will-change:opacity}

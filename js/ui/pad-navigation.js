@@ -161,7 +161,7 @@ const padNavigation=(()=>{
    const delta=(horizontal?x:y)*elapsed*.93;
    const candidates=[];
    for(let parent=focus;parent&&parent!==root;parent=parent.parentElement)candidates.push(parent);
-   candidates.push(...all(root,'.routeViewport,.list,.heroDetails article,.store,.story,.jfHistory,.log,.relicRail,.rewind > div'),root,document.scrollingElement);
+   candidates.push(...all(root,'.routeViewport,.list,.unitEffects,.heroDetails article,.store,.story,.jfHistory,.log,.relicRail,.rewind > div'),root,document.scrollingElement);
    for(const el of candidates){
      if(!el||el===document.scrollingElement&&root!==document.body)continue;
      const style=getComputedStyle(el);

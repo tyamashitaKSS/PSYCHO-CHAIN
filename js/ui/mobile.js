@@ -44,7 +44,7 @@ const phoneBattle=(()=>{
    tap=null;
    if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
-   if(e.target.closest('.field>.phonePreview,.phonePreview [data-steam-term]'))return;
+   if(e.target.closest('#termTip.tapTermTip,.field>.phonePreview,.phonePreview :is([data-steam-term],[data-tap-term])'))return;
    const same=document.querySelector('.phonePreview')?.source===card;
    close();
    if(!card||same||busy||selected>=0||handSelection||game?.wheelPending||card.closest('.picking,.dealing'))return;
@@ -97,9 +97,11 @@ const phoneBattle=(()=>{
    const field=portrait.matches&&battle.closest('.partyBattle')&&battle.querySelector('.field');
    if(field){
      // In the party column a long description scrolls. Dismiss on tap, not touch-down.
-     preview.onclick=e=>{if(!e.target.closest('[data-steam-term]'))close()};
+     preview.onclick=e=>{if(!e.target.closest('[data-steam-term],[data-tap-term]'))close()};
      field.append(preview);
    }else battle.append(preview);
+   if(copy.classList.contains('lsSong')&&card.dataset.do?.startsWith('play:'))
+     concertUI.compare(preview,game,game.handCard(Number(card.dataset.do.slice(5))));
    if(game?.steam)steamUI.inspect(card,game);
  }
  window.addEventListener('resize',()=>{tap=null;close()});

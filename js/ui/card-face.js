@@ -10,6 +10,16 @@ const cardFace=(()=>{
  // Event curses use the warning frame while keeping their own type and rules.
  shapes.呪い=shapes.状態異常;
  const megaThunder=c=>c.owner==='jeff'&&c.light&&c.reproduced;
+ // Event choices show printed ranks even on upgraded or enchanted variants.
+ // An A, J, Q or K must not be replaced by its blackjack point value.
+ function eventPip(c){
+  const face=c?.owner==='violette'&&c.vRank?violetteKit.face({s:c.vSuit,r:c.vRank}):
+    c?.owner==='sumire'&&c.num?c.face:'';
+  if(!face)return '';
+  const mark=face[0],name={'♠':'スペード','♣':'クラブ','♥':'ハート','♦':'ダイヤ'}[mark];
+  if(!name)return '';
+  return '<b class="eventPip'+('♥♦'.includes(mark)?' redPip':'')+'" role="img" aria-label="'+name+' '+face.slice(1)+'">'+face+'</b>';
+ }
  function enchantment(c){
   if(!c.enchantment)return '';
   const {name,hint}=c.enchantment,i=c.mod-1;
@@ -33,5 +43,5 @@ const cardFace=(()=>{
     '<span class="sigil" data-term="'+c.type+'"><svg viewBox="0 0 24 24"><path d="'+mark+'"/></svg></span>'+
     '<svg class="gem" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1 23 13 12 29 1 13Z" fill="currentColor" stroke="#151323" stroke-width="2"/><path d="M12 3 6 13 12 23 18 13Z" fill="#ffffff70"/><path d="M12 3 2 13H12Z" fill="white"/><path d="M12 27 22 13H12Z" fill="#16102d80"/></svg>';
  }
- return {frame,enchantment,kind:c=>c.owner||c.shared||c.ailment?'framed '+shapes[c.type][0]+' '+c.rarity+(c.weapon!=null?' jfWeaponCard':'')+(megaThunder(c)?' jfMegaThunder':''):'',label:c=>c.type+(c.attribute?'・'+c.attribute:'')};
+ return {frame,enchantment,eventPip,kind:c=>c.owner||c.shared||c.ailment?'framed '+shapes[c.type][0]+' '+c.rarity+(c.weapon!=null?' jfWeaponCard':'')+(megaThunder(c)?' jfMegaThunder':''):'',label:c=>c.type+(c.attribute?'・'+c.attribute:'')};
 })();

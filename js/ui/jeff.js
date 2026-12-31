@@ -283,7 +283,24 @@ const jeffUI=(()=>{
   const id=jeffKit.wid(i),card=game.handCard(game.hand.indexOf(id));
   const mark=main.querySelector('[data-do="jfInfo:'+i+'"]');if(!mark)return;
   main.querySelectorAll('.jfWeapon.w'+i+',[data-do="play:'+game.hand.indexOf(id)+'"]').forEach(el=>el.classList.add('jfFocus'));
-  main.querySelector('.field').insertAdjacentHTML('beforeend','<aside class="jfTip"><b>'+card.name+'　◆ '+game.cost(game.hand.indexOf(id))+'</b><p>'+terms(card.desc)+'</p></aside>');
+  const touch=phoneBattle.mobile.matches;
+  // A mouse leaving the sigil dismisses this preview, so show the rule inline.
+  const rule=card.weapon===1&&!touch?'<p class="jfRule">反響　'+echoRule+'</p>':'';
+  main.querySelector('.field').insertAdjacentHTML('beforeend','<aside class="jfTip'+(touch?' jfTouch':'')+'"><b>'+card.name+'　◆ '+game.cost(game.hand.indexOf(id))+'</b><p>'+terms(card.desc,'jeff',card)+'</p>'+rule+'</aside>');
+  const tip=main.querySelector('.jfTip'),field=tip.offsetParent.getBoundingClientRect();
+  const controls=mark.closest('.controls').getBoundingClientRect();
+  const plates=Array.from(main.querySelectorAll('.unit .plate'),el=>el.getBoundingClientRect());
+  // Use the gap under the HP bars on tall phones, otherwise float above them.
+  const fits=plates.every(r=>controls.top-r.bottom>=tip.offsetHeight+12);
+  const top=Math.min(controls.top,...plates.map(r=>r.top));
+  const anchor=fits||top-field.top<tip.offsetHeight+6?controls.top:top;
+  tip.style.bottom=(field.bottom-anchor+6)+'px';
+  if(touch&&field.width>field.height){
+   // The enemy's announced damage should stay visible beside Athena.
+   const intent=main.querySelector('.foe .intent')?.getBoundingClientRect();
+   const half=tip.offsetWidth/2;
+   if(intent)tip.style.left=Math.max(half+6,Math.min(field.width/2,intent.left-field.left-half-6))+'px';
+  }
  }
  function hide(){main.querySelector('.jfTip')?.remove();main.querySelectorAll('.jfFocus').forEach(el=>el.classList.remove('jfFocus'))}
  function history(g,i=2){
@@ -308,6 +325,7 @@ const jeffUI=(()=>{
 <g><path id="athena-bolt" d="M76 43 86 38 89 41 99 36 97 39 112 38 116 34 121 41 131 43 128 46 143 51 150 61 M121 41 122 47 127 49"/><use href="#athena-bolt" transform="rotate(120 100 100)"/><use href="#athena-bolt" transform="rotate(240 100 100)"/></g>
 </svg>`;
   const [use,aura]=i?jeffKit.weaponDescription(i-1).split('\n威光：'):[cards.jZeus.desc,'「メガーロス！」移行時に《ゼウスの雷霆》を手札に加える。錬成枠は使わない。'];
+  const weapon=i?cards[jeffKit.wid(i-1)]:cards.jZeus;
   const full=i?jeffKit.weaponDescription(i-1,true):'雷を使うたびにライトニング5が発動する。';
   const slots=battle?g.jeff.order.length+' / '+g.jeff.slots+' 枠':'戦闘外';
   const opened=dialog.open&&dialog.querySelector('.jfHistory');
@@ -318,8 +336,8 @@ const jeffUI=(()=>{
    <div class="key">◆ 手札にあり　 ✓ 錬成済み　 無印 未錬成</div></div>
    <article aria-live="polite"><small>${status(i)}　／　コスト ${i?jeffKit.weapons[i-1][1]:cards.jZeus.cost}</small>
    <h3>${god(i)}</h3><small>現在の錬成　${slots}</small><hr>
-   <strong>${i?'威光（手札にある間）':'入手条件'}</strong><p>${terms(aura||'なし')}</p>
-   <strong>使用時</strong><p>${terms(use)}</p>
+   <strong>${i?'威光（手札にある間）':'入手条件'}</strong><p>${terms(aura||'なし','jeff',weapon)}</p>
+   <strong>使用時</strong><p>${terms(use,'jeff',weapon)}</p>
    <strong>メガーロス！</strong><p>${terms(i&&full===jeffKit.weaponDescription(i-1)?'通常時と同じ':full)}</p></article></div></section>`;
   if(!dialog.open)dialog.showModal();
   if(opened)dialog.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -337,12 +355,29 @@ const jeffUI=(()=>{
   const title={opening:'初手のパワーを選ぶ',discard:'捨てるカードを選ぶ',retrieve:'回収するパワーを選ぶ',zero:'コストを0にするカードを選ぶ',invoke:'神々の共演'}[q.kind]||'錬成する神器を選ぶ';
   return '<section class="jfChoice"><h2>'+title+'</h2><div>'+q.options.map(k=>{
    const c=pile?cards[pile[k]]:jeffKit.view(g,cards[jeffKit.wid(k)]);
-   return btn('jeffChoice:'+k,(pile?'':medallion(k+1))+'<b>'+c.name+'</b><small>'+terms(c.desc)+'</small>');
+   return btn('jeffChoice:'+k,(pile?'':medallion(k+1))+'<b>'+c.name+'</b><small>'+terms(c.desc,c.owner,c)+'</small>');
   }).join('')+(q.kind==='opening'?btn('jeffChoice:-2','このまま開始'):'')+'</div></section>';
  }
+ function duelDecision(g,reward){
+  const relic=relics[reward];
+  return '<div class="jfDecision"><div class="jfRewards">'+
+    '<div class="jfBenefits"><b>勝利報酬</b><span>♥ HP全回復</span><span>カードを最大3枚強化</span></div>'+
+    '<div class="jfRewardRelic"><span aria-hidden="true">'+relicIcon(reward)+'</span>'+
+    '<div><b>異常物品《'+relic.name+'》</b><div>'+relic.desc+'</div></div></div></div>'+
+    '<strong class="jfRisk">敗北するとラン終了。'+(g.coop?'全員の同意で挑戦。':'')+'</strong>'+
+    '<nav>'+(g.duelVote!=null?'仲間の選択を待っています':btn('rematch:0','今回は見送る')+btn('rematch:1','再戦する','primary'))+'</nav></div>';
+ }
+ function duelPrize(g,reward){
+  const count=g.duelUpgrades;
+  const relic=(g.key==='jeff'?'神々の寵児　／　':'')+relics[reward].name;
+  return '<h3>'+relic+'</h3>'+
+    (count==null?'':'<p class="jfPrize"><b>HP全回復　'+g.hp+' / '+g.max+'</b><span>'+(count?'カード強化　最大'+count+'枚':'強化できるカードはありません')+'</span></p>')+
+    '<nav>'+(count?btn('duelContinue','カードを強化する','primary')+btn('duelContinue:skip','強化せずに進む','plain'):btn('duelContinue','先へ進む','primary'))+'</nav>';
+ }
  function duel(g){
-  const live=motion&&(!g.coop||g.key==='jeff');
   const win=g.phase==='duelWon';
+  const live=motion&&(!g.coop||g.key==='jeff');
+  const reward=g.key==='jeff'?'jDesire':'jReturn';
   const ready=battleArt.load(win?'awakening/kuon-portrait.webp':'jeff/faceoff.png','high');
   if(!win)battleArt.follow(g,ready,()=>{
     if(live)jeffClash.preload();
@@ -352,8 +387,8 @@ const jeffUI=(()=>{
     '<div class="jfFaceoff"><i class="jfGleam"></i></div>'+
     '<div class="jfBlades"><i>'+image(0)+'</i><i>'+image(12)+'<b class="jfGleam"></b></i></div></div>';
   main.innerHTML='<section class="jfDuel '+(win?'':'jfMeeting')+'">'+facing+'<article><small>第3層　／　八神久遠 ＆ ハーディス</small><h1>'+(win?'果たされた決着':'もう一度、君と')+'</h1>'+
-    (win?'<p>久遠「俺たちの負けだ、ジェフ」</p><p>ジェフ「メガーロス！　次はもっと強くなった君と戦いたい！　もちろん、君もだよ、ハーディス」</p><h3>'+(g.key==='jeff'?'神々の寵児　／　果たされた欲望':'冥府からの帰還')+'</h3>'+btn('duelContinue','先へ進む','primary'):
-    '<p>ジェフ「ヘーレテ、八神久遠！　今度こそ、心ゆくまで力比べをしようじゃないか！」</p><p>槍の赤い宝石が短く二度光る。久遠はジェフから目を逸らさず、穂先を向けた。</p><p>久遠「……聞いたか、ハーディス。今度こそ、だとさ。行くぞ、相棒」</p><strong>敗北するとラン終了。'+(g.coop?'全員の同意で挑戦。':'')+'</strong><nav>'+(g.duelVote!=null?'仲間の選択を待っています':btn('rematch:0','今回は見送る')+btn('rematch:1','再戦する','primary'))+'</nav>')+'</article></section>';
+    (win?'<p>久遠「俺たちの負けだ、ジェフ」</p><p>ジェフ「メガーロス！　次はもっと強くなった君と戦いたい！　もちろん、君もだよ、ハーディス」</p>'+duelPrize(g,reward):
+    '<p>ジェフ「ヘーレテ、八神久遠！　今度こそ、心ゆくまで力比べをしようじゃないか！」</p><p>槍の赤い宝石が短く二度光る。久遠はジェフから目を逸らさず、穂先を向けた。</p><p>久遠「……聞いたか、ハーディス。今度こそ、だとさ。行くぞ、相棒」</p>'+duelDecision(g,reward))+'</article></section>';
  }
  document.addEventListener('pointerover',e=>{
   const b=e.target.closest('.jfSigil');
@@ -363,7 +398,7 @@ const jeffUI=(()=>{
   const b=e.target.closest('.jfSigil');
   if(e.pointerType==='mouse'&&b&&!b.contains(e.relatedTarget))hide();
  });
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('.jfTip,.jfSigil'))hide()},true);
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.jfTip,.jfSigil,#termTip.tapTermTip'))hide()},true);
  document.addEventListener('click',e=>{
   if(game?.key==='jeff'&&e.target.closest('[data-relic="starter_jeff"]')&&!busy){
    e.stopImmediatePropagation();history(game);
@@ -372,6 +407,11 @@ const jeffUI=(()=>{
  function action(op,arg){
   if(op==='jfInfo')return show(+arg);
   if(op==='jHistory')return history(game,+arg);
+  if(op==='duelContinue'){
+   if(game.phase!=='duelWon')return;
+   if(game.duelUpgrades&&arg!=='skip')return journey.duelUpgrades(game);
+   return journey.commit(op,[]);
+  }
   if(game.coop)return online.send(op,Number(arg||0));
   const before=game.events?.length||0;
   const choice=op==='jeffChoice'&&game.jeff?.choices[0]?.kind;

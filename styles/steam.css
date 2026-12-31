@@ -232,6 +232,16 @@ article>.stLegend{justify-content:flex-start;margin:.5em 0}
 @media (orientation:portrait) and (min-aspect-ratio:3/5){
  .stChainStage{top:26%;scale:1.58}
 }
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+ /* Keep the same space for the shield with or without block. */
+ body:not(.partyBattle) .battle[data-hero=steam] .hero .intent{height:1.2cqw}
+ body:not(.partyBattle) .battle[data-hero=steam] .hero .healthRow{margin-block:.78cqw .68cqw}
+ body:not(.partyBattle) .battle[data-hero=steam] .hero :is(.statusIcon,.powerToken){max-width:2.05cqw}
+ /* Long power rows end at the HP bar's edge, before the chain panel. */
+ body:not(.partyBattle) .battle[data-hero=steam] .hero .powerRow:has(>:nth-child(7)){
+  left:auto;right:.25cqw;justify-content:flex-end;
+ }
+}
 .stPanel{display:flex;align-items:center;gap:1.2cqw;font-size:1.08cqw;font-variant-numeric:tabular-nums}
 .stPanel strong,.stPanel strong span,.stPanel small{color:#c8f3e7}
 .stPanel strong{font-size:1.08em}
@@ -241,6 +251,7 @@ article>.stLegend{justify-content:flex-start;margin:.5em 0}
  line-height:1.65;color:#e0dbef;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stGuide b{color:#90efd3}.stGuide em{font-style:normal;white-space:nowrap}
 .stGuide span{white-space:nowrap}
+.stPanel .stNumbers .stWeapons{display:block;color:#ffda95;font-weight:700;font-size:.88em}
 .stNumbers,.stMeter{line-height:1.45;white-space:nowrap}
 .stPanel .stTrail{display:none}
 @media (min-width:701px) and (hover:hover){

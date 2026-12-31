@@ -77,7 +77,7 @@ const sumireFX=(()=>{
     // result, but keep the large numbered prizes one step ahead of play.
     files.add('cutins/cut-1').add('table/back').add('fx/type/blackjack').add('battle/hurt');
     if(b?.round){
-      files.add('fx/atlas/hit').add('fx/type/stand').add('fx/atlas/exchange').add('fx/atlas/hand-return');
+      files.add('fx/atlas/hit').add('fx/type/stand');
       if(g.awake==='sumire0'&&!t.allIn)files.add('fx/atlas/all-in').add('battle/sheets/charge');
     }
     // Only an ace or a ten in the visible hand can pay on the first
@@ -204,9 +204,146 @@ const sumireFX=(()=>{
       tween(coin,frames,duration*(.7+.3*((k*7%17)/17)),delay+((k*31)%130),'linear',false);
     }
   }
+  // Deal only the face recorded by the hit. The game may already have
+  // dealt another hand by the time this plays, especially on a streak.
+  function turnCard(view,face,gold,duration,slot,assisted){
+    // Spend the extra time only on the turn through the edge of the card.
+    // The lift from the shoe and the landing keep their normal speed.
+    const at=t=>500*t+(duration-500)*Math.max(0,Math.min(1,(t-.16)/.30));
+    const move=(el,frames)=>tween(el,frames.map(f=>f.offset==null?f:{...f,offset:at(f.offset)/duration}),duration);
+    const node=layer(view,'bjDraw'+(gold?' bjDrawGold':''));
+    node.dataset.face=face;
+    const shade=layer(node,'bjDrawShade');
+    const tray=layer(node,'bjDrawTray');
+    const pile=layer(tray,'bjDrawPile','table/back');
+    if(assisted){
+      const note=layer(tray,'bjSearchNote');
+      note.textContent='上から'+assisted+'枚目';
+      move(note,[{opacity:0,transform:'translateY(45%)'},{opacity:1,offset:.15,transform:'none'},
+        {opacity:1,offset:.7},{opacity:0,transform:'translateY(-18%)'}]);
+    }
+    const fly=layer(tray,'bjDrawFly');
+    const aura=layer(fly,'bjDrawAura');
+    const card=layer(fly,'bjDrawCard');
+    const back=layer(card,'bjDrawBack','table/back');
+    const front=layer(card,'bjDrawFront',sumireUI.faceArt(face));
+    for(const side of [back,front]){
+      const shine=layer(side,'bjDrawShine');
+      tween(shine,[{transform:'translateX(-155%)'},{transform:'translateX(155%)'}],
+        side===back?at(.30):at(.72)-at(.36),side===back?0:at(.36));
+    }
+    const table=view.parentElement.querySelector('.bjTable');
+    const target=slot||table?.querySelector('.bjLatest');
+    let landing='translate(-50%,20%) rotate(-6deg) rotateX(0deg) scale(.6)';
+    if(target){
+      const from=tray.getBoundingClientRect(),to=target.getBoundingClientRect();
+      const x=to.left-from.left+(to.width-from.width)/2,y=to.top-from.top+(to.height-from.height)/2;
+      landing='translate('+x+'px,'+y+'px) rotate('+(slot?-9:4)+'deg) rotateX(0deg) scale('+target.offsetWidth/from.width+')';
+      target.animate([{opacity:0},{opacity:0}],at(.96)).playbackRate=effectSpeed();
+    }
+    // Don't show the new total before the flip, or the next free pair
+    // while the winning card is still travelling to its reveal.
+    if(table){
+      const hidden=slot?[table]:table.querySelectorAll('.bjScore strong,.bjAdvice,.bjExtra');
+      for(const el of hidden)el.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],
+        slot?duration+210:duration*.6).playbackRate=effectSpeed();
+    }
+    move(shade,[{opacity:0},{opacity:1,offset:.13},{opacity:1,offset:.67},{opacity:0}]);
+    move(pile,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.64},{opacity:0,offset:.93},{opacity:0}]);
+    move(fly,[
+      {transform:'var(--bj-top-card)',opacity:0},
+      {transform:'var(--bj-top-card)',opacity:1,offset:.09},
+      {transform:'translate(37%,-4%) rotate(5deg) rotateX(14deg) scale(.94)',offset:.22},
+      {transform:'translate(-15%,-16%) rotate(-10deg) rotateX(5deg) scale(1.09)',offset:.36},
+      {transform:'translate(-48%,-7%) rotate(-7deg) rotateX(0deg) scale(1.04)',offset:.49},
+      {transform:'translate(-51%,-5%) rotate(-6deg) rotateX(0deg) scale(1)',offset:.69,easing:'cubic-bezier(.5,0,.65,1)'},
+      {transform:landing,opacity:1,offset:.96},{transform:landing,opacity:0}
+    ]);
+    move(card,[{transform:'rotateY(180deg)'},{transform:'rotateY(180deg)',offset:.16},
+      {transform:'rotateY(90deg)',offset:.31},{transform:'rotateY(-6deg)',offset:.46},
+      {transform:'rotateY(0deg)',offset:.53},{transform:'rotateY(0deg)'}]);
+    move(aura,[{opacity:0,transform:'scale(.7)'},{opacity:.5,offset:.21},{opacity:1,transform:'scale(1.12)',offset:.48},
+      {opacity:.76,offset:.7},{opacity:0,transform:'scale(1)'}]);
+    if(gold){
+      cue('gleam',at(.33),1.12,view);
+      glints(fly,duration);
+    }
+    cue('flip',at(.19),1,view);
+    tween(node,[{opacity:1},{opacity:1}],duration);
+  }
+  function glints(fly,duration){
+    for(let i=0;i<12;i++){
+      const star=layer(fly,'bjDrawStar'),angle=i*Math.PI/6,r=i%2?1.38:1;
+      const path=n=>'translate('+Math.cos(angle)*n*r+'%,'+Math.sin(angle)*n*r*1.3+'%)';
+      tween(star,[{transform:path(270)+' scale(.2)',opacity:0},
+        {transform:path(410)+' scale(1)',opacity:1,offset:.35},
+        {transform:path(605)+' scale(.25)',opacity:0}],duration*.44,duration*(.27+i%3*.07));
+    }
+  }
+  // Capture the two original slots before the hand is repainted. A winning
+  // exchange may already have dealt a different pair or ended the fight.
+  const exchangeOrigins=new WeakMap();
+  function prepareExchange(events){
+    if(reduced())return;
+    const swap=events.find(e=>e[2]==='blackjack'&&e[1]==='exchange')?.[3];
+    if(!swap)return;
+    exchangeOrigins.set(swap,{
+      hand:main.querySelector('.hand .bjPicked')?.getBoundingClientRect(),
+      table:main.querySelector('.bjPips .bjLatest')?.getBoundingClientRect()
+    });
+  }
+  function exchangeCards(view,actor,swap,won,duration){
+    const battle=view.closest('.battle'),before=exchangeOrigins.get(swap);
+    const index=actor.handKeys?.indexOf(swap.returnKey);
+    const hand=battle.querySelector('.hand [data-do="play:'+(index>=0?index:swap.slot)+'"]');
+    const table=battle.querySelector('.bjTable'),pip=table?.querySelector('.bjPips .bjPip:last-child');
+    const handBox=hand?.getBoundingClientRect()||before?.hand;
+    const tableBox=pip?.getBoundingClientRect()||before?.table;
+    if(!handBox||!tableBox)return;
+    const stage=layer(battle,'bjSwitchStage'+(won?' bjSwitchWin':''));
+    const bounds=stage.getBoundingClientRect();
+    const size=Math.min(bounds.width*.205,bounds.height*.152,154);
+    const center=box=>({x:box.left+box.width/2-bounds.left,y:box.top+box.height/2-bounds.top});
+    const handStart=center(before?.hand||handBox),tableStart=center(before?.table||tableBox);
+    const midX=Math.max(1.38*size,Math.min(bounds.width-1.38*size,(handStart.x+tableStart.x)/2));
+    const midY=Math.min((handStart.y+tableStart.y)/2-size*.46,view.getBoundingClientRect().bottom-bounds.top-size*1.05);
+    const transform=(p,angle,scale)=>'translate('+p.x+'px,'+p.y+'px) rotate('+angle+'deg) scale('+scale+')';
+    const hide=el=>{if(el)el.animate([{opacity:0},{opacity:0,offset:.87},{opacity:1}],duration).playbackRate=effectSpeed()};
+    if(index>=0)hide(hand);
+    if(won)hide(table);else hide(pip);
+    for(const incoming of [false,true]){
+      const face=incoming?swap.to:swap.from,dir=incoming?1:-1;
+      const start=incoming?handStart:tableStart;
+      const end=incoming?(won?tableStart:center(tableBox)):center(handBox);
+      const handScale=Math.min(1.1,handBox.width/size),tableScale=tableBox.width/size;
+      const fly=layer(stage,'bjSwitchCard');
+      fly.dataset.face=face;
+      fly.style.width=size+'px';
+      const side=layer(fly,'bjSwitchFace',sumireUI.faceArt(face));
+      const shine=layer(side,'bjDrawShine');
+      tween(shine,[{transform:'translateX(-155%)'},{transform:'translateX(155%)'}],duration*.43,duration*.21);
+      if(won)glints(fly,duration);
+      const final=transform(end,0,incoming?(won ? .92 : tableScale):handScale);
+      tween(fly,[
+        {transform:transform(start,incoming?-5:4,incoming?handScale:tableScale),opacity:0},
+        {transform:transform(start,incoming?-5:4,incoming?handScale:tableScale),opacity:1,offset:.07,easing:'ease-out'},
+        {transform:transform({x:midX+dir*size*.62,y:midY+dir*size*.13},dir*11,1),offset:.43},
+        {transform:transform({x:midX+dir*size*.56,y:midY-dir*size*.19},dir*4,1.04),offset:.58,easing:'ease-in-out'},
+        {transform:final,opacity:1,offset:.90},{transform:final,opacity:0}
+      ],duration);
+    }
+    if(won){
+      const ring=layer(stage,'bjSwitchRing');
+      ring.style.cssText='left:'+tableStart.x+'px;top:'+tableStart.y+'px;width:'+size+'px';
+      tween(ring,[{transform:'scale(.35)',opacity:0},{opacity:1,offset:.35},{transform:'scale(2.5)',opacity:0}],
+        duration*.32,duration*.68);
+      cue('gleam',duration*.52,.92,view);
+    }
+    tween(stage,[{opacity:1},{opacity:1}],duration);
+  }
   // Only the settlement receipt can unlock this cut-in. A preview or a
   // swap that lands directly on 21 must never hint at a natural.
-  function certainty(parent,win,delay,span){
+  function certainty(parent,win,delay,span,drawn){
     const node=layer(parent,'bjCertainty'),face=win.faces.at(-1);
     node.dataset.face=face;
     const portrait=layer(node,'bjCertArt','cutins/cut-1');
@@ -222,7 +359,8 @@ const sumireFX=(()=>{
     seal.innerHTML='<small>自力</small><b>確定</b>';
     const sweep=layer(node,'bjCertSweep');
     tween(portrait,[{transform:'scale(1.15)'},{transform:'scale(1.025)',offset:.36},{transform:'scale(1)'}],span,delay);
-    tween(card,[
+    if(drawn)card.style.transform='rotate(-9deg)';
+    else tween(card,[
       {opacity:0,transform:'translate(-74%,17%) rotate(-28deg) rotateY(-180deg) scale(.63)'},
       {opacity:1,transform:'rotate(-16deg) rotateY(-180deg) scale(.94)',offset:.16},
       {transform:'rotate(-10deg) rotateY(-90deg)',offset:.28},
@@ -238,9 +376,67 @@ const sumireFX=(()=>{
     tween(node,[{opacity:0,clipPath:'inset(47% 0)'},{opacity:1,clipPath:'inset(0% 0)',offset:.16},
       {opacity:1,offset:.87},{opacity:0}],span,delay);
     cue('reel-lock',delay+span*.31,1,parent);
-    cue('gleam',delay+span*.52,1.07,parent);
+    if(!drawn||win.exchanges!==0)cue('gleam',delay+span*.52,1.07,parent);
+    return card;
   }
   const prize=(chain,grand)=>grand?'win-4':chain<=3?'win-'+chain:'chain-any';
+  // Animate the multiplier from the receipt, never the already advanced table.
+  // Bound the amount of art, even for a long string of automatic deals.
+  function multiplierChip(node,win,time,delay){
+    const tier=Math.min(6,win.chain),value=win.multiplier;
+    const colors=['#92edff','#c493ff','#ffc542','#ff638f','#62ffe0','#fff496'];
+    node.style.setProperty('--bj-accent',colors[tier-1]);
+    node.dataset.tier=tier;
+    const chip=layer(node,'bjMultiplier');
+    chip.dataset.multiplier=value;
+    chip.style.setProperty('--bj-size',1+(tier-1)*.065);
+    const spin=layer(chip,'bjChipRim');
+    tween(spin,[{transform:'rotate(-70deg)'},{transform:'rotate('+(55+tier*22)+'deg)'}],time,delay,'ease-out',false);
+    const disk=layer(chip,'bjEnamel');
+    layer(disk,'bjMultiplierTitle').textContent='威 力';
+    const number=(n,old)=>{
+      const digits=layer(disk,'bjFactor');
+      digits.textContent='×'+n;
+      digits.style.fontSize=Math.min(42,108/digits.textContent.length)+'%';
+      if(old)tween(digits,[{opacity:1},{opacity:0,transform:'translateY(-60%) rotateX(90deg)'}],time*.17,delay+time*.13);
+      else tween(digits,[{opacity:0,transform:'translateY(48%) rotateX(-80deg) scale(.75)'},
+        {opacity:1,transform:'scale(1.26)',offset:.55},{opacity:1,transform:'none'}],time*.22,delay+time*(tier>1?.21:.05),'ease-out',false);
+    };
+    if(tier>1)number(value/2,true);
+    number(value,false);
+    layer(disk,'bjChipMark').textContent='♦ ♠ ♦';
+    tween(chip,[{opacity:0,transform:'scale(.38) rotate(-17deg)'},{opacity:1,transform:'scale(1)',offset:.13},
+      {transform:'scale(.95)',offset:.23},{transform:'scale(1.13)',offset:.33},
+      {transform:'scale(1)',offset:.48},{opacity:1,offset:.88},{opacity:0,transform:'scale(1.25)'}],time,delay,'ease-out');
+    if(tier===1)return;
+    const flare=layer(chip,'bjRadiance');
+    tween(flare,[{opacity:0,transform:'rotate(-27deg) scale(.3)'},{opacity:.87,offset:.21},
+      {opacity:0,transform:'rotate(24deg) scale(1.18)'}],time*.64,delay+time*.19);
+    for(let i=0;i<Math.min(tier-1,3);i++){
+      const wave=layer(chip,'bjRipple');
+      tween(wave,[{opacity:0,transform:'scale(.88)'},{opacity:1,offset:.15},
+        {opacity:0,transform:'scale('+(1.52+tier*.18)+')'}],time*.39,delay+time*(.22+i*.09));
+    }
+    if(tier>=3){
+      const border=layer(node,'bjStreakBorder');
+      tween(border,[{opacity:0},{opacity:1,offset:.23},{opacity:.6,offset:.6},{opacity:0}],time*.77,delay+time*.17);
+      cue('gleam',delay+time*.26,1.04+tier*.045,node);
+    }
+    if(tier>=4){
+      const rain=layer(node,'bjSuitRain');
+      for(let i=0;i<(tier-2)*4;i++){
+        const pip=layer(rain,'bjFlyingSuit');
+        pip.textContent='♣♥♠♦'[i%4];
+        pip.style.left=(i%2?100:0)+'%';
+        pip.style.top=15+i*37%76+'%';
+        const side=i%2?-1:1,flight=side*(6+i*13%18);
+        tween(pip,[{opacity:0,transform:'scale(.5)'},{opacity:1,offset:.22},
+          {opacity:.94,transform:'translate('+flight*.65+'cqw,-9cqh) rotate('+side*95+'deg)',offset:.46},
+          {opacity:0,transform:'translate('+flight+'cqw,35cqh) rotate('+side*260+'deg) scale(.5)'}],
+          time*.56,delay+time*(.13+i%5*.05),'linear',false);
+      }
+    }
+  }
   function payout(parent,win,delay,span){
     const grand=win.jackpot===777,chain=win.chain,first=chain===1;
     const node=layer(parent,'bjPay'+(grand?' bjGrand':'')+(chain>1?' bjChain':'')),time=span|| (grand?1580:first?900:1090);
@@ -262,7 +458,12 @@ const sumireFX=(()=>{
     if(!first||grand)effect(node,'chain-fireworks','bjFull',time*.84,delay+start*.45);
     effect(node,'coin-fountain','bjFull',time*.86,delay+start*.4);
     effect(node,'confetti','bjFull',time*.78,delay+time*.15);
-    effect(node,art,'bjPrize',time*.76,delay+time*.13+start*.4);
+    const prizeArt=effect(node,art,'bjPrize',time*.76,delay+time*.13+start*.4);
+    if(art==='chain-any'){
+      const serial=layer(prizeArt,'bjChainNumber');
+      serial.textContent=chain;
+      tween(serial,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.86},{opacity:0}],time*.52,delay+time*.27);
+    }
     if(win.jackpot&&!grand)effect(node,'bonus'+win.jackpot,'bjBonus',time*.67,delay+time*.24);
     if(grand||chain>1)effect(node,'coin-rain','bjFull',time*.77,delay+time*.19);
     if(grand){
@@ -270,37 +471,45 @@ const sumireFX=(()=>{
       tween(marquee,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.68},{opacity:0}],time*.31,delay);
     }
     const label=layer(node,'bjWinText');
-    label.innerHTML='<b>'+chain+' 連勝</b><span>'+(win.method==='swap'?'すり替え':'自力')+' 21</span><strong>'+win.power+'</strong>'+
+    label.innerHTML='<b>'+chain+' 連勝</b><span>'+(win.method==='swap'?'すり替え':'自力')+' 21'+
+      (win.multiplier>1?'<br>威力 ×'+win.multiplier:'')+'</span><strong>'+win.power+'</strong>'+
       (win.jackpot?'<em>JACKPOT ＋'+win.jackpot+'</em>':'');
     tween(label,[{opacity:0,transform:'translateY(14%) scale(.85)'},{opacity:1,transform:'translateY(0) scale(1.08)',offset:.19},
       {opacity:1,transform:'translateY(0) scale(1)',offset:.34},{opacity:1,offset:.87},{opacity:0}],time*.74,delay+time*.2,'linear',false);
-    coins(layer(node,'bjCoinLayer'),grand?30:first?10:18,time*.72,delay+time*.17);
+    if(win.multiplier)multiplierChip(node,win,time,delay);
+    const count=win.multiplier?Math.min(42,10+6*(chain-1)+(grand?8:0)):grand?30:first?10:18;
+    coins(layer(node,'bjCoinLayer'),count,time*.72,delay+time*.17);
     sound('coins',Math.floor(time*.18));
     tween(node,[{opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.79},{opacity:0}],time,delay);
     return time+delay;
   }
-  // A stand is one attack, however many cards it shows. Only the first
-  // matching hit belongs to it. The free pair after a cash-out can also pay 21.
+  // Collect the simultaneous hits up to the next receipt. A free pair
+  // after a cash-out can pay another 21 in the same action.
   const toss=[48,38,45,224];
   function stand(events){
     const n=events.findIndex(e=>e[2]==='blackjack'&&(e[1]==='stand'||e[1]==='cash'));
     if(n<0||reduced())return;
     const data=events[n][3];
     if(!data?.power||data.sum>=21)return;
+    const hits=[];
     for(let i=n+1;i<events.length;i++){
       const hit=events[i];
       if(hit[2]==='blackjack')break;
-      if(hit[2]==='hit'&&hit[0]===events[n][0]){
-        const follow=!!data.cash&&events.slice(i+1).some(e=>e[2]==='blackjack'&&e[3]?.sum===21);
-        return {data,hit,follow,at:data.cash?186:data.cashEnd?248:224};
-      }
+      if(hit[2]==='hit'&&hit[0]>=0)hits.push(hit);
     }
+    if(!hits.length)return;
+    const follow=!!data.cash&&events.slice(n+1).some(e=>e[2]==='blackjack'&&e[3]?.sum===21);
+    return {data,hits,follow,at:data.cash?186:data.cashEnd?248:224};
   }
 
   // Paint in the shared projectile canvas. Each curve starts at Sumire's
   // hand and converges on the struck sprite at the exact hit / sound time.
   function castStand(plan,flight,from,units,rect){
-    const {hit,data,at}=plan,to=units.find(u=>u.i===hit[0]);
+    const arcs=plan.hits.map(hit=>standArc(plan,hit,flight,from,units,rect)).filter(Boolean);
+    if(arcs.length)return (c,ms)=>{for(const arc of arcs)arc(c,ms)};
+  }
+  function standArc(plan,hit,flight,from,units,rect){
+    const {data,at}=plan,to=units.find(u=>u.i===hit[0]);
     if(!to)return;
     flight.bjStand=plan;
     flight.delays.set(hit,at);
@@ -308,7 +517,7 @@ const sumireFX=(()=>{
     const scale=Math.max(1,Math.min(2.1,780/rect.width));
     const contact=Math.min(scale,Math.max(.54,to.size/220));
     const strong=data.sum>=19,blocked=hit[3]===0;
-    if(blocked)flight.numbers=new Map([[hit,'0']]);
+    if(blocked)(flight.numbers??=new Map()).set(hit,'0');
     const gold='#ffd673',ink=blocked?'#89deff':strong?gold:'#b998ff';
     const faceFiles=data.faces.slice(-5).map(sumireUI.faceArt);
     const cards=faceFiles.map(file=>image(file)),back=image('table/back');
@@ -391,8 +600,8 @@ const sumireFX=(()=>{
     };
   }
 
-  function damageLabel(el,unit,rect,actor,plan){
-    const {data,hit,at,follow}=plan,n=hit[3];
+  function damageLabel(el,unit,rect,actor,plan,hit){
+    const {data,at,follow}=plan,n=hit[3];
     el.classList.add('bjDamage');
     el.style.setProperty('--bj-limit',Math.max(21,rect.height*.35)+'px');
     if(!n)el.classList.add('bjBlocked');
@@ -449,6 +658,12 @@ const sumireFX=(()=>{
     }
     field.querySelectorAll('.bjCashStage').forEach(n=>n.remove());
     const view=layer(field,'bjVisual');
+    const drawn=list.find(e=>e[1]==='hit'||e[1]==='allIn')?.[3];
+    const winByHit=drawn?.total===21&&wins[0]?.method==='self'?wins[0]:null;
+    const gold=winByHit?.exchanges===0,drawTime=winByHit?1060:500;
+    const swap=list.find(e=>e[1]==='exchange')?.[3];
+    const swapWin=swap?.total===21&&wins[0]?.method==='swap',swapTime=swapWin?820:560;
+    let slot;
     if(wins.length)view.classList.add('bjAward');
     if(paid&&events.some(e=>e[0]>=0&&e[2]==='strength'))view.classList.add('bjCashLow');
     // A win replaces the pose in this same task. Avoid starting a throw
@@ -481,12 +696,10 @@ const sumireFX=(()=>{
           break;
         case 'reserve':cue('shuffle',130);break;
         case 'allIn':cue('roll');move('charge');if(!wins.length)effect(view,'all-in','bjMinorFx',560);break;
-        case 'hit':case 'redraw':cue('flip');if(!wins.length)effect(view,'hit','bjMinorFx',355);break;
+        case 'redraw':cue('flip');if(!wins.length)effect(view,'hit','bjMinorFx',355);break;
         case 'exchange':
-          cue('swap');if(!wins.length){
-            move('throw');effect(view,'exchange','bjFull',430);
-            effect(view,'hand-return','bjMinorFx',380,70);
-          }
+          cue('swap');move('throw');
+          exchangeCards(view,actor,swap,swapWin,swapTime);
           break;
         case 'bust':effect(view,'bust','bjMinorFx',625);cue('burst');break;
         case 'cash':case 'stand':
@@ -515,11 +728,13 @@ const sumireFX=(()=>{
       const last=wins.at(-1),best=wins.findLast(w=>w.jackpot===777)||last;
       const shown=wins.length<=3?wins:[wins[0],best===last?wins[1]:best,last];
       const natural=shown.find(w=>w.method==='self');
-      let delay=paid?350:0,impact;
+      let delay=paid?350:winByHit?drawTime-110:swapWin?swapTime-65:0,impact;
       for(const win of shown){
         if(win===natural){
-          const span=wins.length===1?840:650;
-          certainty(view,win,delay,span);
+          const revealed=win===winByHit;
+          const span=revealed?(wins.length===1?635:510):(wins.length===1?840:650);
+          const landing=certainty(view,win,delay,span,revealed);
+          if(revealed)slot=landing;
           delay+=span-90;
         }
         impact??=delay;
@@ -532,13 +747,14 @@ const sumireFX=(()=>{
       }
       if(actor.bj?.round&&actor.phase==='battle')cue('free',Math.round(time*.68),1,view);
       const hits=events.filter(e=>e[2]==='hit'&&e[0]>=0);
-      if(new Set(hits.slice(paid?1:0).map(e=>e[0])).size>1){
+      if(!sumireKit.areaPayout(actor)&&new Set(hits.slice(paid?1:0).map(e=>e[0])).size>1){
         effect(view,'transfer','bjFull',520,impact+175);
         effect(view,'transfer-hit','bjTransfer',470,impact+320);
       }
     }
+    if(drawn)turnCard(view,drawn.face,gold,drawTime,slot,drawn.assisted);
     setTimeout(()=>view.remove(),(time+100)/effectSpeed());
     return actor.phase!=='battle'&&(wins.length||paid)?time:0;
   }
-  return {events,warm,react,pose,stand,castStand,damageLabel};
+  return {events,warm,react,pose,stand,castStand,damageLabel,prepareExchange};
 })();

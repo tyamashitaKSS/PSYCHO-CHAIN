@@ -7,6 +7,9 @@ function createQueenForge(queen,cards,ailments,city){
  const activeColors=q=>q.fused?['red']:colors;
  const awakened=(g,i)=>g.awake==='queenForge'+i&&!g.legacyQueenCrownReplay&&!g.legacyQueenPetalsReplay;
  const fusionAt=100;
+ const shatterForge=20,gardenForge=20,gardenBlock=4;
+ const currentBalance=q=>!q.classicBlades&&!q.oldBalance;
+ const firstForgeBonus=8,firstForgeBlock=4;
  const tiers={basic:[],common:[],uncommon:[],rare:[]};
  // Only the forge hero can roll these IDs. Keep them out of the original
  // Queen's library, random cross-character generators and old replays.
@@ -23,15 +26,18 @@ function createQueenForge(queen,cards,ailments,city){
    const tune={cost,amount};
    if(valuesByLevel)for(const [key,pair] of Object.entries(valuesByLevel))tune[key]=pair[up];
    const costText=props.petalCost==='all'?'花弁を全て消費。':props.petalCost?'花弁を'+props.petalCost+'枚消費。':'';
+   const effect=description(amount,up,tune);
+   // Forge cards lead with the amount, even when the card also costs petals.
+   const desc=group==='鍛造'&&costText?effect.replace('。','。'+costText):costText+effect;
    put({id,owner:'queen',qf:true,code,group,rarity,name:name+(up?'＋':''),cost,
-    art:Number(code.slice(1))-1,desc:costText+description(amount,up,tune),type:'スキル',target:false,targetMode:'self',
+    art:Number(code.slice(1))-1,desc,type:'スキル',target:false,targetMode:'self',
     tune,...(props.petalCost||props.petalGain?{petal:true}:{}),...(up?{base:root}:{upgrade:root+'+'}),...props});
   }
  }
  const one={target:true,targetMode:'single'},area={targetMode:'area'};
  const strikeOne={...one,type:'攻撃'};
  const tempered=n=>'鍛造'+n+'。';
- const smithAttack=(single,t)=> (single?'敵1体':'敵全体')+'に'+t.hit+'ダメージ。'+tempered(t.amount);
+ const smithAttack=(single,t)=>tempered(t.amount)+(single?'敵1体':'敵全体')+'に'+t.hit+'ダメージ。';
  define('B01','深紅の研磨','鍛造','basic',2,[16,19],(n,up,t)=>smithAttack(false,t),{...area,type:'攻撃',valuesByLevel:{hit:[6,9]}});
  define('B02','研ぎ澄ます','鍛造','basic',1,[7,10],(n,up,t)=>smithAttack(true,t),{...one,type:'攻撃',valuesByLevel:{hit:[5,8]}});
  define('B03','親衛隊','防御','basic',1,[6,9],n=>n+'ブロックを得る。');
@@ -47,7 +53,7 @@ function createQueenForge(queen,cards,ailments,city){
  define('F06','足枷','白専用','uncommon',1,[1,2],(n,up,t)=>'次の白の巨剣に威力＋'+t.bonus+'。攻撃直前に敵全体に弱体'+n+'。攻撃予告中に付与できた敵は今回の弱体の増加分が2倍。',{petalCost:2,valuesByLevel:{bonus:[10,15]}});
  define('H05','御前へ','鍛造','uncommon',1,[5,9],n=>tempered(n)+'山札か捨て札から巨剣を1枚まで手札に加える。',{pick:'summon'});
  define('H08','白羽の衣','白専用','uncommon',2,[9,13],n=>'この戦闘中、白の巨剣の発動ごとに'+n+'ブロックを得る。',{type:'パワー'});
- define('G06','親衛隊長','鍛造','uncommon',2,[14,17],(n,up,t)=>n+'ブロック。'+tempered(t.forge),{valuesByLevel:{forge:[12,16]}});
+ define('G06','親衛隊長','鍛造','uncommon',2,[14,17],(n,up,t)=>tempered(t.forge)+n+'ブロック。',{valuesByLevel:{forge:[12,16]}});
  define('G08','城門破り','黒専用','uncommon',0,[20,30],n=>'次の黒の巨剣に＋'+n+'ダメージ。',{petalCost:2});
  define('L09','……もう一度。','再使用','rare',[1,0],[0,0],()=> '保留。今ターン振った巨剣を全て手札に戻し、各1回だけ再び0コストで振れる。廃棄。',{keep:true,exile:true});
  const prototypePool=[...tiers.common,...tiers.uncommon,...tiers.rare];
@@ -58,39 +64,39 @@ function createQueenForge(queen,cards,ailments,city){
  const R=(...args)=>define(...args.slice(0,3),'rare',...args.slice(3));
  C('C01','一心','鍛造',1,[6,9],n=>tempered(n)+'ターン最初の札なら鍛造＋4。');
  C('C02','赤熱','鍛造',1,[15,19],n=>tempered(n)+'次のターンにエネルギー＋1。');
- C('C03','戴冠の火','鍛造',2,[15,20],(n,up,t)=>'敵1体に'+t.hit+'×'+t.hits+'ダメージ。'+tempered(n),
+ C('C03','戴冠の火','鍛造',2,[15,20],(n,up,t)=>tempered(n)+'敵1体に'+t.hit+'×'+t.hits+'ダメージ。',
   {...one,petalCost:2,valuesByLevel:{hit:[5,5],hits:[6,7]}});
  C('C05','白い地平','白専用',0,[8,12],n=>'次の白の巨剣が当たった敵の筋力をターン終了時まで'+n+'下げる。');
  C('C06','黒い切先','黒専用',0,[1,2],n=>'次の黒の巨剣を使うとき、山札から'+n+'枚引き、エネルギー＋2。');
  C('C08','沈黙の侍従','防御',1,[6,9],n=>n+'ブロック。手札1枚までを次のターンまで保留。',{pick:'qfKeep'});
  C('C09','謁見の支度','手札',1,[3,4],n=>n+'枚引く。手札1枚までを山札の一番上へ。',{petalCost:1,pick:'qfReady'});
  const intimidateText=(all,n)=>(all?'敵全体':'敵1体')+'の筋力をターン終了時まで'+n+'下げる。';
- C('C10','口を慎め','威圧',1,[8,8],n=>intimidateText(true,n)+'廃棄。',{...area,...banish});
+ C('C10','口を慎め','威圧',1,[8,8],(n,up)=>intimidateText(true,n)+(up?'':'廃棄。'),(_,up)=>up?area:{...area,...banish});
  C('C11','玉座の盾','防御',2,[18,24],(n,up,t)=>n+'ブロック。次のターンに'+t.nextShield+'ブロック。',{petalCost:2,valuesByLevel:{nextShield:[9,12]}});
  C('C12','耳障りだ','威圧',1,[3,5],n=>intimidateText(false,n)+'1枚引く。',one);
  C('C13','緋の幕','威圧',1,[8,11],n=>'ターン終了時まで敵全体の筋力と防御予告をそれぞれ'+n+'下げる。',{...area,petalCost:1});
  C('C14','控えの間','防御',1,[6,8],(n,up,t)=>n+'ブロック。次のターン、'+t.nextDraw+'枚多く引く。',{valuesByLevel:{nextDraw:[1,2]}});
- C('C15','黒よ、散れ','粉砕',[1,0],[6,6],n=>'手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。砕けなければ'+n+'ブロック。',{breakColor:'black',petal:true});
- C('C16','白よ、散れ','粉砕',[1,0],[1,1],n=>'手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。砕けなければ敵1体に弱体'+n+'。',{breakColor:'white',...one,petal:true});
+ C('C15','黒よ、散れ','粉砕',[1,0],[6,6],n=>'手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。鍛造'+shatterForge+'。砕けなければ'+n+'ブロック。',{breakColor:'black',petal:true});
+ C('C16','白よ、散れ','粉砕',[1,0],[1,1],n=>'手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。鍛造'+shatterForge+'。砕けなければ敵1体に弱体'+n+'。',{breakColor:'white',...one,petal:true});
  C('C17','ひとひら','花弁',1,[2,3],n=>'花弁を1枚得る。'+n+'枚引く。',{petalGain:1});
  C('C18','跪け','花弁',1,[8,12],n=>'敵1体に'+n+'ダメージ。花弁を2枚得る。',{...strikeOne,petalGain:2});
  C('C19','御前払い','花弁',[1,0],[3,3],n=>'花弁を1枚得る。次のターン開始時にさらに'+n+'枚得る。',{petalGain:1});
  C('C20','選り分け','手札',0,[1,2],n=>'手札1枚を捨てて1枚引く。鍛造札ならさらに'+n+'枚引く。',{pick:'qfSort'});
- U('U06','炉心','鍛造',2,[4,6],n=>'次のターンから毎ターン開始時に鍛造'+n+'。',power);
+ U('U06','炉心','鍛造',2,[4,6],n=>'鍛造'+n+'（次の自ターンから毎ターン開始時）。',power);
  U('U07','静粛に','威圧',2,[4,6],n=>intimidateText(true,n),area);
  U('U08','衛兵交代','防御',1,[7,10],n=>n+'ブロック。1枚引く。');
  U('U09','明日の約束','手札',0,[1,2],n=>'手札1枚を山札の一番上へ。次ターンのエネルギー＋'+n+'。廃棄。',{pick:'qfTop',...banish});
  U('U10','近侍の目利き','手札',1,[6,8],(n,up,t)=>'山札の上から'+n+'枚を見て、'+t.limit+'枚まで手札へ。残りは捨てる。',{petalCost:2,pick:'qfSurvey',valuesByLevel:{limit:[3,4]}});
  U('U11','出直せ','手札',0,[2,3],n=>'巨剣以外の手札1枚を廃棄し、'+n+'枚引く。廃棄。',{pick:'qfBanish',...banish});
  U('U12','余裕','防御',1,[7,10],n=>'前ターンに使った札が1枚以下なら、ターン開始時に'+n+'ブロック。',power);
- U('U13','別れの一片','粉砕',[1,0],[0,0],()=>'保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。廃棄。',{pick:'qfBreak',petal:true,...reserve});
- U('U14','満開','粉砕',[2,1],[0,0],()=>'手札の巨剣1本を砕き、花弁を3／5／10枚得る。残った巨剣はこのターン0コスト。',{pick:'qfBreak',petal:true});
+ U('U13','別れの一片','粉砕',[1,0],[0,0],()=>'保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。鍛造'+shatterForge+'。廃棄。',{pick:'qfBreak',petal:true,...reserve});
+ U('U14','満開','粉砕',[2,1],[0,0],()=>'手札の巨剣1本を砕き、花弁を3／5／10枚得る。鍛造'+shatterForge+'。残った巨剣はこのターン0コスト。',{pick:'qfBreak',petal:true});
  U('U15','返り咲き','鍛造',1,[12,17],n=>tempered(n)+'片方が砕けていれば鍛造＋5。',{petalCost:1});
  U('U16','花の帳','防御',1,[15,20],n=>n+'ブロックを得て1枚引く。',{petalCost:3});
  U('U17','花時雨','花弁',0,[4,6],n=>'支払った枚数だけ、ランダムな敵1体に'+n+'ダメージ。複製も全消費。0枚なら0回。',{...area,type:'攻撃',petalCost:'all'});
  U('U18','こちらを見よ','花弁',1,[9,13],n=>'敵1体に'+n+'ダメージ。花弁を2枚得て、この札を山札の一番上に戻す。',{...strikeOne,petalGain:2,returnTop:true});
  U('U19','沈黙の重み','花弁',1,[2,3],(n,up,t)=>'敵1体に'+t.hit+'ダメージ。デッキの花弁関連札1枚につき威力＋'+n+'。',{...strikeOne,petal:true,valuesByLevel:{hit:[6,6]}});
- U('U20','御簾の奥から','防御',1,[8,11],n=>n+'ブロック。敵1体の次ターンの初撃を6下げる。',one);
+ U('U20','御簾の奥から','防御',1,[8,11],(n,up,t)=>n+'ブロック。'+intimidateText(false,t.strLoss),{...one,valuesByLevel:{strLoss:[8,8]}});
  U('U21','枯れぬ薔薇','花弁',[2,1],[1,1],n=>'この戦闘中、以後カードを1枚使うたびに花弁を'+n+'枚得る。',{...power,petal:true,valuesByLevel:{petalsOnPlay:[1,1]}});
  R('D02','女王の我儘','巨剣',0,[10,12],n=>'エネルギー＋'+n+'。このターンあと1枚だけ使える。交差斬りは1枚。廃棄。',banish);
  R('D03','未完の戴冠','鍛造',1,[30,40],n=>tempered(n)+'廃棄。',{...banish,petalCost:4});
@@ -130,23 +136,23 @@ function createQueenForge(queen,cards,ailments,city){
   const id=swords[color],white=color==='white';
   register({id,owner:'queen',qf:true,code:white?'White':'Black',group:'巨剣',sword:color,
    name:white?'白の巨剣':'黒の巨剣',type:'攻撃',keep:true,rarity:'special',target:!white,
-   targetMode:white?'area':'single',desc:'保留。'+(white?'敵全体に基礎威力の等倍':'敵1体に基礎威力の2倍')+'のダメージ。',cost:swordCost,tune:{cost:swordCost}});
+   targetMode:white?'area':'single',desc:'保留。'+(white?'敵全体に鍛造値の1倍（50以上で3倍）':'敵1体に鍛造値の2倍（50以上で6倍）')+'のダメージ。進化後の一振りは威力が上がる。',cost:swordCost,tune:{cost:swordCost}});
  }
  register({id:swords.red,owner:'queen',qf:true,code:'Red',group:'巨剣',sword:'red',
   name:'紅の巨剣',type:'攻撃',keep:true,rarity:'special',target:false,targetMode:'area',
-  desc:'保留。敵全体に基礎威力の3倍のダメージ。白の巨剣と黒の巨剣の強化を受ける。',cost:swordCost,tune:{cost:swordCost}});
+  desc:'保留。敵全体に鍛造値の9倍のダメージ。両剣の強化と未使用の進化倍率を引き継ぐ。',cost:swordCost,tune:{cost:swordCost}});
  // The old Queen has XIII. The forge version has its own boss-only power.
  const bossPower='SCARRED',scarredForge=20,scarredPetals=5;
- const lines=['次の自ターンから毎ターン、','鍛造'+scarredForge+'と花弁'+scarredPetals+'枚を得る。','巨剣はすべて0コスト。'];
+ const lines=['鍛造'+scarredForge+'と花弁'+scarredPetals+'枚を','次の自ターンから毎ターン得る。','巨剣はすべて0コスト。'];
  for(const up of [false,true]){
   const id=bossPower+(up?'+':'');
   register({id,owner:'queen',qf:true,code:bossPower,group:'レア',name:bossPower+(up?'＋':''),
    bossPower:true,ethereal:!up,type:'パワー',rarity:'rare',cost:3,tune:{cost:3},target:false,targetMode:'self',
-   lines,desc:(up?'':'エセリアル。')+lines.join(''),
+   lines,desc:lines.join('')+(up?'':'エセリアル。'),
    ...(up?{base:bossPower}:{upgrade:bossPower+'+'})});
  }
  const hero={...queen,bossPower,tiers,pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,
-  labels:['最大鍛造','振った巨剣'],hint:'攻撃しながら白の巨剣と黒の巨剣を鍛造する。白の巨剣は全体攻撃、黒の巨剣は単体攻撃。各2コスト。花弁を貯めて大技を放つ。巨剣を砕いて花弁を得ることもできる。',
+  labels:['最大鍛造','振った巨剣'],hint:'毎ターン最初の鍛造に＋8、4ブロック。白で全体を薙ぎ、黒で1体を狙う。鍛造30と50で進化し、50以上で基礎威力が3倍。巨剣を砕くと花弁を得る。',
   initial:'B01 B01 B02 B02 B02 B03 B03 B03 B08 B07'.split(' ').map(code=>'qf'+code)};
  // Records from before the petal rework keep their own draws and printed effects.
  // Do not replace the global card objects when viewing an archived battle.
@@ -176,7 +182,9 @@ function createQueenForge(queen,cards,ailments,city){
  prior('U15','返り咲き','鍛造','uncommon',1,[7,10],n=>tempered(n)+'片方が砕けていれば鍛造＋5。');
  prior('U16','花の帳','散華','uncommon',1,[5,8],n=>'ターン終了時、手札の巨剣がちょうど1本なら'+n+'ブロック。',power);
  command('U17','控えよ','uncommon',2,[10,15],true);
+ prior('C10','口を慎め','威圧','common',1,[8,8],n=>intimidateText(true,n)+'廃棄。',{...area,...banish});
  command('U18','こちらを見よ','uncommon',0,[10,15],false,{draw:1});
+ prior('U20','御簾の奥から','防御','uncommon',1,[8,11],n=>n+'ブロック。敵1体の次ターンの初撃を6下げる。',one);
  prior('U19','沈黙の重み','謁見','uncommon',[1,0],[1,1],()=>'毎ターン最初の威圧で1枚引く。勅令が未宣言で手札にないなら、山札か捨て札から勅令を1枚手札へ。',power);
  prior('D03','未完の戴冠','鍛造','rare',2,[25,31],n=>tempered(n)+'ターンを終了。廃棄。',banish);
  prior('D08','花降る宮殿','散華','rare',[2,1],[2,2],()=>'保留。手札の巨剣1本を砕く。今回得る破片は1個で2発分。廃棄。',{pick:'qfBreak',...reserve});
@@ -188,7 +196,9 @@ function createQueenForge(queen,cards,ailments,city){
   tiers:{...tiers,basic:tiers.basic.filter(id=>id!=='qfB08'),uncommon:tiers.uncommon.filter(id=>id!=='qfU21')},
   pool:hero.pool.filter(id=>id!=='qfU21')};
  function printed(g,c){
-  if(!g.legacyQueenPetalsReplay||!c?.qf)return c;
+  if(!c?.qf)return c;
+  const archived=g.legacyQueenPetalsReplay||g.legacyQueenU20Replay&&c.code==='U20'||g.legacyQueenC10Replay&&c.code==='C10';
+  if(!archived)return c;
   const prev=previous[c.raw||c.id];
   return !prev?c:c.raw?city.decorate(prev,c.id):prev;
  }
@@ -247,6 +257,10 @@ function createQueenForge(queen,cards,ailments,city){
   if(!paid||!awakened(g,2))return;
   const q=g.queenForge,before=q.petalsPaid||0;
   q.petalsPaid=before+paid;
+  if(currentBalance(q)&&before<3){
+   g.gainBlock(Math.min(paid,3-before)*gardenBlock,false);
+   if(!before)forge(g,gardenForge);
+  }
   if(before<3&&q.petalsPaid>=3){
    g.energy++;
    g.take(1,'card');
@@ -257,8 +271,12 @@ function createQueenForge(queen,cards,ailments,city){
   return g.deck.reduce((n,id)=>n+Number(!!cards[id]?.petal&&!cards[id].temp),0);
  }
  function bloom(n){return n>=10?'満開':n>=7?'七分咲き':n>=5?'五分咲き':n>=3?'蕾':'閉じた蕾'}
- function breakText(q,color){
-  return '花弁を'+breakYield(q)+'枚得る。敵全体に'+(color==='white'?'威圧5':'弱体1')+'。';
+ function breakText(q,color,g){
+  const text='花弁を'+breakYield(q)+'枚得る。敵全体に'+(color==='white'?'威圧5':'弱体1')+'。';
+  if(!currentBalance(q))return text;
+  if(!g)return text+tempered(shatterForge);
+  const next=afterForge(g,shatterForge);
+  return text+tempered(next.total-q.total)+(!q.firstForge?firstForgeBlock+'ブロック。':'')+(next.fused?'紅の巨剣に融合。':'');
  }
  const fragmentDamage={black:8,white:14},refillLimit=4;
  function flowers(q,color,count=stage(q)+1){
@@ -297,6 +315,8 @@ function createQueenForge(queen,cards,ailments,city){
   t[color+'Broken']=(t[color+'Broken']||0)+1;
   g.events.push([-1,'forgeShatter','queen',color,stage(q),{counts:[]}]);
   if(q.shards)g.events.push([-1,q.shards.name+' × '+q.shards.left,'strength']);
+  // Award petals at the old stage. A fusion now inherits U14's free swing.
+  if(currentBalance(q))forge(g,shatterForge);
  }
  function rejoin(g){
   const q=g.queenForge,color=broken(q),left=q.shards?.left;
@@ -617,7 +637,7 @@ function createQueenForge(queen,cards,ailments,city){
   if(version==='forge')return hero;
   throw Error('この赤の女王のルール版には対応していません。');
  }
- const fresh=(legacy=false)=>({...(legacy?{}:{petals:3}),total:0,created:false,uses:{},again:{},pressure:{},
+ const fresh=(legacy=false,oldPower=false,oldBalance=false)=>({...(legacy?{}:{petals:3}),...(legacy||oldPower?{classicBlades:true}:{evolutions:0}),...(oldBalance?{oldBalance:true}:{}),total:0,created:false,uses:{},again:{},pressure:{},
   next:{both:{},white:{},black:{}},lasting:{both:{},white:{},black:{}}});
  const stage=q=>q.fused?4:q.total>=50?3:q.total>=30?2:1;
  function turn(q,legacyOrders=false){
@@ -632,6 +652,11 @@ function createQueenForge(queen,cards,ailments,city){
  }
  // Upgrade an in-flight save once, keeping its broken sword and unspent pieces.
  function migrate(q,oldOffense=false,legacyOrders=false,legacyPetals=false,run){
+  // An old save cannot tell us which previous evolutions were spent.
+  if(!legacyPetals&&!run?.legacyQueenEvolutionReplay){
+   delete q.classicBlades;
+   q.evolutions??=0;
+  }
   if(!legacyPetals&&q.petals==null){
    q.petals=3+(q.shards?.left||0);
    if(q.shards)q.broken=q.shards.color;
@@ -699,11 +724,30 @@ function createQueenForge(queen,cards,ailments,city){
   if(q.danceNext)q.danceNext='red';
   deliver(g,[swords.red]);
  }
+ // Project only the forge state. Hand movements and events belong to a real play.
+ function forgeBonus(g){
+  const q=g.queenForge;
+  if(q.firstForge)return 0;
+  return (currentBalance(q)?firstForgeBonus:0)+(g.awake==='queenForge0'?5:0);
+ }
+ function afterForge(g,n){
+  const q=g.queenForge,bonus=forgeBonus(g);
+  const total=q.total+n+bonus;
+  const next={...q,total};
+  if(bonus)next.firstForge=true;
+  if(awakened(g,0)&&total>=fusionAt)next.fused=true;
+  // Count every threshold crossed, including two in the same action.
+  if(!q.classicBlades)next.evolutions=(q.evolutions||0)+stage(next)-stage(q);
+  return next;
+ }
  function forge(g,n,card){
   if(!(n>0)||g.legacyQueenPetalsReplay&&g.queenTrial?.build==='audience')return;
-  const q=g.queenForge,before=stage(q);
-  if(g.awake==='queenForge0'&&!q.firstForge){n+=5;q.firstForge=true}
-  q.total+=n;
+  const q=g.queenForge,before=stage(q),next=afterForge(g,n);
+  n=next.total-q.total;
+  q.total=next.total;
+  if(!q.firstForge&&currentBalance(q))g.gainBlock(firstForgeBlock,false);
+  if(next.firstForge)q.firstForge=true;
+  if(!q.classicBlades)q.evolutions=next.evolutions;
   g.stats.maxForge=Math.max(g.stats.maxForge,q.total);
   g.events.push([-1,'鍛造＋'+n,'strength']);
   if(g.legacySwordReplay)replayForge(g,card);
@@ -713,7 +757,7 @@ function createQueenForge(queen,cards,ailments,city){
    g.events.push([-1,'create','sfx']);
   }
   if(awakened(g,0)&&!q.fused){
-   if(q.total>=fusionAt)fuse(g);
+   if(next.fused)fuse(g);
    else if(stage(q)>before){
     const found=[];
     for(const k of colors){
@@ -733,12 +777,30 @@ function createQueenForge(queen,cards,ailments,city){
   }
   return null;
  }
- function blade(q,color){
+ function blade(q,color,pair=false){
   const red=color==='red';
   const cost=q.scarred||q.again[color]||q.freeBlade===color?0:q.replayCost?.[color]??swordCost;
-  const bonus=(q.next.both.damage||0)+(q.single||0)+(red?colors:[color]).reduce((v,k)=>v+(q.next[k].damage||0),0);
-  const base=(10+q.total)*(red?3:color==='white'?1:2);
-  return {cost,base,bonus,power:base+bonus,spent:!!q.uses[color]&&!q.again[color]};
+  const bonus=(q.next.both.damage||0)+(pair?0:q.single||0)+(red?colors:[color]).reduce((v,k)=>v+(q.next[k].damage||0),0);
+  const temper=currentBalance(q)&&q.total>=50?3:1;
+  const base=((q.classicBlades?10:0)+q.total)*temper*(red?3:color==='white'?1:2);
+  const multiplier=1+(q.evolutions||0);
+  return {cost,base,bonus,multiplier,power:(base+bonus)*multiplier,spent:!!q.uses[color]&&!q.again[color]};
+ }
+ // Read the live bonuses, so the next sword, its compact label and its details
+ // all reflect stacking, consumption and fusion without changing the printed card.
+ function bladeEffects(q,color,bonus){
+  const white=color!=='black'?q.next.white:null,black=color!=='white'?q.next.black:null;
+  const effects=[];
+  const add=(text,short)=>effects.push({text,short});
+  if(black?.draw)add(black.draw+'枚引き、エネルギー＋'+black.energy,'引'+black.draw+' ⚡＋'+black.energy);
+  if(white?.weak)add('攻撃前に全体へ弱体'+white.weak,'弱体'+white.weak);
+  if(white?.cut)add('命中時、ターン中は筋力−'+white.cut,'筋力−'+white.cut);
+  if(white&&q.lasting.white.block)add('毎回'+q.lasting.white.block+'ブロック','防御'+q.lasting.white.block);
+  const damage=bonus-(q.single||0);
+  if(damage)add('威力＋'+damage+'込み','威力＋'+damage);
+  if(q.single)add('単独時＋'+q.single+'込み','単独＋'+q.single);
+  if(q.dance)add('単独なら次ターンに'+(q.fused?'紅':'反対の剣')+'を0コストで回収','単独で回収');
+  return effects;
  }
  // Only archived actions use these earlier numbers. Never mutate the card library.
  const earlierCards={
@@ -768,10 +830,10 @@ function createQueenForge(queen,cards,ailments,city){
    if(c.breakColor){
     const k=c.breakColor,ok=canBreak(g,k),target=!ok&&k==='white';
     const recall=crownRecall(g,c,ok);
-    const desc=ok?cards[swords[k]].name+'を砕く。'+breakText(g.queenForge,k):
+    const desc=ok?cards[swords[k]].name+'を砕く。'+breakText(g.queenForge,k,g):
      (target?'白の巨剣を砕けない。敵1体に弱体1。':'黒の巨剣を砕けない。6ブロック。');
     const face={...c,target,targetMode:target?'single':'self',desc};
-    if(recall?.ref&&g.hand.length-1-Number(ok)<g.handLimit){
+    if(recall?.ref&&g.hand.length-1-Number(ok)<g.handLimit&&!(ok&&currentBalance(g.queenForge)&&afterForge(g,shatterForge).fused)){
      face.recallSword=recall.color;
      face.desc+=cards[swords[recall.color]].name+'を手札へ。';
     }
@@ -782,7 +844,7 @@ function createQueenForge(queen,cards,ailments,city){
     return {...c,desc:c.desc.replace('6ダメージ。','合計'+amount+'ダメージ。')+'現在'+count+'枚。'};
    }
    if(c.petalCost==='all')return {...c,desc:c.desc.replace('支払った枚数だけ','現在'+g.queenForge.petals+'回')};
-   if(c.petalCost&&!petalCost(g,c))return {...c,desc:c.desc.replace(/^花弁を\d+枚消費。/,'花弁の支払いなし。')};
+   if(c.petalCost&&!petalCost(g,c))c={...c,desc:c.desc.replace(/花弁を\d+枚消費。/,'花弁の支払いなし。')};
   }
   if(c?.order&&g.queenForge){
    const a=audience(g,c.order);
@@ -797,26 +859,35 @@ function createQueenForge(queen,cards,ailments,city){
     desc:ok?cards[swords[k]].name+'を砕き、'+s.name+'を'+s.left+'個得る。1個につき'+s.damage+'ダメージ。'+(s.block?'各6ブロック。':'一斉射後に弱体2。'):
      (k==='white'?'白の巨剣を砕けない。敵1体に弱体':'黒の巨剣を砕けない。ブロック')+c.tune.amount+'。'};
   }
-  if(g.queenForge&&(c?.code==='B01'||c?.code==='B02')){
-   const q={...g.queenForge,total:g.queenForge.total+c.tune.amount+(g.awake==='queenForge0'&&!g.queenForge.firstForge?5:0)};
-   if(q.fused||awakened(g,0)&&q.total>=fusionAt){
+  if(g.queenForge&&isForge(c)){
+   const q=afterForge(g,forgeValue(g,c));
+   const first=!g.queenForge.firstForge&&currentBalance(q);
+   const opener=first?' 初回＋'+forgeBonus(g)+'、'+firstForgeBlock+'ブロック。':'';
+   const mult=opener+(q.evolutions?' 次の巨剣 ×'+(1+q.evolutions)+'。':'');
+   if(c.code!=='B01'&&c.code!=='B02')return mult?{...c,desc:c.desc+mult}:c;
+   if(q.fused){
     const r=blade(q,'red');
-    return {...c,desc:c.desc+'紅の巨剣　全体'+r.power+'／'+r.cost+'コスト。'};
+    return {...c,desc:c.desc+mult+'紅の巨剣　全体'+r.power+'／'+r.cost+'コスト。'};
    }
    const w=blade(q,'white'),b=blade(q,'black');
    if(broken(q)){
     const white=broken(q)==='black',b=blade(q,white?'white':'black');
-    return {...c,desc:c.desc+(white?'白の巨剣':'黒の巨剣')+b.power+'／'+b.cost+'コスト。'+(white?'黒の巨剣':'白の巨剣')+'は粉砕中。'};
+    return {...c,desc:c.desc+mult+(white?'白の巨剣':'黒の巨剣')+b.power+'／'+b.cost+'コスト。'+(white?'黒の巨剣':'白の巨剣')+'は粉砕中。'};
    }
    const price=w.cost===b.cost?'各'+w.cost:'白の巨剣'+w.cost+'・黒の巨剣'+b.cost;
-   return {...c,desc:c.desc+'白の巨剣'+w.power+'・黒の巨剣'+b.power+'／'+price+'コスト。'};
+   return {...c,desc:c.desc+mult+'白の巨剣'+w.power+'・黒の巨剣'+b.power+'／'+price+'コスト。'};
   }
   if(!c?.sword||!g.queenForge)return c;
-  const {power,cost,spent}=blade(g.queenForge,c.sword);
+  const {power,cost,spent,bonus}=blade(g.queenForge,c.sword);
+  const effects=bladeEffects(g.queenForge,c.sword,bonus);
   const note=spent?'使用済み。':cost===0?'このターンは0コスト。':'';
   const echo=phantom(g);
-  return {...c,cost,desc:(c.target?'敵1体':'敵全体')+'に'+power+'ダメージ。保留。'+note+
-   (echo?(echo.color==='white'?'全体':'残りHP最大の敵')+'に追撃'+echo.power+'。':'')};
+  const hit=(c.target?'敵1体':'敵全体')+'に'+power+'ダメージ。保留。'+note;
+  const follow=echo?(echo.color==='white'?'全体':'残りHP最大の敵')+'に追撃'+echo.power+'。':'';
+  const bladeLabels=effects.map(e=>e.short);
+  const desc=hit+effects.map(e=>e.text+'。').join('')+follow;
+  const compact=hit+(bladeLabels.length?bladeLabels.join('・')+'。':'')+follow;
+  return {...c,cost,desc,bladeLabels,bladeSummary:compact};
  }
  function cross(g,i){
   const color=cards[g.hand[i]]?.sword;
@@ -1092,7 +1163,11 @@ function createQueenForge(queen,cards,ailments,city){
    case 'U12':q.poise=(q.poise||0)+n;break;
    case 'U16':q.curtain=(q.curtain||0)+n;break;
    case 'U19':q.pressDraw=(q.pressDraw||0)+1;break;
-   case 'U20':g.gainBlock(n);q.pressNext??={};q.pressNext[e.i]=(q.pressNext[e.i]||0)+6;break;
+   case 'U20':
+    g.gainBlock(n);
+    if(c.tune.strLoss)intimidate(g,e,c.tune.strLoss);
+    else{q.pressNext??={};q.pressNext[e.i]=(q.pressNext[e.i]||0)+6}
+    break;
    case 'D02':g.energy+=n;q.stopAfter=Math.min(q.stopAfter??Infinity,g.played+2);break;
    case 'D03':forge(g,n,c);q.closing=true;break;
    case 'D04':q.dance=true;break;
@@ -1140,7 +1215,10 @@ function createQueenForge(queen,cards,ailments,city){
  }
  function phantom(g){
   const q=g.queenForge,color=broken(q);
-  if(color&&awakened(g,1))return {color,power:Math.floor(blade(q,color).base/2)};
+  if(color&&awakened(g,1)){
+   const base=blade(q,color).base;
+   return {color,power:currentBalance(q)?base:Math.floor(base/2)};
+  }
  }
  // Snapshot both blades before consuming any limited effect. Extra activations
  // share permanent stats, never a second payment or a second one-shot bonus.
@@ -1148,13 +1226,12 @@ function createQueenForge(queen,cards,ailments,city){
   const q=g.queenForge,blades=pair?colors:[c.sword],swing={};
   if(g.legacyQueenGuardReplay)replayGuard(g);
   for(const k of blades){
-   swing[k]={...blade(q,k),...q.next[k]};
+   swing[k]={...blade(q,k,pair),...q.next[k]};
    if(k==='red'){
     // White and black riders share one hit. The common bonus applies once.
     Object.assign(swing.red,q.next.white,q.next.black);
     q.next.white={};q.next.black={};
    }
-   if(pair&&q.single)swing[k].power-=q.single;
    if(q.freeBlade===k)delete q.freeBlade;
    resetReplayCost(q,k);
    q.uses[k]=(q.uses[k]||0)+1;
@@ -1172,6 +1249,8 @@ function createQueenForge(queen,cards,ailments,city){
    if(q.dance){q.danceNext=q.fused?'red':c.sword==='white'?'black':'white';delete q.dance}
   }
   q.next.both={};
+  // Both halves of a cross use the same charge. Copies and echoes use base only.
+  if(q.evolutions)q.evolutions=0;
   const echo=phantom(g);
   const fx=swing.red?'forgeRed':pair?'forgeCross':swing.white?'forgeWhite':'forgeBlack';
   const detail={target:g.target,white:swing.white?.power,black:swing.black?.power};
@@ -1286,7 +1365,7 @@ function createQueenForge(queen,cards,ailments,city){
   return g;
  }
  return {hero,priorHero,printed,gainPetals,spend,petalCost,petalCount,bloom,breakYield,broken,breakText,trialPool,trial,journey,hasOrders,trackReady,swords,colors,rules,fresh,oldInitial,migrate,replayCard,restoreStrength,stage,turn,forge,location,blade,face,cross,partner,price,
-  choice,apply,titleOf,isForge,canBreak,keepable,settle,curtain,endTurn,forgeValue,garden,activeColors,awakened,phantom,fusionAt,
+  choice,apply,titleOf,isForge,canBreak,keepable,settle,curtain,endTurn,forgeValue,forgeBonus,firstForgeBlock,shatterForge,garden,activeColors,awakened,phantom,fusionAt,scarredForge,
   maxMajesty,majestyBlock,earnedMajesty,
   builds,trialDeck,shatter,flowers,yieldPieces,refill,refillLimit,rejoin,salvo,beginTrial,threat,audience,enforce,projected,
   recallError,valid,summon,take,suppress,suppressGuard,packets,hits,skill,prepare,strike,clear};

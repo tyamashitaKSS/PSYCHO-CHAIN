@@ -171,9 +171,16 @@ const sectorBossFX=(()=>{
    const lead=windup+210,tail=heavy?474:extra?238:342;
    const duration=700+150*Math.max(0,hits-1);
    const canvas=document.createElement('canvas');
-   const density=battleArt.sizeEffect(canvas,rect,height);
-   const c=canvas.getContext('2d');
+   // The layered glows in sector 1 can reset the shared GPU context on Edge.
+   // Prefer software for these casts, with at most one 1280 × 720 frame's
+   // worth of pixels even on tall phones. Keep the full logical field.
+   const software=stage<32&&heavy&&!calm;
+   const limit=software?Math.min(1,Math.sqrt(720/height)):1;
+   const density=battleArt.sizeEffect(canvas,rect,height,limit);
+   const c=canvas.getContext('2d',software?{willReadFrequently:true}:undefined);
    if(!c)return;
+   // Discard only the overlay on loss. The combat clock still owns each hit.
+   canvas.oncontextlost=()=>canvas.remove();
    c.scale(density,density);
    c.beginPath();c.rect(0,ceiling,1280,height-ceiling);c.clip();
    canvas.className='sectorBossFX';
@@ -1017,7 +1024,7 @@ const sectorBossFX=(()=>{
        if(!hits)return;
        const last=h===hits-1;
        contacts.push({h,at:impactAt,duration:last?tail:232});
-       if(heavy&&last&&!calm&&arena.isConnected){
+       if(heavy&&last&&!calm&&canvas.isConnected){
          const force=stage===17?7:stage===33?3:5;
          const d=force*rect.width/1280;
          canvas.animate([0,-1,.72,-.45,.19,0].map((k,i)=>({
@@ -1029,13 +1036,13 @@ const sectorBossFX=(()=>{
  }
  // A short, nonblocking aura for the first appearance and a change of
  // form. The marker belongs to the live DOM, never the save or game state.
- function reveal(g,previous){
+ function reveal(g,previous,resuming=false){
    if(!handles(g.stage))return;
    const arena=main.querySelector('.battle'),e=g.enemies[0];
    const second=e.fellOn!=null||e.asura||e.moonAwake||e.cradle||e.eternal||e.deep||e.inverted||g.stage===4&&e.hp*2<=e.max;
    const form=second?2:1,token=g.stage+'/'+form;
    arena.dataset.sectorForm=token;
-   if(!motion||reduced()||!e.hp||previous?.dataset.sectorForm===token||(!previous&&g.turn!==1))return;
+   if(resuming||!motion||reduced()||!e.hp||previous?.dataset.sectorForm===token||(!previous&&g.turn!==1))return;
    const sprite=arena.querySelector('#unit0 .sprite');
    if(sprite)cast(g.stage,{form,arrival:true},sprite,[],[],0);
  }

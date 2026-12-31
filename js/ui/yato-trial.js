@@ -98,8 +98,8 @@ const yatoTrialUI=(()=>{
    const {build,guided}=g.yatoTrial;
    modal(builds[build].name+'　／　'+(guided?'固定手札':'実戦　A0'),
      '<article class="ytMenu"><p>'+guides[build].text+'</p><div class="ytLine"><b>固定手札の例</b>'+line(build)+'</div>'+
-     '<p class="pointerOnly">単体技は敵へ、全体技は敵のエリアへ、自分用の札は上へドラッグ。返し刃は先にタップして面を選びます。</p>'+
-     '<p class="padOnly">札を選んで対象を決定。返し刃は面を決めてから、同じ札を選んで使います。</p>'+
+     '<p class="pointerOnly">単体技は敵へ、全体技は敵のエリアへ、自分用の札は上へドラッグ。返し刃はタップして使う面を選ぶと発動します。</p>'+
+     '<p class="padOnly">札を選んで対象を決定。返し刃は使う面を決定すると発動します。</p>'+
      '<p>奥義は手札の横から0コストで使えます。余った奥義はターン終了時に消えます。</p></article>'+
      actions(g)+'<nav>'+btn('yaHelp','印と奥義の詳細')+btn('close','戦闘に戻る')+'</nav>');
  }

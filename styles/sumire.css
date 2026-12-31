@@ -65,7 +65,7 @@ button.bjAction,button.vtGuideBtn{
   --top:#a43954;--base:#59102d;--edge:#ff9a9d;--light:#ffdbbc;--shade:#3b071b;
   color:#fff4e8;letter-spacing:.035em;text-shadow:0 1px 2px #3e061d
 }
-.vtPanel .vtGuideBtn,.bjAction:is(.bjUnbet,.bjSkill,.bjTechnique,.bjKeep){
+.vtPanel .vtGuideBtn,.bjAction:is(.bjUnbet,.bjSkill,.bjTechnique,.bjKeep,.bjRules){
   --top:#7650aa;--base:#3b226c;--edge:#e6bc79;--light:#ffe39f;
   color:#fff7e6;text-shadow:0 1px 2px #25103a
 }
@@ -73,17 +73,18 @@ button.bjAction,button.vtGuideBtn{
   content:"";position:absolute;inset:2px;z-index:-1;border:1px solid #fff3;border-radius:calc(.54em - 3px);
   pointer-events:none
 }
-.bjAction:is(.bjMinor,.bjRules,.bjStock){
+.bjAction.bjMinor{
   --top:#302045;--base:#171026;--edge:#8269a5;--light:#d4baf5;color:#f0e4ff
 }
-.bjAction.bjStock{padding:.12em .7em .12em .24em;gap:.4em;color:#f1ecff}
-.bjAction.bjStock img{width:2.23em;height:2.23em;object-fit:contain}
-.bjAction.bjStock b{font:800 1.35em/1 Georgia,serif!important;color:#8affe2!important}
+.bjStock{display:flex;align-items:center;flex:none;gap:.38em;min-height:2.4em;white-space:nowrap;cursor:help;color:#f1ecff}
+.bjStock img{width:2.1em;height:2.1em;object-fit:contain}
+.bjStock span{font-size:inherit!important;color:inherit!important;text-decoration:underline dotted #bca7edaa;text-underline-offset:.2em}
+.bjStock b{font:800 1.35em/1 Georgia,serif!important;color:#8affe2!important}
 .bjRescue{color:#8affe2!important;white-space:nowrap}
 @media (max-width:700px),(orientation:landscape) and (max-width:1100px){
   .bjStock span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-.bjAction.bjRules{font-size:clamp(12px,1.06cqw,20px)}
+.bjAction.bjRules{flex:none;min-height:2.88em;letter-spacing:.04em}
 .bjButtons>.bjAction>b{font-variant-numeric:tabular-nums;line-height:1.1}
 @media (min-width:701px){
   .bjButtons>.bjAction>b{padding-left:.45em;border-left:1px solid currentColor;font-weight:900}
@@ -98,6 +99,9 @@ button.bjAction,button.vtGuideBtn{
 }
 .bjTop{justify-content:space-between;color:#dacbec;font-weight:650;font-size:.9em;line-height:1.5}
 .bjTop b{font:bold 1.1em/1.2 Georgia,serif;color:#ffe09e;letter-spacing:.03em}
+.bjTop{flex-wrap:wrap;column-gap:.35em}
+.bjTop .bjNext{color:#fff3ac;text-shadow:0 0 .55em #ff9900,0 .08em .16em #341224}
+.bjTop .bjCount,.bjTop .bjNext{white-space:nowrap}
 .bjScore{margin:.64em auto .55em;column-gap:1.1em}
 .bjScore strong{font:700 3em/.96 Georgia,serif;color:#ffe9ae;text-align:center}
 .bjOver .bjScore strong{color:#ffa6b3}
@@ -106,6 +110,10 @@ button.bjAction,button.vtGuideBtn{
 .bjPip{display:inline-block;flex:none;width:4em;max-width:100%;aspect-ratio:5/7;line-height:0;position:relative;
   border-radius:.32em;overflow:hidden;box-shadow:0 2px 6px #110317a6;vertical-align:middle}
 .bjPip img{height:100%;width:100%;object-fit:cover}
+body:not(.aiming) :is(.card .bjFace,.bjTable .bjPip)[data-bj-suit]{pointer-events:auto;cursor:help}
+@media (hover:hover){
+  [data-bj-suit]:hover{outline:2px solid #ffe49f;outline-offset:1px}
+}
 .bjPips .bjPip{width:3.66em}
 .bjPips .bjPip+.bjPip{margin-left:clamp(-2.68em,calc(10.75em / var(--cards) - 4.22em),-.34em)}
 .bjPip.bjLatest{outline:2px solid #ffdc78;outline-offset:1px;transform:rotate(4deg) translateY(-.14em)}
@@ -172,9 +180,9 @@ dialog:has(.bjWindow)>nav h3{color:#ffe4a8;margin:0;line-height:1.3}
   main .battle[data-hero=sumire] .controls .energy{font-size:17px;min-width:28px;white-space:nowrap}
   main .battle[data-hero=sumire] .controls .energy small{display:none}
   main .battle[data-hero=sumire] .controls [data-do=end]{font-size:12px;padding:4px 7px}
-  main .battle[data-hero=sumire] .controls .bjRules{display:none}
   main .battle[data-hero=sumire] .controls .bjAction{min-height:38px;padding:4px 8px;font-size:13px}
-  main .battle[data-hero=sumire] .controls .bjStock{font-size:14px;padding:2px 6px;gap:3px}
+  main .battle[data-hero=sumire] .controls .bjRules{padding-inline:6px}
+  main .battle[data-hero=sumire] .controls .bjStock{font-size:14px;gap:3px}
   .bjControls{gap:5px;flex:1;width:100%;font-size:12px}
   .bjButtons{flex:1;gap:4px;flex-wrap:wrap}
   .bjButtons>.bjAction{flex:1}
@@ -236,6 +244,69 @@ dialog:has(.bjWindow)>nav h3{color:#ffe4a8;margin:0;line-height:1.3}
 .bjMove{position:absolute;bottom:0;left:50%;translate:-50% 0;height:100%;pointer-events:none;background-repeat:no-repeat}
 .bjVisual,.bjPay,.bjCut{position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none}
 .bjVisual{z-index:22;isolation:isolate;container-type:size}
+/* Keep the deck clear of the controls and deal the top card into its actual slot. */
+.bjDraw,.bjDraw span{display:block;position:absolute;pointer-events:none}
+.bjSwitchStage,.bjSwitchStage span{display:block;position:absolute;pointer-events:none}
+.bjSwitchStage{inset:0;z-index:60;overflow:hidden;isolation:isolate}
+.bjSwitchCard,.bjSwitchRing{left:0;top:0;translate:-50% -50%;aspect-ratio:5/7}
+.bjSwitchFace{
+  inset:0;border-radius:5% / 3.6%;overflow:hidden;background:center/100% 100% no-repeat;
+  box-shadow:0 0 2px 1px #efffff,0 0 13px 2px #56e2d99c,0 7px 14px #090521b0
+}
+.bjSwitchWin .bjSwitchFace{
+  box-shadow:inset 0 0 3px 2px #fff2ff,inset 0 0 16px 5px #ae38f9b8,
+    0 0 4px 2px #f8dfff,0 0 12px 6px #db7bff,0 0 34px 12px #8313ffce
+}
+.bjSwitchWin .bjDrawShine{background:linear-gradient(110deg,transparent 20%,#c780ffa6 38%,#fff4ff 49%,#dd98ffb0 56%,transparent 72%)}
+.bjSwitchWin .bjDrawStar{background:radial-gradient(circle,#fff 22%,#edbcff 50%,#ab40ff)}
+.bjSwitchRing{
+  aspect-ratio:1;border-radius:50%;border:2px solid #fadfff;
+  box-shadow:0 0 15px 5px #b03dfe,inset 0 0 16px #be56ff
+}
+.bjDraw{inset:0;z-index:5;--rim:#dec4ff;--glow:#ae62f4aa}
+.bjDraw .bjSearchNote{
+  left:50%;bottom:112%;translate:-50% 0;white-space:nowrap;padding:.27em .8em;border-radius:1em;
+  color:#ffedbc;background:#241233f0;border:1px solid var(--rim);font:bold clamp(12px,2cqw,30px)/1.2 "Yu Gothic UI",sans-serif
+}
+.bjDrawShade{inset:0;background:radial-gradient(ellipse at 50% 47%,#15092af5 5%,#150729bc 36%,transparent 75%)}
+.bjDrawTray{
+  top:48%;left:50%;translate:-50% -50%;width:min(27cqw,35cqh);aspect-ratio:5/7;
+  perspective:min(180cqw,240cqh);
+  --bj-top-card:translate(54%,10%) rotate(11deg) rotateX(26deg) scale(.82)
+}
+.bjDrawPile,.bjDrawFly,.bjDrawCard,.bjDrawFront,.bjDrawBack,.bjDrawShine{inset:0;border-radius:5% / 3.6%}
+.bjDrawPile,.bjDrawBack,.bjDrawFront{background:center/100% 100% no-repeat}
+.bjDrawPile{
+  transform:var(--bj-top-card);
+  box-shadow:0 1px #ffe3ae,0 2px #9b6d4d,0 3px #ffefce,0 4px #b98963,0 5px #f8dbb2,0 6px #8b5e46,
+    0 7px #ffe9b7,0 8px #8e614a,0 10px #331348,0 11px #d7a345,0 15px 15px #080211cc
+}
+.bjDrawFly,.bjDrawCard{transform-style:preserve-3d}
+.bjDrawFront,.bjDrawBack{
+  overflow:hidden;backface-visibility:hidden;box-shadow:0 0 2px 1px var(--rim),0 0 12px 1px var(--glow),0 8px 14px #0c021688
+}
+.bjDrawBack{transform:rotateY(180deg)}
+.bjDrawShine{background:linear-gradient(110deg,transparent 30%,#fff5 43%,#fff9 49%,#fff2 55%,transparent 66%)}
+.bjDrawAura{inset:-38% -52%;background:radial-gradient(ellipse,var(--glow),transparent 68%)}
+.bjDrawGold{--rim:#fffbc3;--glow:#ffb000}
+.bjDrawGold :is(.bjDrawBack,.bjDrawFront){
+  box-shadow:inset 0 0 2px 2px #ffffc3,inset 0 0 14px 4px #ffb600b0,
+    0 0 4px 2px var(--rim),0 0 13px 5px #ffda41,0 0 30px 9px #ff9700bc
+}
+.bjDrawGold .bjDrawShine{background:linear-gradient(110deg,transparent 18%,#ffda53bb 39%,#ffffe4 49%,#fff293a6 56%,transparent 77%)}
+.bjDrawGold .bjDrawAura{
+  inset:-55% -95%;background:radial-gradient(ellipse,#ffeb76 8%,#ffab03a6 30%,transparent 63%),
+    repeating-conic-gradient(from 8deg,transparent 0deg 9deg,#ffdd6999 12deg,transparent 14deg 23deg);
+  mask-image:radial-gradient(ellipse,black 28%,transparent 69%)
+}
+.bjDrawStar{
+  left:50%;top:50%;width:14%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(circle,white 17%,#fff391 48%,#ffa200);
+  clip-path:polygon(50% 0,60% 38%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 38%)
+}
+@media (orientation:portrait) and (max-width:700px){
+  .bjDrawTray{top:42%}
+}
 .bjCut{background-position:23% 39%;background-size:cover;mask-image:linear-gradient(to right,#000c 12%,#000c 44%,#0004 86%),linear-gradient(transparent,#000 10%,#000 88%,transparent);mask-composite:intersect}
 .bjSheet,.bjFlyingChip,.bjLetters{position:absolute;display:block;left:50%;top:50%;translate:-50% -50%;background-repeat:no-repeat;pointer-events:none}
 .bjSheet{width:min(100%,178cqh)}
@@ -244,6 +315,11 @@ dialog:has(.bjWindow)>nav h3{color:#ffe4a8;margin:0;line-height:1.3}
 .bjCoin{width:min(26%,52cqh);left:24%;top:42%}
 .bjTransfer{width:min(32%,73cqh);left:78%;top:43%}
 .bjPrize{left:59%;top:44%;width:min(83%,180cqh);filter:drop-shadow(0 .12em .36em #48112a)}
+.bjPrize[data-effect="chain-any"]{container-type:inline-size}
+.bjChainNumber{
+  position:absolute;top:57.5%;left:33%;translate:-50% -50%;font:900 7.7cqw/.95 Georgia,serif;
+  color:#fff3ad;text-shadow:0 .045em 0 #fa772a,0 .08em .07em #8d2918;letter-spacing:-.04em
+}
 .bjBonus{width:min(36%,65cqh);left:78%;top:32%}
 .bjGrand .bjPrize{top:47%;width:min(91%,194cqh)}
 .bjLetters{top:14%;left:59%;width:min(24%,55cqh);aspect-ratio:6;background-size:contain;background-position:center;filter:drop-shadow(0 2px 3px #2f0d20)}
@@ -254,6 +330,53 @@ dialog:has(.bjWindow)>nav h3{color:#ffe4a8;margin:0;line-height:1.3}
 .bjWinText span,.bjWinText em{font:700 .54em/1.2 "Yu Gothic UI",sans-serif;color:#ffedcd}
 .bjWinText em{color:#ffd367}
 .bjWinText strong{font:900 1.38em/1 Georgia,serif;color:#fff9df}
+/* Keep the chip opposite the portrait and outside the central prize art. */
+.bjMultiplier{
+  position:absolute;isolation:isolate;z-index:4;left:86%;top:45%;translate:-50% -50%;
+  font-size:calc(min(13cqw,40cqh)*var(--bj-size));width:1em;height:1em;line-height:1;
+  color:var(--bj-accent);text-align:center;pointer-events:none;font-family:Georgia,serif
+}
+.bjChain:not(.bjGrand) .bjMultiplier{left:13%}
+.bjMultiplier :is(.bjChipRim,.bjEnamel,.bjRipple,.bjRadiance){position:absolute;inset:0;border-radius:50%}
+.bjChipRim{
+  background:repeating-conic-gradient(from -6deg,#fff1ab 0 3deg,#ba6b20 4deg 5deg,#fff6bf 6deg 11deg,#65310c 12deg 14deg,#2d0c32 15deg 28deg,#ffdb80 29deg 30deg);
+  box-shadow:0 0 0 .012em #fffac6,0 .04em .02em #532106,0 0 .14em .024em currentColor
+}
+.bjMultiplier .bjEnamel{
+  inset:8%;background:radial-gradient(ellipse at 48% 22%,#653462,#310d3d 50%,#1a0624 72%,currentColor);
+  box-shadow:inset 0 0 0 .012em #fff7be,inset 0 0 .1em currentColor,0 0 0 .018em #4f220a;
+  display:grid;place-items:center;perspective:2em
+}
+.bjEnamel::before{content:"";position:absolute;inset:6%;border:1px solid currentColor;opacity:.7;border-radius:50%}
+.bjMultiplierTitle,.bjChipMark,.bjFactor{position:absolute;white-space:nowrap;font-weight:900}
+.bjMultiplierTitle{top:14%;font:800 .105em/1.1 "Yu Gothic UI",sans-serif;color:#fff2ba}
+.bjChipMark{bottom:11%;font-size:.118em;letter-spacing:.03em;color:var(--bj-accent)}
+.bjFactor{
+  color:#fff8d5;font-style:italic;padding-right:.075em;letter-spacing:-.05em;
+  text-shadow:0 .035em 0 #a84917,0 .07em .03em #1e0326,0 0 .18em var(--bj-accent)
+}
+.bjMultiplier .bjRadiance{
+  z-index:-1;inset:-76%;background:repeating-conic-gradient(currentColor 0deg,transparent 3deg 14deg);
+  mask-image:radial-gradient(#000 27%,transparent 68%)
+}
+.bjMultiplier .bjRipple{z-index:-1;box-shadow:0 0 0 .009em #fff6cf,0 0 .055em .015em currentColor}
+.bjStreakBorder,.bjSuitRain{position:absolute;inset:0;z-index:2;pointer-events:none}
+.bjStreakBorder{box-shadow:inset 0 0 2px 2px #fff5af,inset 0 0 5cqh var(--bj-accent)}
+.bjPay:is([data-tier="5"],[data-tier="6"]) .bjChipRim{
+  background:repeating-conic-gradient(#fffab0 0deg 5deg,#ff7f3d 6deg 11deg,#ff77ab 12deg 18deg,#a782ff 19deg 25deg,#85faff 26deg 30deg)
+}
+.bjPay[data-tier="6"] .bjStreakBorder{box-shadow:inset 0 0 5cqh #fff4ac,inset 0 0 12cqh #d66dff}
+.bjFlyingSuit{
+  position:absolute;translate:-50% -50%;font:bold min(8cqw,17cqh)/1 Georgia,serif;
+  color:var(--bj-accent);-webkit-text-stroke:1px #fff6b9;text-shadow:0 0 .19em #ff9100,0 .05em .04em #460822
+}
+.bjFlyingSuit:nth-child(odd){color:#ffe39d}
+.bjChain:not(.bjGrand)[data-tier] .bjBonus{left:30%;top:22%}
+@media (orientation:portrait) and (max-width:700px){
+  .bjAward .bjPay .bjMultiplier{left:17%;top:63%;font-size:calc(min(22cqw,23cqh)*var(--bj-size))}
+  .bjAward .bjChain:not(.bjGrand) .bjMultiplier{left:83%}
+  .bjAward .bjPay[data-tier] .bjWinText{font-size:min(20px,5.1cqw)}
+}
 .bjPayList{top:5%;left:31%;bottom:auto;font-size:clamp(13px,1.67cqw,30px)}
 .bjFlyingChip{background-size:contain;aspect-ratio:1;z-index:3;filter:drop-shadow(0 3px 2px #22081999)}
 @media (orientation:portrait) and (max-width:700px){
@@ -371,7 +494,7 @@ main .battle[data-hero=sumire] .controls{position:relative;z-index:15}
 .bjGrand{--mask-at:23% 31%}
 .bjCoinLayer{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size}
 .bjCoinLayer .bjFlyingChip{top:60%}
-.bjCoinLayer,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
+.bjCoinLayer,.bjSuitRain,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
   mask-image:radial-gradient(ellipse 13% 32% at var(--mask-at),transparent 27%,#0004 64%,#000 100%)
 }
 .bjPay :is(.bjPrize,.bjBonus,.bjLetters){z-index:3}
@@ -379,7 +502,7 @@ main .battle[data-hero=sumire] .controls{position:relative;z-index:15}
  .bjPay{--mask-at:26% 35%}
  .bjChain:not(.bjGrand){--mask-at:80% 28%}
  .bjGrand{--mask-at:22% 30%}
- .bjCoinLayer,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
+ .bjCoinLayer,.bjSuitRain,.bjPay :is([data-effect="coin-fountain"],[data-effect="coin-rain"],[data-effect="confetti"]){
   mask-image:radial-gradient(ellipse 26% 21% at var(--mask-at),transparent 23%,#0004 55%,#000 100%)
  }
 }
@@ -473,6 +596,7 @@ main .battle[data-hero=sumire] .controls{position:relative;z-index:15}
 .bjDealGuide{width:19em;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:.14em;line-height:1.24;white-space:nowrap}
 .bjDealGuide b{line-height:1.25;color:#ffe09b!important;letter-spacing:.06em;font-size:1em!important}
 .bjDealGuide span{font-size:.91em!important;color:#f8edff!important}
+.bjDealGuide span i{font-style:normal}
 .bjDealGuide em{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:.8em;color:#dec5fb;font-style:normal}
 .battle[data-wager] .bjDealGuide b{display:inline-flex;align-items:center;gap:.4em}
 .battle[data-wager] .bjDealGuide b::before{content:"";width:1.25em;height:1.25em;background:url(../assets/images/web/sumire/table/chips/bet2.webp) center/contain no-repeat}
@@ -574,6 +698,17 @@ body:not(.aiming) .bjFoe[data-do][aria-pressed=true] .intent::before{content:"â—
   main .battle[data-hero=sumire] .controls .bjAction.bjKeep{padding-inline:.42em}
 }
 
+@media (orientation:portrait) and (max-width:430px){
+  .bjRepeat span i{display:none}
+  .bjRepeat b,.bjRepeat span{max-width:100%;white-space:normal;text-align:center}
+}
+@media (orientation:portrait) and (max-width:359px){
+  .battle[data-wager] .bjDealGuide b::before,.bjDealGuide span i,.bjDealGuide:has(.bjKeep) b{display:none}
+  .bjDealGuide:has(.bjKeep){grid-template-columns:1fr}
+  .bjDealGuide span{max-width:100%;white-space:normal;text-align:center}
+  .battle:not([data-wager]) .bjRepeat b{font-size:10px!important;letter-spacing:0}
+}
+
 /* The extra posture gauge and stance need a row of their own above
    the technique buttons in the single-target training fight. */
 .battle[data-hero=sumire] .field .foe.gaius .plate{flex:none}
@@ -645,9 +780,10 @@ body:not(.aiming) .bjFoe[data-do][aria-pressed=true] .intent::before{content:"â—
     }
   }
 }
-/* In a short battlefield the header can scroll, as in landscape.
+/* Keep enough height for the multiplier, enemy HP and controls.
    Relics remain available from the inventory button. */
-@media (orientation:portrait) and (max-width:700px) and (max-height:655px){
+@media (orientation:portrait) and (max-width:700px) and (max-height:655px),
+       (orientation:landscape) and (max-width:900px) and (max-height:400px){
   main .battle[data-hero=sumire]:has(.foe:nth-child(2)) header{
     flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto
   }
@@ -657,6 +793,12 @@ body:not(.aiming) .bjFoe[data-do][aria-pressed=true] .intent::before{content:"â—
   main .battle[data-hero=sumire]:has(.foe:nth-child(2))>header .location{flex:none;white-space:nowrap}
   main .battle[data-hero=sumire]:has(.foe:nth-child(2))>header .rxRack{flex-wrap:nowrap}
   body:not(.partyBattle) .battle[data-hero=sumire]:has(header .relicButton):has(.foe:nth-child(2)) .relicRail{display:none}
+}
+@media (orientation:landscape) and (max-width:900px){
+  .battle[data-hero=sumire] .field:has(.foe:nth-child(2)) .bjTop{
+    flex-wrap:wrap;justify-content:space-evenly;column-gap:.35em;line-height:1.25
+  }
+  .battle[data-hero=sumire] .bjTop>*{white-space:nowrap}
 }
 @media (orientation:portrait) and (max-width:700px){
   @container (max-height:230px){

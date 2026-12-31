@@ -5,8 +5,20 @@ const sumireUI=(()=>{
   const rank=n=>n===1?'A':String(n);
   const red=f=>/[♥♦]/.test(f[0]);
   const pic=(file,cls='',alt='')=>'<img draggable="false" class="'+cls+'" alt="'+alt+'" src="'+folder+file+'.webp">';
+  const suitStatus=(b,mark)=>b?.unlocked?.[mark]?'戦闘中':b?.turn.unlocked?.[mark]?'今ターン':'';
+  function suitAttrs(face){
+    const mark=face[0],gift=sumireKit.suitGifts[mark];
+    if(!gift||game?.bj&&sumireKit.oldBuild(game))return '';
+    return ' data-bj-suit="'+mark+'" data-term="'+mark+' '+gift.name+'"';
+  }
+  function suitTip(mark){
+    const {title,effect,unlock}=sumireKit.suitGuide(mark,game||{});
+    const active=suitStatus(game?.bj,mark);
+    return {title:title+(game?.bj?'　'+(active||'未解禁'):''),
+      hint:effect+'\n'+unlock};
+  }
   function badge(c){
-    return '<span class="bjFace'+(red(c.face)?' bjRed':'')+(c.face!==cards[c.id]?.face?' bjDisguise':'')+'">'+c.face+'</span>';
+    return '<span class="bjFace'+(red(c.face)?' bjRed':'')+(c.face!==cards[c.id]?.face?' bjDisguise':'')+'"'+suitAttrs(c.face)+'>'+c.face+'</span>';
   }
   function relic(id){
     const r=relics[id];
@@ -17,7 +29,7 @@ const sumireUI=(()=>{
     return 'table/'+(suits[f[0]]?'faces/'+suits[f[0]]:'switch-only/')+f.slice(1);
   }
   function face(a,cls=''){
-    return '<span class="bjPip '+cls+'">'+pic(faceArt(a.face),'',a.face)+'</span>';
+    return '<span class="bjPip '+cls+'"'+suitAttrs(a.face)+'>'+pic(faceArt(a.face),'',a.face)+'</span>';
   }
   function status(g){
     const v=sumireKit.view(g);
@@ -101,13 +113,15 @@ const sumireUI=(()=>{
   }
   function dealControls(g,v,tip){
     const pick=opening(g),bet=pick&&!pick.skill;
-    const ask=bet&&living(g).length>1&&pick.target==null;
+    const area=sumireKit.areaPayout(g);
+    const ask=bet&&!area&&living(g).length>1&&pick.target==null;
+    const aim='敵を選ぶ<i>かドラッグ</i>';
     const cost=sumireKit.wagerCost(g),short=cost-g.energy;
     if(v.repeatable){
       const last=v.last;
       const head=bet?'再勝負 BET 2':last?(last.cashEnd?'決める':resultName[last.method])+' '+last.sum:'勝負終了';
-      const guide=bet?(ask?'敵を選ぶかドラッグ':'数字札で開始・消費'+cost):
-        short>0?'あと'+short+'エネルギー':!pick?'賭け札なし':'手札から技を使用';
+      const guide=bet?(ask?aim:'数字札<i>で開始</i>・消費'+cost):
+        short>0?'あと'+short+'<i>エネルギー</i>':!pick?'賭け札なし':'<i>手札から</i>技を使用';
       const note=bet?tip:((last?'威力 '+last.power:'')+(v.chain?'　'+v.chain+'連勝':'')+(tip?'　'+tip:''));
       const action=bet?button(g,'Unbet',glyph('Back')+'取消','bjUnbet'):
         button(g,'Rebet','再勝負<b>'+icon('bolt')+cost+'</b>','bjGold bjRebet',!pick);
@@ -115,9 +129,9 @@ const sumireUI=(()=>{
         '</span><em>'+note+'</em></div>'+action;
     }
     const head=bet?(g.legacySumirePayout?'旧配当 BET 2':'自動BET 2'):pick?(locked?'技を固定中':'技を1枚'):short>0?'あと'+short+'でBET 2':'賭け札なし';
-    const guide=ask?'敵を選ぶかドラッグ':bet?(cost?'数字札で勝負開始':'数字札で開始・消費0'):pick?'次のターンも有効':'使える技を選択';
+    const guide=ask?aim:bet?(cost?'数字札で開始':'数字札<i>で開始</i>・消費0'):pick?'次<i>の</i>ターンも有効':'<i>使える</i>技を選択';
     const pay=sumireKit.payouts(g);
-    const note=bet?v.cash?'19・20で連打可':'自力21で'+pay.self+'　すり替えで'+(pay.swap+sumireKit.swapBonus(g)):pick?(cost?'BETにはエネルギーが'+cost+'必要':'BET 2は消費0'):'';
+    const note=bet?v.cash?'19・20で連打可':area&&living(g).length>1?'役で敵全体を攻撃':'自力21 '+pay.self+'　交換21 '+(pay.swap+sumireKit.swapBonus(g)):pick?(cost?'BETにはエネルギーが'+cost+'必要':'BET 2は消費0'):'';
     const toggle=pick?button(g,'Unbet',glyph(bet?'Skills':'Back')+(locked?'BETへ':pick.skill?'戻る':'技'),'bjUnbet'):'';
     if(pick?.skill&&!locked)return '<div class="bjDealGuide"><b>'+head+'</b>'+
       button(g,'Lock',glyph('Lock')+'技を固定','bjKeep')+'</div>'+toggle;
@@ -133,17 +147,23 @@ const sumireUI=(()=>{
     skill.setAttribute('aria-pressed',String(!active));
     skill.title=g.bj.turn.spent?'再勝負を取り消して技に戻る':active?'次の1枚を技として使う':'自動BET 2に戻る';
     if(!active)return;
-    const targets=living(g),target=targets.length===1?targets[0].i:active.target;
+    const targets=living(g),area=sumireKit.areaPayout(g);
+    const target=area?(targets.find(e=>e.i===g.target)||targets[0])?.i:targets.length===1?targets[0].i:active.target;
     const room=main.querySelector('.battle');
     room.dataset.wager=active.bet;
-    room.dataset.bjAim=target??'pick';
+    room.dataset.bjAim=area?'all':target??'pick';
     for(const e of targets){
       const unit=room.querySelector('#unit'+e.i);
       if(!unit)continue;
       unit.classList.add('bjFoe');
+      if(area)continue;
       unit.setAttribute('aria-pressed',String(target===e.i));
       unit.setAttribute('aria-label',e.name+'　HP '+e.hp+'　BETの標的');
       if(targets.length===1)continue;
+      if(target!==e.i){
+        unit.removeAttribute('aria-haspopup');
+        unit.setAttribute('aria-description','BETの標的に選択。HP欄でバフ・デバフを確認');
+      }
       unit.tabIndex=0;
       unit.dataset.do='bjTarget:'+e.i;
       unit.dataset.bjSeq=g.bj.seq;
@@ -165,17 +185,27 @@ const sumireUI=(()=>{
     const target=drop??(el.dataset.bjAim===''?null:+el.dataset.bjAim);
     if(target==null){
       const guide=main.querySelector('.bjDealGuide span');
-      if(guide)guide.textContent='先に敵を選んでください';
+      if(guide)guide.textContent='先に敵を選択';
       return;
     }
     dispatch('bet',{key:g.handKeys[i],bet:a.bet,target});
   }
   function summary(g,v){
-    const t=g.bj.turn,x=g.bj.effects,extras=[];
+    const b=g.bj,t=b.turn,x=b.effects,extras=[];
+    const gifts=(v.selected||v).gifts,legacy=sumireKit.oldBuild(g);
+    if(b.unlocked||t.unlocked){
+      for(const permanent of [true,false]){
+        const group=Object.keys(sumireKit.suitGifts).filter(s=>permanent?b.unlocked?.[s]:t.unlocked?.[s]&&!b.unlocked?.[s]);
+        if(group.length)extras.push(group.join('')+(permanent?' 戦闘中':' 今ターン'));
+      }
+      for(const mark of Object.keys(gifts||{}))extras.push(mark+sumireKit.suitGifts[mark].label+'＋'+gifts[mark]);
+    }
     if(t.forge)extras.push('七の賭け ＋77');
     if(t.discount)extras.push('次の攻撃 −'+t.discount);
-    if(x.risk)extras.push('次のヒット ＋'+x.risk);
-    if(x.predictions?.length)extras.push('予告 '+x.predictions.map(p=>rank(p.n)).join('・'));
+    if(t.powder)extras.push('交換で防御＋'+t.powder);
+    if(x.swapFinish)extras.push('交換21 ＋'+x.swapFinish);
+    if(x.risk)extras.push(legacy?'次のヒット ＋'+x.risk:v.round?.exchanges?'素引き対象外':'素引き21 ＋'+x.risk);
+    if(x.predictions?.length)extras.push(!legacy&&v.round?.exchanges?'予告対象外':'予告 '+x.predictions.map(p=>rank(p.n)+(p.depth?'（上'+p.depth+'枚）':'')).join('・'));
     if(x.magic)extras.push('自力 ＋'+x.magic);
     if(x.allInSwap&&v.swap?.length)extras.push('すり替え21 ＋'+x.allInSwap);
     if(g.bossPower==='JACKPOT')extras.push('JACKPOT ＋'+([7,77,777][v.round?v.chain%3:0]));
@@ -186,7 +216,9 @@ const sumireUI=(()=>{
     if(!r)return '';
     const preview=v.selected,over=v.total>21,live=r.table.length,tip=summary(g,v);
     const suit=r.table.map((a,i)=>face(a,i===live-1&&r.window?'bjLatest':'')).join('');
-    const target=g.enemies[r.target];
+    const target=g.enemies[r.target],area=sumireKit.areaPayout(g),foes=living(g);
+    const aim=area&&foes.length>1?'<b>敵全体　'+foes.length+'体</b>':target?
+      '<span>'+(area?'敵全体':'標的')+'　'+target.name+'</span> <b>HP '+target.hp+(target.block?' ＋盾 '+target.block:'')+'</b>':'';
     const need='あと'+(21-v.total)+'で21';
     const advice=preview?preview.sum===21?'交換で21　威力 '+preview.power:
         preview.sum>21?'交換後もバースト':preview.cashPower?'交換後に連打 '+preview.cashPower:
@@ -199,19 +231,23 @@ const sumireUI=(()=>{
       v.cash?v.cash.used===v.cash.limit?'19・20で決めると ＋'+v.cash.finish:'19・20で連打可':r.free?'無料続行　'+need:need;
     const state=v.cash?'<em class="bjCount">連打 '+v.cash.used+'/'+v.cash.limit+'</em> '+(v.chain?v.chain+'勝':r.free?'無料':''):
       v.chain?v.chain+'連勝 ・ 無料':r.repeat?'再勝負':'最初の勝負';
+    const stake=v.nextMultiplier>1?'次の21 ×'+v.nextMultiplier:
+      (g.legacySumirePayout?'旧 ':'')+'BET '+r.bet+(r.bet===2?' ×'+sumireKit.payouts(g).scale:'');
+    const search=!over&&v.hitPlan?.depth;
     const band=preview?'<span class="bjAfter">→ '+face(preview.card)+'<b>'+preview.sum+'</b></span>':'';
     return '<aside class="bjTable'+(over?' bjOver':'')+(preview?' bjPreview':'')+(preview?.sum===21?' bjPerfect':'')+'" aria-label="ブラックジャックの場">'+
-      '<div class="bjTop"><b>'+(g.legacySumirePayout?'旧 ':'')+'BET '+r.bet+(r.bet===2?' ×'+sumireKit.payouts(g).scale:'')+'</b><span>'+ state+
-      '</span><span>'+(r.reserve?'予備':'山札')+'</span></div>'+
+      '<div class="bjTop"><b'+(v.nextMultiplier>1?' class="bjNext"':'')+'>'+stake+'</b><span>'+ state+
+      '</span><span>'+(search?'<em class="bjCount">上'+search+'枚で21優先</em>':r.reserve?'予備':'山札')+'</span></div>'+
       '<div class="bjScore" aria-live="polite"><div class="bjPips" style="--cards:'+Math.max(3,live)+'">'+suit+'</div>'+
       '<strong><small>合計</small>'+v.total+'</strong>'+band+'</div>'+
       '<div class="bjAdvice">'+advice+'</div>'+
-      '<div class="bjAim" title="'+(target?.name||'')+'">'+(target?'<span>標的　'+target.name+'</span> <b>HP '+target.hp+(target.block?' ＋盾 '+target.block:'')+'</b>':'')+'</div>'+
+      '<div class="bjAim" title="'+(area?foes.map(e=>e.name).join('・'):target?.name||'')+'">'+aim+'</div>'+
       (tip?'<div class="bjExtra">'+tip+'</div>':'')+'</aside>';
   }
   function controls(g){
     const v=g.bjView(),r=v.round,has=id=>v.actions.includes(id);
-    const stock=button(g,'Help',pic('icons/stock')+'<span>すり替え</span><b>'+v.stock+'</b>','bjStock');
+    const stock='<div class="bjStock" data-term="すり替え" role="status" tabindex="0" aria-label="すり替え 残り'+v.stock+'回">'+
+      pic('icons/stock')+'<span>すり替え</span><b>'+v.stock+'</b></div>';
     let body='',tip=summary(g,v);
     if(v.pending)body=button(g,'Pending','選択に戻る','bjGold');
     else if(g.enemies[0]?.infinityRevive){
@@ -233,9 +269,9 @@ const sumireUI=(()=>{
       if(has('redraw'))body+=button(g,'Redraw',glyph('Redraw')+'引き直す','bjMint');
       if(v.swap.length&&g.hand.some((id,i)=>cards[id]?.preHit&&g.canPlay(i)))body+=button(g,'Skills',glyph('Skills')+'技','bjSkill');
     }
-    return '<div class="bjControls">'+stock+'<div class="bjButtons">'+body+'</div></div>';
+    const guide=btn('bjHelp',icon('help')+'説明','bjAction bjRules vtGuideBtn',stamp(g)+' aria-haspopup="dialog" aria-label="ブラックジャックの説明"');
+    return '<div class="bjControls">'+stock+'<div class="bjButtons">'+body+'</div>'+guide+'</div>';
   }
-  function right(g){return button(g,'Help',icon('help')+'遊び方','bjRules')}
   function refillNote(g){
     if(g.awake!=='sumire2'||sumireKit.oldAwakening(g)||g.legacySumireRefillReplay)return '';
     const b=g.bj;
@@ -245,6 +281,22 @@ const sumireUI=(()=>{
       'すり替えが残り0の時に「もう1組」をめくると、どちらを選んでも1回分を補充します。';
     return '<p>'+state+'</p>';
   }
+  function specialistHelp(g){
+    const b=g.bj;
+    return '<h4>すり替えと素引き</h4><p>すり替えは確定時に数えます。この勝負で一度もすり替えずに作った21が「素引き21」です。最初の2枚、山札の並べ替え、配札の引き直しも対象です。新しい配札で再び狙えます。</p>'+
+      '<p>このターンのすり替え '+b.turn.swaps+'回　素引き21 '+(b.turn.clean||0)+'回</p>'+
+      (sumireKit.support(g)?'<h4>ヒットで21を優先</h4><p>《追い風》《一か八か》は、すり替えるまで山札の上数枚から21になる札を引きます。《運命の予告》は宣言した数字が範囲内にあれば、その札を最優先します。</p>'+
+        '<p>'+sumireKit.suitSearch+' 21が複数なら場と同じ解禁済みの印を優先。21がなければ同じ印の19・20を狙い、先頭でバーストするときは安全な札を探します。</p>'+
+        '<p>探索範囲は最も広い効果を使います。選ばなかった札は元の順で山札に残ります。オールインも対象。これらのヒットはすり替えに数えません。</p>':'')+
+      '<h4>スートをそろえる</h4><p>下のカードを技として使うと、通常はターン中、強化後は戦闘中その印を解禁します。19・20・21の精算時に場の印を数えます。連打も対象。✦は数えません。</p>'+
+      '<table><thead><tr><th>技</th><th>効果</th><th>2枚</th><th>3枚以上</th></tr></thead><tbody>'+
+      Array.from('♠♥♦♣',mark=>{
+        const gift=sumireKit.suitGifts[mark];
+        const status=suitStatus(b,mark);
+        return '<tr><td>'+mark+' '+cards[gift.card].name+(status?'<br>解禁中（'+status+'）':'')+'</td><td>'+gift.label+'</td><td>＋'+gift.values[0]+'</td><td>＋'+gift.values[1]+'</td></tr>';
+      }).join('')+'</tbody></table><p>同じ印の解禁は重複せず、長い方が残ります。別の印やほかの技のボーナスは同時に得られます。</p>'+
+      '<p>札の印にカーソルを合わせると効果を確認できます。スマホでは手札を長押しするか、場の札をタップしてください。</p>';
+  }
   function help(){
     const pay=sumireKit.payouts(game),cost=sumireKit.repeatCost,old=sumireKit.oldWager(game);
     const awakening=game.awake&&!sumireKit.oldAwakening(game)&&relics['kuon_'+game.awake];
@@ -252,17 +304,20 @@ const sumireUI=(()=>{
       '<p>金枠の数字札を1枚出すと、山札からもう1枚めくって勝負開始。BETは常に2です。</p>'+
       (old?'<p>この記録では以前のルールを使用します。BET 2の開始に2エネルギーを使い、スタンドかバーストでこのターンの勝負を終えます。</p>':
       '<p>毎ターンの初回は無料。エネルギーが0でも始められます。スタンドやバーストの後は手札を技として使えます。「再勝負」を押して数字札を出すと、そのたびに'+cost+'エネルギーで新しい勝負を開始。回数制限はなく、札を出す前なら「取消」で消費なし。21と「連打」の次の配札は無料です。</p>')+
-      '<p>敵が複数なら、狙う敵に札をドラッグ。タップやゲームパッドでは敵を先に選びます。</p><p>「技」を押すと、次の1枚だけ技になります。「戻る」で取り消せます。続けて「技を固定」を押すと、この戦闘ではターンをまたいで技を使えます。「BETへ」で解除。技は札のコストを消費します。数字のない札はそのまま使えます。</p>'+
+      (sumireKit.areaPayout(game)?'<p>21・スタンド・連打・「決める」は敵全体を攻撃します。各敵に同じ威力で攻撃し、ブロックや耐性はそれぞれに適用されます。敵の選択は不要です。敵をタップすると状態を確認できます。</p>':'<p>敵が複数なら、先に標的を選ぶか、狙う敵に札をドラッグします。</p>')+
+      '<p>「技」を押すと、次の1枚だけ技になります。攻撃対象は技ごとに決まります。「戻る」で取り消せます。続けて「技を固定」を押すと、この戦闘ではターンをまたいで技を使えます。「BETへ」で解除。技は札のコストを消費します。数字のない札はそのまま使えます。</p>'+
       (awakening?'<h4>覚醒《'+awakening.name+'》</h4><p>'+awakening.desc+'</p>'+refillNote(game):'')+
       '<table><thead><tr><th>結果</th><th>'+(game.legacySumirePayout?'旧配当　':'')+'BET '+(game.bj.round?.bet||sumireKit.betLevel)+'の威力</th></tr></thead><tbody>'+
       '<tr><td>自力で21</td><td>'+pay.self+'</td></tr><tr><td>交換で21</td><td>'+(pay.swap+sumireKit.swapBonus(game))+'</td></tr>'+
       '<tr><td>19でスタンド</td><td>'+9*pay.stand+'</td></tr><tr><td>20でスタンド</td><td>'+10*pay.stand+'</td></tr></tbody></table>'+
-      '<h4>ヒットする前に《仕込み》</h4><p>引いた直後に手札を選び、交換後の合計を確認。「すり替え確定」で1回消費。合計が21以下でも交換できます。別の技を使うと、直前の交換受付は終了します。</p>'+
+      '<h4>ヒットする前に《仕込み》</h4><p>'+glossary['すり替え']+'</p>'+
       '<p>Aは1か11、絵札は10。数字札が足りなければ予備の52枚を使います。手札に来た予備と交換専用札は連勝が終わると消え、余ったすり替えは1回分だけ翌ターンに残ります。</p>'+
-      '<h4>21なら、次の2枚は無料</h4><p>最後の札を引いて決めれば、途中で交換しても自力21。余剰ダメージが次の敵に移り、同じBETで再配札。スタンドは10を超えた点数×'+pay.stand+'。バーストは今回の攻撃だけが0。どちらも連勝終了です。再勝負では連勝数とJACKPOTの段階がリセットされます。</p>'+
+      '<h4>21なら、次の2枚は無料</h4><p>最後の札を引いて決めれば、途中で交換しても自力21。同じBETで再配札します。スタンドは10を超えた点数×'+pay.stand+'。バーストは今回の攻撃だけが0。どちらも連勝終了です。再勝負では連勝数とJACKPOTの段階がリセットされます。</p>'+
+      (sumireKit.chainEnabled(game)?'<h4>21の連勝で威力倍増</h4><p>自力とすり替えを問わず、21の威力は1勝目から等倍 → 2倍 → 4倍 → 8倍と倍増します。♠や《JACKPOT》などの威力ボーナスを足してから倍率を掛けます。19・20の「連打」は倍率を保ちます。倍率が掛かるのは21のダメージだけです。</p>':'')+
+      (sumireKit.oldBuild(game)?'':specialistHelp(game))+
       '<h4>♦10《途中精算》で19・20を連打</h4>'+
       '<p>「技」→ ♦10《途中精算》の順に使うと、そのターンは合計19・20で「連打」が選べます。スタンドの基本威力に'+(12+pay.cashExtra)+'（強化後'+(18+pay.cashExtra)+'）を足して攻撃し、同じBETで次の2枚へ。21を出す前に連打を始めると、初回だけすり替え＋1。再勝負を含めて連打は1ターンに2回までです。</p>'+
-      '<p>2回使った後の19・20は一度だけ「決める」でスタンドに＋'+pay.finish+'。ヒットして21を狙うこともできます。21を挟んでも連打回数はそのまま。連打で敵を倒しても余剰は移らず、連勝数とJACKPOTが進むのは21のときだけです。</p>'+
+      '<p>2回使った後の19・20は一度だけ「決める」でスタンドに＋'+pay.finish+'。ヒットして21を狙うこともできます。21を挟んでも連打回数はそのまま。連勝数とJACKPOTが進むのは21のときだけです。</p>'+
       '<p>数字を出すだけなら技の効果は発動せず、カード使用枚数にも数えません。表示威力には敵のブロックや耐性を含みません。</p></article>');
   }
   // Only a technique with a target or a pre-hit choice needs a dialog.
@@ -303,10 +358,12 @@ const sumireUI=(()=>{
     if(dialog.open)dialog.close();
     if(window.online?.duo){
       if(type==='bet'){
-        // A teammate may have killed the drop target while a drag deferred paint.
+        // A teammate may have defeated the original anchor during the drag.
         const seat=!online.previewParty&&online.seats?.[online.seatIndex];
         const latest=seat?Run.restore({version:1,starterRelics:true,state:seat}):online.previewParty?.()?.player;
-        if(!latest||latest.floor!==g.floor||latest.sector!==g.sector||!sumireKit.validAction(latest,arg))return;
+        if(!latest||latest.floor!==g.floor||latest.sector!==g.sector)return;
+        if(sumireKit.areaPayout(latest)&&!latest.enemies[arg.target]?.hp)arg.target=latest.enemies.findIndex(e=>e.hp>0);
+        if(!sumireKit.validAction(latest,arg))return;
       }
       online.send('bjAction',arg);return;
     }
@@ -330,12 +387,24 @@ const sumireUI=(()=>{
     const final=g.phase!=='battle';
     // Closing the table moves both sprites on phones. Measure the new field
     // unless a defeated target must stay in its old slot through contact.
-    const down=motion&&g.events.some(([i,op,kind])=>kind==='blackjack'&&
-      (op==='stand'||op==='cash')&&g.enemies[i]?.hp===0);
+    const killed=motion&&g.events.some(([i,,kind])=>kind==='hit'&&i>=0&&g.enemies[i]?.hp===0);
+    const down=killed&&g.events.some(([,op,kind])=>kind==='blackjack'&&(op==='stand'||op==='cash'));
+    // Keep all recipients of a 21 on screen for their damage numbers,
+    // without locking input or holding back the new pair.
+    const previous=killed&&!down&&!final&&g.events.some(e=>e[2]==='blackjack'&&e[3]?.sum===21)&&
+      main.querySelector('.field .enemies');
+    if(type==='confirm'&&motion)sumireFX.prepareExchange(g.events);
     if(!final&&!down)render(true);
     if(type==='select'||type==='cancel'){gameAudio.play('bj-tap');return}
+    const current=previous&&main.querySelector('.field .enemies');
+    if(current)current.replaceWith(previous);
     const flight=motion&&throwFX.play(g.events,'.hero',undefined,target,g);
     const time=animate(flight,null,g,main,g.events);
+    if(current){
+      const fade=flight&&!matchMedia('(prefers-reduced-motion: reduce)').matches?fadeDefeated(flight):0;
+      if(fade)setTimeout(()=>previous.replaceWith(current),fade/effectSpeed());
+      else previous.replaceWith(current);
+    }
     if(final||down){
       busy=true;
       const fade=down?fadeStand(g,flight):0;
@@ -359,7 +428,7 @@ const sumireUI=(()=>{
       opts=[g.bj.round.table,p.other].map((pair,i)=>choose(i,pair.map(a=>face(a)).join('')+
         '<b>合計 '+sumireKit.points(pair)+'</b>','bjPair')).join('');
     }else if(p.min!=null){
-      line=p.kind==='predict'?'次のヒットの数字を宣言。的中して自力21なら＋'+p.bonus+'。絵札は10。':
+      line=p.kind==='predict'?(p.depth&&!g.bj.round?.exchanges?'次のヒットで上から'+p.depth+'枚にあれば引く数字を宣言。':'次のヒットの数字を宣言。')+'的中して'+(sumireKit.oldBuild(g)?'自力':'素引き')+'21なら＋'+p.bonus+'。絵札は10。':
         p.kind==='ride'?'このターン最初の21で獲得する札を選択。':'手札に加える数字を選んでください。';
       for(let i=p.min;i<=p.max;i++)opts+=choose(i,face({face:'✦'+rank(i)}),'bjChoosePip');
     }else if(p.list){
@@ -372,7 +441,7 @@ const sumireUI=(()=>{
       }).join('');
       bar=p.kind==='peek'?choose(0,'確認','bjGold'):p.kind==='order'?button(g,'Commit','順番を確定','bjGold',true):choose(-1,'そのまま','bjMinor');
     }else if(p.items){
-      line=({shift:'1〜10の範囲で数字を変更。この勝負だけ有効。',ace:'この勝負だけAにする札を選択。',seven:'この勝負だけ7にする札を'+p.count+'枚まで選択。',insert:'山札の上から2番目に戻す数字札を選択。',keep:'次のターンに残す札を選択。',discard:'すり替えを得るため、1枚捨てます。',recover:'捨て札から手札に戻す1枚を選択。'})[p.kind];
+      line=({shift:'1〜10の範囲で最大'+p.amount+'増減。この勝負だけ有効。',ace:'この勝負だけAにする札を選択。',seven:'この勝負だけ7にする札を'+p.count+'枚まで選択。',insert:'山札の上から2番目に戻す数字札を選択。',keep:'次のターンに残す札を選択。',discard:'すり替えを得るため、1枚捨てます。',recover:'捨て札から手札に戻す1枚を選択。'})[p.kind];
       opts=p.items.map(a=>{
         const content=(a.face?face(a):'')+'<small>'+cards[a.id].name+'</small>';
         if(p.kind==='shift'){
@@ -476,5 +545,5 @@ const sumireUI=(()=>{
     // The game schedules these after the visible hand, including allies.
     if(typeof battleArt==='undefined'&&typeof sumireFX!=='undefined')sumireFX.warm(g);
   }
-  return {badge,relic,status,table,controls,right,wager,faceArt,reset,lockSkills,disarm,open,command,mount,help,fadeStand};
+  return {badge,suitTip,relic,status,table,controls,wager,faceArt,reset,lockSkills,disarm,open,command,mount,help,fadeStand};
 })();

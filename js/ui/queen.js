@@ -222,10 +222,6 @@ const queenUI=(()=>{
    if(cards[id]?.qf)return queenForgeUI.review(title,id,actions);
    modal(title+'　／　'+cards[id].name,comparison(id,marker,preview)+'<nav class="rqTake">'+actions+'</nav>');
  }
- function offer(g,id){
-   if(!g.offers?.includes(id)||cards[id]?.owner!=='queen')return;
-   review('カード報酬',id,'獲得時',btn('close','戻る')+btn('choose:'+id,'《'+cards[id].name+'》を獲得','primary'));
- }
  function inspect(id){
    const c=cards[id],key=c.code,tier=key==='Forge'||key==='XIII'?'live':c.rarity;
    const row=up=>'<div class="list rqCompare">'+['','W','K'].map((t,i)=>{
@@ -272,5 +268,5 @@ const queenUI=(()=>{
     '<p><b>冤罪札</b>　'+(Q.writFactor(g)>1?'このターン最初に着せる罪は'+Q.writFactor(g)+'倍。':'このターンの初回分は使用済み。')+'罪が増えなければ初回に数えない。手札には勅令の倍率も含めた獲得量を表示する。</p>'+
     '<p>冤罪札は攻撃扱いで、直接のダメージはない。先に使って罪を増やし、残りの札を望む色に染めよう。《抜刀禁止》は攻撃の回数、《併合審理》は違反の件数を参照する。</p></section>');
  }
- return {relic,sprite,mark,label,writText,badge,status,gauge,controls,handChoice,pending,commit,inspect,help,offerButton,rewards,comparison,review,version,offer};
+ return {relic,sprite,mark,label,writText,badge,status,gauge,controls,handChoice,pending,commit,inspect,help,offerButton,rewards,comparison,review,version};
 })();

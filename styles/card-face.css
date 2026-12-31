@@ -36,6 +36,15 @@
 .framed .gem{position:absolute;width:15%;height:auto;right:1.5%;top:1%;color:var(--stone);stroke:none;filter:drop-shadow(0 1px 2px #05020f)}
 .framed .sigil{position:absolute;top:15%;left:1%;width:17%;background:#130e20ef;color:var(--metal);border:1px solid currentColor;border-radius:22%;padding:1%;box-shadow:0 1px 3px #040617}
 .framed .sigil svg{width:100%;height:auto}
+/* Printed card on an event choice, separate from the enchantment icon. */
+.event .eventPip,#termTip .eventPip{
+ display:inline-block;box-sizing:border-box;min-width:2.42em;padding:.08em .22em .11em;
+ margin-inline-end:.44em;vertical-align:.04em;white-space:nowrap;text-align:center;
+ background:linear-gradient(#fffef8,#ffeecb);border:1px solid #eac886;border-radius:.27em;
+ box-shadow:0 1px 3px #09051f80;color:#19182c;text-shadow:none;letter-spacing:0;
+ font:800 max(.96em,14px)/1.12 Georgia,"Yu Gothic UI",serif;pointer-events:none
+}
+.event .eventPip.redPip,#termTip .eventPip.redPip{color:#af1839}
 .enchantBadge{
  position:absolute;z-index:4;top:50%;left:0;translate:-50% -50%;
  width:21%;aspect-ratio:1;border-radius:50%;
@@ -63,6 +72,18 @@
  color:#005845;background:linear-gradient(#fff,#61ffe7);border-color:#68ffea
 }
 .card .vtRank .vtChanged{border-radius:.15em;box-shadow:0 0 0 1px #0b887b}
+/* Read the printed suit and rank alongside the name when comparing cards. */
+dialog .card.deckAction>strong:has(>:is(.bjFace,.vtRank)){
+ display:flex;align-items:center;justify-content:center;gap:.32em;
+ line-height:1.18;letter-spacing:-.035em;padding-inline:.16em
+}
+dialog .card.deckAction>strong>:is(.bjFace,.vtRank){
+ position:static;flex:none;white-space:nowrap;min-width:2.32em;height:1.33em;
+ padding:.06em .19em .1em;font-size:1.09em;letter-spacing:0
+}
+@media (orientation:portrait) and (max-width:700px){
+ dialog .card.deckAction>strong>:is(.bjFace,.vtRank){font-size:17px}
+}
 @media (orientation:landscape) and (max-width:1100px){
  .battle .hand .card :is(.bjFace,.vtRank){font-size:13px;right:0;top:0}
 }

@@ -449,7 +449,8 @@ const combat=(()=>{
      {translate:damage?'-13%':'-3%',offset:.36},{translate:'0'}],275);
    if(!hp)sprite.classList.add('awaitingRevival');
    vitals(root,hp,actor.max,block);
-   if(root.id==='unit-1'&&event.length>8){
+   // The rose uses the blood seal layout, but hit events carry only blood and stance values.
+   if(root.id==='unit-1'&&event.length>8&&(actor.key==='blood'||actor.koga||actor.key==='eye')){
      const [blood,yin,yang,strength,thorn]=event.slice(8);
      const before=handFX.capture();
      const interim={...actor,hp,beast,blood,yin,yang,strength,thorn};

@@ -26,6 +26,7 @@ const steamUI=(()=>{
  }
  function compareReuse(a,b){
   const left=reuseOrder.indexOf(cards[a.id]?.steam?.when),right=reuseOrder.indexOf(cards[b.id]?.steam?.when);
+  if(left<0&&right<0)return Number(!!cards[b.id]?.steam?.canChannel)-Number(!!cards[a.id]?.steam?.canChannel);
   if(left<0||right<0)return Number(left<0)-Number(right<0);
   return left-right||b.slot-a.slot;
  }
@@ -39,15 +40,35 @@ const steamUI=(()=>{
    return '<span class="stCause" data-st-trigger="'+kind+'">'+amount+'</span>';
   }).join('。');
  }
+ function nextFlash(s){
+  return ((s.flashCount||0)+1)%K.flashBonus.every===0;
+ }
+ function uses(s){
+  if(!s.flashCount)return '捨て札から'+s.uses+'枚使用';
+  return '捨て札 '+s.uses+'枚　FB '+s.flashCount%K.flashBonus.every+'/'+K.flashBonus.every;
+ }
  function printed(c,g,detail=false){
   const a=c.steam;
+  if(a.power)return c.desc;
+  const normal=describeEffects(a.hand,g,true);
   if(a.flash!=null){
    const n=a.hand.finish||a.hand.burst;
-   return (a.hand.burst?'全敵に':'')+'最大連鎖×'+n+(g?.steam?'（'+g.steam.best*n+'）':'')+'ダメージ。<br>連鎖後、フラッシュバック '+a.flash+'（廃棄）';
+   const scaled=n&&(a.hand.burst?'全敵に':'')+'最大連鎖×'+n+(g?.steam?'（'+g.steam.best*n+'）':'')+'ダメージ';
+   const fb='連鎖後 <i>フラッシュバック</i> '+a.flash;
+   const effect=scaled||describeEffects(a.flashEffect,g);
+   const end='<br>'+fb+'<br>使用後に廃棄';
+   if(c.steamSlot!=null&&g?.steam&&nextFlash(g.steam)){
+    const b=K.flashBonus;
+    return effect+'<br>'+fb+'<br><i>ミラ追撃</i>・'+g.blockGain(b.block,false)+'ブロック<br>使用後に廃棄';
+   }
+   if(a.generated)return (c.steamSlot!=null?'':'<i>生成・残留</i><br>')+effect+end;
+   if(c.steamSlot!=null||n)return effect+end;
+   return (detail?'手札　':'')+normal+'<br>'+fb+'<br>→ '+effect+'。廃棄';
   }
-  if(!a.when)return c.desc;
-  const normal=describeEffects(a.hand,g,true),reuse=describeEffects(a.grave,g),trigger=mark(a.when);
   const burial=Object.keys(a.bury).length?'<br><i>埋葬</i>で'+describeEffects(a.bury,g):'';
+  if(!a.when)return (detail?'手札・蘇生　':c.steamSlot!=null?'<i>蘇生</i>で':'')+normal+burial+
+   (!detail&&c.steamSlot==null?'。<i>蘇生</i>可':'');
+  const reuse=describeEffects(a.grave,g)+(a.once?'（毎ターン1回）':''),trigger=mark(a.when);
   if(detail)return '手札・蘇生　'+normal+'<br>再利用　'+trigger+'で自動発動<br>→ '+reuse+burial;
   const lead=c.steamSlot!=null?'<i>蘇生</i>で':'';
   return lead+normal+'<br><span class="stWhen"><i>再利用</i> '+trigger+'</span>'+
@@ -63,15 +84,19 @@ const steamUI=(()=>{
    '<img class="stRest" src="'+url+'" alt=""><img class="stStrike" src="'+url+'" alt="">'+
    '<i class="stHeart"></i><i class="stPipe"></i><i class="stBlast"></i></div>';
  }
+ function gadget(s,g){
+  const n=s.weapons||0;
+  return '武器 '+n+'回'+(K.powerTotal(g,'stDrive')?' ・ あと'+(3-n%3)+'回で追加攻撃':'');
+ }
  function status(g){
   const s=g.steam;
-  return '　ミラ筋力 '+s.strength+'　蘇生 残り'+s.channel+'回　最大'+s.best+'連鎖　捨て札から'+s.uses+'回使用';
+  return '　ミラ筋力 '+s.strength+'　蘇生 残り'+s.channel+'回　最大'+s.best+'連鎖　捨て札から'+s.uses+'回使用　'+gadget(s,g)+(s.flashCount?'　フラッシュバック '+s.flashCount+'枚'+(nextFlash(s)?'（次で追撃）':''):'');
  }
  function panel(g){
-  return '<div class="stPanel">'+readout(g.steam)+'</div>';
+  return '<div class="stPanel">'+readout(g.steam,g)+'</div>';
  }
- function readout(s){
-  return '<div class="stNumbers"><strong>ミラ <span>筋力</span> '+s.strength+'</strong><small>捨て札から'+s.uses+'枚使用</small></div>'+
+ function readout(s,g=game){
+  return '<div class="stNumbers"><strong>ミラ <span>筋力</span> '+s.strength+'</strong><small>'+uses(s)+'</small><small class="stWeapons">'+gadget(s,g)+'</small></div>'+
    '<div class="stMeter">'+meter(s,false)+'</div>'+
    '<div class="stGuide">'+guide(s)+'</div>';
  }
@@ -94,7 +119,12 @@ const steamUI=(()=>{
   row.classList.toggle('stForecast',!!sim);
   const flash=sim&&s.source==='flash';
   row.querySelector('.stMeter').innerHTML=meter(s,!!sim);
-  row.querySelector('.stGuide').innerHTML=flash?'フラッシュバック　使用後に廃棄':guide(s);
+  const counter=row.querySelector('.stWeapons');
+  if(counter)counter.textContent=gadget(s,sim||game);
+  const follow=flash&&s.trace.find(t=>t.flash);
+  const bonus=follow&&sim.events.find(e=>e[2]==='steamFlash')?.[3]?.bonusBlock;
+  row.querySelector('.stGuide').innerHTML=follow?'ミラ筋力＋'+K.flashBonus.strength+'　追撃 '+follow.attack+'　＋'+bonus+'ブロック':
+   flash?'フラッシュバック　使用後に廃棄':guide(s);
  }
  // Resolve the actual play on a preview, including burial, blocked debuffs and relics.
  // A revival alone is link one, but only a subsequent reuse lights up its card.
@@ -118,6 +148,17 @@ const steamUI=(()=>{
  }
  const simulate=(g,op,slot,target)=>op==='elUse'?eliasUI.preview(g,slot,target):previewHand(g,slot,target);
  const hasReuse=sim=>!!sim?.steam?.trace.some(t=>t.kind==='card'&&Object.hasOwn(K.triggers,t.why));
+ // Resolve once when aiming starts. A purely defensive chain needs no enemy picker.
+ function aimMode(g,op,slot,mode){
+  if((mode!=='self'&&mode!=='area')||!Number.isInteger(slot))return mode;
+  const player=previewPlayer(g);
+  if(!player?.steam||player.steam.flow)return mode;
+  const living=player.enemies.filter(e=>e.hp);
+  if(living.length<2)return mode;
+  const target=player.enemies[player.target]?.hp?player.target:living[0].i;
+  const sim=simulate(player,op,slot,target);
+  return sim&&K.needsAim(sim)?'single':mode;
+ }
  function chainForecast(g,op,slot){
   const revive=op==='elUse',id=(revive?g.discard:g.hand)[slot];
   if(!cards[id]||revive&&K.option(g,slot)?.op!=='channel')return null;
@@ -192,7 +233,7 @@ const steamUI=(()=>{
   return trace.map(t=>t.kind==='card'?'<span><b>'+t.count+'</b> '+(t.why==='channel'?'蘇生・':mark(t.why,'cause'))+name(t.id)+'</span>':
    '<em>'+mark('mira','cause')+(t.auto?'追撃':'ミラ')+' '+(t.attack??t.power)+'</em>').join(' → ');
  }
- function targetMode(c){return c.targetMode}
+ function targetMode(c,g,slot){return aimMode(g,'elUse',slot,c.steam?.flashTarget??c.targetMode)}
  const waiting=g=>g.coop&&window.online?.finished;
  function usable(g,slot){
   const a=!waiting(g)&&K.option(g,slot);
@@ -246,8 +287,7 @@ const steamUI=(()=>{
   if(h>w){
    x=.5;
    const field=main.querySelector('.field')?.getBoundingClientRect();
-   const banner=main.querySelector('.formationBrief')?.getBoundingClientRect();
-   const top=Math.max(y,Math.max(field?.top||0,banner?.bottom||0)-box.top+4);
+   const top=Math.max(y,(field?.top||0)-box.top+4);
    const bottom=Math.min(hero.top,...foes.map(r=>r.top))-box.top-5;
    scale=Math.min(2.27,(bottom-top)/natural);
    y=top+Math.max(0,bottom-top-natural*scale)*.48;
@@ -362,7 +402,7 @@ const steamUI=(()=>{
   if(!cards.length||cards.length!==s.last||cards.at(-1).info.key!==s.fired.at(-1))return;
   // Burial and Mira's attack are visible but never advance the counter.
   const progress={strength:s.strength-steps.reduce((sum,m)=>sum+(m.info.gain||0),0),
-   uses:s.uses-cards.length,last:0,best:cards[0].info.bestBefore||0,trace:[]};
+   weapons:s.weapons,flashCount:s.flashCount,uses:s.uses-cards.length,last:0,best:cards[0].info.bestBefore||0,trace:[]};
   row.innerHTML=readout(progress);
   const numbers=row.querySelector('.stNumbers'),count=row.querySelector('.stMeter'),list=row.querySelector('.stGuide');
   let pulse;
@@ -384,7 +424,7 @@ const steamUI=(()=>{
     if(progress.trace.length===1)list.replaceChildren();
     list.insertAdjacentHTML('beforeend',(progress.trace.length===1?'':' → ')+shortTrace([info]));
     if(event[2]==='steamCard'){
-     numbers.querySelector('small').textContent='捨て札から'+progress.uses+'枚使用';
+     numbers.querySelector('small').textContent=uses(progress);
      count.innerHTML=meter(progress,false);
     }
    }
@@ -439,7 +479,10 @@ const steamUI=(()=>{
     label.innerHTML='<b>'+info.count+'</b>'+iconArt(cards[info.id])+'蘇生・'+name(info.id);
    }else if(kind==='steamFlash'){
     flash('.stHeart',at,420);label.classList.add('stFlash');
-    label.textContent=event[1]+'　'+info.count+'連鎖';
+    label.textContent=event[1]+(info.bonusBlock?'　＋'+info.bonusBlock+'ブロック':'　'+info.count+'連鎖');
+   }else if(kind==='steamRepeat'){
+    flash('.stHeart',at,390);label.classList.add('stExtra');
+    label.textContent='過剰駆動　追加攻撃';
    }else if(kind==='steamPower'){
     flash('.stHeart',at,390);label.classList.add('stExtra');
     label.textContent=event[1]+'　'+info.count+'連鎖';
@@ -470,5 +513,5 @@ const steamUI=(()=>{
   const time=effects(events,box,flight);
   setTimeout(()=>box.remove(),(time+240)/effectSpeed());
  }
- return {legend,pocket,mark,sprite,relic,panel,status,shortTrace,partnerEffects,printed,usable,use,targetMode,compareReuse,bindPreview,inspect,preview,previewHand,hasReuse,setChainCount,isEvent,duration:timeline,effects};
+ return {legend,pocket,mark,sprite,relic,panel,status,shortTrace,partnerEffects,printed,usable,use,targetMode,aimMode,compareReuse,bindPreview,inspect,preview,previewHand,hasReuse,setChainCount,isEvent,duration:timeline,effects};
 })();

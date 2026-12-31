@@ -5,9 +5,17 @@ function createSumire(heroes,cards,ailments){
   const betLevel=2,betCost=0,repeatCost=2;
   const classic=g=>g.zenShadow||g.legacySumirePaid||g.legacySumireReplay||g.legacySumirePayout;
   const oldStarter=g=>!!(classic(g)||g.legacySumireStarter);
+  // Keep already-dealt hands and old journals on the rules they started with.
+  const oldBuild=g=>oldStarter(g)||g.legacySumireBuilds||!!(g.bj&&!g.bj.buildVersion);
+  const oldValues=g=>oldBuild(g)||g.legacySumireValues||g.bj?.buildVersion===1;
+  const areaPayout=g=>!classic(g)&&!g.legacySumireArea&&!g.legacySumireBuilds;
   const wagerCost=(g,level=betLevel)=>classic(g)?level:g.bj?.turn.spent?repeatCost:betCost;
   // Keep turn-wide rewards separate from the current streak, including old saves.
   const streak=t=>t.wins-(t.chainStart||0);
+  const chainEnabled=g=>!classic(g)&&!g.legacySumireChain&&!g.legacySumireBuilds&&g.bj?.round?.bet!==1;
+  const support=g=>!oldBuild(g)&&!g.legacySumireChain&&!g.legacySumireSupport;
+  // score() runs before award() counts this 21, including automatic deals.
+  const nextMultiplier=g=>chainEnabled(g)?2**streak(g.bj.turn):1;
   // The mirror keeps its announced damage. Historical journals and older
   // paid hands retain their payouts without changing a new player's BET.
   const rates=(scale,cashExtra,finish)=>Object.freeze({
@@ -41,13 +49,58 @@ function createSumire(heroes,cards,ailments){
   const hero={
     name:'銀城 菫（アナザー）',selectionName:'銀城 菫',kana:heroes.violette.kana,skill:'ブラックジャック',
     max:60,color:'#c19aff',labels:['21成立','最高連勝'],
-    hint:'初手7枚、エネルギー5。毎ターン最初の数字札で自動BET 2（消費0）。「技」で先に技を使える。《仕込み》でヒット直後の札を交換。21なら無料で続行。再勝負は毎回2エネルギー。',
+    hint:'初手7枚、エネルギー5。毎ターン最初の数字札で自動BET 2（消費0）。役で敵全体を攻撃。「技」で先に技を使える。《仕込み》でヒット直後の札を交換。21なら無料で続行し、連勝ごとに21の威力が倍増。再勝負は毎回2エネルギー。',
     initial:'bj0 bj0 bj0 bj1 bj2 bj3 bj4 bj4 bj5 bj5'.split(' '),opening:[],tiers,rares:tiers.rare
   };
   Object.defineProperty(heroes,'sumire',{value:hero});
   const suits='♠♣♦♥', ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-  // Normal and upgraded pairs for live play, paid bets, then early free bets.
-  // Both the printed face and the combat effect use this table.
+  const suitGifts={
+    '♠':{name:'スペード',card:'bj13',label:'威力',values:[12,48]},
+    '♣':{name:'クラブ',card:'bj24',label:'ドロー',values:[1,3]},
+    '♦':{name:'ダイヤ',card:'bj37',label:'エネルギー',values:[1,2]},
+    '♥':{name:'ハート',card:'bj54',label:'ブロック',values:[6,18]}
+  };
+  // The battle hints and offline card guide use the same thresholds as settlement.
+  const suitSearch='解禁後はヒットで上から3枚のうち21を優先。場に解禁した印が1枚なら5枚、同じ印が2枚以上なら7枚まで探します。';
+  function suitGuide(mark,g={}){
+    const gift=suitGifts[mark];
+    if(!gift)return null;
+    const {name,card,label,values:[pair,triple]}=gift;
+    const amount=n=>mark==='♣'?n+'枚引く':label+'＋'+n;
+    return {title:mark+' '+name+'　'+label,
+      effect:'19・20・21で精算する際、場の'+mark+'が2枚で'+amount(pair)+'、3枚以上で'+amount(triple)+'。',
+      unlock:'《'+cards[card].name+'》を技で使うと解禁。通常はそのターン中、強化後は戦闘中ずっと有効。'+(support(g)?suitSearch:'')};
+  }
+  function unlockText(mark,up){
+    const {label,values}=suitGifts[mark];
+    return (up?'戦闘中':'ターン中')+mark+'解禁。19〜21の精算で'+mark+'2枚／3枚以上なら'+label+'＋'+values.join('／')+'。';
+  }
+  // The original printed descriptions below also serve archived battles.
+  const buildText={
+    6:n=>'次のヒットの数字を宣言。的中して素引き21なら威力＋'+n(60,90)+'。廃棄。',
+    9:n=>'この勝負で素引き21なら威力＋'+n(36,54)+'。廃棄。',
+    13:(n,hit,up)=>'敵全体に'+hit+'ダメージ。'+unlockText('♠',up),
+    16:n=>'毎ターン最初の素引き21で'+n(6,9)+'ブロック。このターン次の攻撃のコスト−'+n(1,2)+'。',
+    17:(n,hit)=>'敵1体に'+hit+'ダメージ。このターンの素引き21の回数×16を加算。',
+    22:n=>'すり替え＋1。このターン、以後すり替えるたびに'+n(6,9)+'ブロック。',
+    24:(n,hit,up)=>'敵1体に'+hit+'ダメージ。'+unlockText('♣',up),
+    29:()=>'すり替え＋2。この勝負ですり替えて21を決めると威力＋40。',
+    30:n=>'各勝負の精算時、すり替え回数×'+n(8,12)+'を威力に加算。すり替えで21ならさらに＋'+n(24,36)+'。バースト時は威力0。',
+    31:(n,hit)=>'敵1体に'+hit+'ダメージ。このターンのすり替え回数×8を加算。',
+    33:(n,guard)=>guard+'ブロック。この勝負で21なら威力＋'+n(16,24)+'。次の配札ですり替え＋1'+n('','、エネルギー＋1')+'。廃棄。',
+    37:(n,hit,up)=>'敵全体に'+hit+'ダメージ。'+unlockText('♦',up),
+    54:(n,hit,up)=>hit+'ブロック。'+unlockText('♥',up)
+  };
+  // Immediate technique damage / block, before any qualifying bonuses.
+  // Keep the previous pairs in rowData for saved battles and archived actions.
+  const techniqueValues={
+    7:[12,16],10:[5,7],13:[8,11],15:[15,20],17:[30,38],
+    24:[12,16],31:[11,15],
+    33:[3,4],37:[8,11],40:[12,16],44:[14,19],
+    45:[5,8],46:[10,14],47:[9,12],49:[8,11],51:[10,14],
+    52:[7,10],53:[8,11],54:[10,14],55:[12,16]
+  };
+  // Normal and upgraded pairs for the first builds, paid bets, then early free bets.
   const rowData=[
     ["♠7","銀刺突","basic","攻撃",1,"{n}ダメージ。",[7,10,6,9,21,30]],
     ["♦10","投げナイフ","basic","攻撃",1,"{n}ダメージ。",[9,12,9,12,30,40]],
@@ -112,9 +165,28 @@ function createSumire(heroes,cards,ailments){
     const rank=face.slice(1);
     return {face,rank,suit:face[0],num:Math.min(10,ranks.indexOf(rank)+1)};
   }
-  const oldText={},earlyText={},oldDodge=number('♥2');
+  const oldText={},earlyText={},priorBuildText={},priorValueText={},priorSupportText={},oldDodge=number('♥2');
+  // The original techniques keep their damage, block and settlement bonuses.
+  function supportText(bj,desc,up){
+    switch(bj){
+      case 6:return '次のヒットで上から'+(up?7:5)+'枚に宣言した数字があれば引く。的中して素引き21なら威力＋'+(up?90:60)+'。すり替え後は無効。廃棄。';
+      case 9:return 'この勝負ですり替えるまで上から'+(up?6:4)+'枚で21を優先。素引き21なら威力＋'+(up?54:36)+'。廃棄。';
+      case 11:return desc.replace(/最大\d枚/,'最大'+(up?5:3)+'枚');
+      case 13:case 24:case 37:case 54:return desc+'上3〜7枚で21優先。';
+      case 16:return '各勝負ですり替えるまで上から'+(up?5:4)+'枚で21を優先。'+desc;
+      case 20:return '手札の2～10を1枚選び、この勝負だけ最大'+(up?3:2)+'増減する。変更後は1～10。';
+      case 22:return desc.replace('すり替え＋1','すり替え＋2');
+      case 23:return 'すり替え＋1。'+desc;
+      case 29:return '交換専用のAを1枚得る。'+desc;
+      case 30:return '毎ターン最初のすり替えで1回分戻る。'+desc;
+      default:return desc;
+    }
+  }
   const faceOf=(g,c)=>c?.bj===4&&oldStarter(g)?oldDodge:c;
   function magnitude(g,c){
+    const current=techniqueValues[c.bj];
+    if(current&&!oldValues(g))return current[Number(!!c.base)];
+    if(c.bj===33&&!oldBuild(g))return 6;
     const values=rowData[c.bj]?.[6];
     if(!values)return 0;
     const offset=classic(g)?2:g.legacySumireStarter&&values.length>4?4:0;
@@ -122,7 +194,8 @@ function createSumire(heroes,cards,ailments){
   }
   function printed(g,c){
     if(c.bj===41)return cashCard(g,c);
-    const desc=classic(g)?oldText[c.id]:g.legacySumireStarter&&earlyText[c.id];
+    const desc=(classic(g)?oldText[c.id]:g.legacySumireStarter&&earlyText[c.id])||
+      (oldBuild(g)&&priorBuildText[c.id])||(oldValues(g)&&priorValueText[c.id])||(!support(g)&&priorSupportText[c.id]);
     if(!desc)return c;
     // A transformed card in hand already has its own displayed rank.
     return c.bj===4&&c.key==null?{...c,...oldDodge,desc}:{...c,desc};
@@ -145,6 +218,7 @@ function createSumire(heroes,cards,ailments){
         case 33:desc=desc.replace('＋1。','＋1、エネルギー＋1。');break;
         case 41:desc=cashText(current,true);break;
       }
+      const template=desc;
       if(values){
         oldText[id]=desc.replaceAll('{n}',values[2+Number(up)]);
         if(values.length>4)earlyText[id]=desc.replaceAll('{n}',values[4+Number(up)]);
@@ -153,6 +227,17 @@ function createSumire(heroes,cards,ailments){
         if(bj===55)oldText[id]=oldText[id].replace(up?'36ブロック':'28ブロック',up?'24ブロック':'18ブロック');
         desc=desc.replaceAll('{n}',values[Number(up)]);
       }
+      const describe=value=>buildText[bj]?buildText[bj]((normal,plus)=>up?plus:normal,value,up):template.replaceAll('{n}',value);
+      if(buildText[bj]||techniqueValues[bj]){
+        priorBuildText[id]=desc;
+        desc=describe(bj===33?6:values?.[Number(up)]);
+      }
+      if(techniqueValues[bj]){
+        priorValueText[id]=desc;
+        desc=describe(techniqueValues[bj][Number(up)]);
+      }
+      const revised=supportText(bj,desc,up);
+      if(revised!==desc){priorSupportText[id]=desc;desc=revised}
       cards[id]={id,owner:'sumire',bj,artIndex:bj,art:0,...number(face),name:name+(up?'＋':''),
         rarity,type,preHit,cost,tune:{cost},desc,keep:bj===3&&up,exile:desc.includes('廃棄。'),
         target,targetMode:target?'single':area?'area':'self',...(up?{base:root}:{upgrade:root+'+'})};
@@ -200,7 +285,7 @@ function createSumire(heroes,cards,ailments){
     }
   }
   function fresh(g={}){
-    return {starterVersion:oldStarter(g)?1:2,seq:0,stock:0,reserve:null,used:[],order:[],faces:{},turn:{},effects:{},round:null,pending:null,last:null};
+    return {starterVersion:oldStarter(g)?1:2,...(g.legacySumireBuilds?{}:{buildVersion:g.legacySumireValues?1:2}),seq:0,stock:0,reserve:null,used:[],order:[],faces:{},turn:{},effects:{},round:null,pending:null,last:null};
   }
   function begin(g){
     const b=g.bj;
@@ -373,6 +458,17 @@ function createSumire(heroes,cards,ailments){
     const r=g.bj.round;
     if(!r||tableClosed(g))return;
     sync(g);
+    if(areaPayout(g)){
+      // Snapshot the living formation. A new summon or a newly revived
+      // phase must not take a second hit from this same settlement.
+      for(const enemy of g.enemies.filter(e=>e.hp>0)){
+        if(tableClosed(g))break;
+        if(enemy.hp>0)g.hurt(enemy,n,false,'finisher');
+      }
+      if(!tableClosed(g))sync(g);
+      return;
+    }
+    // Archived single-target battles only carried over the excess of a 21.
     let overflow=false;
     while(n>0&&!tableClosed(g)){
       const e=g.enemies[r.target],i=g.breakdown.length;
@@ -393,28 +489,58 @@ function createSumire(heroes,cards,ailments){
   // the two 19/20 payouts get the additional damage, including on resume.
   const high=sum=>sum===19||sum===20;
   const canCash=(t,sum)=>!!t.cashBonus&&high(sum)&&(t.cashes||0)<cashLimit;
-  function score(g,method,table=g.bj.round.table,hitBonus=0){
+  // A technique unlocks its own suit once. Copies never shorten a permanent unlock.
+  function unlock(g,c){
+    const scope=c.base?g.bj:g.bj.turn;
+    (scope.unlocked??={})[c.suit]=true;
+  }
+  function suitBonuses(b,table){
+    if(!b.unlocked&&!b.turn.unlocked)return null;
+    const gifts={};
+    for(const mark of suits){
+      if(!b.unlocked?.[mark]&&!b.turn.unlocked?.[mark])continue;
+      const count=table.filter(a=>a.face[0]===mark).length;
+      if(count>=2)gifts[mark]=suitGifts[mark].values[Number(count>=3)];
+    }
+    return gifts;
+  }
+  // Only committed settlements can change the hand, shield or energy.
+  function paySuits(g,{gifts}){
+    if(!gifts)return;
+    if(gifts['♥'])g.gainBlock(gifts['♥']);
+    if(gifts['♦'])g.energy+=gifts['♦'];
+    if(gifts['♣'])g.take(gifts['♣'],'card');
+  }
+  function score(g,method,table=g.bj.round.table,hitBonus=0,exchanges=g.bj.round.exchanges||0){
     const b=g.bj,r=b.round,t=b.turn,x=b.effects,sum=points(table),pay=payouts(g);
     if(sum>21)return {sum,power:0,method:'bust'};
+    const modern=!oldBuild(g),gifts=modern&&sum>=19?suitBonuses(b,table):null;
+    const extra=(gifts?.['♠']||0)+(modern&&exchanges?exchanges*power(g,30,8,12):0);
+    const detail=modern?{exchanges,...(gifts?{gifts}:{})}:{};
     if(sum<21){
-      const base=Math.max(0,sum-10)*pay.stand;
+      const base=Math.max(0,sum-10)*pay.stand+extra;
       if(method==='cash'&&canCash(t,sum)){
         const cash=(t.cashes||0)+1;
-        return {sum,method,power:base+t.cashBonus+pay.cashExtra,cash,stock:cash===1&&!t.wins?1:0};
+        return {sum,method,...detail,power:base+t.cashBonus+pay.cashExtra,cash,stock:cash===1&&!t.wins?1:0};
       }
       const cashEnd=t.cashBonus&&!t.cashFinished&&t.cashes===cashLimit&&high(sum)?pay.finish:0;
-      return {sum,power:base+(r.stand||0)+(t.mask||0)+cashEnd,method:'stand',...(cashEnd?{cashEnd}:{})};
+      return {sum,...detail,power:base+(r.stand||0)+(t.mask||0)+cashEnd,method:'stand',...(cashEnd?{cashEnd}:{})};
     }
     const self=method==='self',sevens=table.filter(a=>a.num===7).length;
     const jackpot=g.bossPower==='JACKPOT'?[7,77,777][streak(t)%3]:0;
-    let bonus=(t.forge||0)+jackpot+(x.rideDamage||0);
+    let bonus=(t.forge||0)+jackpot+(x.rideDamage||0)+extra;
     if(t.wins===1)bonus+=power(g,38,21,32);
     if(sevens&&!t.sevens)bonus+=sevens===3?power(g,12,77):power(g,12,14,21);
     if(self){
       bonus+=hitBonus+(x.magic||0);
+      if(modern&&!exchanges)bonus+=x.risk||0;
       if(table.length===2&&!t.natural)bonus+=power(g,18,32,48);
-    }else if(method==='swap')bonus+=swapBonus(g)+(x.allInSwap||0);
-    return {sum,method,power:(self?pay.self:pay.swap)+bonus,jackpot,bonus};
+    }else if(method==='swap'){
+      bonus+=swapBonus(g)+(x.allInSwap||0);
+      if(modern)bonus+=power(g,30,24,36)+(x.swapFinish||0);
+    }
+    const multiplier=nextMultiplier(g);
+    return {sum,method,...detail,power:((self?pay.self:pay.swap)+bonus)*multiplier,jackpot,bonus,multiplier};
   }
   function receipt(g,result){
     const b=g.bj,r=b.round;
@@ -431,6 +557,7 @@ function createSumire(heroes,cards,ailments){
   }
   function dealPair(g){
     const r=g.bj.round;
+    if(!oldBuild(g))r.exchanges=0;
     r.table=[deal(g),deal(g)].filter(Boolean);
     r.free=true;r.fresh=true;
     if(winner(g))g.bj.turn.second=false;
@@ -441,7 +568,16 @@ function createSumire(heroes,cards,ailments){
     t.wins++;t.forge=0;
     if(r.table.some(a=>a.num===7))t.sevens=true;
     if(self){
-      if(!t.self)t.discount+=power(g,16,1,2);
+      if(oldBuild(g)){
+        if(!t.self)t.discount+=power(g,16,1,2);
+      }else if(!result.exchanges){
+        if(!t.clean){
+          t.discount+=power(g,16,1,2);
+          const guard=power(g,16,6,9);
+          if(guard)g.gainBlock(guard);
+        }
+        t.clean=(t.clean||0)+1;
+      }
       t.self++;
       if(r.table.length===2)t.natural=true;
     }else if(g.awake==='sumire1'&&!t.refunded){
@@ -461,6 +597,7 @@ function createSumire(heroes,cards,ailments){
     g.energy+=x.tip||0;
     g.stats.blackjacks++;g.stats.bestStreak=Math.max(g.stats.bestStreak,streak(t));
     receipt(g,result);
+    paySuits(g,result);
     strike(g,result.power,true);
     collect(g,r.table);
     r.table=[];r.selected=null;r.window=false;r.redraw=!!x.redraw;
@@ -487,7 +624,8 @@ function createSumire(heroes,cards,ailments){
     b.turn.cashes=result.cash;
     b.stock+=result.stock;
     receipt(g,result);
-    // No spill, win triggers or end-of-wager defenses. A real 21 on
+    paySuits(g,result);
+    // No win triggers or end-of-wager defenses. A real 21 on
     // the new deal still pays normally, even when the target changed.
     strike(g,result.power,false);
     collect(g,r.table);
@@ -510,6 +648,7 @@ function createSumire(heroes,cards,ailments){
     }
     if(!r.repeat&&power(g,50))g.gainBlock(power(g,50,14,20));
     receipt(g,result);
+    paySuits(g,result);
     if(result.power>0)strike(g,result.power,false);
     finish(g);
   }
@@ -526,6 +665,44 @@ function createSumire(heroes,cards,ailments){
     g.events.push([a.target,'bet','blackjack',{bet:r.bet,faces:r.table.map(x=>x.face)}]);
     settle(g);
   }
+  // Describe the help available without reading the deck or seeding the reserve.
+  function hitPlan(g){
+    const b=g.bj,r=b.round,x=b.effects;
+    if(!support(g)||!r.table.length)return null;
+    const marks={};
+    for(const {face} of r.table){
+      const mark=face[0];
+      if(b.unlocked?.[mark]||b.turn.unlocked?.[mark])marks[mark]=(marks[mark]||0)+1;
+    }
+    const suits=Object.keys(marks),count=Math.max(0,...Object.values(marks));
+    const wind=power(g,16)?(g.activePowers.includes('bj16+')?5:4):0;
+    const suitDepth=count>=2?7:count?5:b.unlocked||b.turn.unlocked?3:0;
+    const depth=Math.max(r.exchanges?0:Math.max(wind,x.search||0),suitDepth);
+    const calls=r.exchanges?[]:(x.predictions||[]).filter(p=>p.depth);
+    return depth||calls.length?{depth,suits,calls}:null;
+  }
+  function assistHit(g){
+    const plan=hitPlan(g);
+    if(!plan)return;
+    const {depth,suits,calls}=plan,r=g.bj.round;
+    const list=scan(g,Math.max(depth,...calls.map(p=>p.depth)));
+    // A declared number is a deliberate choice. Other effects share one
+    // search. Prefer a matching 21, then a suited 19/20 or a safe draw.
+    const totals=list.map(a=>points(r.table.concat(a)));
+    const suited=a=>suits.includes(a.face[0]);
+    const find=test=>list.findIndex((a,i)=>i<depth&&test(a,totals[i]));
+    let index=list.findIndex((a,i)=>calls.some(p=>i<p.depth&&p.n===a.num));
+    if(index<0)index=find((a,n)=>n===21&&suited(a));
+    if(index<0)index=find((a,n)=>n===21);
+    if(index<0)index=find((a,n)=>high(n)&&suited(a)&&(!high(totals[0])||n>=totals[0]));
+    if(index<0&&totals[0]>21)index=find((a,n)=>n<21);
+    if(index<=0)return;
+    // Bring exactly one physical card to the front. No rejected cards are
+    // drawn or discarded, including mixed orders spanning the reserve.
+    list.unshift(list.splice(index,1)[0]);
+    arrange(g,list);
+    return index+1;
+  }
   function hit(g,allIn){
     const b=g.bj,r=b.round,x=b.effects;
     let paid=0,extra=0;
@@ -537,12 +714,16 @@ function createSumire(heroes,cards,ailments){
       else{extra=allInBonus.self;x.allInSwap=allInBonus.swap}
     }
     r.window=true;r.fresh=false;
+    const assisted=assistHit(g);
     const card=deal(g);
     if(!card){stop(g);return}
     r.table.push(card);
-    const bonus=extra+(x.risk||0)+(x.predictions||[]).reduce((s,p)=>s+(p.n===card.num?p.bonus:0),0);
-    x.risk=0;x.predictions=[];
-    g.events.push([r.target,allIn?'allIn':'hit','blackjack',{face:card.face,paid,total:points(r.table)}]);
+    const legacy=oldBuild(g);
+    const predicted=(x.predictions||[]).reduce((s,p)=>s+(p.n===card.num?p.bonus:0),0);
+    const bonus=extra+(legacy?(x.risk||0)+predicted:r.exchanges?0:predicted);
+    if(legacy)x.risk=0;
+    x.predictions=[];
+    g.events.push([r.target,allIn?'allIn':'hit','blackjack',{face:card.face,paid,total:points(r.table),...(assisted?{assisted}:{})}]);
     settle(g,'self',bonus);
   }
   function exchange(g){
@@ -551,12 +732,17 @@ function createSumire(heroes,cards,ailments){
     g.hand[i]=back.id;g.handKeys[i]=back.key;g.discounts[i]=0;
     r.table.push(insert);r.window=false;r.selected=null;
     b.stock--;t.swaps++;
+    if(!oldBuild(g)){
+      r.exchanges=(r.exchanges||0)+1;
+      if(t.powder)g.gainBlock(t.powder);
+    }
     if(t.swaps===1){
+      if(support(g)&&power(g,30))b.stock++;
       if(power(g,56))g.gainBlock(power(g,56,7,10));
       for(let k=power(g,28);k>0;k--)g.give('bjX'+insert.num);
-      if(points(r.table)<21)b.effects.magic=power(g,30,24,36);
+      if(oldBuild(g)&&points(r.table)<21)b.effects.magic=power(g,30,24,36);
     }
-    g.events.push([r.target,'exchange','blackjack',{from:back.face,to:insert.face,total:points(r.table)}]);
+    g.events.push([r.target,'exchange','blackjack',{from:back.face,to:insert.face,total:points(r.table),slot:i,returnKey:back.key}]);
     settle(g,'swap');
   }
   function redraw(g,index){
@@ -603,7 +789,7 @@ function createSumire(heroes,cards,ailments){
   }
   function play(g,c,e,copy){
     const b=g.bj,t=b.turn,x=b.effects,u=Number(!!c.base),n=(a,d)=>u?d:a;
-    const value=magnitude(g,c);
+    const value=magnitude(g,c),modern=!oldBuild(g),aid=support(g);
     const hit=d=>g.hurt(e,d),block=d=>g.gainBlock(d),draw=d=>g.take(d,'card');
     const all=d=>{for(const enemy of g.enemies)if(enemy.hp)g.hurt(enemy,d)};
     const add=(key,count=1)=>x[key]=(x[key]||0)+count;
@@ -626,35 +812,38 @@ function createSumire(heroes,cards,ailments){
       case 4:block(value);break;
       case 5:b.stock++;if(value&&!c.temporary)block(value);break;
       // Spades • call a number and arrange the draw.
-      case 6:choose('predict',{min:1,max:10,bonus:n(36,54)});break;
+      case 6:choose('predict',{min:1,max:10,bonus:modern?n(60,90):n(36,54),...(aid?{depth:n(5,7)}:{})});break;
       case 7:hit(value);if(!g.defeated())inspect('peek',1);break;
       case 8:inspect('order',n(2,3));break;
-      case 9:add('risk',n(18,27));break;
+      case 9:
+        add('risk',modern?n(36,54):n(18,27));
+        if(aid)x.search=Math.max(x.search||0,n(4,6));
+        break;
       case 10:hit(value);if(hand().some(a=>a.num===1))hit(value);break;
-      case 11:inspect('bury',1,{count:n(2,3)});break;
-      case 13:all(value);break;
+      case 11:inspect('bury',1,{count:aid?n(3,5):n(2,3)});break;
+      case 13:if(modern)unlock(g,c);all(value);break;
       case 14:choose('insert',{energy:1+u});break;
       case 15:hit(value+6*Number(e.hp*2>=e.max));break;
-      case 17:hit(value+(t.self?10:0));break;
+      case 17:hit(value+(modern?(t.clean||0)*16:t.self?10:0));break;
       // Clubs • exchange, disguise and recover.
       case 19:choose('ace');break;
-      case 20:choose('shift',{amount:1+u});break;
+      case 20:choose('shift',{amount:(aid?2:1)+u});break;
       case 21:b.stock++;if(u)choose('create',{min:1,max:2});else g.give('bjX1');break;
-      case 22:b.stock++;block(value);break;
-      case 23:choose('create',{min:2-u,max:9+u});break;
-      case 24:hit(value+(new Set(hand().map(a=>a.num)).size>=3?6:0));break;
+      case 22:b.stock+=aid?2:1;if(modern)t.powder=(t.powder||0)+n(6,9);else block(value);break;
+      case 23:if(aid)b.stock++;choose('create',{min:2-u,max:9+u});break;
+      case 24:if(modern)unlock(g,c);hit(value+(!modern&&new Set(hand().map(a=>a.num)).size>=3?6:0));break;
       case 25:b.stock++;if(handOptions(g,'seven').length)choose('seven',{count:1+u});break;
       case 26:choose('recover',{stock:u});break;
       case 27:if(u)b.stock++;else choose('discard');break;
-      case 29:b.stock+=2;break;
-      case 31:hit(value+(t.swaps?8:0));break;
+      case 29:b.stock+=2;if(modern)add('swapFinish',40);if(aid)g.give('bjX1');break;
+      case 31:hit(value+8*(modern?t.swaps:Number(!!t.swaps)));break;
       // Diamonds • parlay a win into the next deal.
       case 32:if(!t.wins){if(u)choose('ride',{min:1,max:2});else (t.ride??=[]).push(2)}break;
-      case 33:add('ride');add('bonusEnergy',u);if(value){add('rideDamage',value);block(6)}break;
+      case 33:add('ride');add('bonusEnergy',u);if(value){add('rideDamage',modern?n(16,24):value);block(modern?value:6)}break;
       case 34:x.redraw=true;break;
       case 35:add('tip',1+u);break;
       case 36:x.ahead=Math.max(x.ahead||0,3+u);break;
-      case 37:all(value+(t.wins?4:0));break;
+      case 37:if(modern)unlock(g,c);all(value+(!modern&&t.wins?4:0));break;
       case 40:hit(value+4*Math.min(3,t.wins));break;
       case 41:
         t.cashBonus=Math.max(t.cashBonus||0,cashBase(u));
@@ -671,7 +860,7 @@ function createSumire(heroes,cards,ailments){
       case 51:block(value);if(t.highStand)g.energy++;break;
       case 52:g.debuff(e,'down',1+u);block(value);break;
       case 53:hit(value);block(value);break;
-      case 54:block(value);break;
+      case 54:if(modern)unlock(g,c);block(value);break;
       case 55:if(t.bust){block((classic(g)?n(18,24):n(28,36)));draw(2)}else block(value);break;
       case 57:if(!copy){g.dexterity+=2;if(!t.stood)t.mask=(t.mask||0)+n(10,20)}break;
       case 58:hit(21);b.stock+=1+u;if(!t.wins)t.forge=77;break;
@@ -714,7 +903,7 @@ function createSumire(heroes,cards,ailments){
     const b=g.bj,p=b.pending,v=a.value;
     b.pending=null;
     switch(p.kind){
-      case 'predict':(b.effects.predictions??=[]).push({n:v,bonus:p.bonus});break;
+      case 'predict':(b.effects.predictions??=[]).push({n:v,bonus:p.bonus,...(p.depth?{depth:p.depth}:{})});break;
       case 'create':g.give('bjX'+v);break;
       case 'ride':(b.turn.ride??=[]).push(v);break;
       case 'order':arrange(g,v.map(i=>p.list[i]));break;
@@ -777,8 +966,9 @@ function createSumire(heroes,cards,ailments){
     const r=g.bj.round,i=g.handKeys.indexOf(key);
     if(!canSwap(g,i))return null;
     const card=at(g,i);
-    const table=r.table.slice(0,-1).concat(card),result=score(g,'swap',table);
-    if(canCash(g.bj.turn,result.sum))result.cashPower=score(g,'cash',table).power;
+    const table=r.table.slice(0,-1).concat(card),count=(r.exchanges||0)+1;
+    const result=score(g,'swap',table,0,count);
+    if(canCash(g.bj.turn,result.sum))result.cashPower=score(g,'cash',table,0,count).power;
     return {...result,card};
   }
   function validAction(g,a){
@@ -840,6 +1030,8 @@ function createSumire(heroes,cards,ailments){
       result.cash={used:b.turn.cashes||0,limit:cashLimit,bonus:b.turn.cashBonus+pay.cashExtra,finish:pay.finish};
     }
     if(!r)return result;
+    result.nextMultiplier=nextMultiplier(g);
+    if(!b.pending)result.hitPlan=hitPlan(g);
     result.actions=['hit','stand','cash','burst','allIn','second','cancel'].filter(allowed);
     if(result.actions.includes('second')&&pairRefill(b))result.pairRefill=true;
     if(result.actions.includes('allIn'))result.allInPower=oldAwakening(g)?g.energy*20:allInBonus.self;
@@ -850,11 +1042,12 @@ function createSumire(heroes,cards,ailments){
     result.selected=r.selected!=null?preview(g,r.selected):null;
     const stand=score(g,'stand');
     result.stand=stand.power;
+    if(stand.gifts)result.gifts=stand.gifts;
     if(stand.cashEnd)result.cashEnd=stand.cashEnd;
     result.jackpot=g.bossPower==='JACKPOT'?[7,77,777][result.chain%3]:0;
     return result;
   }
-  return {fresh,oldStarter,updateStarter,begin,finish,canPlay,spend,play,betLevel,betCost,repeatCost,wagerCost,oldWager:classic,payouts,oldAwakening,swapBonus,cashCard,printed,canBet,canSwap,view,validAction,action,
-    points,at,preview,sync,options,drop,drawn,score,reserveIds,dealPair,settle};
+  return {fresh,oldStarter,oldBuild,suitGifts,updateStarter,begin,finish,canPlay,spend,play,betLevel,betCost,repeatCost,wagerCost,oldWager:classic,payouts,oldAwakening,swapBonus,cashCard,printed,canBet,canSwap,view,validAction,action,
+    points,at,preview,sync,options,drop,drawn,score,reserveIds,dealPair,settle,suitGuide,areaPayout,chainEnabled,support,suitSearch};
 }
 if(typeof module!=='undefined')module.exports=createSumire;

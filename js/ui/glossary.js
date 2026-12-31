@@ -1,11 +1,18 @@
 'use strict';
+const kogaGuardRules='番犬の札にブロック＋2（強化後＋3）。\n札1枚につき、命令前に1回発動。\n「強撃解放」が手札にあればさらに＋2。\n重複せず、強化版を優先。';
+const echoRule='このターン、ブロックで防いだ分だけ攻撃してきた敵に反撃します。';
 const glossary={
  '予約':'起動札を使ったら光る手札を演奏順に選び、2曲以上で「まとめて演奏」。金色の↗は次にクレッシェンドが発動する札、水色はその他の候補です。1曲目に前奏があれば本奏と選べます。「手動へ」で取り消せます。記録を3以上から1ずつ伸ばすたびラストコードの追撃＋2。毎ターン最初の2回は各4ブロック。',
  '空白':'予約の途中で届く攻撃の支払額を指定します。選曲を優先し、届かなければ直前で停止。',
- '終演':'カードで自分のターンを終了し、敵の攻撃をブロックで防いだ量をすべて反響にします。',
- '反響':'戦闘中に最大30まで蓄積。次の前奏の後に全体へ一度放ち、蓄積値の半分をブロックにします（切り上げ、最大6）。',
- '前奏':'各ターン最初の攻撃で、前奏のある曲を3コストの別効果で演奏。使ったカードは手札に残り、同じターンに本来の効果も使えます。《限界を超えて》には前奏がありません。',
- '熱狂':'実際に払った攻撃コストが2なら＋1、3以上なら＋2。上限2。合いの手が終わるたびに1下がり、残りは次のターンへ。',
+ '反響':echoRule+'12ブロックで8防ぐと威力8、残りの4で次の攻撃も防げます。後から得たブロックも対象です。反響を重ねても1発につき1回だけです。',
+ '熱狂':'開始時3、手札を1枚使うたびに＋1。最大6で次ターンに持ち越す。3以上で曲が自動的に本奏になる。軽減や無料化でも増える。',
+ '本奏':'熱狂3以上なら曲が自動で強化される。通常と同じエネルギーで熱狂3を使い、使用後に1戻る。「温存」で次の1枚だけ通常にできる。',
+ 'ラストコード':'本奏2回で解禁、5回で最大になる全体攻撃。第2層で威力2倍、第3層で3倍。発動後は回数のみ0に戻り、熱狂とエネルギーは残る。',
+ 'デッキ応援':'デッキに入れるだけで戦闘開始時から有効。同名の強化は2枚まで。系統ごとに別名3種・5種で追加効果。複数系統が同時発動する。',
+ '速弾き':'攻撃を重ねる系統。3種で毎ターン3枚目の攻撃後に1枚引き、5種でその札のコストを今ターンだけ1下げる。',
+ '大曲':'大曲と書かれた攻撃。大曲セット3種で毎ターン最初の大曲の本奏に全体12ダメージが加わり、5種で熱狂が1戻る。',
+ '軽い攻撃':'元のコストが0または1の攻撃札。軽減して使った大曲は対象外。',
+ '防御札':'ブロックを得るスキルとパワー。攻撃しながらブロックを得る曲は含まない。',
  'クレッシェンド':'攻撃に3コスト以上を払い、そのターンの攻撃の最高支払額を更新すると発動。実際に払ったコストの1.5倍のエネルギーを回復（小数点以下切り捨て）。',
  '合いの手':'対応札があれば記録更新の直後、元1～2コストの攻撃を1枚無料で挟めます。声援＋2。次の大曲でも声援を温存します。毎ターン最初の大曲での温存時に6ブロック。シオンはカードを使うたび、影の護り → 選曲 → 声援の順に1＋熱狂の数だけ発動。次の拍はターンをまたいで持ち越します。',
  '影の護り':'シオンの合いの手の1拍目。敏捷に関係なくブロックを得ます。毎ターン2回まで。同じターンのクレッシェンド5回目から3回目が解禁されます。上限に達しても拍は進みます。',
@@ -56,11 +63,12 @@ const glossary={
  拘束:'敵の行動直前にブロックを無視して拘束値分のダメージを与え、拘束が1減ります。紫の斜線は鎖の共鳴を含む次のダメージです。',
  連射:'鎖槍の発射本数。初期は1本で、発射カード1枚ごとに＋1、最大5本。ほかのカードを挟んでも維持し、ターン終了でリセットします。',
  鎖槍:'威力 × 連射数の連続攻撃。単体攻撃で撃破すると残りは別の敵へ向かいます。縛鎖穿ちは命中先が拘束中なら威力が上がります。',
- 命令:'マックスに3つ命令するとコンボが成立。残った命令・強撃の蓄積・追撃待機は次ターンに持ち越します。',
+ 命令:'マックスに3つ命令するとコンボが成立。毎ターン最初の成立で6ブロック。残った命令・強撃の蓄積・追撃待機は次ターンに持ち越します。',
  暴走:'HP半分以下または獣化薬や血盟の誓いで、マックスの追加攻撃・傷付与とコンボの威力が戦闘終了まで1.5倍。維持費は血液10になります。',
  維持費:'戦闘開始時に血液7、暴走中は10を得ます。ターン終了時に通常7、暴走中は10を消費。不足分だけHPを失い、その分は血液に変わりません。',
- 番犬:'マックスの中央の首。「番犬の勘」があると、番犬が担当する札1枚につき1回、ブロックの記載がない札にも加算します。敏捷が有効で、暴走による倍率はかかりません。',
- 特殊コンボ:'攻追強は1コンボ、攻攻追は2コンボ、攻攻攻は3コンボ。最後の命令で技が決まります。攻なら末尾2枠を保持、強なら蓄積を全解放、追なら1発追撃して次の連撃を待ちます。通常は最後の1枠を保持します。',
+ 番犬:'パワー：「番犬の勘」を発動すると戦闘終了まで有効。\n'+kogaGuardRules,
+ 番犬の勘:'戦闘終了まで続くパワー。\n'+kogaGuardRules,
+ 特殊コンボ:'攻追強は1コンボ、攻攻追は2コンボ、攻攻攻は3コンボ。最後の命令で技が決まります。攻で2枠保持と連鎖、追で次の連撃の各打に追撃。強は蓄積し、強強強で「強撃解放」を手札に加えます。通常は最後の1枠を保持します。',
  血液:'紅牙がHPを失うと、失った分だけ獲得します。上限は20。自傷でも増え、血液を消費する技に使えます。',
  自傷:'自分のHPを直接消費します。ブロックは減らず、失ったHPは血液になります。',
  獣化:'HPが半分以下になるか、獣化するカードを使うと一部のカードが強化されます。回復しても戦闘終了まで続き、次の戦闘では開始時のHPで再判定します。',
@@ -127,35 +135,59 @@ const steamTerms={
  ミラの攻撃:'緑の拳。ミラが攻撃すると、捨て札にあるこの印のカードが自動で発動します。2連鎖目の追撃にも反応します。',
  脱力付与:'紫の折れた剣。敵に脱力を付与すると、捨て札にあるこの印のカードが自動で発動します。脱力は敵の攻撃力を下げます。',
  弱体付与:'赤い割れた盾。敵に弱体を付与すると、捨て札にあるこの印のカードが自動で発動します。弱体は敵が受けるダメージを増やします。',
- 捨て札:'使い終えたカードや捨てたカードが集まります。金色に光るときは、蘇生から再利用につながるカードがあります。山札を作り直すときは最後に蘇生した1枚を残し、手札を配ったあとに山札から捨て札を3枚まで補充します。',
- 蘇生:'通常は毎ターン1回。「双心機関」で回数が増えます。捨て札の青枠のカードを0コストで選び、手札と同じ効果を発動します。これが1連鎖目になります。カードは捨て札に残り、この連鎖中は再利用されません。',
- ミニガン:'「1×6ダメージ」のように、弾数分だけ同じ敵を攻撃します。「魔弾鋳造炉」は手札・蘇生・再利用の全弾を強化します。',
+ 捨て札:'使い終えたカードや捨てたカードが集まります。金色に光るときは、蘇生から再利用につながるカードがあります。山札を作り直すときは最後に蘇生した1枚と残留札を残し、配札後に残留札を除く捨て札を3枚まで補充します。',
+ 蘇生:'通常は毎ターン1回。「双心機関」で回数が増えます。再利用の印がなくても、捨て札の青枠のカードを0コストで選び、手札と同じ効果を発動します。これが1連鎖目になります。カードは捨て札に残り、この連鎖中は再利用されません。',
+ ミニガン:'「1×6ダメージ」のように、弾数分だけ同じ敵を攻撃します。「魔弾鋳造炉」は追加攻撃を含む全弾を強化します。',
+ 武器攻撃:'手札・蘇生・再利用・フラッシュバックで武器が攻撃するたびに1回。全体攻撃やミニガンの連射も1回です。ミラ、パワーの自動砲撃、追加攻撃は数えません。',
+ 残留:'使うまで捨て札に残る生成札。回収や山札への移動はできず、補充する3枚には含みません。戦闘終了時に消えます。',
  再利用:'捨て札で印の条件を満たすと、矢印の効果が自動で発動します。金色に光るカードを使うと再利用が起きます。1連鎖につき各カード1回。エネルギーも蘇生回数も消費しません。',
  連鎖:'蘇生と再利用で捨て札から使った枚数です。再利用の条件はブロック獲得、ミラの攻撃、脱力付与、弱体付与の4種類。同時なら新しい順で、新たな反応が割り込みます。同じカードは1連鎖につき1回まで。同名でも別々に数えます。',
  埋葬:'「埋葬で」と書かれたカードが山札から捨て札に移ると発動します。手札から捨てても発動しません。埋葬自体はカードの使用枚数や連鎖数に含みません。',
  ミラ:'筋力は通常5から。2連鎖目の効果のあとに一度追撃し、3連鎖目以降は発動後に筋力＋1。強化は戦闘中持続します。',
- フラッシュバック:'連鎖したターンに捨て札で緑に光る切り札。表示されたコストを払い、使用後に廃棄。蘇生の回数は消費しません。'
+ フラッシュバック:'今ターン1連鎖以上で捨て札から発動し、使用後に廃棄します。戦闘中に生成札も含めて2枚使うたび、5ブロックを得て、ミラが筋力＋2して追撃します。枚数は次のターンに持ち越します。蘇生回数・連鎖数は変わりません。手札では最大連鎖を参照する2種だけ連鎖が必要です。'
 };
 // Match longer terms first so 自傷 and 二刀流 stay intact. Skip markup in UI fragments.
 const keywords=new RegExp('<[^>]+>|(?:ライトニング|帯電)[0-9０-９]+|'+Object.keys(glossary).sort((a,b)=>b.length-a.length).join('|'),'g');
 const eliasKeywords=new RegExp('<[^>]+>|'+Object.keys(eliasTerms).sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
 const steamKeywords=new RegExp('<[^>]+>|'+Object.keys(steamTerms).join('|')+'|'+keywords.source,'g');
+// Only the live score uses these meanings. Other heroes and old saves
+// also say 追撃 and 守り, with different targets or timing.
+const concertTerms={
+ 追撃:'攻撃札1枚につき、シオンが同じ敵にもう1発。連撃でも基本は1回です。敵が倒れたら別の敵へ。「追撃2」は威力2の1発、「追撃＋2」はその威力を2増やします。',
+ 守り:'攻撃以外の札を使った後、シオンが自動で足すブロックです。守り2なら、7ブロックの札と合わせて9ブロックになります。',
+ 連撃:'1枚で何度も当てる攻撃。5ダメージ×3なら、威力5を3回当てます。攻撃札の枚数は1枚と数えます。',
+ 各打:'攻撃の1発ずつに効果が乗ります。5×3に各打＋1なら6×3。シオンの追撃には乗りません。',
+ 貫通:'敵のブロックを減らさずに、そのままHPにダメージを与えます。',
+ 反響:glossary.反響,
+ デッキ応援:'デッキに入れた時点でシオンの応援に加わります。戦闘でこの札を引いたり使ったりする必要はありません。',
+ 同名強化:'同じ曲の2枚目で、その曲の応援が強くなります。強化版も同じ曲。3枚目以降は応援の強さもセットの種類数も変わりません。',
+ 応援セット:'同じマークの別々の曲を3種そろえると基本効果、5種で上位効果も発動します。別のマークのセットと併用できます。',
+ 温存:'熱狂を使わず、次の1枚だけ通常で演奏します。その後は熱狂3以上なら自動で本奏に戻ります。',
+ 大曲:'「大曲」と書かれた攻撃札です。王冠は大曲セットの印。王冠の付いたパワーはセットに数えますが、大曲の攻撃には含みません。',
+ 軽い攻撃:glossary.軽い攻撃,防御札:glossary.防御札,速弾き:glossary.速弾き,
+ 熱狂:glossary.熱狂,本奏:glossary.本奏,
+ ラストコード:glossary.ラストコード+'本奏4回以上なら全体にもう1発。シオンの追撃とは別です。',
+ パワー:'この札を使うと、戦闘終了まで「以後」と書かれた効果が続きます。同じ札の「デッキ応援」は使う前から有効です。',
+ 廃棄:glossary.廃棄,
+ 保留:'ターン終了時に捨てず、次のターンもこの札を手札に残します。'
+};
+const concertKeywords=new RegExp('<[^>]+>|'+Object.keys(concertTerms).sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
 const queenKeywords=typeof queenLexicon==='undefined'?keywords:new RegExp('<[^>]+>|'+queenLexicon.source+'|'+keywords.source,'g');
 // The two versions share an owner and portraits, but not their sword mechanics.
 const forgeWords={
- 玉座の双剣:'戦闘開始時に花弁を3枚得る。最初の鍛造で白の巨剣と黒の巨剣を作る。',
+ 玉座の双剣:'戦闘開始時に花弁を3枚得る。最初の鍛造で白と黒の巨剣を作る。毎ターン最初の鍛造に＋8、4ブロック。鍛造50以上で巨剣の基礎威力が3倍。',
  花弁:'戦闘中は次のターンにも持ち越せる。上限なし。カードに示された枚数をエナジーと一緒に支払う。3枚で蕾、5枚で五分咲き、7枚で七分咲き、10枚以上で満開。開花は見た目のみ。',
  花弁関連札:'花弁を得る、使う、枚数を参照する札と巨剣を砕く札。同名札も1枚ずつ数え、戦闘中だけの複製は除く。',
  プレート:'自分のターン終了時、プレートの値だけブロックを得て、プレートが1減る。',
  単独斬り:'巨剣を1本だけ振る。紅の巨剣も対象。交差斬りでは《形見》の強化を使わない。',
- 紅の巨剣:'《白黒の戴冠》で鍛造100に達すると双剣が融合する。2コスト・保留。敵全体に（10＋鍛造）×3ダメージ。白の巨剣と黒の巨剣の専用強化を受ける。粉砕・交差斬りはできない。',
- 鍛造:'初回に白の巨剣と黒の巨剣を生成。鍛造1で白の巨剣の威力＋1、黒の巨剣の威力＋2。累計30と50で両剣が進化。威力と形態は戦闘中ずっと残る。',
+ 紅の巨剣:'《白黒の戴冠》で鍛造100に達すると双剣が融合して進化。2コスト・保留。敵全体に鍛造値の9倍。両剣の専用強化を引き継ぎ、進化3回分を重ねると初撃はさらに4倍。粉砕・交差斬りはできない。',
+ 鍛造:'最初の鍛造で白と黒の巨剣を作る。毎ターン最初の鍛造に＋8、4ブロック。50以上で基礎威力が3倍。さらに30と50で進化し、次の一振りは強化込みで2倍、2回分を重ねると3倍。ターン終了や粉砕でも残る。',
  鍛造札:'鍛造を行う攻撃かスキル。《深紅の研磨》《研ぎ澄ます》《戴冠の火》《親衛隊長》《返り咲き》も含む。パワー《炉心》と巨剣は対象外。',
- 巨剣:'白の巨剣と黒の巨剣は各2コストで保留。白の巨剣は敵全体に10＋累計鍛造、黒の巨剣は敵1体にその2倍。使った剣は捨て札へ。各ターン1回ずつ。',
+ 巨剣:'各2コストで保留。白は敵全体に鍛造値の1倍、黒は敵1体に2倍。鍛造50以上で白は3倍、黒は6倍。進化倍率は白黒で共有し、交差斬りなら両方に乗る。再発動と追撃は進化倍率の対象外。各ターン1回ずつ。使用後は捨て札へ。',
  交差斬り:'手札の巨剣2本の合計コスト（通常4、《白黒の戴冠》で−1）で攻撃。白の巨剣で敵全体を攻撃した後、黒の巨剣で指定した敵を攻撃する。カードの使用は1枚分。',
  威圧:'敵の攻撃を抑える札。筋力低下はターン終了時まで続き、筋力はマイナスにもなる。連撃の各攻撃に反映し、敵の行動後に低下分だけ戻る。',
- 粉砕:'手札の巨剣を1ターンに1本まで砕く。形態Ⅰ／Ⅱ／Ⅲで花弁を3／5／10枚得る。残った巨剣を振ると砕いた巨剣が捨て札に復活し、花弁は残る。',
- 砕く:'形態に応じ花弁を3／5／10枚得る。白の巨剣なら敵全体に威圧5、黒の巨剣なら敵全体に弱体1。残した巨剣を振ると捨て札に復活する。',
+ 粉砕:'手札の巨剣を1ターンに1本まで砕く。形態Ⅰ／Ⅱ／Ⅲで花弁を3／5／10枚得て、鍛造20。融合しなければ、残った巨剣を振ると砕いた巨剣が捨て札に復活し、花弁は残る。',
+ 砕く:'形態に応じ花弁を3／5／10枚得て、鍛造20。白の巨剣なら敵全体に威圧5、黒の巨剣なら敵全体に弱体1。融合しなければ、残した巨剣を振ると捨て札に復活する。',
  花時雨:'花弁を全て支払い、枚数分ランダムに攻撃。手札の複製も全消費。追加発動では支払わず、最初と同じ回数だけ攻撃する。'
 };
 const forgeKeywords=new RegExp('<[^>]+>|'+Object.keys(forgeWords).sort((a,b)=>b.length-a.length).join('|')+'|'+keywords.source,'g');
@@ -170,6 +202,12 @@ function activeEliasTerm(term){
  return eliasTerms[term];
 }
 function activeTerm(term){
+ if(game?.key==='concert'&&!game.concertRules){
+   if(term==='熱狂')return '実際に払った攻撃コストが2なら＋1、3以上なら＋2。上限2。合いの手が終わるたびに1下がり、残りは次のターンへ。';
+   if(term==='反響')return '戦闘中に最大30まで蓄積。次の前奏の後に全体へ一度放ち、蓄積値の半分をブロックにします（切り上げ、最大6）。';
+   if(term==='本奏')return '前奏の代わりに元のコストで演奏する。';
+   if(term==='ラストコード')return 'エネルギー9以上で全消費し、敵全体に消費量の2倍のダメージ。';
+ }
  if(game?.key==='koga'){
    if(term==='血液'||term==='自傷')return 'HPを失った分だけ血液を獲得。上限20。ターン終了時の維持費不足による自傷は血液になりません。';
    if(term==='獣化')return '獣化薬を使うとマックスが戦闘終了まで暴走し、血液を10得ます。';
@@ -242,7 +280,7 @@ function prizeFaceLabel(c,i){
 const generatedRefs={
  chain:new Map([['速射鎖槍',['reverse']],['目眩',['dizzy']]]),
  jeff:new Map(Object.values(cards).filter(c=>c.owner==='jeff'&&c.weapon!=null).map(c=>[c.name,[c.id]])),
- koga:new Map([['命令札3種',['kgG1','kgG2','kgG3']],['必殺技',['kgS1','kgS2','kgS3']]]),
+ koga:new Map([['命令札3種',['kgG1','kgG2','kgG3']],['強撃解放',['kgG4']],['必殺技',['kgS1','kgS2','kgS3']]]),
  yato:new Map([['同属性奥義',['yaArt0','yaArt1','yaArt2']]])
 };
 generatedRefs.jeff.set('ハーディス',['jHades']);
@@ -256,9 +294,11 @@ function terms(text,owner,source){
  const generated=[];
  const forge=owner==='queen'&&source?.qf;
  const queen=!forge&&owner==='queen'&&typeof queenLexicon!=='undefined';
- const pattern=forge?forgeKeywords:queen?queenKeywords:generating?violetKeywords:elias?eliasKeywords:owner==='steam'?steamKeywords:generatedKeywords[owner]||keywords;
+ const live=owner==='concert'&&source?.liveSong;
+ const pattern=live?concertKeywords:forge?forgeKeywords:queen?queenKeywords:generating?violetKeywords:elias?eliasKeywords:owner==='steam'?steamKeywords:generatedKeywords[owner]||keywords;
  return text.replace(pattern,word=>{
   if(word.startsWith('<'))return word;
+  if(live||owner==='jeff'&&source?.weapon===1)return '<u data-term="'+word+'" data-tap-term="'+owner+'">'+word+'</u>';
   if(forge&&Object.hasOwn(forgeWords,word))return '<u data-term="'+word+'" data-forge-term>'+word+'</u>';
   if(generating||generatedRefs[owner]){
    const refs=generating?violetRefs.get(word):
@@ -298,16 +338,18 @@ function setupTooltips(){
  function show(node){
    hide();
    if(!node)return;
+   tip.classList.toggle('tapTermTip',node.hasAttribute('data-tap-term'));
    tip.classList.toggle('generatedTip',!!node.dataset.generated);
    tip.classList.toggle('rqTip',node.hasAttribute('data-queen-term')||node.hasAttribute('data-forge-term'));
    const foe=encounters[node.dataset.foe];
    const item=relics[node.dataset.relic];
-   if(node.matches('.rxSlot[data-slot]')){
+   if(node.dataset.bjSuit){
+     const info=sumireUI.suitTip(node.dataset.bjSuit);
+     heading.textContent=info.title;
+     body.textContent=info.hint;
+   }else if(node.matches('.rxSlot[data-slot]')){
      heading.textContent='';
      body.textContent=node.getAttribute('aria-label');
-   }else if(node.classList.contains('ailIntent')){
-     heading.textContent=node.textContent;
-     body.textContent=node.dataset.hint;
    }else if(node.dataset.rx==='inspect'||node.dataset.status||node.dataset.power||node.hasAttribute("data-ya-detail")||node.hasAttribute("data-eye-cuts")||node.matches('.rqJudge')){
      heading.textContent=node.dataset.title;
      body.textContent=node.dataset.hint;
@@ -315,6 +357,7 @@ function setupTooltips(){
      const prize=node.hasAttribute('data-prize');
      const list=prize?prizeFaces(cards[node.dataset.generated]):node.dataset.generated.split(' ').map(id=>cards[id]);
      heading.textContent=list.length===1||prize?list[0].name:'生成カード';
+     if(prize&&node.closest('.event'))heading.insertAdjacentHTML('afterbegin',cardFace.eventPip(list[0]));
      body.replaceChildren(...list.map((c,i)=>{
        const row=document.createElement('div');
        row.insertAdjacentHTML('afterbegin',generatedArt(c));
@@ -325,6 +368,8 @@ function setupTooltips(){
        if(c.keep&&!c.desc.includes('保留'))details.textContent+=' 保留';
        if(c.exile&&!c.desc.includes('廃棄'))details.textContent+=' 廃棄';
        if(prize&&c.ethereal&&!c.desc.includes('エセリアル'))details.textContent+=' エセリアル';
+       // Generated previews are text-only, so their keywords cannot open another tip.
+       if(c.owner==='jeff'&&c.weapon===1)details.textContent+='\n反響　'+echoRule;
        if(prize&&c.enchantment&&!c.desc.includes(c.enchantment.hint))details.textContent+='\n'+c.enchantment.name+'　'+c.enchantment.hint;
        row.append(details);
        return row;
@@ -332,28 +377,35 @@ function setupTooltips(){
    }else if(foe&&game?.lineup&&node.closest('.battle')){
      heading.textContent=game.formationInfo.title;
      body.textContent=formationUI.tip(game);
+   }else if(foe){
+     const guide=bossGuide.describe(foe,game);
+     heading.textContent=guide?.trait||(foe.sector===3&&foe.kind==='elite'?foe.name:foe.trait);
+     body.textContent=enemyGuide.brief(node.dataset.foe,game,guide);
+   }else if(node.hasAttribute('data-tap-term')){
+     const word=node.dataset.term;
+     heading.textContent=word;
+     body.textContent=(node.dataset.tapTerm==='concert'&&concertTerms[word])||glossary[word]||activeTerm(word);
    }else if(node.hasAttribute('data-forge-term')){
      const word=node.dataset.term;
      heading.textContent=word;
      let text=forgeWords[word];
      if(game?.queenForge){
        if(queenForgeKit.awakened(game,0)&&['鍛造','巨剣'].includes(word))text+=' '+forgeWords.紅の巨剣;
-       if(queenForgeKit.awakened(game,1)&&['粉砕','砕く'].includes(word))text=text.replace('捨て札に復活','本来の威力の半分で追撃し、手札に復活');
+       if(queenForgeKit.awakened(game,1)&&['粉砕','砕く'].includes(word))text=text.replace('捨て札に復活','基礎威力の100％で追撃し、手札に復活');
        if(queenForgeKit.awakened(game,2)&&word==='花弁'){
          const paid=game.queenForge.petalsPaid||0;
-         text+=' 今ターンの消費は'+paid+'枚。'+(paid>=3?'追加効果発動済み。':'あと'+(3-paid)+'枚でエナジー＋1、1枚引く。')+'終了時に'+Math.floor(paid/2)+'枚回収。';
+         text+=' 毎ターン最初の消費で鍛造20。1枚ごとに4ブロック（3枚まで）。今ターンの消費は'+paid+'枚。'+(paid>=3?'追加効果発動済み。':'あと'+(3-paid)+'枚でエナジー＋1、1枚引く。')+'終了時に'+Math.floor(paid/2)+'枚回収。';
        }
      }
      body.textContent=text;
    }else if(item){
      heading.textContent=rarityName(item.id)+'　'+item.name;
-     body.textContent=item.desc+node.dataset.hint;
+     body.textContent=(item.id==='starter_concert'&&game?.key==='concert'&&!game.concertRules?concertKit.classicHero.hint:item.desc)+node.dataset.hint;
    }else{
-     const guide=foe&&bossGuide.describe(foe,game);
-     heading.textContent=guide?guide.trait:foe?foe.trait:node.dataset.term;
+     heading.textContent=node.dataset.term;
      const blood=node.closest('.bloodSeal');
      if(blood&&node.dataset.term==='血液')heading.textContent+='　'+blood.dataset.value+' / 20　累計消費 '+blood.dataset.spent;
-     body.textContent=guide?guide.rule+'\n'+guide.tip:foe?foe.rule+' '+foe.tip:node.hasAttribute('data-queen-term')?queenLexicon.meaning(node.dataset.term):node.hasAttribute('data-steam-term')?steamTerms[node.dataset.term]:node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
+     body.textContent=node.hasAttribute('data-queen-term')?queenLexicon.meaning(node.dataset.term):node.hasAttribute('data-steam-term')?steamTerms[node.dataset.term]:node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
    }
    current=node;
    if(!node.matches('.rxSlot'))node.setAttribute('aria-describedby',tip.id);
@@ -370,7 +422,12 @@ function setupTooltips(){
    if(card&&card.right+w+2*gap<innerWidth)x=card.right+gap;
    else if(card&&card.left>=w+2*gap)x=card.left-w-gap;
    else if(grid&&card.top>=h+2*gap)y=card.top-h-gap;
-   else if(y<gap)y=box.bottom+gap;
+   if(card&&(x>box.right||x+w<box.left))y=box.top+(box.height-h)/2;
+   if(node.hasAttribute('data-tap-term')&&top<h+2*gap&&innerHeight-box.bottom<h+2*gap){
+     if(box.right+w+2*gap<=innerWidth)x=box.right+gap;
+     else if(box.left>=w+2*gap)x=box.left-w-gap;
+     if(x>box.right||x+w<box.left)y=box.top+(box.height-h)/2;
+   }
    if(card&&(x>box.right||x+w<box.left))y=box.top+(box.height-h)/2;
    tip.style.left=clamp(x,innerWidth-w)+'px';
    tip.style.top=clamp(y,innerHeight-h)+'px';
@@ -381,17 +438,30 @@ function setupTooltips(){
 
  // Leave short taps and scrolling to the browser. A held choice only previews its prize.
  document.addEventListener('pointerdown',e=>{
+   if(e.target.closest('#termTip.tapTermTip'))return;
    hide();
    inspected=null;
    if(e.pointerType!=='touch'||!e.isPrimary||e.button!==0)return;
-   const term=e.target.closest('.phonePreview [data-steam-term],.detail [data-steam-term],article [data-steam-term]');
+   const keyword=e.target.closest('[data-tap-term]');
+   // A touch click can land on a tip that just appeared under the finger.
+   // Wait for click unless a disabled button suppresses it entirely.
+   if(keyword&&!keyword.closest('.hand')){
+     if(keyword.closest('button:disabled'))show(keyword);
+     return;
+   }
+   const term=e.target.closest('.phonePreview [data-steam-term],.detail [data-steam-term],article [data-steam-term],.kgSummary [data-term="番犬の勘"]');
    if(term){show(term);return}
-   const node=e.target.closest('[data-prize]');
+   const suit=e.target.closest('[data-bj-suit]')||e.target.closest('.card')?.querySelector('.bjFace[data-bj-suit]');
+   if(suit?.closest('.bjTable')){show(suit);return}
+   const node=e.target.closest('[data-prize],.card [data-term="すり替え"]')||suit;
    if(!node)return;
    // A named prize inside a choice can receive the touch while the button gets the click.
    const target=node.closest('button')||node;
    const timer=setTimeout(()=>{
      if(!node.isConnected)return;
+     if(target.closest('.hand')&&typeof cardCast!=='undefined'){
+       if(!cardCast.cancelTap(target))return;
+     }
      inspected=target;
      show(node);
    },450);
@@ -416,9 +486,10 @@ function setupTooltips(){
  // A hand card rises under a stationary pointer. Only actual pointer movement
  // should change the selected word during that transition.
  document.addEventListener('pointermove',e=>{
+   if(e.target.closest('#termTip.tapTermTip'))return;
    if(e.pointerType==='touch'){
      if(hold?.id===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)cancelHold();
-     if(e.target.closest('[data-prize]'))return;
+     if(hold||inspected||e.target.closest('[data-prize],[data-tap-term]'))return;
    }
    const node=document.body.classList.contains('rxDragging')?null:e.target.closest(selector);
    if(node!==current)show(node);
@@ -428,8 +499,8 @@ function setupTooltips(){
  },true);
  for(const event of ['keydown','scroll','close'])document.addEventListener(event,hide,true);
  document.addEventListener('focusin',e=>{
-   if(e.target.matches('.goodsItem:focus-visible,[data-eye-cuts],.rxSlot[data-slot]:focus-visible,.rqJudge:focus-visible,[data-prize]:focus-visible'))show(e.target);
-   else if(e.target.matches('.card:focus-visible'))show(e.target.querySelector('.enchantBadge'));
+   if(e.target.matches('.goodsItem:focus-visible,[data-eye-cuts],.rxSlot[data-slot]:focus-visible,.rqJudge:focus-visible,[data-prize]:focus-visible,.bjStock:focus-visible'))show(e.target);
+   else if(e.target.matches('.card:focus-visible'))show(e.target.querySelector('.enchantBadge')||e.target.querySelector('[data-bj-suit]'));
  },true);
  document.addEventListener('click',e=>{
    // Catch the release click before either a button's own handler or a delegated action.
@@ -440,8 +511,19 @@ function setupTooltips(){
      return;
    }
    if(document.body.classList.contains('aiming'))return;
-   const eye=e.target.closest('[data-eye-cuts]');
-   if(eye)show(eye);
+   // Reading an underlined word inside a card must never pick
+   // the reward, spend gold, or dismiss the enlarged phone card.
+   if(e.target.closest('#termTip.tapTermTip')){
+     e.preventDefault();e.stopImmediatePropagation();hide();return;
+   }
+   const keyword=e.target.closest('[data-tap-term]');
+   if(keyword&&!keyword.closest('.hand')){
+     e.preventDefault();e.stopImmediatePropagation();
+     show(keyword);
+     return;
+   }
+   const detail=e.target.closest('[data-eye-cuts],.bjStock[data-term]');
+   if(detail)show(detail);
    const prize=e.target.closest('[data-prize]');
    if(prize&&!prize.closest('button'))show(prize);
  },true);
