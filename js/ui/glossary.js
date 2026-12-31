@@ -472,12 +472,51 @@ function setupTooltips(){
      show(node);
    },450);
  },true);
- for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
-   if(press?.id!==e.pointerId)return;
+ function endTap(point,event){
    const {keyword,x,y,close}=press;
    cancelPress();
-   // Disabled cards may never emit click. Resolve stationary taps on release.
-   if(event==='pointerup'&&!close&&keyword?.isConnected&&Math.hypot(e.clientX-x,e.clientY-y)<=10)show(keyword,true);
+   if(!keyword?.isConnected||Math.hypot(point.clientX-x,point.clientY-y)>10)return;
+   // Avoid the mouse click that Safari can send to the enclosing card after a tap.
+   if(event.cancelable)event.preventDefault();
+   if(close)hide();
+   else show(keyword,true);
+ }
+ // When a native touch is available, finish it once on touchend, even if
+ // WebKit omits part of the pointer sequence or targets the card instead.
+ document.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||document.body.classList.contains('aiming'))return cancelPress();
+   const finger=e.touches[0];
+   const target=document.elementFromPoint(finger.clientX,finger.clientY)||e.target;
+   const dismiss=target.closest('#termTip.tapTermTip');
+   const keyword=dismiss?current:touchTerm(target)||touchTerm(e.target);
+   if(!keyword){
+     if(!press)inspected=null;
+     if(current&&tip.classList.contains('tapTermTip'))hide();
+     return;
+   }
+   if(press?.keyword!==keyword){
+     const close=!!dismiss||current===keyword;
+     if(!dismiss)hide();
+     press={keyword,close,x:finger.clientX,y:finger.clientY};
+     inspected=dismiss?tip:keyword.closest('button')||keyword;
+   }
+   press.finger=finger.identifier;
+ },{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{
+   if(press?.finger==null)return;
+   const t=e.touches[0];
+   if(!t||t.identifier!==press.finger||Math.hypot(t.clientX-press.x,t.clientY-press.y)>10)cancelPress();
+ },{capture:true,passive:true});
+ document.addEventListener('touchcancel',cancelPress,true);
+ document.addEventListener('touchend',e=>{
+   if(press?.finger==null)return;
+   const t=e.changedTouches[0];
+   if(t?.identifier===press.finger)endTap(t,e);
+ },{capture:true,passive:false});
+ for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
+   if(press?.id!==e.pointerId||press.finger!=null)return;
+   if(event==='pointercancel')cancelPress();
+   else endTap(e,e);
  },true);
  document.addEventListener('contextmenu',e=>{
    if(!(press?.target||inspected)?.contains(e.target))return;
@@ -526,10 +565,12 @@ function setupTooltips(){
    if(e.target.closest('#termTip.tapTermTip')){
      e.preventDefault();e.stopImmediatePropagation();hide();return;
    }
-   const keyword=e.target.closest('[data-tap-term]');
+   const touchClick=e.detail&&matchMedia('(pointer:coarse)').matches;
+   const keyword=e.target.closest('[data-tap-term]')||(touchClick&&touchTerm(e.target));
    if(keyword&&!keyword.closest('.hand')){
      e.preventDefault();e.stopImmediatePropagation();
-     show(keyword);
+     if(touchClick&&keyword===current)hide();
+     else show(keyword,true);
      return;
    }
    const detail=e.target.closest('[data-eye-cuts],.bjStock[data-term]');

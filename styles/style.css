@@ -231,6 +231,7 @@ u[data-term]:hover,[data-foe]:hover{color:#fff2bf;text-decoration-color:#ffd67f;
 #termTip strong{display:block;color:#ffdb93;font-size:1.12em;margin-bottom:.22em}
 .phonePreview [data-term],.bjCardView u[data-term]{pointer-events:auto;cursor:help}
 @media(any-pointer:coarse){
+ u[data-term],.phonePreview [data-term]{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  #termTip.tapTermTip{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
  #termTip.tapTermTip>div{overflow-y:auto;overscroll-behavior:contain}
  #termTip.tapTermTip::after{content:'タップで閉じる';display:block;text-align:right;font-size:.8em;color:#cfc9ee;margin-top:.45em}
