@@ -7,6 +7,8 @@ const cardFace=(()=>{
   パワー:['power','M75 3a51 51 0 1 0 0 102 51 51 0 1 0 0-102','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 4l7 12H5ZM12 20L5 8h14Z']
  };
  shapes.状態異常=['skill',shapes.スキル[1],'M12 2 23 21H1ZM12 9v5m0 3v1'];
+ // Event curses use the warning frame while keeping their own type and rules.
+ shapes.呪い=shapes.状態異常;
  const megaThunder=c=>c.owner==='jeff'&&c.light&&c.reproduced;
  function enchantment(c){
   if(!c.enchantment)return '';
