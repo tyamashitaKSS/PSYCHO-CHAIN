@@ -445,7 +445,8 @@ class Run extends routeRules.CityRoute {
     const order=seededOrder({state:(this.seed^0x6b43ac91)>>>0});
     return [first,order(candidates)[0]];
   }
-  get ascentHPFactor(){return enemyRules.enemyScale*(this.ascent>=8?1.5:1)}
+  // Multiply before dividing so ceil does not add 1 HP to exact multiples.
+  get ascentHPFactor(){return this.ascent>=8?enemyRules.enemyScale*11/10:enemyRules.enemyScale}
   get enemyHPFactor(){return this.ascentHPFactor*(this.ascension?1:1+.15*this.difficulty)}
   get mirrorHPFactor(){return enemyRules.enemyScale*(4+2*((this.partySize||1)-1))}
   get removalCost(){return this.ascent>=6?80:60}

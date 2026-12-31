@@ -921,7 +921,10 @@ function finishSectorRound(g,team){
  });
 }
 function reduced(value){return Math.floor(value*0.75)}
-function ascentAttack(g,n){return enemyPower(g.ascent>=9?Math.round(n*1.5):n)}
+function ascentAttack(g,n){
+ const base=enemyPower(n);
+ return g.ascent>=9?Math.round(base*11/10):base;
+}
 function scaledAttack(g,e,n){
  return ascentAttack(g,e.attackRate==null?n:Math.max(0,Math.round(n*e.attackRate)));
 }

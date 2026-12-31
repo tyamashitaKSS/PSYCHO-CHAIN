@@ -31,8 +31,8 @@ const ascentRules=[
  ['深淵の刻印','初期デッキに使用・削除不可の呪いが1枚追加。ターン終了時に手札にあれば廃棄'],
  ['インフレ','商店のカード削除費用が60Gから80Gに上昇'],
  ['枯渇','レア抽選率が通常戦で3%、強敵戦で7%に低下'],
- ['頑強なる敵','全敵のHPが50%上昇'],
- ['凶悪なる敵','全敵の攻撃補正が1.5倍'],
+ ['頑強なる敵','全敵のHPが1.1倍'],
+ ['凶悪なる敵','全敵の攻撃力が1.1倍'],
  ['連戦','第3層の最終ボスが2連戦。間に追加回復・報酬なし']
 ];
 function levelPicker(){
@@ -340,7 +340,7 @@ function paintTitle(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>
  <a class="prologueLink" href="opening.html${journal.isPreview?'?trial=sumire':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 1 15 8 3 15Z"/></svg>オープニング</a>
- <a href="patch-notes.html?v=20261231-night-relicTap1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ <a href="patch-notes.html?v=ascent110">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
