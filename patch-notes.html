@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AスミレとAエリアス参戦、Aセツナのリワーク ｜ PSYCHO CHAIN パッチノート</title>
+<title>戦闘の再開・協力プレイ・スマホ表示の不具合修正 ｜ PSYCHO CHAIN パッチノート</title>
 <link rel="stylesheet" href="styles/gamepad.css?v=pad2">
 <script src="js/ui/pad-input.js?v=pad2" defer></script>
 <script src="js/ui/pad-panel.js?v=pad2" defer></script>
@@ -118,8 +118,9 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
   .cardChanges thead small{font-size:clamp(.58rem,2.85vw,.78rem)}
 }
 .dec30 .balance{padding-top:1.5rem}
-.dec30 .dateLine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#cabaff;font-size:.9rem}
-.dec30 h1{font-size:clamp(1.55rem,5vw,2.35rem);margin:.65rem 0;word-break:keep-all;overflow-wrap:anywhere}
+.release .dateLine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#cabaff;font-size:.9rem}
+.release .dateLine+h1{font-size:clamp(1.55rem,5vw,2.35rem);margin:.65rem 0;word-break:keep-all;overflow-wrap:anywhere}
+#update-20261231 .tip :is(a,span){white-space:nowrap}
 .dec30 h1 span{font-size:.59em;font-weight:500}
 .dec30 .jump a{text-decoration:none}
 .dec30 h2,.dec30 h3,.dec30 details{scroll-margin-top:1rem}
@@ -166,10 +167,74 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
  .dec30 .cardTools input{flex-basis:100%}
  .dec30 .cardTools button{margin-left:auto}
  .dec30 h1 span{font-size:.64em}
- .dec30 .dateLine small{letter-spacing:.05em}
+ .release .dateLine small{letter-spacing:.05em}
 }
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
+<article class="release" id="update-20261231">
+<header class="balance">
+<div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2026-12-31">2026年12月31日</time></div>
+<h1>戦闘開始時と再開時の<wbr>進行不能を修正</h1>
+</header>
+<p>初手に呪いのカード《落丁》か《未練》があると、戦闘に入る前にマップで止まり、「続きから」を選んでもタイトル画面から進めない問題を修正しました。</p>
+<p class="tip"><strong>この症状で止まっていた方へ</strong><br>同じ端末・ブラウザで<a href="index.html">ゲーム</a>を再読み込みし、<span>「続きから」</span>を選んでください。今のセーブをそのまま使えます。</p>
+<nav class="jump" aria-label="12月31日の不具合修正の目次">
+<a href="#fixes-1231">戦闘と再開</a><a href="#coop-1231">協力プレイ</a><a href="#portrait-1231">スマホの縦画面</a>
+<a href="#field-1231">選択と戦闘操作</a><a href="#route-1231">探索と買い物</a><a href="#effects-1231">カードと演出</a>
+</nav>
+<h2 id="fixes-1231">戦闘とセーブの再開</h2>
+<ul>
+<li><strong>イベントの呪い</strong>　第3面「未刊の戦史」で「禁書を持ち出す」と手に入る《落丁》と、第2面「片道の渡し賃」で「誰かの後悔を背負う」と手に入る《未練》が対象です。戦闘中に引いたときやデッキを開いたときも正しく表示されます。</li>
+<li><strong>水門の守護者</strong>　《水門操作》の一時コピーを使うと、干潮でも排水できたり、同じターンに2回操作できたりする問題を修正しました。コピーにも通常排水・緊急排水のコストと使用制限を適用します。緊急排水後はコピーも使えません。協力戦では回数を全員で共有します。</li>
+<li><strong>水位と行動予告</strong>　排水後に水位がマイナスになったセーブは、干潮に戻して再開します。コピーで排水方法を選ぶときも、排水後の敵の行動を確認できます。</li>
+</ul>
+<h2 id="coop-1231">協力プレイ</h2>
+<ul>
+<li><strong>《力の契約書》での敗北判定</strong>　戦闘開始時にHPを3失って倒れた人がいても、生きている仲間は戦闘を続けられます。蘇生できなかった仲間も、残ったメンバーが勝てば復帰します。</li>
+<li><strong>開幕の蘇生と再接続</strong>　《蘇生薬》《緊急蘇生装置》《冥府からの帰還》の順で、使えるものを1つだけ適用します。装置のブロックも最初のターンに残ります。開幕に誤って敗北扱いになったルームに復帰した場合も、蘇生を二重に消費せずに戦闘を再開できます。</li>
+<li><strong>仲間と同時にカードを使うとき</strong>　仲間の操作で画面が更新され、カードのドラッグや選択、ターン終了の長押しが途切れる問題を修正しました。仲間のカード名やダメージの表示中も手札を操作できます。</li>
+<li><strong>狙っていた敵が先に倒れたとき</strong>　仲間がその敵を倒しても、自分に使うカードや全体攻撃を出せるようにしました。敵を1体指定した攻撃は、別の敵に飛ばず、カードも消費しません。</li>
+<li><strong>ターン終了</strong>　終了後や再接続待ちに画面が更新されても、手札や固有アクションが再び有効にならないようにしました。自分で終了した場合は、生存者全員が終了するまで「終了を取り消す」で行動に戻れます。強制終了は取り消せません。</li>
+<li><strong>マップ投票</strong>　仲間が投票しても、アリスの贈り物や報酬の選択、買い物、ミニゲーム、支援者との会話が最初に戻らないようにしました。マップに戻った人から投票でき、全員の票がそろうまで投票先を変えられます。</li>
+<li><strong>面を移るときの支援者</strong>　報酬を受け取る順番や再接続によって、同じルームで別々の支援者が登場する問題を修正しました。全員が同じ人物に会い、支援内容は各自で選べます。</li>
+</ul>
+<h2 id="portrait-1231">スマホの縦画面</h2>
+<ul>
+<li><strong>カードの一覧と強化前後の比較</strong>　カードが縮んで効果を読めない問題を修正しました。狭い画面では一覧を2列にし、強化前と強化後も大きく並べて表示します。デッキ、カードの詳細、ショップの購入確認でも長い説明を折り返します。</li>
+<li><strong>協力プレイの参加者欄</strong>　仲間の名前やHP、「中断」ボタンがマップや休憩所などの上部に重ならないよう、専用の行を設けました。</li>
+<li><strong>協力戦の配置</strong>　固有ゲージが自分の姿を隠したり、自分のHPやブロックが仲間の表示に重なったりする問題を修正しました。敵の状態表示と「ターン終了」ボタン、手札も分けて配置しました。</li>
+<li><strong>手札をタップしたとき</strong>　協力戦ではカードの詳細を味方側に表示し、敵や操作ボタンを隠さないようにしました。長い説明は指でスクロールして読めます。</li>
+<li><strong>パワーとバフ・デバフ</strong>　自分のHPの下に横一列で表示し、収まらない分は左右にスワイプして確認できます。効果の数値が3桁になっても隣のアイコンと重なりません。</li>
+</ul>
+<h2 id="field-1231"><small>12月30日までの修正を追記</small>キャラクター選択と戦闘中の操作</h2>
+<ul>
+<li><strong>協力プレイのスタイル選択</strong>　ルーム作成時と参加時にアナザーを見つけにくかったため、「通常」「アナザー」を先に選べるようにしました。待機中と戦闘中の参加者欄にも選んだスタイルの姿が表示されます。</li>
+<li><strong>仲間のカーソル</strong>　カーソルを動かすと、仲間が選んだカードのプレビューまでつられて動く問題を修正しました。その後、戦場を隠さないよう、仲間のカーソルは色分けした矢印だけを表示する形に変更しました。</li>
+<li><strong>スマホの戦闘画面</strong>　ブラウザのバーが出たときや横画面で高さが足りないときに、ターン表示、薬瓶、操作ボタンが画面外に出る問題を修正しました。複数の敵や装置が並ぶ場面でも、行動予告とHP、ブロックの表示が重なりにくくなりました。</li>
+<li><strong>キャラクター固有の表示</strong>　夜刀の印と残心、紅牙の命令、ジェフの神器が手札や敵の表示に重なる箇所を調整しました。ネレイス戦の呼吸ゲージや、敵の装填数の表示が見切れる問題も修正しました。</li>
+<li><strong>タップとドラッグ</strong>　別のカードをドラッグした直後に、A夜刀の返し刃やA紅牙の命令札をタップしても反応しないことがある問題を修正しました。</li>
+<li><strong>勝利直後の誤操作</strong>　最後の攻撃に使ったタップやクリックで報酬まで選ばないよう、勝利画面に切り替わってから0.3秒間は入力を受け付けません。</li>
+</ul>
+<h2 id="route-1231"><small>12月30日までの修正を追記</small>スマホでの探索と買い物</h2>
+<ul>
+<li><strong>マップ</strong>　現在地や次の行き先が画面外に隠れにくいようにしました。地図と書き込みは一緒に移動し、ペンの使用中に画面を回転しても「ツール」から地点の選択に戻れます。</li>
+<li><strong>ショップ</strong>　商品をスクロールしても、所持金や「カード削除」「マップへ戻る」が隠れないようにしました。購入後も見ていた位置を保ち、カードや異常物品、薬瓶の購入確認で価格や決定ボタンが見切れにくくなりました。</li>
+<li><strong>休憩所・宝箱・戦闘報酬</strong>　上部のボタンや支給品が増えたときも、選択肢や受け取りボタンを押せるようにしました。デッキや支給品の一覧をスクロールしても、戻るボタンや決定ボタンが隠れません。</li>
+<li><strong>会話と異能覚醒</strong>　アリスや支援者の立ち絵が会話欄に隠れたり、贈り物や覚醒の候補が画面からはみ出したりする問題を修正しました。</li>
+<li><strong>各面のイベント</strong>　長い文章やイラストで選択肢が隠れないようにしました。水中のミニゲームでも盤面と操作ボタンが画面に収まるようにしました。</li>
+</ul>
+<h2 id="effects-1231"><small>12月30日までの修正を追記</small>カードの効果・説明と戦闘演出</h2>
+<ul>
+<li><strong>零司の《一斉投擲》</strong>　物体を1枚も持っていないと使えない問題を修正しました。手札がいっぱいでも、コンテナと道路標識を生成して投げます。強化後は自動車も加わります。</li>
+<li><strong>《封印》と《時限爆弾》</strong>　装置を破壊して解除したとき、同じ状態異常カードが複数あると一部が残る問題を修正しました。</li>
+<li><strong>刻印による自動強化</strong>　第1面の「試し研ぎ」「根をたどる」「翼を折る」「力を分けてほしい」で、対応する刻印があれば、実際に入手する強化後のカードを表示します。</li>
+<li><strong>Aカナデのクレッシェンド</strong>　説明から発動条件が抜けていた箇所を修正しました。攻撃に実際に払ったコストが3以上で、そのターンの攻撃の最高額を更新したときに発動します。同額では発動しません。</li>
+<li><strong>久遠とジェフの演出</strong>　八神久遠＆ハーディス戦の「冥王の裁き」で、攻撃を防いだときとHPを失ったときの効果音を区別しました。ジェフの《OLYMPUS》に別の絵が表示される問題も修正しました。</li>
+<li><strong>スマホの初戦</strong>　Aセツナの最初の攻撃で花びらや着弾の演出が飛んだり、効果音とずれたりする問題を修正しました。AスミレとAエリアスも、最初のカードを使うときの描画負荷を抑えました。</li>
+<li><strong>最終戦後の演出</strong>　高解像度のスマホで動きが重くなる問題を軽減しました。会話や戦績の文字はそのままに、背景演出の描画負荷を抑えています。</li>
+</ul>
+<nav class="jump" aria-label="12月31日の記事から移動"><a href="index.html">ゲームを始める</a><a href="#update-20261231">記事の先頭へ</a><a href="#update-20261230">12月30日の更新へ ↓</a></nav>
+</article>
 <article class="release dec30" id="update-20261230">
 <header class="balance">
 <div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2026-12-30">2026年12月30日</time></div>
