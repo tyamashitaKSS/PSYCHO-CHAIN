@@ -340,7 +340,7 @@ function paintTitle(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>
  <a class="prologueLink" href="opening.html${journal.isPreview?'?trial=sumire':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 1 15 8 3 15Z"/></svg>オープニング</a>
- <a href="patch-notes.html?v=ascent110">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ <a href="patch-notes.html?v=ascent110-effectTap1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
@@ -986,35 +986,52 @@ function unitName(e){
  if(e)return zenUI.name(e);
  return game.hero.selectionName&&(game.bj||game.concert||game.queen||game.queenForge)?game.hero.selectionName:game.hero.name;
 }
-function showUnitEffects(unit){
+function showUnitEffects(unit,source=null){
  if(game?.phase!=='battle'||!unit.isConnected||dialog.open||document.body.classList.contains('aiming'))return;
  const i=Number(unit.id.slice(4)),e=i<0?null:game.enemies[i];
  if(i>=0&&!e?.hp)return;
  const {buffs,debuffs,powers,other}=unitEffects(game,e,unit);
- modal(unitName(e)+'　状態', '<div class="unitEffects"></div>'+
-   (e?'':btn('passive','キャラクターの使い方','plain')));
- const body=dialog.querySelector('.unitEffects');
- if(!buffs.length&&!debuffs.length&&!powers.length)body.append('現在、バフ・デバフはありません。');
- for(const [group,label,items] of [['buff','バフ',buffs],['debuff','デバフ',debuffs],['power','パワー',powers],['other','その他の状態',other]]){
-   if(!items.length)continue;
-   const section=document.createElement('section'),heading=document.createElement('h4');
-   section.className=group;
-   heading.textContent=label;
-   section.append(heading);
-   for(const {title,hint,img} of items){
-     const row=document.createElement('div'),name=document.createElement('strong'),text=document.createElement('p');
-     if(img){
-       const icon=document.createElement('img');
-       icon.alt='';icon.src=img;
-       row.append(icon);
+ const groups=[['buff','バフ',buffs],['debuff','デバフ',debuffs],['power','パワー',powers],['other','その他の状態',other]];
+ const heading=unitName(e)+'　状態';
+ let offset=0;
+ // Use the same snapshot for the individual effect and the full list.
+ function display(selected){
+   const actions=selected?'<nav><button data-effects-list>状態一覧</button>'+btn('close','閉じる')+'</nav>':
+     e?'':btn('passive','キャラクターの使い方','plain');
+   modal(heading,'<div class="unitEffects'+(selected?' effectDetail':'')+'"></div>'+actions);
+   const body=dialog.querySelector('.unitEffects');
+   if(selected)dialog.querySelector('[data-effects-list]').onclick=()=>display(null);
+   else if(!buffs.length&&!debuffs.length&&!powers.length)body.append('現在、バフ・デバフはありません。');
+   for(const [group,label,items] of groups){
+     if(!items.length||selected&&!items.includes(selected))continue;
+     const section=document.createElement('section'),title=document.createElement('h4');
+     section.className=group;
+     title.textContent=label;
+     section.append(title);
+     for(const item of selected?[selected]:items){
+       const link=!selected&&item.source;
+       const row=document.createElement(link?'button':'div'),name=document.createElement('strong'),text=document.createElement('p');
+       if(link)row.onclick=()=>{offset=body.scrollTop;display(item)};
+       if(item.img){
+         const icon=document.createElement('img');
+         icon.alt='';icon.src=item.img;
+         row.append(icon);
+       }else if(item.source?.matches('.blockShield')){
+         const shield=item.source.cloneNode(true);
+         shield.removeAttribute('data-term');
+         shield.setAttribute('aria-hidden','true');
+         row.append(shield);
+       }
+       name.textContent=item.title;
+       text.textContent=item.hint;
+       row.append(name,text);
+       section.append(row);
      }
-     name.textContent=title;
-     text.textContent=hint;
-     row.append(name,text);
-     section.append(row);
+     body.append(section);
    }
-   body.append(section);
+   if(!selected)body.scrollTop=offset;
  }
+ display(source&&[...buffs,...debuffs,...powers,...other].find(item=>item.source===source));
 }
 function enemyTrait(e,stage){
  if(e.device)return '';
@@ -1656,7 +1673,7 @@ function help(){
  <h4>完全覚醒と都市墜落</h4>完全覚醒は戦闘中だけ万物支配・絶対拘束・無限鎖槍のすべてを有効にします。取得済みの覚醒は重複しません。使用時と毎ターン開始時、無料のコンテナ1枚、全体に拘束8（覚醒込み）、連射＋2。都市墜落は手札の物体を無料で投げてから、最大投擲威力・各敵の拘束・連射数の6倍を合計し、最大の値をもう一度加えます。この威力で全体を4回、強化後は5回攻撃します。
  <h4>鎖で敵を拘束</h4>念動障壁などで脱力を2ターン付与できます。HPゲージ右の紫の斜線は次の拘束ダメージです。敵の行動直前に拘束分のダメージをブロック無視で与え、拘束が 1 減ります。<h4>鎖槍連射</h4>鎖槍を発射するカードを使うたびに連射数が1増えます。通常は上限5で、次のターンに初期値に戻ります。「鎖槍連射」の覚醒後は上限8になり、次のターンに連射数を引き継ぎます。廃鉄錬成では手札の物体を選んで速射鎖槍を生成します。`}
  <h4>弱体と脱力</h4>弱体は受けるダメージを25％増やし、脱力は攻撃の威力を25％減らします。各ヒットで端数を切り捨ててからブロックを引きます。数字は残りターン数で、毎ターン1減ります。敵もプレイヤーも、同じ効果を重ねると残りターン数に付与したターン数が加算されます。
- <h4>戦闘中の状態</h4>自分や敵をタップすると、バフ・デバフの効果や残りターンを確認できます。ブロックは次の自ターンまで有効。「敵情報」で固有能力と行動順を確認できます。マップ上の「最終ボス」をクリックすると、今回のボスの能力も確認できます。
+ <h4>戦闘中の状態</h4>自分や敵のバフ・デバフ、パワー、ブロックのアイコンをタップ（PCではクリック）すると、その効果や現在の数値、残りターンなどを確認できます。「状態一覧」を押すか、キャラクター本体を押すと、すべての状態が表示されます。ブロックは次の自ターンまで有効。「敵情報」で固有能力と行動順を確認できます。マップ上の「最終ボス」をクリックすると、今回のボスの能力も確認できます。
  ${game&&!game.formationVersion?'':'<h4>通常戦闘</h4>敵は同じ姿でも編成ごとに行動が変わります。結界は1回につき、開幕のレリックを含むデバフの付与を1つ防ぎます。'}
  <h4>カードの種類</h4>赤銅は攻撃、青はスキル、紫はパワー。パワーは戦闘終了まで持続し、同じカードを重ねると効果が加算されます。双鎖陣による初期連射は最大5本です。HP下のアイコンにマウスを合わせると詳細が表示されます。<h4>カード図鑑とレアリティ</h4>ベーシックは初期デッキ専用。戦闘報酬の3枚にレアが1枚入る確率は、通常戦で5%、強敵戦で10%です。生成物は図鑑の対象外です。
  <h4>デッキと報酬</h4>残った手札はターン終了時に捨て札へ。山札が尽きると捨て札を混ぜて補充。手札は最大 10 枚で、あふれた生成物は捨て札へ移動します。廃棄カードは通常の補充対象外です。生成物は戦闘後に消滅。紅牙だけは勝利でHPが11回復します。通常プレイはこのブラウザに自動保存されます。</article>`,game?.key==='steam'?'steam':undefined));

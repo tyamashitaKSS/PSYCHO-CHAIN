@@ -441,7 +441,12 @@ function setupTooltips(){
  // Allow gamepad users to browse nested terms without moving a pointer.
  document.addEventListener('pad-term',e=>show(e.detail));
 
- function relicTarget(target){
+ // Only battle effects take priority over the unit button. Cards and
+ // concert set badges have their own actions even when they use data-status.
+ const effectSelector='.tags [data-status],.tags [data-eye-cuts],.powerRow [data-power],.blockShield';
+ function inspectionTarget(target){
+   const effect=target.closest(effectSelector);
+   if(effect?.closest('.battle .unit[id]'))return effect;
    if(target.closest('u[data-term]:not([data-prize]),.detailRelic,.goodsItem,.supplyBadge'))return;
    const row=target.closest('[data-view-relic],.chestReward .relicRow,.relicRow.drop,.jfRewardRelic');
    if(row)return row.querySelector('[data-relic]');
@@ -449,9 +454,15 @@ function setupTooltips(){
    // Keep the rest of the decision button available to choose the outcome.
    if(!dialog.open)return target.closest('.event [data-relic]:not(button)');
  }
+ function openDescription(node,tapped){
+   if(node.dataset.relic){hide();return inspectRelic(node)}
+   const unit=node.matches(effectSelector)&&node.closest('.battle .unit[id]');
+   if(unit){hide();return showUnitEffects(unit,node)}
+   show(node,tapped);
+ }
  function touchTerm(target,point){
-   const relic=relicTarget(target);
-   if(relic)return relic;
+   const item=inspectionTarget(target);
+   if(item)return item;
    let node=target.closest('[data-term]');
    // Safari can target the containing button or paragraph, especially on
    // the dotted underline. Test each line of a wrapped word separately.
@@ -507,8 +518,7 @@ function setupTooltips(){
    // Avoid the mouse click that Safari can send to the enclosing card after a tap.
    if(event.cancelable)event.preventDefault();
    if(close)hide();
-   else if(keyword.dataset.relic){hide();inspectRelic(keyword)}
-   else show(keyword,true);
+   else openDescription(keyword,true);
  }
  // When a native touch is available, finish it once on touchend, even if
  // WebKit omits part of the pointer sequence or targets the card instead.
@@ -600,12 +610,11 @@ function setupTooltips(){
      e.preventDefault();e.stopImmediatePropagation();hide();return;
    }
    const touchClick=e.pointerType==='touch'||e.detail>0&&(matchMedia('(any-pointer:coarse)').matches||!e.pointerType&&navigator.maxTouchPoints>0);
-   const keyword=touchClick?touchTerm(e.target,e):relicTarget(e.target)||e.target.closest('[data-tap-term]');
+   const keyword=touchClick?touchTerm(e.target,e):inspectionTarget(e.target)||e.target.closest('[data-tap-term]');
    if(keyword&&(touchClick||!keyword.closest('.hand'))){
      e.preventDefault();e.stopImmediatePropagation();
-     if(keyword.dataset.relic){hide();inspectRelic(keyword)}
-     else if(touchClick&&pinned&&keyword===current)hide();
-     else show(keyword,!!touchClick);
+     if(touchClick&&pinned&&keyword===current)hide();
+     else openDescription(keyword,!!touchClick);
      return;
    }
    const detail=e.target.closest('[data-eye-cuts],.bjStock[data-term]');

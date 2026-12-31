@@ -335,7 +335,7 @@ function unitEffects(g,e,unit){
  const buffs=[],debuffs=[],powers=[],other=[];
  const add=(list,title,hint=activeTerm(title))=>list.push({title,hint});
  const actor=e||g;
- if(actor.block)add(buffs,'ブロック　'+actor.block,'受けるダメージをこの数値分だけ肩代わりします。');
+ if(actor.block)buffs.push({source:unit.querySelector('.blockShield'),title:'ブロック　'+actor.block,hint:'受けるダメージをこの数値分だけ肩代わりします。'});
  for(const node of unit.querySelectorAll('.tags [data-status],.tags [data-eye-cuts],.powerRow [data-power]')){
    const {status,title,hint,power,eyeCuts}=node.dataset;
    let list=buffs;
@@ -343,7 +343,7 @@ function unitEffects(g,e,unit){
    else if(eyeCuts!=null||status==='強制終了'||status==='終了時ダメージ'||(status==='連射'&&g.volley===1))list=other;
    else if(['弱体','脱力','凍結','傷','拘束','音紋'].includes(status)||
      (status==='筋力'&&(e?e.str:g.strength)<=0)||(status==='敏捷'&&g.dexterity<=0))list=debuffs;
-   list.push({title,hint,img:node.querySelector('img')?.src});
+   list.push({source:node,title,hint,img:node.querySelector('img')?.src});
  }
  if(e){
    const reduction=g.jeffReduction(e,[g,...(g.coop?window.online?.allies||[]:[])]);
