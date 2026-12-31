@@ -44,7 +44,7 @@ const phoneBattle=(()=>{
    tap=null;
    if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
-   if(e.target.closest('#termTip.tapTermTip,.field>.phonePreview,.phonePreview :is([data-steam-term],[data-tap-term])'))return;
+   if(e.target.closest('#termTip.tapTermTip,.field>.phonePreview,.phonePreview [data-term]'))return;
    const same=document.querySelector('.phonePreview')?.source===card;
    close();
    if(!card||same||busy||selected>=0||handSelection||game?.wheelPending||card.closest('.picking,.dealing'))return;
@@ -74,7 +74,7 @@ const phoneBattle=(()=>{
    copy.style.removeProperty('--lift');
    copy.removeAttribute('data-do');
    const detail=copy.querySelector('[data-ya-detail]');
-   if(detail)copy.querySelector('.desc').textContent=detail.dataset.hint;
+   if(detail)copy.querySelector('.desc').innerHTML=terms(detail.dataset.hint,'yato');
    const enchantment=copy.querySelector('.enchantBadge');
    if(enchantment)copy.querySelector('strong').append('【'+enchantment.dataset.status+'】');
    copy.removeAttribute('data-slot');
@@ -97,7 +97,7 @@ const phoneBattle=(()=>{
    const field=portrait.matches&&battle.closest('.partyBattle')&&battle.querySelector('.field');
    if(field){
      // In the party column a long description scrolls. Dismiss on tap, not touch-down.
-     preview.onclick=e=>{if(!e.target.closest('[data-steam-term],[data-tap-term]'))close()};
+     preview.onclick=e=>{if(!e.target.closest('[data-term]'))close()};
      field.append(preview);
    }else battle.append(preview);
    if(copy.classList.contains('lsSong')&&card.dataset.do?.startsWith('play:'))

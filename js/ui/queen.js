@@ -151,7 +151,7 @@ const queenUI=(()=>{
  document.addEventListener('pointerdown',e=>{
    if(!e.isPrimary)return;
    touch=handled=null;
-   if(e.pointerType!=='touch'||e.button!==0||!game?.queen)return;
+   if(e.pointerType!=='touch'||e.button!==0||!game?.queen||e.target.closest('u[data-term]'))return;
    const b=e.target.closest('.battle button[data-do^="rq"],.battle button[data-do="end"]');
    if(b&&!b.disabled&&!busy&&!dialog.open)touch={b,id:e.pointerId,x:e.clientX,y:e.clientY};
  },true);
