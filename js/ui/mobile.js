@@ -12,8 +12,22 @@ const phoneBattle=(()=>{
  function handTouch(ev){
    if(typeof cardCast!=='undefined')cardCast.startTouch(ev);
  }
+ // Share a single scrolling line on portrait phones. Move the original
+ // power group so its counters and tap descriptions stay attached.
+ function layoutEffects(){
+   const powers=document.querySelector('.battle #unit-1 .powerRow');
+   if(!powers)return;
+   if(portrait.matches){
+     const tags=powers.previousElementSibling;
+     if(tags?.classList.contains('tags'))tags.append(powers);
+   }else if(powers.parentElement.classList.contains('tags')){
+     powers.parentElement.after(powers);
+   }
+ }
+ portrait.addEventListener('change',layoutEffects);
  function layout(){
    close();
+   layoutEffects();
    const hand=document.querySelector('.battle .rack .hand');
    if(!hand)return;
    // Only a playable card needs to claim a swipe. Keep scrolling and
