@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>戦闘の再開・協力プレイ・スマホ表示の不具合修正 ｜ PSYCHO CHAIN パッチノート</title>
+<title>アナザー5組の調整とカードの変更前・変更後 ｜ PSYCHO CHAIN パッチノート</title>
 <link rel="stylesheet" href="styles/gamepad.css?v=pad2">
 <script src="js/ui/pad-input.js?v=pad2" defer></script>
 <script src="js/ui/pad-panel.js?v=pad2" defer></script>
@@ -140,37 +140,1297 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 .dec30 .queenArt figcaption{font-size:.92rem;color:#ded5eb}
 .dec30 .queenArt strong{color:#ffb5ce}
 .dec30 .tip{line-height:1.75}
-.dec30 .compare h3{margin:1.15rem 0 .3rem;border-top:1px solid #4c4367;padding-top:.85rem;font-size:1.08rem;line-height:1.5}
-.dec30 .compare h3 small{display:inline-block;letter-spacing:0;font-size:.8rem;font-weight:400;margin-left:.6em}
-.dec30 .compare p{font-size:.93rem;line-height:1.7}
-.dec30 .compare .version{margin-top:.6rem}
-.dec30 .pair b{letter-spacing:.04em}
-.dec30 .pair mark{color:inherit;background:none;font-weight:700}
-.dec30 .pair p:last-child mark{color:#81f2df}
-.dec30 .cardTools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
-.dec30 .cardTools input{border:1px solid #736691;border-radius:.4rem;font:inherit;padding:.35rem .7rem;background:#1c1931;color:#fff;min-width:0;width:12rem;flex:1 1 12rem;box-sizing:border-box}
-.dec30 .cardTools input::placeholder{color:#bfb5d7}
-.dec30 .cardTools output{font-size:.9rem;color:#cabaff}
-.dec30 .cardTools[hidden]{display:none}
-.dec30 .cardTools button{margin:0}
-.dec30 .compare summary{line-height:1.6}
-.dec30 .compare summary span{display:inline-block}
-.dec30 .compare .groupIntro{padding:0;color:#d4cce8;margin-top:.75rem}
+.cardChanges .compare h3{margin:1.15rem 0 .3rem;border-top:1px solid #4c4367;padding-top:.85rem;font-size:1.08rem;line-height:1.5}
+.cardChanges .compare h3 small{display:inline-block;letter-spacing:0;font-size:.8rem;font-weight:400;margin-left:.6em}
+.cardChanges .compare p{font-size:.93rem;line-height:1.7}
+.cardChanges .compare .version{margin-top:.6rem;color:#d5c2ff}
+.cardChanges .pair mark{color:inherit;background:none;font-weight:700}
+.cardChanges .pair p:last-child mark{color:#81f2df}
+.cardTools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.cardTools input{border:1px solid #736691;border-radius:.4rem;font:inherit;padding:.35rem .7rem;background:#1c1931;color:#fff;min-width:0;width:12rem;flex:1 1 12rem;box-sizing:border-box}
+.cardTools input::placeholder{color:#bfb5d7}
+.cardTools output{font-size:.9rem;color:#cabaff}
+.cardTools button{margin:0}
+.cardChanges .compare summary{line-height:1.6}
+.cardChanges .compare summary span{display:inline-block}
+.cardChanges .compare .groupIntro{padding:0;color:#d4cce8;margin-top:.75rem}
 .dec30 .added dt{color:#81f2df}
 .dec30 .added dd{grid-template-columns:4em minmax(0,1fr)}
-.dec30 .cardChanges [hidden]{display:none}
-.dec30 .compare .pair p b{letter-spacing:0}
-.dec30 .compare .version{color:#d5c2ff}
-.dec30 .compare .pair p b mark{color:#ffd88a}
+.cardChanges [hidden]{display:none}
+.cardChanges .compare .pair p b{letter-spacing:0}
+.cardChanges .compare .pair p b mark{color:#ffd88a}
+.night .jump a{text-decoration:none}
+.night .liveIntro{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center}
+.night .liveIntro img{margin:0;width:100%;height:auto;border-radius:.45rem}
+.night .liveIntro p{margin:0}
+.night .compare .newPrint{background:#11363b;color:#f1fffd}
+.night .newPrint b{color:#81f2df}
+.night .compare .pair p:first-child mark{color:#ffd88a}
+.night .cardChanges section{scroll-margin-top:1rem}
+.night .cardChanges section:target h3{color:#ffd88a}
+.night .cardChanges .return{display:block;text-align:right;margin-top:.75rem;font-size:.9rem}
+.night .compare .pair p,.night .newPrint{white-space:pre-line}
+.night .compare h3 a{color:inherit;text-decoration:none}
+.night .compare h3 a:hover{text-decoration:underline}
+.night .jump a{line-height:1.65}
 @media(max-width:36rem){
  .dec30 .stylesGrid{gap:1rem}
- .dec30 .cardTools input{flex-basis:100%}
- .dec30 .cardTools button{margin-left:auto}
+ .cardTools input{flex-basis:100%}
+ .cardTools button{margin-left:auto}
+ .night .liveIntro{grid-template-columns:1fr}
  .dec30 h1 span{font-size:.64em}
  .release .dateLine small{letter-spacing:.05em}
 }
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
+<article class="release night" id="update-20261231-night">
+<header class="balance">
+<div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2026-12-31">2026年12月31日　夜の更新</time></div>
+<h1>アナザー5組を調整<span>カードの変更前・変更後と、戦闘画面の改善</span></h1>
+</header>
+<p>奏＆シオンのライブを一新し、紅牙のコンボ、刹那の巨剣、スミレのブラックジャック、エリアスの捨て札の使い方を見直しました。ソロと協力プレイが対象です。</p>
+<nav class="jump" aria-label="12月31日夜の更新の目次">
+<a href="#balance-1231">カード変更一覧</a><a href="#live-1231">奏＆シオン</a><a href="#blades-1231">紅牙・刹那</a>
+<a href="#decks-1231">スミレ・エリアス</a><a href="#bosses-1231">ボス・再戦報酬</a><a href="#controls-1231">表示と操作</a>
+</nav>
+<h2 id="live-1231"><small>鳴瀬 奏＆シオン ／ アナザー</small>熱狂をためて、本奏で決める</h2>
+<div class="liveIntro">
+<img width="896" height="505" src="assets/images/web/small/kanade-another-live.webp" alt="舞台で演奏するカナデと応援するシオン">
+<p>これまでは、攻撃に払うエネルギーを増やして「クレッシェンド」を狙いました。新しい冒険では<strong>熱狂3</strong>で開幕。金色に光る曲を出すと、熱狂を3使い、同じコストで強い効果の「本奏」になります。</p>
+</div>
+<ul>
+<li><strong>温存</strong>　手札を1枚使うたびに熱狂が1増えます（上限6）。「温存」を押すと、次の1枚だけ通常の効果で演奏できます。先に《音の壁》で守り、次の《凪の夜想曲》を本奏にすれば、敵全体にダメージと脱力を与えられます。</li>
+<li><strong>シオンの応援</strong>　攻撃札には威力2の追撃、それ以外には2ブロックが付きます。応援効果はデッキに入れるだけで有効です。同名の2枚目で効果が強くなり、同じマークの異なる曲を3種、5種と集めるとセット効果も加わります。</li>
+<li><strong>ラストコード</strong>　以前はエネルギーが9以上必要で、発動すると全て消費しました。今回は本奏2回で敵全体を攻撃できます。エネルギーは不要です。回数はターンをまたいで残り、4回で追撃が加わり、5回で最大威力になります。発動すると回数は0に戻ります。</li>
+</ul>
+<p class="tip">「続きから」で再開した奏＆シオンのライブは、冒険を始めたときのルールで進みます。新しいライブは「ゲーム開始」からアナザーを選んでください。</p>
+<h2 id="blades-1231">紅牙のコンボと刹那の鍛造</h2>
+<ul>
+<li><strong>A紅牙</strong>　毎ターン最初に命令を3つそろえると、6ブロックを得ます。以前の「攻攻攻」は通常時の合計威力が初回33、連続で出すと18でした。今回は同じターンに「攻」で締めた回数に応じて、合計威力が<strong>31 → 52 → 73 → 94 → 115</strong>と上がります。</li>
+<li><strong>強撃解放</strong>　「強強強」で、0コストの《強撃解放》が手札に加わります。保留できるので、蓄積を5以上にしてから使うと、蓄積1につき5だった威力が8になります。</li>
+<li><strong>A刹那</strong>　毎ターン最初の鍛造に＋8と4ブロックが付きます。巨剣の基礎威力を「鍛造値＋10」から鍛造値そのものに変更し、<strong>鍛造50以上で3倍</strong>にしました。巨剣を砕くと、花弁に加えて鍛造20を得ます。</li>
+<li><strong>進化直後の一振り</strong>　鍛造30と50で進化します。次の一振りは進化1回分で2倍、2回分を残せば3倍。交差斬りなら両方の剣に倍率が乗ります。鍛造50で進化2回分を使うと、白は全体450、黒は単体900。狙った敵には合計1,350ダメージです（ほかの補正なし）。</li>
+</ul>
+<details><summary>A刹那の覚醒3種の変更点</summary>
+<ul>
+<li><strong>白黒の戴冠</strong>　毎ターン最初の鍛造は従来の＋5に共通の＋8が加わり、合計＋13。鍛造100で融合する《紅の巨剣》の基礎威力は330から900になり、未使用の進化倍率も引き継ぎます。</li>
+<li><strong>散華の女王</strong>　砕いた巨剣の追撃を、基礎威力の50％から100％に引き上げました。</li>
+<li><strong>永遠の薔薇園</strong>　毎ターン最初に花弁を使うと鍛造20を得ます。さらに、毎ターン最初の3枚は1枚につき4ブロックを得ます。</li>
+</ul></details>
+<h2 id="decks-1231">スミレの連勝とエリアスの捨て札</h2>
+<ul>
+<li><strong>Aスミレ</strong>　これまでの勝負では敵を倒したときに余ったダメージを次の敵に与えていました。今後は21・スタンド・連打で<strong>敵全体</strong>を攻撃します。21の威力は連勝するたびに倍増し、自力で21を続けると96 → 192 → 384 → 768。すり替えで21を決めても連勝は続き、19・20の「連打」でも倍率を維持できます。</li>
+<li><strong>スートの解禁</strong>　《夜襲》《三枚の刃》《一幕の終わり》《鉄壁の仮面》を技として使うと、対応するマークが解禁されます。19〜21で精算するとき、同じマークが2枚、3枚以上でボーナスが増えます。通常版はそのターン、強化版は戦闘終了まで有効です。</li>
+<li><strong>Aエリアス</strong>　再利用の印がない札でも、青枠の札は捨て札から0コストで蘇生できます。弱体を重ねるほど威力が上がる札や、武器で攻撃した回数に応じて効果が増す札を追加しました。</li>
+<li><strong>フラッシュバック</strong>　戦闘中に2枚使うたび、5ブロックを得て、ミラが筋力＋2で追撃します。回数は次のターンに持ち越せます。《火薬玉》などの生成札も対象です。これらの札は使うまで捨て札に残り、山札を作り直しても手札には入りません。</li>
+</ul>
+<h2 id="balance-1231">カードの変更前・変更後</h2>
+<p>直前のWeb版から効果・コスト・説明文などが変わった<strong>180種</strong>を比較できます。通常版と強化版は1種にまとめ、変更のあった版を掲載しました。同名でもキャラクターが異なるカードは別々に数えています。<strong>新規16種</strong>は一覧の末尾にあります。</p>
+<div class="cardChanges" id="cards-1231">
+<div class="cardTools" hidden><input type="search" aria-label="12月31日夜のカードを名前で絞り込む" placeholder="カード名で検索（例　夜襲）" autocomplete="off"><output aria-live="polite"></output><button type="button">すべて開く</button></div>
+<details class="compare"><summary>奏＆シオン（アナザー）<span>59種</span></summary>
+<p class="groupIntro">同じ曲の旧版と「熱狂ライブ」版を比較しています。本奏とデッキ応援の効果は、変更後の欄で確認できます。</p>
+<section id="card-1231-lsB01" data-name="重低音"><h3><a href="#card-1231-lsB01">重低音</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB01"><p><b>変更前　ベーシック・攻撃・<mark>コスト3</mark></b><mark>5</mark>ダメージ。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>9</mark>ダメージ。<mark> 本奏　17ダメージ。</mark><mark>弱体1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB01+"><p><b>変更前　ベーシック・攻撃・<mark>コスト3</mark></b><mark>8</mark>ダメージ。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>12</mark>ダメージ。<mark> 本奏　22ダメージ。</mark><mark>弱体1。</mark></p></div>
+</section>
+<section id="card-1231-lsB02" data-name="音響破砕"><h3><a href="#card-1231-lsB02">音響破砕</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB02"><p><b>変更前　ベーシック・攻撃・<mark>コスト4</mark></b><mark>6</mark>ダメージ。<mark> 前奏（3） 2ダメージ。</mark><mark>1ブロック。</mark></p><p><b>変更後　ベーシック・攻撃・<mark>コスト2</mark></b><mark>18</mark>ダメージ。<mark> 本奏　30ダメージ（貫通）。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB02+"><p><b>変更前　ベーシック・攻撃・<mark>コスト4</mark></b><mark>9</mark>ダメージ。<mark> 前奏（3） 4ダメージ。</mark><mark>1ブロック。</mark></p><p><b>変更後　ベーシック・攻撃・<mark>コスト2</mark></b><mark>24</mark>ダメージ。<mark> 本奏　38ダメージ（貫通）。</mark></p></div>
+</section>
+<section id="card-1231-lsB03" data-name="凪の夜想曲"><h3><a href="#card-1231-lsB03">凪の夜想曲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB03"><p><b>変更前　ベーシック・攻撃・<mark>コスト6</mark></b>敵全体に<mark>8</mark>ダメージ。<mark>2</mark>ブロック。<mark> 前奏（3） 2ダメージ。</mark>脱力1。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト2</mark></b>敵全体に<mark>12</mark>ダメージ。<mark>5</mark>ブロック。<mark> 本奏　敵全体に20ダメージ。</mark><mark>8ブロック。</mark>脱力1。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB03+"><p><b>変更前　ベーシック・攻撃・<mark>コスト6</mark></b>敵全体に<mark>12</mark>ダメージ。<mark>4</mark>ブロック。<mark> 前奏（3） 4ダメージ。</mark>脱力1。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト2</mark></b>敵全体に<mark>16</mark>ダメージ。<mark>7</mark>ブロック。<mark> 本奏　敵全体に26ダメージ。</mark><mark>11ブロック。</mark>脱力1。</p></div>
+</section>
+<section id="card-1231-lsB04" data-name="短い旋律"><h3><a href="#card-1231-lsB04">短い旋律</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB04"><p><b>変更前　ベーシック・攻撃・<mark>コスト2</mark></b><mark>4</mark>ダメージ。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>6</mark>ダメージ。<mark> 本奏　5ダメージ×3。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB04+"><p><b>変更前　ベーシック・攻撃・<mark>コスト2</mark></b><mark>7</mark>ダメージ。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>8</mark>ダメージ。<mark> 本奏　7ダメージ×3。</mark></p></div>
+</section>
+<section id="card-1231-lsB05" data-name="音の壁"><h3><a href="#card-1231-lsB05">音の壁</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB05"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>5</mark>ブロック。</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>7</mark>ブロック。<mark> 本奏　12ブロック。</mark><mark>反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB05+"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>8</mark>ブロック。</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>10</mark>ブロック。<mark> 本奏　16ブロック。</mark><mark>反響。</mark></p></div>
+</section>
+<section id="card-1231-lsB06" data-name="調律"><h3><a href="#card-1231-lsB06">調律</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsB06"><p><b>変更前　ベーシック・スキル・コスト0</b>1枚引く。廃棄。</p><p><b>変更後　ベーシック・スキル・コスト0</b>1枚引く。廃棄。<mark> 本奏　2枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsB06+"><p><b>変更前　ベーシック・スキル・コスト0</b>2枚引く。廃棄。</p><p><b>変更後　ベーシック・スキル・コスト0</b>2枚引く。廃棄。<mark> 本奏　3枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-lsC01" data-name="跳ねる指先"><h3><a href="#card-1231-lsC01">跳ねる指先</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC01"><p><b>変更前　コモン・攻撃・<mark>コスト1</mark></b><mark>5</mark>ダメージ。<mark>次の攻撃＋1。</mark><mark>合いの手可。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト0</mark></b><mark>3</mark>ダメージ。<mark> 本奏　4ダメージ×2。</mark><mark> デッキ応援　毎ターン最初の軽い攻撃の各打＋3。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC01+"><p><b>変更前　コモン・攻撃・<mark>コスト1</mark></b><mark>7</mark>ダメージ。<mark>次の攻撃＋1。</mark><mark>合いの手可。</mark><mark>合いの手で1枚引く。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト0</mark></b><mark>5</mark>ダメージ。<mark> 本奏　6ダメージ×2。</mark><mark> デッキ応援　毎ターン最初の軽い攻撃の各打＋3。</mark></p></div>
+</section>
+<section id="card-1231-lsC02" data-name="鍵盤滑走"><h3><a href="#card-1231-lsC02">鍵盤滑走</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC02"><p><b>変更前　コモン・攻撃・<mark>コスト2</mark></b>3ダメージ×2。<mark>毎ターン1回、合いの手可。</mark><mark>その時4ブロック。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>3ダメージ×2。<mark>3ブロック。</mark><mark> 本奏　3ダメージ×3。</mark><mark>6ブロック。</mark><mark> デッキ応援　軽い攻撃で3ブロック。</mark><mark>毎ターン2回まで。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC02+"><p><b>変更前　コモン・攻撃・<mark>コスト2</mark></b>4ダメージ×2。<mark>毎ターン1回、合いの手可。</mark><mark>その時6ブロック。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>4ダメージ×2。<mark>5ブロック。</mark><mark> 本奏　4ダメージ×3。</mark><mark>9ブロック。</mark><mark> デッキ応援　軽い攻撃で3ブロック。</mark><mark>毎ターン2回まで。</mark></p></div>
+</section>
+<section id="card-1231-lsC03" data-name="ブルーノート"><h3><a href="#card-1231-lsC03">ブルーノート</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC03"><p><b>変更前　コモン・攻撃・<mark>コスト2</mark></b><mark>5</mark>ダメージ。脱力1。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b><mark>6</mark>ダメージ。脱力1。<mark> 本奏　11ダメージ。</mark><mark>脱力2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC03+"><p><b>変更前　コモン・攻撃・<mark>コスト2</mark></b><mark>8</mark>ダメージ。脱力1。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b><mark>9</mark>ダメージ。脱力1。<mark> 本奏　15ダメージ。</mark><mark>脱力2。</mark></p></div>
+</section>
+<section id="card-1231-lsC04" data-name="残響の刃"><h3><a href="#card-1231-lsC04">残響の刃</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC04"><p><b>変更前　コモン・攻撃・<mark>コスト3</mark></b><mark>7</mark>ダメージ。弱体1。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b><mark>8</mark>ダメージ。弱体1。<mark> 本奏　14ダメージ。</mark><mark>弱体2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC04+"><p><b>変更前　コモン・攻撃・<mark>コスト3</mark></b><mark>10</mark>ダメージ。弱体1。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b><mark>11</mark>ダメージ。弱体1。<mark> 本奏　18ダメージ。</mark><mark>弱体2。</mark></p></div>
+</section>
+<section id="card-1231-lsC05" data-name="地鳴り"><h3><a href="#card-1231-lsC05">地鳴り</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC05"><p><b>変更前　コモン・攻撃・<mark>コスト3</mark></b>敵全体に<mark>5</mark>ダメージ。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>敵全体に<mark>6</mark>ダメージ。<mark> 本奏　敵全体に11ダメージ。</mark><mark>脱力1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC05+"><p><b>変更前　コモン・攻撃・<mark>コスト3</mark></b>敵全体に<mark>8</mark>ダメージ。</p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>敵全体に<mark>9</mark>ダメージ。<mark> 本奏　敵全体に15ダメージ。</mark><mark>脱力1。</mark></p></div>
+</section>
+<section id="card-1231-lsC06" data-name="波を裂く音"><h3><a href="#card-1231-lsC06">波を裂く音</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC06"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b><mark>9</mark>ダメージ（貫通）。<mark>記録更新で5ブロック、予約2。</mark><mark> 前奏（3） 5ダメージ（貫通）。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>16</mark>ダメージ（貫通）。<mark> 本奏　24ダメージ（貫通）。</mark><mark>6ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC06+"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b><mark>12</mark>ダメージ（貫通）。<mark>記録更新で7ブロック、予約3（空白1）。</mark><mark> 前奏（3） 8ダメージ（貫通）。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>21</mark>ダメージ（貫通）。<mark> 本奏　31ダメージ（貫通）。</mark><mark>9ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsC07" data-name="明滅"><h3><a href="#card-1231-lsC07">明滅</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC07"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b>4ダメージ×2。<mark> 前奏（3） 2ダメージ×2。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>4ダメージ×2。<mark> 本奏　4ダメージ×4。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC07+"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b>5ダメージ×2。<mark> 前奏（3） 3ダメージ×2。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>5ダメージ×2。<mark> 本奏　5ダメージ×4。</mark></p></div>
+</section>
+<section id="card-1231-lsC08" data-name="星の雨"><h3><a href="#card-1231-lsC08">星の雨</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC08"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b>敵全体に<mark>6</mark>ダメージ。<mark> 前奏（3） 敵全体に3ダメージ。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>敵全体に<mark>4</mark>ダメージ。<mark>1枚引く。</mark><mark> 本奏　敵全体に8ダメージ。</mark><mark>2枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC08+"><p><b>変更前　コモン・攻撃・<mark>コスト4</mark></b>敵全体に<mark>9</mark>ダメージ。<mark> 前奏（3） 敵全体に5ダメージ。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト1</mark></b>敵全体に<mark>6</mark>ダメージ。<mark>1枚引く。</mark><mark> 本奏　敵全体に11ダメージ。</mark><mark>2枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsC09" data-name="雷鳴の和音"><h3><a href="#card-1231-lsC09">雷鳴の和音</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC09"><p><b>変更前　コモン・攻撃・<mark>コスト5</mark></b><mark>12</mark>ダメージ。<mark> 前奏（3） 4ダメージ。</mark><mark>次の攻撃＋1。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>17</mark>ダメージ。<mark> 本奏　24ダメージ。</mark><mark>弱体1。</mark><mark> デッキ応援　開幕の熱狂＋1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC09+"><p><b>変更前　コモン・攻撃・<mark>コスト5</mark></b><mark>16</mark>ダメージ。<mark> 前奏（3） 7ダメージ。</mark><mark>次の攻撃＋1。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>22</mark>ダメージ。<mark> 本奏　30ダメージ。</mark><mark>弱体1。</mark><mark> デッキ応援　開幕の熱狂＋1。</mark></p></div>
+</section>
+<section id="card-1231-lsC10" data-name="圧縮音波"><h3><a href="#card-1231-lsC10">圧縮音波</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC10"><p><b>変更前　コモン・攻撃・<mark>コスト5</mark></b><mark>8</mark>ダメージ。<mark>5</mark>ブロック。<mark> 前奏（3） 2ダメージ。</mark><mark>4</mark>ブロック。</p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>12</mark>ダメージ。<mark>8</mark>ブロック。<mark> 本奏　18ダメージ。</mark><mark>13</mark>ブロック。<mark> デッキ応援　大曲を使うと5ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC10+"><p><b>変更前　コモン・攻撃・<mark>コスト5</mark></b><mark>11</mark>ダメージ。<mark>7</mark>ブロック。<mark> 前奏（3） 3ダメージ。</mark><mark>6</mark>ブロック。</p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>16</mark>ダメージ。<mark>11</mark>ブロック。<mark> 本奏　24ダメージ。</mark><mark>17</mark>ブロック。<mark> デッキ応援　大曲を使うと5ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsC11" data-name="胸を打つ一音"><h3><a href="#card-1231-lsC11">胸を打つ一音</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC11"><p><b>変更前　コモン・攻撃・<mark>コスト6</mark></b><mark>15</mark>ダメージ。<mark> 前奏（3） 5ダメージ。</mark><mark>1枚引く。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>19</mark>ダメージ。<mark> 本奏　31ダメージ。</mark><mark> デッキ応援　大曲の本奏の各打＋5。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC11+"><p><b>変更前　コモン・攻撃・<mark>コスト6</mark></b><mark>20</mark>ダメージ。<mark> 前奏（3） 7ダメージ。</mark><mark>1枚引く。</mark></p><p><b>変更後　コモン・攻撃・<mark>コスト2</mark></b><mark>24</mark>ダメージ。<mark> 本奏　38ダメージ。</mark><mark> デッキ応援　大曲の本奏の各打＋5。</mark></p></div>
+</section>
+<section id="card-1231-lsC12" data-name="白鍵の盾"><h3><a href="#card-1231-lsC12">白鍵の盾</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC12"><p><b>変更前　コモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>防いだ分を反響に（最大6）。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>7</mark>ブロック。<mark>反響。</mark><mark> 本奏　12ブロック。</mark><mark>反響。</mark><mark> デッキ応援　毎ターン、1ブロックと反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC12+"><p><b>変更前　コモン・スキル・コスト1</b><mark>9</mark>ブロック。<mark>防いだ分を反響に（最大9）。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>10</mark>ブロック。<mark>反響。</mark><mark> 本奏　16ブロック。</mark><mark>反響。</mark><mark> デッキ応援　毎ターン、1ブロックと反響。</mark></p></div>
+</section>
+<section id="card-1231-lsC13" data-name="深呼吸"><h3><a href="#card-1231-lsC13">深呼吸</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC13"><p><b>変更前　コモン・スキル・コスト1</b><mark>4</mark>ブロック。1枚引く。<mark>前奏後なら予約2。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>5</mark>ブロック。1枚引く。<mark> 本奏　9ブロック。</mark><mark>2枚引く。</mark><mark> デッキ応援　シオンの守り＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC13+"><p><b>変更前　コモン・スキル・コスト1</b><mark>6</mark>ブロック。1枚引く。<mark>前奏後なら予約3（空白1）。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>8</mark>ブロック。1枚引く。<mark> 本奏　13ブロック。</mark><mark>2枚引く。</mark><mark> デッキ応援　シオンの守り＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsC14" data-name="暗転"><h3><a href="#card-1231-lsC14">暗転</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC14"><p><b>変更前　コモン・スキル・<mark>コスト2</mark></b><mark>9</mark>ブロック。敵全体に脱力1。</p><p><b>変更後　コモン・スキル・<mark>コスト1</mark></b><mark>6</mark>ブロック。敵全体に脱力1。<mark> 本奏　10ブロック。</mark><mark>敵全体に脱力2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC14+"><p><b>変更前　コモン・スキル・<mark>コスト2</mark></b><mark>12</mark>ブロック。敵全体に脱力1。</p><p><b>変更後　コモン・スキル・<mark>コスト1</mark></b><mark>9</mark>ブロック。敵全体に脱力1。<mark> 本奏　14ブロック。</mark><mark>敵全体に脱力2。</mark></p></div>
+</section>
+<section id="card-1231-lsC15" data-name="指慣らし"><h3><a href="#card-1231-lsC15">指慣らし</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC15"><p><b>変更前　コモン・スキル・コスト0</b>次の攻撃＋<mark>2</mark>。廃棄。<mark>今ターン、合いの手を使える。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>次の攻撃＋<mark>3</mark>。廃棄。<mark> 本奏　次の攻撃＋5。</mark><mark>1枚引く。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン攻撃2枚目で熱狂＋1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC15+"><p><b>変更前　コモン・スキル・コスト0</b>次の攻撃＋<mark>4</mark>。廃棄。<mark>今ターン、合いの手を使える。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>次の攻撃＋<mark>5</mark>。廃棄。<mark> 本奏　次の攻撃＋7。</mark><mark>1枚引く。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン攻撃2枚目で熱狂＋1。</mark></p></div>
+</section>
+<section id="card-1231-lsC16" data-name="楽譜をめくる"><h3><a href="#card-1231-lsC16">楽譜をめくる</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC16"><p><b>変更前　コモン・スキル・コスト1</b>2枚引く。<mark>予約2。</mark><mark>毎ターン最初の1枚はエネルギー＋1。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>2枚引く。<mark> 本奏　3枚引く。</mark><mark>エネルギー＋1。</mark><mark> デッキ応援　戦闘開始時に追加で1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC16+"><p><b>変更前　コモン・スキル・コスト1</b>3枚引く。<mark>予約3（空白1）。</mark><mark>毎ターン最初の1枚はエネルギー＋1。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>3枚引く。<mark> 本奏　4枚引く。</mark><mark>エネルギー＋1。</mark><mark> デッキ応援　戦闘開始時に追加で1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsC17" data-name="音合わせ"><h3><a href="#card-1231-lsC17">音合わせ</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC17"><p><b>変更前　コモン・スキル・コスト0</b><mark>2</mark>ブロック。エネルギー＋1。廃棄。</p><p><b>変更後　コモン・スキル・コスト0</b><mark>3</mark>ブロック。エネルギー＋1。廃棄。<mark> 本奏　8ブロック。</mark><mark>1枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン最初の追撃で3ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC17+"><p><b>変更前　コモン・スキル・コスト0</b>5ブロック。エネルギー＋1。廃棄。</p><p><b>変更後　コモン・スキル・コスト0</b>5ブロック。エネルギー＋1。廃棄。<mark> 本奏　11ブロック。</mark><mark>1枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン最初の追撃で3ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsC18" data-name="防音室"><h3><a href="#card-1231-lsC18">防音室</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC18"><p><b>変更前　コモン・スキル・コスト2</b><mark>10</mark>ブロック。保留。<mark>終演可。</mark><mark>残した4以上の攻撃1枚につき＋4ブロック（最大3枚）。</mark></p><p><b>変更後　コモン・スキル・コスト2</b><mark>14</mark>ブロック。<mark>反響。</mark>保留。<mark> 本奏　21ブロック。</mark><mark>反響。</mark><mark>保留。</mark><mark> デッキ応援　毎ターン最初の防御札でさらに3ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC18+"><p><b>変更前　コモン・スキル・コスト2</b><mark>14</mark>ブロック。保留。<mark>終演可。</mark><mark>残した4以上の攻撃1枚につき＋4ブロック（最大3枚）。</mark></p><p><b>変更後　コモン・スキル・コスト2</b><mark>18</mark>ブロック。<mark>反響。</mark>保留。<mark> 本奏　26ブロック。</mark><mark>反響。</mark><mark>保留。</mark><mark> デッキ応援　毎ターン最初の防御札でさらに3ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsC19" data-name="青い余光"><h3><a href="#card-1231-lsC19">青い余光</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsC19"><p><b>変更前　コモン・スキル・コスト1</b><mark>3</mark>ブロック。<mark>今ターンここまでのクレッシェンド1回につき＋2。</mark><mark>記録更新2回以上で反響化（最大5）。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>次ターンに3ブロック。</mark><mark> 本奏　10ブロック。</mark><mark>次ターンに7ブロック。</mark><mark> デッキ応援　反響が発動した次のターン、熱狂＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsC19+"><p><b>変更前　コモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>今ターンここまでのクレッシェンド1回につき＋2。</mark><mark>記録更新2回以上で反響化（最大8）。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>8</mark>ブロック。<mark>次ターンに5ブロック。</mark><mark> 本奏　13ブロック。</mark><mark>次ターンに9ブロック。</mark><mark> デッキ応援　反響が発動した次のターン、熱狂＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsR10" data-name="余韻の中で"><h3><a href="#card-1231-lsR10">余韻の中で</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR10"><p><b>変更前　アンコモン・スキル・<mark>コスト1</mark></b>エネルギー＋2。<mark>2</mark>枚引く。廃棄。</p><p><b>変更後　アンコモン・スキル・<mark>コスト0</mark></b><mark>1</mark>枚引く。エネルギー＋<mark>1</mark>。廃棄。<mark> 本奏　2枚引く。</mark><mark>エネルギー＋2。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR10+"><p><b>変更前　アンコモン・スキル・<mark>コスト1</mark></b>エネルギー＋<mark>3</mark>。2枚引く。廃棄。</p><p><b>変更後　アンコモン・スキル・<mark>コスト0</mark></b>2枚引く。エネルギー＋<mark>1</mark>。廃棄。<mark> 本奏　3枚引く。</mark><mark>エネルギー＋2。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-lsU04" data-name="ひび割れた空"><h3><a href="#card-1231-lsU04">ひび割れた空</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU04"><p><b>変更前　アンコモン・攻撃・<mark>コスト4</mark></b><mark>8</mark>ダメージ（貫通）。弱体2。<mark> 前奏（3） 3ダメージ（貫通）。</mark><mark>弱体1。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b><mark>15</mark>ダメージ（貫通）。弱体2。<mark> 本奏　23ダメージ（貫通）。</mark><mark>敵全体に弱体2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU04+"><p><b>変更前　アンコモン・攻撃・<mark>コスト4</mark></b><mark>11</mark>ダメージ（貫通）。弱体2。<mark> 前奏（3） 5ダメージ（貫通）。</mark><mark>弱体1。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b><mark>20</mark>ダメージ（貫通）。弱体2。<mark> 本奏　29ダメージ（貫通）。</mark><mark>敵全体に弱体2。</mark></p></div>
+</section>
+<section id="card-1231-lsU06" data-name="二重螺旋"><h3><a href="#card-1231-lsU06">二重螺旋</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU06"><p><b>変更前　アンコモン・攻撃・<mark>コスト5</mark></b><mark>5</mark>ダメージ×2。次の攻撃＋2。<mark>声援温存時、4ブロック。</mark><mark> 前奏（3） 3ダメージ。</mark>次の攻撃＋<mark>2</mark>。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>3</mark>ダメージ×2。次の攻撃＋2。<mark> 本奏　3ダメージ×3。</mark>次の攻撃＋<mark>4</mark>。<mark> デッキ応援　連撃の各打＋1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU06+"><p><b>変更前　アンコモン・攻撃・<mark>コスト5</mark></b><mark>7</mark>ダメージ×2。次の攻撃＋2。<mark>声援温存時、7ブロック。</mark><mark> 前奏（3） 6ダメージ。</mark>次の攻撃＋<mark>2</mark>。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>5</mark>ダメージ×2。次の攻撃＋2。<mark> 本奏　5ダメージ×3。</mark>次の攻撃＋<mark>5</mark>。<mark> デッキ応援　連撃の各打＋1。</mark></p></div>
+</section>
+<section id="card-1231-lsU07" data-name="疾走のロンド"><h3><a href="#card-1231-lsU07">疾走のロンド</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU07"><p><b>変更前　アンコモン・攻撃・<mark>コスト5</mark></b><mark>10</mark>ダメージ。2枚引く。<mark>予約中、引いた攻撃を1枚まで保留。</mark><mark> 前奏（3） 2ダメージ。</mark><mark>2</mark>枚引く。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>6</mark>ダメージ。<mark>1</mark>枚引く。<mark> 本奏　10ダメージ。</mark>2枚引く。<mark> デッキ応援　毎ターン軽い攻撃2枚目で1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU07+"><p><b>変更前　アンコモン・攻撃・<mark>コスト5</mark></b><mark>14</mark>ダメージ。2枚引く。<mark>予約中、引いた攻撃を2枚まで保留。</mark><mark> 前奏（3） 5ダメージ。</mark><mark>2</mark>枚引く。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>9</mark>ダメージ。<mark>1</mark>枚引く。<mark> 本奏　14ダメージ。</mark>2枚引く。<mark> デッキ応援　毎ターン軽い攻撃2枚目で1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsU09" data-name="音の洪水"><h3><a href="#card-1231-lsU09">音の洪水</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU09"><p><b>変更前　アンコモン・攻撃・<mark>コスト6</mark></b>敵全体に<mark>4</mark>ダメージ×2。<mark> 前奏（3） 敵全体に2ダメージ×2。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b>敵全体に<mark>6</mark>ダメージ×2。<mark> 本奏　敵全体に6ダメージ×3。</mark><mark> デッキ応援　全体攻撃の各打＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU09+"><p><b>変更前　アンコモン・攻撃・<mark>コスト6</mark></b>敵全体に<mark>6</mark>ダメージ×2。<mark> 前奏（3） 敵全体に3ダメージ×2。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b>敵全体に<mark>8</mark>ダメージ×2。<mark> 本奏　敵全体に8ダメージ×3。</mark><mark> デッキ応援　全体攻撃の各打＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsU10" data-name="七色の流星"><h3><a href="#card-1231-lsU10">七色の流星</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU10"><p><b>変更前　アンコモン・攻撃・<mark>コスト7</mark></b><mark>15</mark>ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋2。</mark><mark> 前奏（3） 6ダメージ。</mark><mark>1ブロック。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b><mark>16</mark>ダメージ。<mark>使用前の熱狂1ごとに＋2。</mark><mark> 本奏　24ダメージ。</mark><mark>使用前の熱狂1ごとに＋3。</mark><mark> デッキ応援　熱狂3以上を持ち越したターンは大曲の各打＋4。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU10+"><p><b>変更前　アンコモン・攻撃・<mark>コスト7</mark></b><mark>19</mark>ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋2。</mark><mark> 前奏（3） 9ダメージ。</mark><mark>1ブロック。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b><mark>21</mark>ダメージ。<mark>使用前の熱狂1ごとに＋3。</mark><mark> 本奏　31ダメージ。</mark><mark>使用前の熱狂1ごとに＋4。</mark><mark> デッキ応援　熱狂3以上を持ち越したターンは大曲の各打＋4。</mark></p></div>
+</section>
+<section id="card-1231-lsU11" data-name="遠雷のエチュード"><h3><a href="#card-1231-lsU11">遠雷のエチュード</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU11"><p><b>変更前　アンコモン・攻撃・<mark>コスト7</mark></b>敵全体に11ダメージ。脱力2。<mark> 前奏（3） 敵全体に3ダメージ。</mark>脱力1。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b>敵全体に11ダメージ。脱力1。<mark> 本奏　敵全体に18ダメージ。</mark>脱力2。<mark> デッキ応援　毎ターン最初の大曲で1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU11+"><p><b>変更前　アンコモン・攻撃・<mark>コスト7</mark></b>敵全体に15ダメージ。脱力2。<mark> 前奏（3） 敵全体に5ダメージ。</mark>脱力1。</p><p><b>変更後　アンコモン・攻撃・<mark>コスト2</mark></b>敵全体に15ダメージ。脱力1。<mark> 本奏　敵全体に23ダメージ。</mark>脱力2。<mark> デッキ応援　毎ターン最初の大曲で1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsU12" data-name="真夜中の嵐"><h3><a href="#card-1231-lsU12">真夜中の嵐</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU12"><p><b>変更前　アンコモン・攻撃・<mark>コスト8</mark></b><mark>8</mark>ダメージ×3。<mark> 前奏（3） 2ダメージ×3。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>2</mark>ダメージ×3。<mark> 本奏　3ダメージ×5。</mark><mark> デッキ応援　攻撃3枚目以降の各打＋3。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU12+"><p><b>変更前　アンコモン・攻撃・<mark>コスト8</mark></b><mark>10</mark>ダメージ×3。<mark> 前奏（3） 3ダメージ×3。</mark></p><p><b>変更後　アンコモン・攻撃・<mark>コスト1</mark></b><mark>3</mark>ダメージ×3。<mark> 本奏　4ダメージ×5。</mark><mark> デッキ応援　攻撃3枚目以降の各打＋3。</mark></p></div>
+</section>
+<section id="card-1231-lsU13" data-name="風のカーテン"><h3><a href="#card-1231-lsU13">風のカーテン</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU13"><p><b>変更前　アンコモン・スキル・<mark>コスト2</mark></b><mark>7</mark>ブロック。<mark>今ターンここまでのクレッシェンド1回につき＋3。</mark><mark>4以上の攻撃を2枚残して終演すると反響＋3。</mark></p><p><b>変更後　アンコモン・スキル・<mark>コスト1</mark></b><mark>8</mark>ブロック。<mark>反響。</mark><mark> 本奏　14ブロック。</mark><mark>反響。</mark><mark>次ターンに4ブロック。</mark><mark> デッキ応援　反響が発動した次のターン、シオンの追撃＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU13+"><p><b>変更前　アンコモン・スキル・<mark>コスト2</mark></b><mark>10</mark>ブロック。<mark>今ターンここまでのクレッシェンド1回につき＋3。</mark><mark>4以上の攻撃を2枚残して終演すると反響＋5。</mark></p><p><b>変更後　アンコモン・スキル・<mark>コスト1</mark></b><mark>11</mark>ブロック。<mark>反響。</mark><mark> 本奏　18ブロック。</mark><mark>反響。</mark><mark>次ターンに4ブロック。</mark><mark> デッキ応援　反響が発動した次のターン、シオンの追撃＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsU14" data-name="次の小節へ"><h3><a href="#card-1231-lsU14">次の小節へ</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU14"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>4</mark>ブロック。<mark>選曲を追加で1回。</mark><mark>選曲成功時、エネルギー＋1。</mark><mark>選曲した曲から予約2。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>次の攻撃＋3。</mark><mark> 本奏　10ブロック。</mark><mark>次の攻撃＋6。</mark><mark>1枚引く。</mark><mark> デッキ応援　毎ターン最初の本奏で追撃の威力＋3（そのターン）。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU14+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>7</mark>ブロック。<mark>選曲を追加で1回。</mark><mark>選曲成功時、エネルギー＋1。</mark><mark>選曲した曲から予約3（空白1）。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>9</mark>ブロック。<mark>次の攻撃＋3。</mark><mark> 本奏　14ブロック。</mark><mark>次の攻撃＋6。</mark><mark>1枚引く。</mark><mark> デッキ応援　毎ターン最初の本奏で追撃の威力＋3（そのターン）。</mark></p></div>
+</section>
+<section id="card-1231-lsU15" data-name="呼吸を揃えて"><h3><a href="#card-1231-lsU15">呼吸を揃えて</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU15"><p><b>変更前　アンコモン・スキル・コスト0</b>敵全体に弱体1。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b>敵全体に弱体1。廃棄。<mark> 本奏　敵全体に弱体1。</mark><mark>敵全体に脱力1。</mark><mark>1枚引く。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU15+"><p><b>変更前　アンコモン・スキル・コスト0</b>敵全体に弱体2。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b>敵全体に弱体2。廃棄。<mark> 本奏　敵全体に弱体2。</mark><mark>敵全体に脱力1。</mark><mark>1枚引く。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-lsU17" data-name="青い照明"><h3><a href="#card-1231-lsU17">青い照明</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU17"><p><b>変更前　アンコモン・パワー・<mark>コスト2</mark></b><mark>影の護りで得るブロック＋1。</mark><mark>影の護りで反響＋1。</mark></p><p><b>変更後　アンコモン・パワー・<mark>コスト1</mark></b><mark>6ブロック。</mark><mark>以後、毎ターン4ブロックと反響。</mark><mark> 本奏　12ブロック。</mark><mark>反響。</mark><mark>以後、毎ターン4ブロックと反響。</mark><mark> デッキ応援　毎ターン、2ブロックと反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU17+"><p><b>変更前　アンコモン・パワー・<mark>コスト2</mark></b><mark>影の護りで得るブロック＋2。</mark><mark>影の護りで反響＋2。</mark></p><p><b>変更後　アンコモン・パワー・<mark>コスト1</mark></b><mark>10ブロック。</mark><mark>以後、毎ターン4ブロックと反響。</mark><mark> 本奏　16ブロック。</mark><mark>反響。</mark><mark>以後、毎ターン4ブロックと反響。</mark><mark> デッキ応援　毎ターン、2ブロックと反響。</mark></p></div>
+</section>
+<section id="card-1231-lsU18" data-name="ハウリング"><h3><a href="#card-1231-lsU18">ハウリング</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU18"><p><b>変更前　アンコモン・パワー・<mark>コスト2</mark></b><mark>声援のダメージ強化＋1。</mark><mark>毎ターン1回、合いの手可。</mark></p><p><b>変更後　アンコモン・パワー・<mark>コスト1</mark></b><mark>次の攻撃＋3。</mark><mark>以後、追撃＋2。</mark><mark> 本奏　次の攻撃＋6。</mark><mark>1枚引く。</mark><mark>以後、追撃＋2。</mark><mark> デッキ応援　シオンの追撃＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU18+"><p><b>変更前　アンコモン・パワー・<mark>コスト2</mark></b><mark>声援のダメージ強化＋2。</mark><mark>毎ターン2回、合いの手可。</mark></p><p><b>変更後　アンコモン・パワー・<mark>コスト1</mark></b><mark>次の攻撃＋5。</mark><mark>以後、追撃＋2。</mark><mark> 本奏　次の攻撃＋8。</mark><mark>1枚引く。</mark><mark>以後、追撃＋2。</mark><mark> デッキ応援　シオンの追撃＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsU19" data-name="足元の振動"><h3><a href="#card-1231-lsU19">足元の振動</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU19"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>クレッシェンドのたびに2ブロック。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>7ブロック。</mark><mark>以後、本奏で4ブロック。</mark><mark> 本奏　13ブロック。</mark><mark>以後、本奏で4ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU19+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>クレッシェンドのたびに3ブロック。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>11ブロック。</mark><mark>以後、本奏で4ブロック。</mark><mark> 本奏　18ブロック。</mark><mark>以後、本奏で4ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsU20" data-name="即興協奏曲"><h3><a href="#card-1231-lsU20">即興協奏曲</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU20"><p><b>変更前　アンコモン・スキル・コスト0</b>廃棄。<mark>予約3（空白2）。</mark></p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>1枚引く。</mark>廃棄。<mark> 本奏　2枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン攻撃3枚目でエネルギー＋1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU20+"><p><b>変更前　アンコモン・スキル・コスト0</b>廃棄。<mark>予約4（空白2）。</mark><mark>保留。</mark></p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>2枚引く。</mark>廃棄。<mark> 本奏　3枚引く。</mark><mark>エネルギー＋1。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン攻撃3枚目でエネルギー＋1。</mark></p></div>
+</section>
+<section id="card-1231-lsU21" data-name="譜面台の灯り"><h3><a href="#card-1231-lsU21">譜面台の灯り</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU21"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の予約追撃時に追加で4ブロック。</mark><mark>空白を捨て札から補う（毎ターン1回）。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>1枚引く。</mark><mark>以後、大曲の各打＋3。</mark><mark> 本奏　次の攻撃＋4。</mark><mark>2枚引く。</mark><mark>以後、大曲の各打＋3。</mark><mark> デッキ応援　毎ターン最初の大曲のコスト−1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU21+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の予約追撃時に追加で6ブロック。</mark><mark>空白を捨て札から補う（毎ターン1回）。</mark><mark>補うと4ブロック。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>2枚引く。</mark><mark>以後、大曲の各打＋3。</mark><mark> 本奏　次の攻撃＋4。</mark><mark>3枚引く。</mark><mark>以後、大曲の各打＋3。</mark><mark> デッキ応援　毎ターン最初の大曲のコスト−1。</mark></p></div>
+</section>
+<section id="card-1231-lsU22" data-name="光のバトン"><h3><a href="#card-1231-lsU22">光のバトン</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU22"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>1枚引く。</mark>廃棄。<mark>今ターン次の合いの手に声援＋2、5ブロック。</mark></p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>4ブロック。</mark><mark>次の攻撃＋2。</mark>廃棄。<mark> 本奏　8ブロック。</mark><mark>次の攻撃＋5。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン最初の本奏で1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU22+"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>1枚引く。</mark>廃棄。<mark>今ターン次の合いの手に声援＋3、8ブロック。</mark></p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>7ブロック。</mark><mark>次の攻撃＋3。</mark>廃棄。<mark> 本奏　12ブロック。</mark><mark>次の攻撃＋7。</mark><mark>廃棄。</mark><mark> デッキ応援　毎ターン最初の本奏で1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsU23" data-name="客席のリズム"><h3><a href="#card-1231-lsU23">客席のリズム</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU23"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の記録更新で捨て札の軽い攻撃を戻し、合いの手にできる。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>5ブロック。</mark><mark>以後、シオンの守り＋2。</mark><mark> 本奏　10ブロック。</mark><mark>1枚引く。</mark><mark>以後、シオンの守り＋2。</mark><mark> デッキ応援　毎ターン、シオンの最初の守りで熱狂＋2。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU23+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の記録更新で捨て札の軽い攻撃を戻し、合いの手にできる。</mark><mark>その時さらに声援＋1。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>8ブロック。</mark><mark>以後、シオンの守り＋2。</mark><mark> 本奏　14ブロック。</mark><mark>1枚引く。</mark><mark>以後、シオンの守り＋2。</mark><mark> デッキ応援　毎ターン、シオンの最初の守りで熱狂＋2。</mark></p></div>
+</section>
+<section id="card-1231-lsU24" data-name="幕間の灯"><h3><a href="#card-1231-lsU24">幕間の灯</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU24"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>終演可。</mark><mark>終演時、次ターン＋1枚。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>5</mark>ブロック。<mark>次ターンに6ブロック。</mark><mark> 本奏　9ブロック。</mark><mark>次ターンに10ブロック。</mark><mark>1枚引く。</mark><mark> デッキ応援　反響が発動した次のターン、追加で1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU24+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>9</mark>ブロック。<mark>終演可。</mark><mark>終演時、次ターン＋2枚。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>8</mark>ブロック。<mark>次ターンに8ブロック。</mark><mark> 本奏　12ブロック。</mark><mark>次ターンに14ブロック。</mark><mark>1枚引く。</mark><mark> デッキ応援　反響が発動した次のターン、追加で1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-lsU25" data-name="暗転の合図"><h3><a href="#card-1231-lsU25">暗転の合図</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsU25"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>終演時、前奏のある曲を1枚保留。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>6ブロック。</mark><mark>反響。</mark><mark>以後、反響の次ターンに4ブロック。</mark><mark> 本奏　13ブロック。</mark><mark>反響。</mark><mark>以後、反響の次ターンに4ブロック。</mark><mark> デッキ応援　防御札を使うたびに1ブロックと反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsU25+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>終演時、前奏のある曲を1枚保留。</mark><mark>その前奏で1枚引く。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>9ブロック。</mark><mark>反響。</mark><mark>以後、反響の次ターンに4ブロック。</mark><mark> 本奏　18ブロック。</mark><mark>反響。</mark><mark>以後、反響の次ターンに4ブロック。</mark><mark> デッキ応援　防御札を使うたびに1ブロックと反響。</mark></p></div>
+</section>
+<section id="card-1231-lsR01" data-name="砕星の終楽章"><h3><a href="#card-1231-lsR01">砕星の終楽章</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR01"><p><b>変更前　レア・攻撃・<mark>コスト9</mark></b><mark>38</mark>ダメージ。<mark> 前奏（3） 5ダメージ。</mark>弱体2。</p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b><mark>35</mark>ダメージ。弱体2。<mark> 本奏　55ダメージ（貫通）。</mark><mark>弱体2。</mark><mark> デッキ応援　大曲の本奏で単体に追加8ダメージ。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR01+"><p><b>変更前　レア・攻撃・<mark>コスト9</mark></b><mark>50</mark>ダメージ。<mark> 前奏（3） 8ダメージ。</mark>弱体2。</p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b><mark>44</mark>ダメージ。弱体2。<mark> 本奏　70ダメージ（貫通）。</mark><mark>弱体2。</mark><mark> デッキ応援　大曲の本奏で単体に追加8ダメージ。</mark></p></div>
+</section>
+<section id="card-1231-lsR02" data-name="天球交響曲"><h3><a href="#card-1231-lsR02">天球交響曲</a><small>大曲</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR02"><p><b>変更前　レア・攻撃・<mark>コスト9</mark></b>敵全体に<mark>23</mark>ダメージ。10ブロック。<mark> 前奏（3） 敵全体に3ダメージ。</mark><mark>弱体1。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b>敵全体に<mark>21</mark>ダメージ。10ブロック。<mark> 本奏　敵全体に33ダメージ。</mark><mark>17ブロック。</mark><mark> デッキ応援　大曲の本奏で敵全体に追加6ダメージ。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR02+"><p><b>変更前　レア・攻撃・<mark>コスト9</mark></b>敵全体に<mark>30</mark>ダメージ。14ブロック。<mark> 前奏（3） 敵全体に5ダメージ。</mark><mark>弱体1。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b>敵全体に<mark>27</mark>ダメージ。14ブロック。<mark> 本奏　敵全体に42ダメージ。</mark><mark>22ブロック。</mark><mark> デッキ応援　大曲の本奏で敵全体に追加6ダメージ。</mark></p></div>
+</section>
+<section id="card-1231-lsR03" data-name="八十八鍵の銀河"><h3><a href="#card-1231-lsR03">八十八鍵の銀河</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR03"><p><b>変更前　レア・攻撃・<mark>コスト8</mark></b><mark>16</mark>ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋4。</mark><mark>空白から弾くと全体化。</mark><mark> 前奏（3） 6ダメージ。</mark><mark>次の攻撃＋2。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b><mark>17</mark>ダメージ。<mark>この戦闘の本奏1回ごとに＋4。</mark><mark> 本奏　28ダメージ。</mark><mark>この戦闘の本奏1回ごとに＋6。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR03+"><p><b>変更前　レア・攻撃・<mark>コスト8</mark></b>22ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋4。</mark><mark>空白から弾くと全体化。</mark><mark> 前奏（3） 8ダメージ。</mark><mark>次の攻撃＋3。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b>22ダメージ。<mark>この戦闘の本奏1回ごとに＋5。</mark><mark> 本奏　35ダメージ。</mark><mark>この戦闘の本奏1回ごとに＋8。</mark></p></div>
+</section>
+<section id="card-1231-lsR09" data-name="音のない世界"><h3><a href="#card-1231-lsR09">音のない世界</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR09"><p><b>変更前　レア・スキル・<mark>コスト3</mark></b><mark>20</mark>ブロック。敵全体に脱力2。廃棄。<mark>全量を反響化。</mark><mark>次の解放時、半分を残す（切り捨て）。</mark></p><p><b>変更後　レア・スキル・<mark>コスト2</mark></b><mark>19</mark>ブロック。<mark>反響。</mark>廃棄。<mark> 本奏　30ブロック。</mark><mark>反響。</mark>敵全体に脱力2。<mark>廃棄。</mark><mark> デッキ応援　最初の2ターン、5ブロックと反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR09+"><p><b>変更前　レア・スキル・<mark>コスト3</mark></b><mark>28</mark>ブロック。敵全体に脱力2。廃棄。<mark>全量を反響化。</mark><mark>次の解放時、半分を残す（切り上げ）。</mark></p><p><b>変更後　レア・スキル・<mark>コスト2</mark></b><mark>26</mark>ブロック。<mark>反響。</mark>廃棄。<mark> 本奏　40ブロック。</mark><mark>反響。</mark>敵全体に脱力2。<mark>廃棄。</mark><mark> デッキ応援　最初の2ターン、5ブロックと反響。</mark></p></div>
+</section>
+<section id="card-1231-lsR12" data-name="終わらない夜"><h3><a href="#card-1231-lsR12">終わらない夜</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR12"><p><b>変更前　レア・パワー・<mark>コスト2</mark></b><mark>前奏のたびに次の攻撃＋2、1枚引く。</mark><mark>合いの手2回後の声援解放で追撃（各ターン1回・最大12）。</mark></p><p><b>変更後　レア・パワー・<mark>コスト1</mark></b><mark>1枚引く。</mark><mark>以後、毎ターン最初の本奏で追撃。</mark><mark> 本奏　7ブロック。</mark><mark>2枚引く。</mark><mark>以後、毎ターン最初の本奏で追撃。</mark><mark> デッキ応援　毎ターン追撃2回目で敵全体に3ダメージと3ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR12+"><p><b>変更前　レア・パワー・<mark>コスト2</mark></b><mark>前奏のたびに次の攻撃＋3、1枚引く。</mark><mark>合いの手1回後の声援解放で追撃（各ターン1回・最大12）。</mark></p><p><b>変更後　レア・パワー・<mark>コスト1</mark></b><mark>2枚引く。</mark><mark>以後、毎ターン最初の本奏で追撃。</mark><mark> 本奏　7ブロック。</mark><mark>3枚引く。</mark><mark>以後、毎ターン最初の本奏で追撃。</mark><mark> デッキ応援　毎ターン追撃2回目で敵全体に3ダメージと3ブロック。</mark></p></div>
+</section>
+<section id="card-1231-lsR13" data-name="星降る大交響曲"><h3><a href="#card-1231-lsR13">星降る大交響曲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR13"><p><b>変更前　レア・スキル・<mark>コスト0</mark></b>廃棄。<mark>予約7（空白4）。</mark></p><p><b>変更後　レア・スキル・<mark>コスト1</mark></b><mark>6ブロック。</mark><mark>2枚引く。</mark>廃棄。<mark> 本奏　6ブロック。</mark><mark>3枚引く。</mark><mark>エネルギー＋2。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR13+"><p><b>変更前　レア・スキル・<mark>コスト0</mark></b>廃棄。<mark>予約7（空白5）。</mark><mark>保留。</mark></p><p><b>変更後　レア・スキル・<mark>コスト1</mark></b><mark>10ブロック。</mark><mark>2枚引く。</mark>廃棄。<mark> 本奏　10ブロック。</mark><mark>4枚引く。</mark><mark>エネルギー＋2。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-lsR14" data-name="虹のアルペジオ"><h3><a href="#card-1231-lsR14">虹のアルペジオ</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR14"><p><b>変更前　レア・攻撃・<mark>コスト6</mark></b><mark>5</mark>ダメージ×3。<mark>予約で声援解放時は4連撃。</mark><mark> 前奏（3） 2ダメージ×2。</mark>1枚引く。</p><p><b>変更後　レア・攻撃・<mark>コスト1</mark></b><mark>3</mark>ダメージ×3。<mark> 本奏　3ダメージ×5。</mark>1枚引く。<mark> デッキ応援　軽い攻撃の本奏に＋1撃。</mark><mark>毎ターン1回。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR14+"><p><b>変更前　レア・攻撃・<mark>コスト6</mark></b><mark>6</mark>ダメージ×3。<mark>予約で声援解放時は4連撃。</mark><mark> 前奏（3） 3ダメージ×2。</mark>1枚引く。</p><p><b>変更後　レア・攻撃・<mark>コスト1</mark></b><mark>4</mark>ダメージ×3。<mark> 本奏　4ダメージ×5。</mark>1枚引く。<mark> デッキ応援　軽い攻撃の本奏に＋1撃。</mark><mark>毎ターン1回。</mark></p></div>
+</section>
+<section id="card-1231-lsR15" data-name="銀河を揺らせ"><h3><a href="#card-1231-lsR15">銀河を揺らせ</a><small>速弾き</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR15"><p><b>変更前　レア・攻撃・<mark>コスト7</mark></b>4ダメージ×3。<mark>合いの手ごとに＋1撃（最大5撃）。</mark><mark> 前奏（3） 3ダメージ。</mark><mark>次の攻撃＋1。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b>4ダメージ×3。<mark>このターンの攻撃1枚ごとに各打＋1。</mark><mark> 本奏　5ダメージ×4。</mark><mark>このターンの攻撃1枚ごとに各打＋2。</mark><mark> デッキ応援　毎ターン3枚目以降の攻撃で敵全体に5ダメージ。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR15+"><p><b>変更前　レア・攻撃・<mark>コスト7</mark></b>5ダメージ×3。<mark>合いの手ごとに＋1撃（最大5撃）。</mark><mark> 前奏（3） 5ダメージ。</mark><mark>次の攻撃＋1。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b>5ダメージ×3。<mark>このターンの攻撃1枚ごとに各打＋1。</mark><mark> 本奏　6ダメージ×4。</mark><mark>このターンの攻撃1枚ごとに各打＋2。</mark><mark> デッキ応援　毎ターン3枚目以降の攻撃で敵全体に5ダメージ。</mark></p></div>
+</section>
+<section id="card-1231-lsR16" data-name="サイリウムの海"><h3><a href="#card-1231-lsR16">サイリウムの海</a><small>応援</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR16"><p><b>変更前　レア・スキル・コスト1</b><mark>6</mark>ブロック。<mark>廃棄。</mark><mark>声援温存中は終演可。</mark><mark>終演で声援分の追加ブロック（最大10）。</mark><mark>次の前奏で声援を維持。</mark></p><p><b>変更後　レア・スキル・コスト1</b><mark>10</mark>ブロック。<mark>敵全体に脱力1。</mark><mark> 本奏　16ブロック。</mark><mark>敵全体に脱力2。</mark><mark>次の攻撃＋5。</mark><mark> デッキ応援　ターン開始ごとに追撃を強化。</mark><mark>最大＋1×3。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR16+"><p><b>変更前　レア・スキル・コスト1</b><mark>10</mark>ブロック。<mark>廃棄。</mark><mark>声援温存中は終演可。</mark><mark>終演で声援分の追加ブロック（最大10）。</mark><mark>次の前奏で声援を維持。</mark><mark>終演で声援＋2。</mark></p><p><b>変更後　レア・スキル・コスト1</b><mark>14</mark>ブロック。<mark>敵全体に脱力1。</mark><mark> 本奏　21ブロック。</mark><mark>敵全体に脱力2。</mark><mark>次の攻撃＋5。</mark><mark> デッキ応援　ターン開始ごとに追撃を強化。</mark><mark>最大＋1×3。</mark></p></div>
+</section>
+<section id="card-1231-lsR17" data-name="静寂のドーム"><h3><a href="#card-1231-lsR17">静寂のドーム</a><small>反響</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR17"><p><b>変更前　レア・スキル・コスト2</b><mark>12</mark>ブロック。<mark>廃棄。</mark>保留。<mark>終演。</mark><mark>完全防御で次の反響が1.5倍。</mark></p><p><b>変更後　レア・スキル・コスト2</b><mark>16</mark>ブロック。<mark>反響。</mark>保留。<mark> 本奏　24ブロック。</mark><mark>反響。</mark><mark>次ターンに8ブロック。</mark><mark>保留。</mark><mark> デッキ応援　完全に防いで反響を返すと威力＋3。</mark><mark>毎ターン1回。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR17+"><p><b>変更前　レア・スキル・コスト2</b><mark>17</mark>ブロック。<mark>廃棄。</mark>保留。<mark>終演。</mark><mark>完全防御で次の反響が1.5倍。</mark></p><p><b>変更後　レア・スキル・コスト2</b><mark>21</mark>ブロック。<mark>反響。</mark>保留。<mark> 本奏　31ブロック。</mark><mark>反響。</mark><mark>次ターンに8ブロック。</mark><mark>保留。</mark><mark> デッキ応援　完全に防いで反響を返すと威力＋3。</mark><mark>毎ターン1回。</mark></p></div>
+</section>
+<section id="card-1231-lsR18" data-name="夜明けの序曲"><h3><a href="#card-1231-lsR18">夜明けの序曲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR18"><p><b>変更前　レア・攻撃・<mark>コスト5</mark></b>敵全体に<mark>9</mark>ダメージ。<mark> 前奏（3） 敵全体に2ダメージ。</mark><mark>反響解放で予約2。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b>敵全体に<mark>13</mark>ダメージ。<mark>6ブロック。</mark><mark> 本奏　敵全体に18ダメージ。</mark><mark>12ブロック。</mark><mark>反響。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR18+"><p><b>変更前　レア・攻撃・<mark>コスト5</mark></b>敵全体に<mark>12</mark>ダメージ。<mark> 前奏（3） 敵全体に3ダメージ。</mark><mark>反響解放で予約3（空白1）。</mark></p><p><b>変更後　レア・攻撃・<mark>コスト2</mark></b>敵全体に<mark>17</mark>ダメージ。<mark>6ブロック。</mark><mark> 本奏　敵全体に24ダメージ。</mark><mark>12ブロック。</mark><mark>反響。</mark></p></div>
+</section>
+<section id="card-1231-lsR19" data-name="限界を超えて"><h3><a href="#card-1231-lsR19">限界を超えて</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="lsR19"><p><b>変更前　レア・攻撃・<mark>コスト12</mark></b>敵全体に<mark>36</mark>ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋12。</mark><mark>この攻撃で発動するとシオンと2回攻撃。</mark>保留。</p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b>敵全体に<mark>22</mark>ダメージ。保留。<mark> 本奏　敵全体に22ダメージ×2。</mark><mark>保留。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="lsR19+"><p><b>変更前　レア・攻撃・<mark>コスト12</mark></b>敵全体に<mark>48</mark>ダメージ。<mark>今ターンここまでのクレッシェンド1回につき＋16。</mark><mark>この攻撃で発動するとシオンと2回攻撃。</mark>保留。</p><p><b>変更後　レア・攻撃・<mark>コスト3</mark></b>敵全体に<mark>29</mark>ダメージ。保留。<mark> 本奏　敵全体に29ダメージ×2。</mark><mark>保留。</mark></p></div>
+</section>
+<section id="card-1231-amane_lsB01" data-name="銀盤の重低音"><h3><a href="#card-1231-amane_lsB01">銀盤の重低音</a><small>支援者</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="amane_lsB01"><p><b>変更前　ベーシック・攻撃・<mark>コスト3</mark></b><mark>10</mark>ダメージ。1枚引く。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>12</mark>ダメージ。1枚引く。<mark> 本奏　20ダメージ。</mark><mark>2枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="amane_lsB01+"><p><b>変更前　ベーシック・攻撃・<mark>コスト3</mark></b><mark>14</mark>ダメージ。1枚引く。</p><p><b>変更後　ベーシック・攻撃・<mark>コスト1</mark></b><mark>16</mark>ダメージ。1枚引く。<mark> 本奏　26ダメージ。</mark><mark>2枚引く。</mark></p></div>
+</section>
+<section id="card-1231-FORTISSIMO" data-name="FORTISSIMO"><h3><a href="#card-1231-FORTISSIMO">FORTISSIMO</a><small>ボス限定</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="FORTISSIMO"><p><b>変更前　レア・パワー・コスト3</b>エセリアル。<mark>次の自分のターンから戦闘終了まで、クレッシェンドのたびに3ブロックと筋力3を得る。</mark></p><p><b>変更後　レア・パワー・コスト3</b>エセリアル。<mark>次の自分のターンから戦闘終了まで、本奏のたびに3ブロックと筋力3を得る。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="FORTISSIMO+"><p><b>変更前　レア・パワー・コスト3</b><mark>次の自分のターンから戦闘終了まで、クレッシェンドのたびに3ブロックと筋力3を得る。</mark></p><p><b>変更後　レア・パワー・コスト3</b><mark>次の自分のターンから戦闘終了まで、本奏のたびに3ブロックと筋力3を得る。</mark></p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>紅牙（アナザー）<span>37種</span></summary>
+<p class="groupIntro">【　】内はマックスへの命令です。「攻締め」は、最後に「攻」の命令を出してコンボを成立させることです。</p>
+<section id="card-1231-kgB01" data-name="噛みつけ"><h3><a href="#card-1231-kgB01">噛みつけ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB01"><p><b>変更前　ベーシック・攻撃・コスト1</b><mark>4</mark>ダメージ。【攻撃（追加4ダメージ）】</p><p><b>変更後　ベーシック・攻撃・コスト1</b><mark>2</mark>ダメージ。【攻撃（追加4ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB01+"><p><b>変更前　ベーシック・攻撃・コスト1</b><mark>7</mark>ダメージ。【攻撃（追加4ダメージ）】</p><p><b>変更後　ベーシック・攻撃・コスト1</b><mark>5</mark>ダメージ。【攻撃（追加4ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgB02" data-name="かばえ"><h3><a href="#card-1231-kgB02">かばえ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB02"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>6</mark>ブロック。【攻撃（番犬）】</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>9</mark>ブロック。【攻撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB02+"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>9</mark>ブロック。【攻撃（番犬）】</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>12</mark>ブロック。【攻撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgB03" data-name="足を狙え"><h3><a href="#card-1231-kgB03">足を狙え</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB03"><p><b>変更前　ベーシック・攻撃・コスト1</b><mark>6</mark>ブロック。【追撃（傷2を付与）】</p><p><b>変更後　ベーシック・攻撃・コスト1</b><mark>3</mark>ブロック。<mark>1ダメージを2回。</mark>【追撃（傷2を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB03+"><p><b>変更前　ベーシック・攻撃・コスト1</b><mark>9</mark>ブロック。【追撃（傷2を付与）】</p><p><b>変更後　ベーシック・攻撃・コスト1</b><mark>5</mark>ブロック。<mark>2ダメージを2回。</mark>【追撃（傷2を付与）】</p></div>
+</section>
+<section id="card-1231-kgB04" data-name="血の合図"><h3><a href="#card-1231-kgB04">血の合図</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB04"><p><b>変更前　ベーシック・スキル・コスト1</b>血液＋<mark>5</mark>。【追撃】</p><p><b>変更後　ベーシック・スキル・コスト1</b>血液＋<mark>7</mark>。【追撃】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB04+"><p><b>変更前　ベーシック・スキル・コスト1</b>血液＋<mark>8</mark>。【追撃】</p><p><b>変更後　ベーシック・スキル・コスト1</b>血液＋<mark>10</mark>。【追撃】</p></div>
+</section>
+<section id="card-1231-kgB06" data-name="守り抜け"><h3><a href="#card-1231-kgB06">守り抜け</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB06"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>6</mark>ブロック。【強撃（番犬）】</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>9</mark>ブロック。【強撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB06+"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>9</mark>ブロック。【強撃（番犬）】</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>12</mark>ブロック。【強撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgB07" data-name="血の備え"><h3><a href="#card-1231-kgB07">血の備え</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgB07"><p><b>変更前　ベーシック・スキル・コスト1</b>血液＋8。</p><p><b>変更後　ベーシック・スキル・コスト1</b>血液＋8。<mark>保留。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgB07+"><p><b>変更前　ベーシック・スキル・コスト1</b>血液＋12。</p><p><b>変更後　ベーシック・スキル・コスト1</b>血液＋12。<mark>保留。</mark></p></div>
+</section>
+<section id="card-1231-kgC01" data-name="飛びかかれ"><h3><a href="#card-1231-kgC01">飛びかかれ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC01"><p><b>変更前　コモン・攻撃・コスト1</b><mark>7</mark>ダメージ。【攻撃（追加4ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>3</mark>ダメージ。<mark>今ターン攻締め済みなら0コスト（同名で毎ターン1回）。</mark>【攻撃（追加4ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC01+"><p><b>変更前　コモン・攻撃・コスト1</b><mark>10</mark>ダメージ。【攻撃（追加4ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>6</mark>ダメージ。<mark>今ターン攻締め済みなら0コスト（同名で毎ターン1回）。</mark>【攻撃（追加4ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgC02" data-name="牙を刻め"><h3><a href="#card-1231-kgC02">牙を刻め</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC02"><p><b>変更前　コモン・攻撃・コスト1</b><mark>傷6を付与。</mark>【攻撃（傷4を付与）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>傷2。</mark><mark>今ターン攻締め済みならさらに傷4。</mark>【攻撃（傷4を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC02+"><p><b>変更前　コモン・攻撃・コスト1</b><mark>傷9を付与。</mark>【攻撃（傷4を付与）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>傷5。</mark><mark>今ターン攻締め済みならさらに傷4。</mark>【攻撃（傷4を付与）】</p></div>
+</section>
+<section id="card-1231-kgC03" data-name="かかってこい"><h3><a href="#card-1231-kgC03">かかってこい</a><small>強化版のみ変更</small></h3>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC03+"><p><b>変更前　コモン・スキル・コスト1</b><mark>7</mark>ブロック。血液＋3。【攻撃（番犬）】</p><p><b>変更後　コモン・スキル・コスト1</b><mark>9</mark>ブロック。血液＋3。【攻撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgC04" data-name="血分け"><h3><a href="#card-1231-kgC04">血分け</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC04"><p><b>変更前　コモン・スキル・コスト1</b>血液＋5。【攻撃】</p><p><b>変更後　コモン・スキル・コスト1</b>血液＋5。<mark>この札で攻締めなら1枚引く。</mark>【攻撃】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC04+"><p><b>変更前　コモン・スキル・コスト1</b>血液＋8。【攻撃】</p><p><b>変更後　コモン・スキル・コスト1</b>血液＋8。<mark>この札で攻締めなら1枚引く。</mark>【攻撃】</p></div>
+</section>
+<section id="card-1231-kgC05" data-name="追い立てろ"><h3><a href="#card-1231-kgC05">追い立てろ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC05"><p><b>変更前　コモン・攻撃・コスト1</b><mark>直前の命令が攻撃なら1枚引く。</mark>【追撃（追加2ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>命令後に追撃待機中なら山札の上から最初の連撃札を引く。</mark>【追撃（追加2ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC05+"><p><b>変更前　コモン・攻撃・コスト1</b><mark>1枚引く。</mark>【追撃（追加2ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>命令後に追撃待機中なら山札から連撃札を引く。</mark><mark>引けなければ通常の1枚を引く。</mark>【追撃（追加2ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgC07" data-name="身を寄せろ"><h3><a href="#card-1231-kgC07">身を寄せろ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC07"><p><b>変更前　コモン・スキル・コスト1</b>5ブロック。<mark>血液が維持費未満ならさらに3ブロック。</mark>【追撃（番犬）】</p><p><b>変更後　コモン・スキル・コスト1</b>5ブロック。<mark>追撃待機中ならさらに3ブロック。</mark>【追撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC07+"><p><b>変更前　コモン・スキル・コスト1</b>8ブロック。<mark>血液が維持費未満ならさらに3ブロック。</mark>【追撃（番犬）】</p><p><b>変更後　コモン・スキル・コスト1</b>8ブロック。<mark>追撃待機中ならさらに3ブロック。</mark>【追撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgC09" data-name="喉笛を狙え"><h3><a href="#card-1231-kgC09">喉笛を狙え</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC09"><p><b>変更前　コモン・攻撃・コスト1</b><mark>命令欄に追撃があれば4ダメージ。</mark>【強撃（追加6ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>蓄積3以上なら4ダメージ。</mark>【強撃（追加6ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC09+"><p><b>変更前　コモン・攻撃・コスト1</b><mark>命令欄に追撃があれば7ダメージ。</mark>【強撃（追加6ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト1</b><mark>蓄積3以上なら7ダメージ。</mark>【強撃（追加6ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgC12" data-name="血の匂い"><h3><a href="#card-1231-kgC12">血の匂い</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC12"><p><b>変更前　コモン・スキル・コスト1</b><mark>相手に傷があれば血液＋5。</mark><mark>なければ傷4を付与。</mark>【強撃】</p><p><b>変更後　コモン・スキル・コスト1</b><mark>相手に傷があれば血液＋7、追加で蓄積＋1。</mark><mark>なければ傷4。</mark>【強撃】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC12+"><p><b>変更前　コモン・スキル・コスト1</b><mark>相手に傷があれば血液＋8。</mark><mark>なければ傷6を付与。</mark>【強撃】</p><p><b>変更後　コモン・スキル・コスト1</b><mark>相手に傷があれば血液＋10、追加で蓄積＋1。</mark><mark>なければ傷6。</mark>【強撃】</p></div>
+</section>
+<section id="card-1231-kgC15" data-name="食らいつけ"><h3><a href="#card-1231-kgC15">食らいつけ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC15"><p><b>変更前　コモン・攻撃・コスト2</b><mark>12</mark>ダメージ。弱体<mark>2</mark>。【強撃（傷6を付与） → 攻撃（追加4ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>6</mark>ダメージ。弱体<mark>1</mark>。【強撃（傷6を付与） → 攻撃（追加4ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC15+"><p><b>変更前　コモン・攻撃・コスト2</b><mark>15</mark>ダメージ。弱体<mark>2</mark>。【強撃（傷6を付与） → 攻撃（追加4ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>9</mark>ダメージ。弱体<mark>1</mark>。【強撃（傷6を付与） → 攻撃（追加4ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgC16" data-name="迎え撃て"><h3><a href="#card-1231-kgC16">迎え撃て</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC16"><p><b>変更前　コモン・攻撃・コスト2</b>2つ目の命令でコンボが成立すると血液＋3。【攻撃（番犬） → 追撃（追加2ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>6ブロック。</mark>2つ目の命令でコンボが成立すると血液＋3。【攻撃（番犬） → 追撃（追加2ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC16+"><p><b>変更前　コモン・攻撃・コスト2</b>2つ目の命令でコンボが成立すると血液＋3。【攻撃（番犬） → 追撃（追加2ダメージ）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>9ブロック。</mark>2つ目の命令でコンボが成立すると血液＋3。【攻撃（番犬） → 追撃（追加2ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgC19" data-name="匂いを追え"><h3><a href="#card-1231-kgC19">匂いを追え</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgC19"><p><b>変更前　コモン・攻撃・コスト2</b><mark>17ダメージ。</mark>【強撃（番犬） → 追撃（傷2を付与）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>3ダメージを3回。</mark>【強撃（番犬） → 追撃（傷2を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgC19+"><p><b>変更前　コモン・攻撃・コスト2</b><mark>21ダメージ。</mark>【強撃（番犬） → 追撃（傷2を付与）】</p><p><b>変更後　コモン・攻撃・コスト2</b><mark>4ダメージを3回。</mark>【強撃（番犬） → 追撃（傷2を付与）】</p></div>
+</section>
+<section id="card-1231-kgU17" data-name="番犬の勘"><h3><a href="#card-1231-kgU17">番犬の勘</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU17"><p><b>変更前　<mark>アンコモン</mark>・パワー・コスト1</b><mark>番犬が担当する札のブロック＋2。</mark><mark>1枚につき1回。</mark></p><p><b>変更後　<mark>コモン</mark>・パワー・コスト1</b><mark>戦闘終了まで、番犬の札1枚につきブロック＋2。</mark><mark>「強撃解放」を保留中はさらに＋2。</mark><mark>重複せず強化版を優先。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU17+"><p><b>変更前　<mark>アンコモン</mark>・パワー・コスト1</b><mark>番犬が担当する札のブロック＋3。</mark><mark>1枚につき1回。</mark></p><p><b>変更後　<mark>コモン</mark>・パワー・コスト1</b><mark>戦闘終了まで、番犬の札1枚につきブロック＋3。</mark><mark>「強撃解放」を保留中はさらに＋2。</mark><mark>重複せず強化版を優先。</mark></p></div>
+</section>
+<section id="card-1231-kgU01" data-name="突撃の合図"><h3><a href="#card-1231-kgU01">突撃の合図</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU01"><p><b>変更前　アンコモン・スキル・コスト1</b>4ブロック。<mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>4ブロック。<mark>【攻撃（追加4ダメージ） → 攻撃（番犬）】</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU01+"><p><b>変更前　アンコモン・スキル・コスト1</b>7ブロック。<mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>7ブロック。<mark>【攻撃（追加4ダメージ） → 攻撃（番犬）】</mark></p></div>
+</section>
+<section id="card-1231-kgU02" data-name="追走の合図"><h3><a href="#card-1231-kgU02">追走の合図</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU02"><p><b>変更前　アンコモン・スキル・コスト1</b>3ブロック。<mark>血液＋3。</mark>【追撃（番犬） → 追撃（傷2を付与）】</p><p><b>変更後　アンコモン・スキル・コスト1</b>3ブロック。<mark>命令後に追撃待機中なら手札の連撃札1枚まで保留。</mark>【追撃（番犬） → 追撃（傷2を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU02+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>3</mark>ブロック。<mark>血液＋5。</mark>【追撃（番犬） → 追撃（傷2を付与）】</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>命令後に追撃待機中なら手札の連撃札1枚まで保留。</mark>【追撃（番犬） → 追撃（傷2を付与）】</p></div>
+</section>
+<section id="card-1231-kgU03" data-name="必殺の合図"><h3><a href="#card-1231-kgU03">必殺の合図</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU03"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>傷7を付与。</mark><mark>【強撃（傷6を付与） → 強撃（番犬）】</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>3ブロック。</mark><mark>使用前に「強撃解放」が手札にあればさらに5ブロック。</mark><mark>【強撃 → 強撃（番犬）】</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU03+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>傷10を付与。</mark><mark>【強撃（傷6を付与） → 強撃（番犬）】</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>6ブロック。</mark><mark>使用前に「強撃解放」が手札にあればさらに5ブロック。</mark><mark>【強撃 → 強撃（番犬）】</mark></p></div>
+</section>
+<section id="card-1231-kgU10" data-name="赤い手綱"><h3><a href="#card-1231-kgU10">赤い手綱</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU10"><p><b>変更前　アンコモン・スキル・コスト1</b>血液＋5。<mark>その後、血液が維持費以上なら1枚引く。</mark>【強撃】</p><p><b>変更後　アンコモン・スキル・コスト1</b>血液＋5。<mark>蓄積3以上なら1枚引く。</mark>【強撃】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU10+"><p><b>変更前　アンコモン・スキル・コスト1</b>血液＋8。<mark>2枚引く。</mark>【強撃】</p><p><b>変更後　アンコモン・スキル・コスト1</b>血液＋8。<mark>蓄積3以上なら2枚引く。</mark>【強撃】</p></div>
+</section>
+<section id="card-1231-kgU16" data-name="息を合わせろ"><h3><a href="#card-1231-kgU16">息を合わせろ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU16"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>このターンにコンボが成立していれば2枚引く。</mark><mark>この命令も含む。</mark>【追撃（番犬）】</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>命令後に追撃待機中なら2枚引く。</mark>【追撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU16+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>このターンにコンボが成立していれば3枚引く。</mark><mark>この命令も含む。</mark>【追撃（番犬）】</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>命令後に追撃待機中なら3枚引く。</mark>【追撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgU18" data-name="血の足跡"><h3><a href="#card-1231-kgU18">血の足跡</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU18"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>命令の効果で傷を付けるたび血液＋3。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>待機した追撃のたびに血液＋2。</mark><mark>毎ターン3回まで。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU18+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>命令の効果で傷を付けるたび血液＋4。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>待機した追撃のたびに血液＋3。</mark><mark>毎ターン3回まで。</mark></p></div>
+</section>
+<section id="card-1231-kgU19" data-name="狩りの呼吸"><h3><a href="#card-1231-kgU19">狩りの呼吸</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgU19"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>命令の追加ダメージが通るたび1枚引く。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>毎ターン最初の攻締めで1枚引く。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgU19+"><p><b>変更前　アンコモン・パワー・コスト1</b>1枚引く。<mark>命令の追加ダメージが通るたび1枚引く。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b>1枚引く。<mark>毎ターン最初の攻締めで1枚引く。</mark></p></div>
+</section>
+<section id="card-1231-kgR01" data-name="三頭一心"><h3><a href="#card-1231-kgR01">三頭一心</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR01"><p><b>変更前　レア・パワー・コスト2</b><mark>各ターン初回と1コンボで2命令保持。</mark><mark>1コンボなら全体技3種を放つ。</mark>【強撃（番犬）】</p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark><mark>毎ターン初回と3種混合で2枠保持。</mark><mark>毎ターン最初の3種混合で他の全体技2種を再現。</mark>【強撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR01+"><p><b>変更前　レア・パワー・コスト2</b><mark>各ターン初回と1コンボで2命令保持。</mark><mark>1コンボなら全9種を放つ。</mark>【強撃（番犬）】</p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark><mark>毎ターン初回と3種混合で2枠保持。</mark><mark>毎ターン最初の3種混合で他の8技を再現。</mark>【強撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgR02" data-name="群れの脈動"><h3><a href="#card-1231-kgR02">群れの脈動</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR02"><p><b>変更前　レア・パワー・コスト1</b>1枚引く。<mark>毎ターン初コンボで血液＋3（暴走時＋5）。</mark><mark>血液の獲得・支払いのたび、増減分と同量の傷を敵全体に付与。</mark>【追撃（傷2を付与）】</p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark>1枚引く。<mark>毎ターン初コンボで血液＋3。</mark><mark>維持費を全額払うと全体に傷3。</mark><mark>暴走中は両方5。</mark>【追撃（傷2を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR02+"><p><b>変更前　レア・パワー・コスト1</b>2枚引く。<mark>毎ターン初コンボで血液＋3（暴走時＋5）。</mark><mark>血液の獲得・支払いのたび、増減分と同量の傷を敵全体に付与。</mark>【追撃（傷2を付与）】</p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark>2枚引く。<mark>毎ターン初コンボで血液＋3。</mark><mark>維持費を全額払うと全体に傷3。</mark><mark>暴走中は両方5。</mark>【追撃（傷2を付与）】</p></div>
+</section>
+<section id="card-1231-kgR03" data-name="群れの王"><h3><a href="#card-1231-kgR03">群れの王</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR03"><p><b>変更前　レア・パワー・コスト2</b><mark>毎ターン1度、命令で三つの首が揃うと、エネルギー＋1、3枚引く。</mark><mark>以後、このターンの命令には三つの首が全て参加。</mark>【攻撃（追加4ダメージ）】</p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark><mark>毎ターン2回目の攻締めでエネルギー＋1、1枚引く。</mark><mark>直後の1命令に三つの首が参加。</mark>【攻撃（追加4ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR03+"><p><b>変更前　レア・パワー・コスト1</b><mark>毎ターン1度、命令で三つの首が揃うと、エネルギー＋1、3枚引く。</mark><mark>以後、このターンの命令には三つの首が全て参加。</mark>【攻撃（追加4ダメージ）】</p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark><mark>毎ターン2回目の攻締めでエネルギー＋1、1枚引く。</mark><mark>直後の1命令に三つの首が参加。</mark>【攻撃（追加4ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgR04" data-name="血の包囲網"><h3><a href="#card-1231-kgR04">血の包囲網</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR04"><p><b>変更前　レア・パワー・コスト2</b><mark>傷4を付け、傷の全量を他の敵にも付与。</mark><mark>以後、単体への傷を全体に広げ、連撃・追撃コンボの先頭4発に生存敵の傷合計を加算（各発＋8まで）。</mark><mark>5発目以降も含め毎打後に全体に傷1。</mark><mark>【強撃（傷6を付与）】</mark></p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark><mark>傷4。</mark><mark>以後、待機した追撃のたびに全体に傷1。</mark><mark>【追撃（傷2を付与）】</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR04+"><p><b>変更前　レア・パワー・コスト1</b><mark>傷4を付け、傷の全量を他の敵にも付与。</mark><mark>以後、単体への傷を全体に広げ、連撃・追撃コンボの先頭4発に生存敵の傷合計を加算（各発＋8まで）。</mark><mark>5発目以降も含め毎打後に全体に傷1。</mark><mark>【強撃（傷6を付与）】</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark><mark>傷4。</mark><mark>以後、待機した追撃のたびに全体に傷1。</mark><mark>【追撃（傷2を付与）】</mark></p></div>
+</section>
+<section id="card-1231-kgR05" data-name="三つの顎"><h3><a href="#card-1231-kgR05">三つの顎</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR05"><p><b>変更前　レア・攻撃・コスト1</b><mark>8ダメージ。</mark><mark>この札の強撃技は傷を最大66加算。</mark><mark>コンボ数と同じ回数放つ。</mark>【強撃（傷6を付与） → 強撃（追加6ダメージ）】</p><p><b>変更後　レア・攻撃・コスト1</b><mark>次の「強撃解放」は蓄積1につき10ダメージ。</mark><mark>重複時は高い方。</mark>【強撃（傷6を付与） → 強撃（追加6ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR05+"><p><b>変更前　レア・攻撃・コスト1</b><mark>8ダメージ。</mark><mark>この札の強撃技はコンボ数と同じ回数放つ。</mark><mark>毎回、傷を倍化（増加は22まで）して威力に加算（最大66）。</mark>【強撃（傷6を付与） → 強撃（追加6ダメージ）】</p><p><b>変更後　レア・攻撃・コスト1</b><mark>次の「強撃解放」は蓄積1につき12ダメージ。</mark><mark>重複時は高い方。</mark>【強撃（傷6を付与） → 強撃（追加6ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgR06" data-name="最後の遠吠え"><h3><a href="#card-1231-kgR06">最後の遠吠え</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR06"><p><b>変更前　レア・攻撃・コスト2</b><mark>敵全体に8ダメージ。</mark><mark>残り1体なら16。</mark><mark>この戦闘で成立したコンボを各種1回再現。</mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</p><p><b>変更後　レア・攻撃・コスト2</b><mark>全体8ダメージ。</mark><mark>使用前に成立済みの技を各1回再現。</mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR06+"><p><b>変更前　レア・攻撃・コスト2</b>保留。<mark>9種類成立済みならボスを含め即勝利。</mark><mark>未達なら全体8ダメージ（残り1体なら16）、成立したコンボを各種1回再現。</mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</p><p><b>変更後　レア・攻撃・コスト2</b>保留。<mark>使用前に9種成立済みなら即勝利。</mark><mark>未達なら全体8ダメージ、成立済みの技を各1回再現。</mark>【攻撃（追加4ダメージ） → 攻撃（追加4ダメージ）】</p></div>
+</section>
+<section id="card-1231-kgR07" data-name="獲物を逃すな"><h3><a href="#card-1231-kgR07">獲物を逃すな</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR07"><p><b>変更前　レア・攻撃・コスト2</b>3ダメージを3回。<mark>傷4ごとに＋1回（最大＋5回）、今ターンの先行追撃命令1つごとに＋1回。</mark><mark>この札の追撃技も同じ回数。</mark>【追撃（追加2ダメージ） → 追撃（傷2を付与）】</p><p><b>変更後　レア・攻撃・コスト2</b>3ダメージを3回。<mark>傷6以上ならさらに2回。</mark>【追撃（追加2ダメージ） → 追撃（傷2を付与）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR07+"><p><b>変更前　レア・攻撃・コスト2</b>3ダメージを3回。<mark>傷4ごとに＋1回（最大＋5回）、今ターンの先行追撃命令1つ・任意で支払う血液1ごとに＋1回。</mark><mark>連撃後、血液＋7。</mark><mark>この札の追撃技も同じ回数。</mark>【追撃（追加2ダメージ） → 追撃（傷2を付与）】</p><p><b>変更後　レア・攻撃・コスト2</b>3ダメージを3回。<mark>傷6以上ならさらに2回。</mark><mark>血液2ごとに＋1回（任意、最大＋2回）。</mark>【追撃（追加2ダメージ） → 追撃（傷2を付与）】</p></div>
+</section>
+<section id="card-1231-kgR08" data-name="王の号令"><h3><a href="#card-1231-kgR08">王の号令</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR08"><p><b>変更前　レア・パワー・コスト2</b>同じ命令を3回。<mark>締めごとに最新の技を記憶。</mark><mark>コンボ時に他の記憶も放つ（毎ターン計2技まで）。</mark><mark>記憶を消費して即発動も可能。</mark>【選択 → 選択 → 選択】</p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark>同じ命令を3回。<mark>締め別に最新の技を記憶。</mark><mark>毎ターン1回、記憶1つを消費して再現。</mark>【選択 → 選択 → 選択】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR08+"><p><b>変更前　レア・パワー・コスト2</b>同じ命令を3回。<mark>締めごとに最新の技を記憶。</mark><mark>コンボ時に他の記憶も放つ（毎ターン計2技まで）。</mark><mark>記憶消費で即発動し、毎ターン初回の消費時はエネルギー＋1、2枚引く。</mark>【選択 → 選択 → 選択】</p><p><b>変更後　レア・パワー・コスト2</b><mark>「番犬の勘」を発動。</mark>同じ命令を3回。<mark>締め別に最新の技を記憶。</mark><mark>毎ターン1回、記憶1つを消費して再現し、エネルギー＋1、1枚引く。</mark>【選択 → 選択 → 選択】</p></div>
+</section>
+<section id="card-1231-kgR09" data-name="牙の城壁"><h3><a href="#card-1231-kgR09">牙の城壁</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR09"><p><b>変更前　レア・スキル・コスト2</b>8ブロック。<mark>命令後、現在のブロックと同量を最大12追加。</mark><mark>合計値で敵全体を攻撃（基本威力は最大36）。</mark><mark>余りを次ターンに持ち越す。</mark>【強撃（番犬） → 攻撃（番犬）】</p><p><b>変更後　レア・スキル・コスト2</b>8ブロック。<mark>命令後、蓄積1につきさらに2ブロック。</mark><mark>「強撃解放」を保留すると余りを持ち越す。</mark>【強撃（番犬） → 攻撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR09+"><p><b>変更前　レア・スキル・コスト2</b>8ブロック。<mark>命令後、現在のブロックと同量を最大18追加。</mark><mark>合計値で敵全体を攻撃（基本威力は最大54）。</mark><mark>以後毎ターン、余りを持ち越す。</mark>【強撃（番犬） → 攻撃（番犬）】</p><p><b>変更後　レア・スキル・コスト2</b>8ブロック。<mark>命令後、蓄積1につきさらに3ブロック。</mark><mark>「強撃解放」を保留すると余りを持ち越す。</mark>【強撃（番犬） → 攻撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgR10" data-name="狩りの宴"><h3><a href="#card-1231-kgR10">狩りの宴</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR10"><p><b>変更前　レア・スキル・コスト2</b>5ブロック。血液＋<mark>8</mark>。<mark>このターン血液4ごとに山札の命令札を選んで直接使える。</mark><mark>同じ札は1回まで。</mark>【追撃（傷2を付与） → 強撃（番犬）】</p><p><b>変更後　レア・スキル・コスト2</b>5ブロック。血液＋<mark>4</mark>。<mark>今ターン血液4で山札から命令札を直接使用。</mark><mark>計2枚まで、同じ札は1回。</mark>【追撃（傷2を付与） → 強撃（番犬）】</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR10+"><p><b>変更前　レア・スキル・コスト2</b>5ブロック。血液＋<mark>8</mark>。<mark>このターン血液4ごとに山札・捨て札の命令札を直接使える。</mark><mark>各命令に三つの首が全て参加。</mark><mark>同じ札は1回まで。</mark>【追撃（傷2を付与） → 強撃（番犬）】</p><p><b>変更後　レア・スキル・コスト2</b>5ブロック。血液＋<mark>4</mark>。<mark>今ターン血液4で山札・捨て札から命令札を直接使用。</mark><mark>計2枚まで、同じ札は1回。</mark>【追撃（傷2を付与） → 強撃（番犬）】</p></div>
+</section>
+<section id="card-1231-kgR11" data-name="血盟の誓い"><h3><a href="#card-1231-kgR11">血盟の誓い</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR11"><p><b>変更前　レア・パワー・コスト1</b>自傷4。<mark>暴走し1枚引く。</mark><mark>血液5で三つの首に命令する「解き放て」を毎ターン3回まで使用可能。</mark><mark>前ターンの手動命令を毎ターン無料で再現。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark>自傷4。<mark>暴走、1枚引く。</mark><mark>血液5で全首に命令（毎ターン3回まで）。</mark><mark>次ターンに末尾1件を再発令。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR11+"><p><b>変更前　レア・パワー・コスト1</b>自傷4。<mark>暴走し1枚引く。</mark><mark>血液5で三つの首に命令する「解き放て」を毎ターン3回まで使用可能。</mark><mark>戦闘中の全ての手動命令を毎ターン無料で再現。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>「番犬の勘」を発動。</mark>自傷4。<mark>暴走、1枚引く。</mark><mark>血液5で全首に命令（毎ターン3回まで）。</mark><mark>次ターンに末尾2件を再発令。</mark></p></div>
+</section>
+<section id="card-1231-kgR12" data-name="黒い疾風"><h3><a href="#card-1231-kgR12">黒い疾風</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="kgR12"><p><b>変更前　レア・攻撃・コスト1</b>この札は廃棄。<mark>暴走中なら全体8ダメージ。</mark><mark>今ターン、手札から使う基本コスト1以上の命令札を次の3枚まで0コストにし、使用後に廃棄。</mark><mark>【攻撃（追加4ダメージ） → 追撃（追加2ダメージ）】</mark></p><p><b>変更後　レア・攻撃・コスト1</b>この札は廃棄。<mark>命令後、今ターン攻締め済みなら手札の攻を含む有料札を次の2枚までコスト−1。</mark><mark>【攻撃（追加4ダメージ）】</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="kgR12+"><p><b>変更前　レア・攻撃・コスト1</b>この札は廃棄。<mark>全体8ダメージ。</mark><mark>今ターン、手札から使う基本コスト1以上の命令札を次の3枚まで0コストにする。</mark><mark>【攻撃（追加4ダメージ） → 追撃（追加2ダメージ）】</mark></p><p><b>変更後　レア・攻撃・コスト1</b>この札は廃棄。<mark>命令後、今ターン攻締め済みなら手札の攻を含む有料札を次の2枚まで0コスト。</mark><mark>【攻撃（追加4ダメージ）】</mark></p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>刹那（アナザー）<span>18種</span></summary>
+<p class="groupIntro">巨剣の変更前の基礎威力は「鍛造値＋10」です。鍛造を文頭に移した札など、表記を整理したものも含めています。</p>
+<section id="card-1231-qfB01" data-name="深紅の研磨"><h3><a href="#card-1231-qfB01">深紅の研磨</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfB01"><p><b>変更前　ベーシック・攻撃・コスト2</b>敵全体に6ダメージ。鍛造16。</p><p><b>変更後　ベーシック・攻撃・コスト2</b>鍛造16。敵全体に6ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfB01+"><p><b>変更前　ベーシック・攻撃・コスト2</b>敵全体に9ダメージ。鍛造19。</p><p><b>変更後　ベーシック・攻撃・コスト2</b>鍛造19。敵全体に9ダメージ。</p></div>
+</section>
+<section id="card-1231-qfB02" data-name="研ぎ澄ます"><h3><a href="#card-1231-qfB02">研ぎ澄ます</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfB02"><p><b>変更前　ベーシック・攻撃・コスト1</b>敵1体に5ダメージ。鍛造7。</p><p><b>変更後　ベーシック・攻撃・コスト1</b>鍛造7。敵1体に5ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfB02+"><p><b>変更前　ベーシック・攻撃・コスト1</b>敵1体に8ダメージ。鍛造10。</p><p><b>変更後　ベーシック・攻撃・コスト1</b>鍛造10。敵1体に8ダメージ。</p></div>
+</section>
+<section id="card-1231-qfC03" data-name="戴冠の火"><h3><a href="#card-1231-qfC03">戴冠の火</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfC03"><p><b>変更前　コモン・スキル・コスト2</b>花弁を2枚消費。敵1体に5×6ダメージ。鍛造15。</p><p><b>変更後　コモン・スキル・コスト2</b>鍛造15。花弁を2枚消費。敵1体に5×6ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfC03+"><p><b>変更前　コモン・スキル・コスト2</b>花弁を2枚消費。敵1体に5×7ダメージ。鍛造20。</p><p><b>変更後　コモン・スキル・コスト2</b>鍛造20。花弁を2枚消費。敵1体に5×7ダメージ。</p></div>
+</section>
+<section id="card-1231-qfC10" data-name="口を慎め"><h3><a href="#card-1231-qfC10">口を慎め</a><small>強化版のみ変更</small></h3>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfC10+"><p><b>変更前　コモン・スキル・コスト1</b>敵全体の筋力をターン終了時まで8下げる。<mark>廃棄。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>敵全体の筋力をターン終了時まで8下げる。</p></div>
+</section>
+<section id="card-1231-qfC15" data-name="黒よ、散れ"><h3><a href="#card-1231-qfC15">黒よ、散れ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfC15"><p><b>変更前　コモン・スキル・コスト1</b>手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。砕けなければ6ブロック。</p><p><b>変更後　コモン・スキル・コスト1</b>手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。<mark>鍛造20。</mark>砕けなければ6ブロック。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfC15+"><p><b>変更前　コモン・スキル・コスト0</b>手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。砕けなければ6ブロック。</p><p><b>変更後　コモン・スキル・コスト0</b>手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。<mark>鍛造20。</mark>砕けなければ6ブロック。</p></div>
+</section>
+<section id="card-1231-qfC16" data-name="白よ、散れ"><h3><a href="#card-1231-qfC16">白よ、散れ</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfC16"><p><b>変更前　コモン・スキル・コスト1</b>手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。砕けなければ敵1体に弱体1。</p><p><b>変更後　コモン・スキル・コスト1</b>手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。<mark>鍛造20。</mark>砕けなければ敵1体に弱体1。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfC16+"><p><b>変更前　コモン・スキル・コスト0</b>手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。砕けなければ敵1体に弱体1。</p><p><b>変更後　コモン・スキル・コスト0</b>手札の白の巨剣を砕き、花弁3／5／10枚と敵全体に威圧5。<mark>鍛造20。</mark>砕けなければ敵1体に弱体1。</p></div>
+</section>
+<section id="card-1231-qfG06" data-name="親衛隊長"><h3><a href="#card-1231-qfG06">親衛隊長</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfG06"><p><b>変更前　アンコモン・スキル・コスト2</b>14ブロック。鍛造12。</p><p><b>変更後　アンコモン・スキル・コスト2</b>鍛造12。14ブロック。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfG06+"><p><b>変更前　アンコモン・スキル・コスト2</b>17ブロック。鍛造16。</p><p><b>変更後　アンコモン・スキル・コスト2</b>鍛造16。17ブロック。</p></div>
+</section>
+<section id="card-1231-qfU06" data-name="炉心"><h3><a href="#card-1231-qfU06">炉心</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfU06"><p><b>変更前　アンコモン・パワー・コスト2</b><mark>次のターンから毎ターン開始時に鍛造4。</mark></p><p><b>変更後　アンコモン・パワー・コスト2</b><mark>鍛造4（次の自ターンから毎ターン開始時）。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfU06+"><p><b>変更前　アンコモン・パワー・コスト2</b><mark>次のターンから毎ターン開始時に鍛造6。</mark></p><p><b>変更後　アンコモン・パワー・コスト2</b><mark>鍛造6（次の自ターンから毎ターン開始時）。</mark></p></div>
+</section>
+<section id="card-1231-qfU13" data-name="別れの一片"><h3><a href="#card-1231-qfU13">別れの一片</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfU13"><p><b>変更前　アンコモン・スキル・コスト1</b>保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト1</b>保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。<mark>鍛造20。</mark>廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfU13+"><p><b>変更前　アンコモン・スキル・コスト0</b>保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b>保留。手札の巨剣1本を砕き、花弁を3／5／10枚得る。<mark>鍛造20。</mark>廃棄。</p></div>
+</section>
+<section id="card-1231-qfU14" data-name="満開"><h3><a href="#card-1231-qfU14">満開</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfU14"><p><b>変更前　アンコモン・スキル・コスト2</b>手札の巨剣1本を砕き、花弁を3／5／10枚得る。残った巨剣はこのターン0コスト。</p><p><b>変更後　アンコモン・スキル・コスト2</b>手札の巨剣1本を砕き、花弁を3／5／10枚得る。<mark>鍛造20。</mark>残った巨剣はこのターン0コスト。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfU14+"><p><b>変更前　アンコモン・スキル・コスト1</b>手札の巨剣1本を砕き、花弁を3／5／10枚得る。残った巨剣はこのターン0コスト。</p><p><b>変更後　アンコモン・スキル・コスト1</b>手札の巨剣1本を砕き、花弁を3／5／10枚得る。<mark>鍛造20。</mark>残った巨剣はこのターン0コスト。</p></div>
+</section>
+<section id="card-1231-qfU15" data-name="返り咲き"><h3><a href="#card-1231-qfU15">返り咲き</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfU15"><p><b>変更前　アンコモン・スキル・コスト1</b>花弁を1枚消費。鍛造12。片方が砕けていれば鍛造＋5。</p><p><b>変更後　アンコモン・スキル・コスト1</b>鍛造12。花弁を1枚消費。片方が砕けていれば鍛造＋5。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfU15+"><p><b>変更前　アンコモン・スキル・コスト1</b>花弁を1枚消費。鍛造17。片方が砕けていれば鍛造＋5。</p><p><b>変更後　アンコモン・スキル・コスト1</b>鍛造17。花弁を1枚消費。片方が砕けていれば鍛造＋5。</p></div>
+</section>
+<section id="card-1231-qfU20" data-name="御簾の奥から"><h3><a href="#card-1231-qfU20">御簾の奥から</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfU20"><p><b>変更前　アンコモン・スキル・コスト1</b>8ブロック。<mark>敵1体の次ターンの初撃を6下げる。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>8ブロック。<mark>敵1体の筋力をターン終了時まで8下げる。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfU20+"><p><b>変更前　アンコモン・スキル・コスト1</b>11ブロック。<mark>敵1体の次ターンの初撃を6下げる。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>11ブロック。<mark>敵1体の筋力をターン終了時まで8下げる。</mark></p></div>
+</section>
+<section id="card-1231-qfD03" data-name="未完の戴冠"><h3><a href="#card-1231-qfD03">未完の戴冠</a><small>表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="qfD03"><p><b>変更前　レア・スキル・コスト1</b>花弁を4枚消費。鍛造30。廃棄。</p><p><b>変更後　レア・スキル・コスト1</b>鍛造30。花弁を4枚消費。廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="qfD03+"><p><b>変更前　レア・スキル・コスト1</b>花弁を4枚消費。鍛造40。廃棄。</p><p><b>変更後　レア・スキル・コスト1</b>鍛造40。花弁を4枚消費。廃棄。</p></div>
+</section>
+<section id="card-1231-qfBlack" data-name="黒の巨剣"><h3><a href="#card-1231-qfBlack">黒の巨剣</a></h3>
+<div class="version">強化なし</div>
+<div class="pair" data-print="qfBlack"><p><b>変更前　特殊・攻撃・コスト2</b>保留。<mark>敵1体に基礎威力の2倍のダメージ。</mark></p><p><b>変更後　特殊・攻撃・コスト2</b>保留。<mark>敵1体に鍛造値の2倍（50以上で6倍）のダメージ。</mark><mark>進化後の一振りは威力が上がる。</mark></p></div>
+</section>
+<section id="card-1231-qfRed" data-name="紅の巨剣"><h3><a href="#card-1231-qfRed">紅の巨剣</a></h3>
+<div class="version">強化なし</div>
+<div class="pair" data-print="qfRed"><p><b>変更前　特殊・攻撃・コスト2</b>保留。<mark>敵全体に基礎威力の3倍のダメージ。</mark><mark>白の巨剣と黒の巨剣の強化を受ける。</mark></p><p><b>変更後　特殊・攻撃・コスト2</b>保留。<mark>敵全体に鍛造値の9倍のダメージ。</mark><mark>両剣の強化と未使用の進化倍率を引き継ぐ。</mark></p></div>
+</section>
+<section id="card-1231-qfWhite" data-name="白の巨剣"><h3><a href="#card-1231-qfWhite">白の巨剣</a></h3>
+<div class="version">強化なし</div>
+<div class="pair" data-print="qfWhite"><p><b>変更前　特殊・攻撃・コスト2</b>保留。<mark>敵全体に基礎威力の等倍のダメージ。</mark></p><p><b>変更後　特殊・攻撃・コスト2</b>保留。<mark>敵全体に鍛造値の1倍（50以上で3倍）のダメージ。</mark><mark>進化後の一振りは威力が上がる。</mark></p></div>
+</section>
+<section id="card-1231-amane_qfB01" data-name="銀炉の研磨"><h3><a href="#card-1231-amane_qfB01">銀炉の研磨</a><small>支援者 ／ 表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="amane_qfB01"><p><b>変更前　ベーシック・攻撃・コスト2</b>敵全体に8ダメージ。鍛造20。</p><p><b>変更後　ベーシック・攻撃・コスト2</b>鍛造20。敵全体に8ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="amane_qfB01+"><p><b>変更前　ベーシック・攻撃・コスト2</b>敵全体に11ダメージ。鍛造24。</p><p><b>変更後　ベーシック・攻撃・コスト2</b>鍛造24。敵全体に11ダメージ。</p></div>
+</section>
+<section id="card-1231-SCARRED" data-name="SCARRED"><h3><a href="#card-1231-SCARRED">SCARRED</a><small>ボス限定 ／ 表記整理</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="SCARRED"><p><b>変更前　レア・パワー・コスト3</b>エセリアル。<mark>次の自ターンから毎ターン、鍛造20と花弁5枚を得る。</mark>巨剣はすべて0コスト。</p><p><b>変更後　レア・パワー・コスト3</b><mark>鍛造20と花弁5枚を次の自ターンから毎ターン得る。</mark>巨剣はすべて0コスト。エセリアル。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="SCARRED+"><p><b>変更前　レア・パワー・コスト3</b><mark>次の自ターンから毎ターン、鍛造20と花弁5枚を得る。</mark>巨剣はすべて0コスト。</p><p><b>変更後　レア・パワー・コスト3</b><mark>鍛造20と花弁5枚を次の自ターンから毎ターン得る。</mark>巨剣はすべて0コスト。</p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>スミレ（アナザー）<span>29種</span></summary>
+<p class="groupIntro">数字札の「技」を比較しています。数字として出したときの変更点は<a href="#decks-1231">スミレの連勝とエリアスの捨て札</a>をご覧ください。</p>
+<section id="card-1231-bj7" data-name="抜き打ち"><h3><a href="#card-1231-bj7">抜き打ち</a><small>♠2</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj7"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>24</mark>ダメージ。山札の一番上の数字札を見る。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>12</mark>ダメージ。山札の一番上の数字札を見る。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj7+"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>32</mark>ダメージ。山札の一番上の数字札を見る。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>16</mark>ダメージ。山札の一番上の数字札を見る。</p></div>
+</section>
+<section id="card-1231-bj10" data-name="銀の針"><h3><a href="#card-1231-bj10">銀の針</a><small>♠5</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj10"><p><b>変更前　コモン・攻撃・コスト0</b>敵1体に<mark>11</mark>ダメージ。手札にAがあればもう1回。</p><p><b>変更後　コモン・攻撃・コスト0</b>敵1体に<mark>5</mark>ダメージ。手札にAがあればもう1回。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj10+"><p><b>変更前　コモン・攻撃・コスト0</b>敵1体に<mark>16</mark>ダメージ。手札にAがあればもう1回。</p><p><b>変更後　コモン・攻撃・コスト0</b>敵1体に<mark>7</mark>ダメージ。手札にAがあればもう1回。</p></div>
+</section>
+<section id="card-1231-bj13" data-name="夜襲"><h3><a href="#card-1231-bj13">夜襲</a><small>♠8</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj13"><p><b>変更前　コモン・攻撃・コスト1</b>敵全体に<mark>18</mark>ダメージ。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵全体に<mark>8</mark>ダメージ。<mark>ターン中♠解禁。</mark><mark>19〜21の精算で♠2枚／3枚以上なら威力＋12／48。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj13+"><p><b>変更前　コモン・攻撃・コスト1</b>敵全体に<mark>25</mark>ダメージ。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵全体に<mark>11</mark>ダメージ。<mark>戦闘中♠解禁。</mark><mark>19〜21の精算で♠2枚／3枚以上なら威力＋12／48。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+</section>
+<section id="card-1231-bj17" data-name="月下の決闘"><h3><a href="#card-1231-bj17">月下の決闘</a><small>♠Q</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj17"><p><b>変更前　コモン・攻撃・コスト2</b>敵1体に<mark>54</mark>ダメージ。<mark>このターンに自力で21を出していれば、さらに10ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト2</b>敵1体に<mark>30</mark>ダメージ。<mark>このターンの素引き21の回数×16を加算。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj17+"><p><b>変更前　コモン・攻撃・コスト2</b>敵1体に<mark>72</mark>ダメージ。<mark>このターンに自力で21を出していれば、さらに10ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト2</b>敵1体に<mark>38</mark>ダメージ。<mark>このターンの素引き21の回数×16を加算。</mark></p></div>
+</section>
+<section id="card-1231-bj20" data-name="一つ違い"><h3><a href="#card-1231-bj20">一つ違い</a><small>♣2</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj20"><p><b>変更前　コモン・スキル・コスト0</b><mark>手札の2～10を1枚選び、今の勝負だけ1増減する。</mark>変更後は1～10。</p><p><b>変更後　コモン・スキル・コスト0</b><mark>手札の2～10を1枚選び、この勝負だけ最大2増減する。</mark>変更後は1～10。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj20+"><p><b>変更前　コモン・スキル・コスト0</b><mark>手札の2～10を1枚選び、今の勝負だけ最大2増減する。</mark>変更後は1～10。</p><p><b>変更後　コモン・スキル・コスト0</b><mark>手札の2～10を1枚選び、この勝負だけ最大3増減する。</mark>変更後は1～10。</p></div>
+</section>
+<section id="card-1231-bj22" data-name="目くらましの粉"><h3><a href="#card-1231-bj22">目くらましの粉</a><small>♣4</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj22"><p><b>変更前　コモン・スキル・コスト1</b>すり替え＋<mark>1</mark>。<mark>12ブロックを得る。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>すり替え＋<mark>2</mark>。<mark>このターン、以後すり替えるたびに6ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj22+"><p><b>変更前　コモン・スキル・コスト1</b>すり替え＋<mark>1</mark>。<mark>17ブロックを得る。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>すり替え＋<mark>2</mark>。<mark>このターン、以後すり替えるたびに9ブロック。</mark></p></div>
+</section>
+<section id="card-1231-bj24" data-name="三枚の刃"><h3><a href="#card-1231-bj24">三枚の刃</a><small>♣6</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj24"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>22</mark>ダメージ。<mark>手札に異なる数字が3種類以上残っていれば、さらに6ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>12</mark>ダメージ。<mark>ターン中♣解禁。</mark><mark>19〜21の精算で♣2枚／3枚以上ならドロー＋1／3。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj24+"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>31</mark>ダメージ。<mark>手札に異なる数字が3種類以上残っていれば、さらに6ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>16</mark>ダメージ。<mark>戦闘中♣解禁。</mark><mark>19〜21の精算で♣2枚／3枚以上ならドロー＋1／3。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+</section>
+<section id="card-1231-bj31" data-name="種明かし"><h3><a href="#card-1231-bj31">種明かし</a><small>♣K</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj31"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>24</mark>ダメージ。<mark>このターンにすり替えを使っていれば、さらに8ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>11</mark>ダメージ。<mark>このターンのすり替え回数×8を加算。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj31+"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>33</mark>ダメージ。<mark>このターンにすり替えを使っていれば、さらに8ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>15</mark>ダメージ。<mark>このターンのすり替え回数×8を加算。</mark></p></div>
+</section>
+<section id="card-1231-bj37" data-name="一幕の終わり"><h3><a href="#card-1231-bj37">一幕の終わり</a><small>♦6</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj37"><p><b>変更前　コモン・攻撃・コスト1</b>敵全体に<mark>16</mark>ダメージ。<mark>このターンに21を出していれば、さらに全体に4ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵全体に<mark>8</mark>ダメージ。<mark>ターン中♦解禁。</mark><mark>19〜21の精算で♦2枚／3枚以上ならエネルギー＋1／2。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj37+"><p><b>変更前　コモン・攻撃・コスト1</b>敵全体に<mark>23</mark>ダメージ。<mark>このターンに21を出していれば、さらに全体に4ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>敵全体に<mark>11</mark>ダメージ。<mark>戦闘中♦解禁。</mark><mark>19〜21の精算で♦2枚／3枚以上ならエネルギー＋1／2。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+</section>
+<section id="card-1231-bj40" data-name="拍手喝采"><h3><a href="#card-1231-bj40">拍手喝采</a><small>♦9</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj40"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>22</mark>ダメージ。このターンに21を出した回数×4を加算する。加算は最大12。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>12</mark>ダメージ。このターンに21を出した回数×4を加算する。加算は最大12。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj40+"><p><b>変更前　コモン・攻撃・コスト1</b>敵1体に<mark>31</mark>ダメージ。このターンに21を出した回数×4を加算する。加算は最大12。</p><p><b>変更後　コモン・攻撃・コスト1</b>敵1体に<mark>16</mark>ダメージ。このターンに21を出した回数×4を加算する。加算は最大12。</p></div>
+</section>
+<section id="card-1231-bj45" data-name="身を隠す"><h3><a href="#card-1231-bj45">身を隠す</a><small>♥A</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj45"><p><b>変更前　コモン・スキル・コスト0</b><mark>10</mark>ブロックを得る。廃棄。</p><p><b>変更後　コモン・スキル・コスト0</b><mark>5</mark>ブロックを得る。廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj45+"><p><b>変更前　コモン・スキル・コスト0</b><mark>14</mark>ブロックを得る。廃棄。</p><p><b>変更後　コモン・スキル・コスト0</b><mark>8</mark>ブロックを得る。廃棄。</p></div>
+</section>
+<section id="card-1231-bj47" data-name="退路の確保"><h3><a href="#card-1231-bj47">退路の確保</a><small>♥3</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj47"><p><b>変更前　コモン・スキル・コスト1</b><mark>16</mark>ブロックを得る。このターンにバーストが確定したら、さらに8ブロックを1回得る。</p><p><b>変更後　コモン・スキル・コスト1</b><mark>9</mark>ブロックを得る。このターンにバーストが確定したら、さらに8ブロックを1回得る。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj47+"><p><b>変更前　コモン・スキル・コスト1</b><mark>22</mark>ブロックを得る。このターンにバーストが確定したら、さらに8ブロックを1回得る。</p><p><b>変更後　コモン・スキル・コスト1</b><mark>12</mark>ブロックを得る。このターンにバーストが確定したら、さらに8ブロックを1回得る。</p></div>
+</section>
+<section id="card-1231-bj49" data-name="深呼吸"><h3><a href="#card-1231-bj49">深呼吸</a><small>♥5</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj49"><p><b>変更前　コモン・スキル・コスト1</b><mark>12</mark>ブロックを得て、1枚引く。</p><p><b>変更後　コモン・スキル・コスト1</b><mark>8</mark>ブロックを得て、1枚引く。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj49+"><p><b>変更前　コモン・スキル・コスト1</b><mark>17</mark>ブロックを得て、1枚引く。</p><p><b>変更後　コモン・スキル・コスト1</b><mark>11</mark>ブロックを得て、1枚引く。</p></div>
+</section>
+<section id="card-1231-bj52" data-name="偽の足跡"><h3><a href="#card-1231-bj52">偽の足跡</a><small>♥8</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj52"><p><b>変更前　コモン・スキル・コスト1</b>敵1体に脱力1を与え、<mark>10</mark>ブロックを得る。</p><p><b>変更後　コモン・スキル・コスト1</b>敵1体に脱力1を与え、<mark>7</mark>ブロックを得る。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj52+"><p><b>変更前　コモン・スキル・コスト1</b>敵1体に脱力2を与え、<mark>13</mark>ブロックを得る。</p><p><b>変更後　コモン・スキル・コスト1</b>敵1体に脱力2を与え、<mark>10</mark>ブロックを得る。</p></div>
+</section>
+<section id="card-1231-bj54" data-name="鉄壁の仮面"><h3><a href="#card-1231-bj54">鉄壁の仮面</a><small>♥10</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj54"><p><b>変更前　コモン・スキル・コスト1</b><mark>19ブロックを得る。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>10ブロック。</mark><mark>ターン中♥解禁。</mark><mark>19〜21の精算で♥2枚／3枚以上ならブロック＋6／18。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj54+"><p><b>変更前　コモン・スキル・コスト1</b><mark>26ブロックを得る。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>14ブロック。</mark><mark>戦闘中♥解禁。</mark><mark>19〜21の精算で♥2枚／3枚以上ならブロック＋6／18。</mark><mark>上3〜7枚で21優先。</mark></p></div>
+</section>
+<section id="card-1231-bj9" data-name="一か八か"><h3><a href="#card-1231-bj9">一か八か</a><small>♠4</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj9"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>次のヒットで自力の21を出すと追加18ダメージ。</mark>廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>この勝負ですり替えるまで上から4枚で21を優先。</mark><mark>素引き21なら威力＋36。</mark>廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj9+"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>次のヒットで自力の21を出すと追加27ダメージ。</mark>廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>この勝負ですり替えるまで上から6枚で21を優先。</mark><mark>素引き21なら威力＋54。</mark>廃棄。</p></div>
+</section>
+<section id="card-1231-bj11" data-name="足音を消す"><h3><a href="#card-1231-bj11">足音を消す</a><small>♠6</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj11"><p><b>変更前　アンコモン・スキル・コスト1</b>一番上の数字札を見て、山の底に送ってもよい。最大<mark>2</mark>枚まで繰り返す。</p><p><b>変更後　アンコモン・スキル・コスト1</b>一番上の数字札を見て、山の底に送ってもよい。最大<mark>3</mark>枚まで繰り返す。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj11+"><p><b>変更前　アンコモン・スキル・コスト1</b>一番上の数字札を見て、山の底に送ってもよい。最大<mark>3</mark>枚まで繰り返す。</p><p><b>変更後　アンコモン・スキル・コスト1</b>一番上の数字札を見て、山の底に送ってもよい。最大<mark>5</mark>枚まで繰り返す。</p></div>
+</section>
+<section id="card-1231-bj15" data-name="正面突破"><h3><a href="#card-1231-bj15">正面突破</a><small>♠10</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj15"><p><b>変更前　アンコモン・攻撃・コスト1</b>敵1体に<mark>28</mark>ダメージ。残りHPが半分以上の相手には追加6ダメージ。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>敵1体に<mark>15</mark>ダメージ。残りHPが半分以上の相手には追加6ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj15+"><p><b>変更前　アンコモン・攻撃・コスト1</b>敵1体に<mark>38</mark>ダメージ。残りHPが半分以上の相手には追加6ダメージ。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>敵1体に<mark>20</mark>ダメージ。残りHPが半分以上の相手には追加6ダメージ。</p></div>
+</section>
+<section id="card-1231-bj16" data-name="追い風"><h3><a href="#card-1231-bj16">追い風</a><small>♠J</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj16"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の自力21で、次に使う攻撃カードのコストがこのターン1減る。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>各勝負ですり替えるまで上から4枚で21を優先。</mark><mark>毎ターン最初の素引き21で6ブロック。</mark><mark>このターン次の攻撃のコスト−1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj16+"><p><b>変更前　アンコモン・パワー・コスト1</b><mark>毎ターン最初の自力21で、次に使う攻撃カードのコストがこのターン2減る。</mark></p><p><b>変更後　アンコモン・パワー・コスト1</b><mark>各勝負ですり替えるまで上から5枚で21を優先。</mark><mark>毎ターン最初の素引き21で9ブロック。</mark><mark>このターン次の攻撃のコスト−2。</mark></p></div>
+</section>
+<section id="card-1231-bj29" data-name="二段仕込み"><h3><a href="#card-1231-bj29">二段仕込み</a><small>♣J</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj29"><p><b>変更前　アンコモン・スキル・コスト2</b>すり替え＋2。</p><p><b>変更後　アンコモン・スキル・コスト2</b><mark>交換専用のAを1枚得る。</mark>すり替え＋2。<mark>この勝負ですり替えて21を決めると威力＋40。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj29+"><p><b>変更前　アンコモン・スキル・コスト1</b>すり替え＋2。</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>交換専用のAを1枚得る。</mark>すり替え＋2。<mark>この勝負ですり替えて21を決めると威力＋40。</mark></p></div>
+</section>
+<section id="card-1231-bj33" data-name="相乗り"><h3><a href="#card-1231-bj33">相乗り</a><small>♦2</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj33"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>6</mark>ブロック。<mark>この勝負で21なら追加48ダメージ。</mark>次の配札ですり替え＋1。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>3</mark>ブロック。<mark>この勝負で21なら威力＋16。</mark>次の配札ですり替え＋1。廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj33+"><p><b>変更前　アンコモン・スキル・コスト0</b><mark>6</mark>ブロック。<mark>この勝負で21なら追加64ダメージ。</mark>次の配札ですり替え＋1、エネルギー＋1。廃棄。</p><p><b>変更後　アンコモン・スキル・コスト0</b><mark>4</mark>ブロック。<mark>この勝負で21なら威力＋24。</mark>次の配札ですり替え＋1、エネルギー＋1。廃棄。</p></div>
+</section>
+<section id="card-1231-bj46" data-name="非常階段"><h3><a href="#card-1231-bj46">非常階段</a><small>♥2</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj46"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>18</mark>ブロックを得る。手札の数字札1枚を選び、次のターンに持ち越す。</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>10</mark>ブロックを得る。手札の数字札1枚を選び、次のターンに持ち越す。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj46+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>24</mark>ブロックを得る。手札の数字札1枚を選び、次のターンに持ち越す。</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>14</mark>ブロックを得る。手札の数字札1枚を選び、次のターンに持ち越す。</p></div>
+</section>
+<section id="card-1231-bj51" data-name="息継ぎ"><h3><a href="#card-1231-bj51">息継ぎ</a><small>♥7</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj51"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>16</mark>ブロックを得る。このターンに19か20でスタンドしていれば1エネルギーを得る。</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>10</mark>ブロックを得る。このターンに19か20でスタンドしていれば1エネルギーを得る。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj51+"><p><b>変更前　アンコモン・スキル・コスト1</b><mark>22</mark>ブロックを得る。このターンに19か20でスタンドしていれば1エネルギーを得る。</p><p><b>変更後　アンコモン・スキル・コスト1</b><mark>14</mark>ブロックを得る。このターンに19か20でスタンドしていれば1エネルギーを得る。</p></div>
+</section>
+<section id="card-1231-bj53" data-name="帰り道"><h3><a href="#card-1231-bj53">帰り道</a><small>♥9</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj53"><p><b>変更前　アンコモン・攻撃・コスト1</b>敵1体に<mark>18</mark>ダメージ。<mark>18</mark>ブロックを得る。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>敵1体に<mark>8</mark>ダメージ。<mark>8</mark>ブロックを得る。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj53+"><p><b>変更前　アンコモン・攻撃・コスト1</b>敵1体に<mark>25</mark>ダメージ。<mark>25</mark>ブロックを得る。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>敵1体に<mark>11</mark>ダメージ。<mark>11</mark>ブロックを得る。</p></div>
+</section>
+<section id="card-1231-bj6" data-name="運命の予告"><h3><a href="#card-1231-bj6">運命の予告</a><small>♠A</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj6"><p><b>変更前　レア・スキル・コスト1</b><mark>次に引く数字をA～10から宣言。</mark><mark>的中して自力で21を作ると追加36ダメージ。</mark>廃棄。</p><p><b>変更後　レア・スキル・コスト1</b><mark>次のヒットで上から5枚に宣言した数字があれば引く。</mark><mark>的中して素引き21なら威力＋60。</mark><mark>すり替え後は無効。</mark>廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj6+"><p><b>変更前　レア・スキル・コスト1</b><mark>次に引く数字をA～10から宣言。</mark><mark>的中して自力で21を作ると追加54ダメージ。</mark>廃棄。</p><p><b>変更後　レア・スキル・コスト1</b><mark>次のヒットで上から7枚に宣言した数字があれば引く。</mark><mark>的中して素引き21なら威力＋90。</mark><mark>すり替え後は無効。</mark>廃棄。</p></div>
+</section>
+<section id="card-1231-bj23" data-name="合鍵"><h3><a href="#card-1231-bj23">合鍵</a><small>♣5</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj23"><p><b>変更前　レア・スキル・コスト1</b>2～9から好きな数字の交換専用札を1枚加える。</p><p><b>変更後　レア・スキル・コスト1</b><mark>すり替え＋1。</mark>2～9から好きな数字の交換専用札を1枚加える。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj23+"><p><b>変更前　レア・スキル・コスト1</b>A～10から好きな数字の交換専用札を1枚加える。</p><p><b>変更後　レア・スキル・コスト1</b><mark>すり替え＋1。</mark>A～10から好きな数字の交換専用札を1枚加える。</p></div>
+</section>
+<section id="card-1231-bj30" data-name="指先の魔術"><h3><a href="#card-1231-bj30">指先の魔術</a><small>♣Q</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj30"><p><b>変更前　レア・パワー・コスト1</b><mark>各ターン最初の交換で合計が21未満になり、その勝負を自力の21で終えたら追加24ダメージ。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>毎ターン最初のすり替えで1回分戻る。</mark><mark>各勝負の精算時、すり替え回数×8を威力に加算。</mark><mark>すり替えで21ならさらに＋24。</mark><mark>バースト時は威力0。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj30+"><p><b>変更前　レア・パワー・コスト1</b><mark>各ターン最初の交換で合計が21未満になり、その勝負を自力の21で終えたら追加36ダメージ。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>毎ターン最初のすり替えで1回分戻る。</mark><mark>各勝負の精算時、すり替え回数×12を威力に加算。</mark><mark>すり替えで21ならさらに＋36。</mark><mark>バースト時は威力0。</mark></p></div>
+</section>
+<section id="card-1231-bj44" data-name="終幕の花火"><h3><a href="#card-1231-bj44">終幕の花火</a><small>♦K</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj44"><p><b>変更前　レア・攻撃・コスト2</b>敵全体に<mark>34</mark>ダメージ。このターンに21を出した回数だけ同じ攻撃を追加する。追加は最大2回。</p><p><b>変更後　レア・攻撃・コスト2</b>敵全体に<mark>14</mark>ダメージ。このターンに21を出した回数だけ同じ攻撃を追加する。追加は最大2回。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj44+"><p><b>変更前　レア・攻撃・コスト2</b>敵全体に<mark>46</mark>ダメージ。このターンに21を出した回数だけ同じ攻撃を追加する。追加は最大2回。</p><p><b>変更後　レア・攻撃・コスト2</b>敵全体に<mark>19</mark>ダメージ。このターンに21を出した回数だけ同じ攻撃を追加する。追加は最大2回。</p></div>
+</section>
+<section id="card-1231-bj55" data-name="九死に一生"><h3><a href="#card-1231-bj55">九死に一生</a><small>♥J</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="bj55"><p><b>変更前　レア・スキル・コスト1</b><mark>15</mark>ブロックを得る。このターンにバーストしていれば代わりに28ブロックを得て2枚引く。廃棄。</p><p><b>変更後　レア・スキル・コスト1</b><mark>12</mark>ブロックを得る。このターンにバーストしていれば代わりに28ブロックを得て2枚引く。廃棄。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="bj55+"><p><b>変更前　レア・スキル・コスト1</b><mark>21</mark>ブロックを得る。このターンにバーストしていれば代わりに36ブロックを得て2枚引く。廃棄。</p><p><b>変更後　レア・スキル・コスト1</b><mark>16</mark>ブロックを得る。このターンにバーストしていれば代わりに36ブロックを得て2枚引く。廃棄。</p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>エリアス（アナザー）<span>36種</span></summary>
+<p class="groupIntro">手札での効果に加え、捨て札からの蘇生・再利用・フラッシュバックの条件と効果を掲載しています。</p>
+<section id="card-1231-stBolt" data-name="真鍮の鋲"><h3><a href="#card-1231-stBolt">真鍮の鋲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stBolt"><p><b>変更前　ベーシック・攻撃・コスト1</b>5ダメージ。弱体1。<mark>再利用（脱力付与）3ダメージ。</mark></p><p><b>変更後　ベーシック・攻撃・コスト1</b>5ダメージ。弱体1。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stBolt+"><p><b>変更前　ベーシック・攻撃・コスト1</b>8ダメージ。弱体1。<mark>再利用（脱力付与）5ダメージ。</mark></p><p><b>変更後　ベーシック・攻撃・コスト1</b>8ダメージ。弱体1。<mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stHand" data-name="墓守の手"><h3><a href="#card-1231-stHand">墓守の手</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stHand"><p><b>変更前　ベーシック・スキル・コスト1</b>山札から2枚捨てる。<mark>4</mark>ブロック。<mark>再利用（ブロック獲得）山札から1枚捨てる。</mark></p><p><b>変更後　ベーシック・スキル・コスト1</b>山札から2枚捨てる。<mark>5</mark>ブロック。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stHand+"><p><b>変更前　ベーシック・スキル・コスト1</b>山札から3枚捨てる。<mark>4</mark>ブロック。<mark>再利用（ブロック獲得）山札から1枚捨てる。</mark></p><p><b>変更後　ベーシック・スキル・コスト1</b>山札から3枚捨てる。<mark>5</mark>ブロック。<mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stThread" data-name="怨嗟の糸"><h3><a href="#card-1231-stThread">怨嗟の糸</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stThread"><p><b>変更前　ベーシック・スキル・コスト1</b>脱力1。5ブロック。<mark>再利用（脱力付与）ミラが攻撃。</mark></p><p><b>変更後　ベーシック・スキル・コスト1</b>脱力1。5ブロック。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stThread+"><p><b>変更前　ベーシック・スキル・コスト1</b>脱力<mark>2</mark>。<mark>5</mark>ブロック。<mark>再利用（脱力付与）ミラが攻撃。</mark></p><p><b>変更後　ベーシック・スキル・コスト1</b>脱力<mark>1</mark>。<mark>8</mark>ブロック。<mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stWall" data-name="縫合防壁"><h3><a href="#card-1231-stWall">縫合防壁</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stWall"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>5</mark>ブロック。<mark>再利用（ミラの攻撃）3ブロック。</mark>埋葬で3ブロック。</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>7</mark>ブロック。<mark>蘇生可。</mark>埋葬で3ブロック。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stWall+"><p><b>変更前　ベーシック・スキル・コスト1</b><mark>8</mark>ブロック。<mark>再利用（ミラの攻撃）4ブロック。</mark>埋葬で5ブロック。</p><p><b>変更後　ベーシック・スキル・コスト1</b><mark>10</mark>ブロック。<mark>蘇生可。</mark>埋葬で5ブロック。</p></div>
+</section>
+<section id="card-1231-stBellows" data-name="火吹き鞴"><h3><a href="#card-1231-stBellows">火吹き鞴</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stBellows"><p><b>変更前　コモン・スキル・コスト0</b>脱力1。弱体1。<mark>再利用（ミラの攻撃）弱体1。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>脱力1。弱体1。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stBellows+"><p><b>変更前　コモン・スキル・コスト0</b>脱力1。弱体2。<mark>再利用（ミラの攻撃）弱体1。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>脱力1。弱体2。<mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stCog" data-name="歯車盾"><h3><a href="#card-1231-stCog">歯車盾</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stCog"><p><b>変更前　コモン・スキル・コスト1</b><mark>8</mark>ブロック。<mark>再利用（弱体付与）5ブロック。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>弱体中ならさらに5ブロック。</mark><mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stCog+"><p><b>変更前　コモン・スキル・コスト1</b><mark>11</mark>ブロック。<mark>再利用（弱体付与）7ブロック。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>9</mark>ブロック。<mark>弱体中ならさらに5ブロック。</mark><mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stEmber" data-name="残り火"><h3><a href="#card-1231-stEmber">残り火</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stEmber"><p><b>変更前　コモン・攻撃・コスト0</b>3ダメージ。<mark>再利用（弱体付与）3ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト0</b>3ダメージ。<mark>連鎖後、フラッシュバック0で4ダメージ。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stEmber+"><p><b>変更前　コモン・攻撃・コスト0</b>5ダメージ。<mark>再利用（弱体付与）5ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト0</b>5ダメージ。<mark>連鎖後、フラッシュバック0で6ダメージ。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stMask" data-name="鉄仮面"><h3><a href="#card-1231-stMask">鉄仮面</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stMask"><p><b>変更前　コモン・スキル・コスト1</b>5ブロック。<mark>1枚引く。</mark><mark>再利用（脱力付与）1枚引く。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>5ブロック。<mark>山札から2枚捨てる。</mark><mark>連鎖後、フラッシュバック0で脱力1。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stMask+"><p><b>変更前　コモン・スキル・コスト1</b>8ブロック。<mark>1枚引く。</mark><mark>再利用（脱力付与）1枚引く。</mark></p><p><b>変更後　コモン・スキル・コスト1</b>8ブロック。<mark>山札から2枚捨てる。</mark><mark>連鎖後、フラッシュバック0で脱力2。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stMaul" data-name="圧砕槌"><h3><a href="#card-1231-stMaul">圧砕槌</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stMaul"><p><b>変更前　コモン・攻撃・コスト2</b>14ダメージ。<mark>再利用（ミラの攻撃）6ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト2</b>14ダメージ。<mark>今ターン武器攻撃済み2回以上で4ブロック。</mark><mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stMaul+"><p><b>変更前　コモン・攻撃・コスト2</b>18ダメージ。<mark>再利用（ミラの攻撃）9ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト2</b>18ダメージ。<mark>今ターン武器攻撃済み2回以上で6ブロック。</mark><mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stOil" data-name="機関油"><h3><a href="#card-1231-stOil">機関油</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stOil"><p><b>変更前　コモン・スキル・コスト0</b>ミラ筋力＋1。<mark>1枚引く。</mark><mark>再利用（ブロック獲得）ミラ筋力＋1。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>ミラ筋力＋1。<mark>連鎖後、フラッシュバック0で1枚引く。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stOil+"><p><b>変更前　コモン・スキル・コスト0</b>ミラ筋力＋2。<mark>1枚引く。</mark><mark>再利用（ブロック獲得）ミラ筋力＋1。</mark></p><p><b>変更後　コモン・スキル・コスト0</b>ミラ筋力＋2。<mark>連鎖後、フラッシュバック0で1枚引く。</mark><mark>ミラ筋力＋1。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stPiercer" data-name="貫通杭"><h3><a href="#card-1231-stPiercer">貫通杭</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stPiercer"><p><b>変更前　コモン・攻撃・コスト1</b>6ダメージ。弱体1。<mark>再利用（弱体付与）4ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>6ダメージ。<mark>弱体中なら威力＋5。</mark>弱体1。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stPiercer+"><p><b>変更前　コモン・攻撃・コスト1</b>9ダメージ。弱体1。<mark>再利用（弱体付与）6ダメージ。</mark></p><p><b>変更後　コモン・攻撃・コスト1</b>9ダメージ。<mark>弱体中なら威力＋5。</mark>弱体1。<mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stSpool" data-name="銅の糸巻き"><h3><a href="#card-1231-stSpool">銅の糸巻き</a><small>強化版のみ変更</small></h3>
+<div class="version">強化版</div>
+<div class="pair" data-print="stSpool+"><p><b>変更前　コモン・スキル・コスト1</b>6ブロック。1枚引く。再利用（脱力付与）山札から<mark>1</mark>枚捨てる。</p><p><b>変更後　コモン・スキル・コスト1</b>6ブロック。1枚引く。再利用（脱力付与）山札から<mark>2</mark>枚捨てる。</p></div>
+</section>
+<section id="card-1231-stVeil" data-name="煤のヴェール"><h3><a href="#card-1231-stVeil">煤のヴェール</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stVeil"><p><b>変更前　コモン・スキル・コスト1</b><mark>7</mark>ブロック。<mark>再利用（脱力付与）4ブロック。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>6</mark>ブロック。<mark>連鎖後、フラッシュバック0で5ブロック。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stVeil+"><p><b>変更前　コモン・スキル・コスト1</b><mark>10</mark>ブロック。<mark>再利用（脱力付与）6ブロック。</mark></p><p><b>変更後　コモン・スキル・コスト1</b><mark>9</mark>ブロック。<mark>連鎖後、フラッシュバック0で7ブロック。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stWhistle" data-name="汽笛"><h3><a href="#card-1231-stWhistle">汽笛</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stWhistle"><p><b>変更前　コモン・スキル・コスト0</b>山札から<mark>1</mark>枚捨てる。<mark>1枚引く。</mark>再利用（脱力付与）弱体1。</p><p><b>変更後　コモン・スキル・コスト0</b>山札から<mark>2</mark>枚捨てる。<mark>脱力1。</mark>再利用（脱力付与）弱体1。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stWhistle+"><p><b>変更前　コモン・スキル・コスト0</b>山札から<mark>1</mark>枚捨てる。<mark>1枚引く。</mark>再利用（脱力付与）弱体2。</p><p><b>変更後　コモン・スキル・コスト0</b>山札から<mark>2</mark>枚捨てる。<mark>脱力1。</mark>再利用（脱力付与）弱体2。</p></div>
+</section>
+<section id="card-1231-stAnchor" data-name="錨杭"><h3><a href="#card-1231-stAnchor">錨杭</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stAnchor"><p><b>変更前　アンコモン・攻撃・コスト1</b><mark>9</mark>ダメージ。<mark>3ブロック。</mark><mark>再利用（弱体付与）5ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b><mark>8</mark>ダメージ。<mark>弱体1につき2ブロック（最大10）。</mark><mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stAnchor+"><p><b>変更前　アンコモン・攻撃・コスト1</b><mark>9</mark>ダメージ。<mark>6ブロック。</mark><mark>再利用（弱体付与）8ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b><mark>11</mark>ダメージ。<mark>弱体1につき2ブロック（最大10）。</mark><mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stBattery" data-name="榴弾砲"><h3><a href="#card-1231-stBattery">榴弾砲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stBattery"><p><b>変更前　アンコモン・攻撃・コスト2</b>全敵に10ダメージ。<mark>再利用（脱力付与）全敵に5ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>全敵に10ダメージ。<mark>連鎖後、フラッシュバック1で全敵に7ダメージ。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stBattery+"><p><b>変更前　アンコモン・攻撃・コスト2</b>全敵に14ダメージ。<mark>再利用（脱力付与）全敵に7ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>全敵に14ダメージ。<mark>連鎖後、フラッシュバック1で全敵に10ダメージ。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stBore" data-name="地穿ち"><h3><a href="#card-1231-stBore">地穿ち</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stBore"><p><b>変更前　アンコモン・攻撃・コスト1</b>9ダメージ。弱体1。再利用（ブロック獲得）5ダメージ。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>9ダメージ。弱体1。再利用（ブロック獲得）5ダメージ。<mark>弱体中なら威力＋3。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stBore+"><p><b>変更前　アンコモン・攻撃・コスト1</b>12ダメージ。弱体1。再利用（ブロック獲得）7ダメージ。</p><p><b>変更後　アンコモン・攻撃・コスト1</b>12ダメージ。弱体1。再利用（ブロック獲得）7ダメージ。<mark>弱体中なら威力＋3。</mark></p></div>
+</section>
+<section id="card-1231-stChain" data-name="連結弁"><h3><a href="#card-1231-stChain">連結弁</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stChain"><p><b>変更前　アンコモン・スキル・コスト1</b>7ブロック。再利用（ミラの攻撃）山札から1枚捨てる。</p><p><b>変更後　アンコモン・スキル・コスト1</b>7ブロック。<mark>山札から1枚捨てる。</mark>再利用（ミラの攻撃）山札から1枚捨てる。<mark>脱力1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stChain+"><p><b>変更前　アンコモン・スキル・コスト1</b>10ブロック。再利用（ミラの攻撃）山札から2枚捨てる。</p><p><b>変更後　アンコモン・スキル・コスト1</b>10ブロック。<mark>山札から1枚捨てる。</mark>再利用（ミラの攻撃）山札から2枚捨てる。<mark>脱力1。</mark></p></div>
+</section>
+<section id="card-1231-stCinder" data-name="焼け残る記憶"><h3><a href="#card-1231-stCinder">焼け残る記憶</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stCinder"><p><b>変更前　アンコモン・攻撃・コスト1</b>全敵に6ダメージ。<mark>再利用（ミラの攻撃）全敵に3ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b>全敵に6ダメージ。<mark>連鎖後、フラッシュバック0で全敵に4ダメージ。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stCinder+"><p><b>変更前　アンコモン・攻撃・コスト1</b>全敵に9ダメージ。<mark>再利用（ミラの攻撃）全敵に5ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b>全敵に9ダメージ。<mark>連鎖後、フラッシュバック0で全敵に6ダメージ。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stClock" data-name="逆巻く時計"><h3><a href="#card-1231-stClock">逆巻く時計</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stClock"><p><b>変更前　アンコモン・スキル・<mark>コスト0</mark></b><mark>1</mark>枚引く。再利用（ブロック獲得）1枚引く。</p><p><b>変更後　アンコモン・スキル・<mark>コスト1</mark></b><mark>2</mark>枚引く。再利用（ブロック獲得）1枚引く。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stClock+"><p><b>変更前　アンコモン・スキル・<mark>コスト0</mark></b><mark>2</mark>枚引く。再利用（ブロック獲得）1枚引く。</p><p><b>変更後　アンコモン・スキル・<mark>コスト1</mark></b><mark>3</mark>枚引く。再利用（ブロック獲得）1枚引く。</p></div>
+</section>
+<section id="card-1231-stEnd" data-name="葬列の終幕"><h3><a href="#card-1231-stEnd">葬列の終幕</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stEnd"><p><b>変更前　アンコモン・攻撃・コスト2</b>今ターンの最大連鎖×3ダメージ。<mark>フラッシュバック0（連鎖後）。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>今ターンの最大連鎖×3ダメージ。<mark>連鎖後、フラッシュバック0で今ターンの最大連鎖×3ダメージ。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stEnd+"><p><b>変更前　アンコモン・攻撃・コスト2</b>今ターンの最大連鎖×4ダメージ。<mark>フラッシュバック0（連鎖後）。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>今ターンの最大連鎖×4ダメージ。<mark>連鎖後、フラッシュバック0で今ターンの最大連鎖×4ダメージ。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stFlywheel" data-name="はずみ車"><h3><a href="#card-1231-stFlywheel">はずみ車</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stFlywheel"><p><b>変更前　アンコモン・スキル・コスト1</b>6ブロック。1枚引く。<mark>再利用（ブロック獲得）エネルギー＋1。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>6ブロック。1枚引く。<mark>再利用（ブロック獲得）エネルギー＋1（毎ターン1回）。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stFlywheel+"><p><b>変更前　アンコモン・スキル・コスト1</b>9ブロック。1枚引く。<mark>再利用（ブロック獲得）エネルギー＋1。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>9ブロック。1枚引く。<mark>再利用（ブロック獲得）エネルギー＋1（毎ターン1回）。</mark></p></div>
+</section>
+<section id="card-1231-stGlass" data-name="緑の霊管"><h3><a href="#card-1231-stGlass">緑の霊管</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stGlass"><p><b>変更前　アンコモン・スキル・コスト1</b>山札から2枚捨てる。<mark>1枚引く。</mark><mark>再利用（ミラの攻撃）ミラ筋力＋1。</mark>埋葬で2ブロック。</p><p><b>変更後　アンコモン・スキル・コスト1</b>山札から2枚捨てる。<mark>《ひび割れ》を捨て札に生成。</mark><mark>蘇生可。</mark>埋葬で2ブロック。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stGlass+"><p><b>変更前　アンコモン・スキル・コスト1</b>山札から<mark>2</mark>枚捨てる。<mark>2枚引く。</mark><mark>再利用（ミラの攻撃）ミラ筋力＋1。</mark>埋葬で<mark>2</mark>ブロック。</p><p><b>変更後　アンコモン・スキル・コスト1</b>山札から<mark>3</mark>枚捨てる。<mark>《ひび割れ》を捨て札に生成。</mark><mark>蘇生可。</mark>埋葬で<mark>4</mark>ブロック。</p></div>
+</section>
+<section id="card-1231-stLantern" data-name="弔いの灯"><h3><a href="#card-1231-stLantern">弔いの灯</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stLantern"><p><b>変更前　アンコモン・スキル・コスト1</b>山札から3枚捨てる。5ブロック。再利用（脱力付与）ミラ筋力＋<mark>2</mark>。埋葬で脱力1。</p><p><b>変更後　アンコモン・スキル・コスト1</b>山札から3枚捨てる。5ブロック。再利用（脱力付与）ミラ筋力＋<mark>1</mark>。埋葬で脱力1。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stLantern+"><p><b>変更前　アンコモン・スキル・コスト1</b>山札から3枚捨てる。8ブロック。再利用（脱力付与）ミラ筋力＋<mark>3</mark>。埋葬で脱力1。</p><p><b>変更後　アンコモン・スキル・コスト1</b>山札から3枚捨てる。8ブロック。再利用（脱力付与）ミラ筋力＋<mark>2</mark>。埋葬で脱力1。</p></div>
+</section>
+<section id="card-1231-stMagazine" data-name="予備弾倉"><h3><a href="#card-1231-stMagazine">予備弾倉</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stMagazine"><p><b>変更前　アンコモン・スキル・<mark>コスト0</mark></b>山札から2枚捨てる。<mark>1枚引く。</mark>再利用（弱体付与）1×4ダメージ。</p><p><b>変更後　アンコモン・スキル・<mark>コスト1</mark></b>山札から2枚捨てる。<mark>山札の上から最初の武器札を手札へ。</mark>再利用（弱体付与）1×4ダメージ。</p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stMagazine+"><p><b>変更前　アンコモン・スキル・コスト0</b>山札から2枚捨てる。<mark>1枚引く。</mark>再利用（弱体付与）1×<mark>6</mark>ダメージ。</p><p><b>変更後　アンコモン・スキル・コスト0</b>山札から2枚捨てる。<mark>山札の上から最初の武器札を手札へ。</mark>再利用（弱体付与）1×<mark>4</mark>ダメージ。</p></div>
+</section>
+<section id="card-1231-stMedal" data-name="形見の勲章"><h3><a href="#card-1231-stMedal">形見の勲章</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stMedal"><p><b>変更前　アンコモン・スキル・コスト1</b>ミラ筋力＋2。4ブロック。<mark>再利用（ミラの攻撃）1枚引く。</mark><mark>埋葬で2ブロック。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>ミラ筋力＋2。4ブロック。<mark>連鎖後、フラッシュバック0で5ブロック。</mark><mark>ミラ筋力＋1。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stMedal+"><p><b>変更前　アンコモン・スキル・コスト1</b>ミラ筋力＋3。4ブロック。<mark>再利用（ミラの攻撃）1枚引く。</mark><mark>埋葬で2ブロック。</mark></p><p><b>変更後　アンコモン・スキル・コスト1</b>ミラ筋力＋3。4ブロック。<mark>連鎖後、フラッシュバック0で8ブロック。</mark><mark>ミラ筋力＋1。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stMeteor" data-name="星落とし"><h3><a href="#card-1231-stMeteor">星落とし</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stMeteor"><p><b>変更前　アンコモン・攻撃・コスト2</b>16ダメージ。<mark>再利用（ミラの攻撃）8ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>16ダメージ。<mark>今ターン武器攻撃済み2回以上で威力＋6。</mark><mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stMeteor+"><p><b>変更前　アンコモン・攻撃・コスト2</b>21ダメージ。<mark>再利用（ミラの攻撃）11ダメージ。</mark></p><p><b>変更後　アンコモン・攻撃・コスト2</b>21ダメージ。<mark>今ターン武器攻撃済み2回以上で威力＋6。</mark><mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stSeal" data-name="封蝋"><h3><a href="#card-1231-stSeal">封蝋</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stSeal"><p><b>変更前　アンコモン・攻撃・コスト1</b>5ダメージ。<mark>弱体1。</mark><mark>再利用（弱体付与）脱力1。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b>5ダメージ。<mark>既に弱体中なら弱体3、他は弱体1。</mark><mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stSeal+"><p><b>変更前　アンコモン・攻撃・コスト1</b>8ダメージ。<mark>弱体1。</mark><mark>再利用（弱体付与）脱力1。</mark></p><p><b>変更後　アンコモン・攻撃・コスト1</b>8ダメージ。<mark>既に弱体中なら弱体3、他は弱体1。</mark><mark>蘇生可。</mark></p></div>
+</section>
+<section id="card-1231-stValve" data-name="加圧弁"><h3><a href="#card-1231-stValve">加圧弁</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stValve"><p><b>変更前　アンコモン・スキル・コスト1</b>6ブロック。再利用（ブロック獲得）ミラ筋力＋<mark>2</mark>。</p><p><b>変更後　アンコモン・スキル・コスト1</b>6ブロック。再利用（ブロック獲得）ミラ筋力＋<mark>1</mark>。<mark>3連鎖目以降ならさらに＋1。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stValve+"><p><b>変更前　アンコモン・スキル・コスト1</b>9ブロック。再利用（ブロック獲得）ミラ筋力＋<mark>3</mark>。</p><p><b>変更後　アンコモン・スキル・コスト1</b>9ブロック。再利用（ブロック獲得）ミラ筋力＋<mark>1</mark>。<mark>3連鎖目以降ならさらに＋2。</mark></p></div>
+</section>
+<section id="card-1231-stBelt" data-name="魔弾鋳造炉"><h3><a href="#card-1231-stBelt">魔弾鋳造炉</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stBelt"><p><b>変更前　レア・パワー・コスト1</b><mark>ミニガンの1発ごとのダメージ＋1。</mark><mark>蘇生・再利用にも有効。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>ミニガンの弾1発につき威力＋1。</mark><mark>再利用・フラッシュバック・追加攻撃にも有効。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stBelt+"><p><b>変更前　レア・パワー・コスト0</b><mark>ミニガンの1発ごとのダメージ＋1。</mark><mark>蘇生・再利用にも有効。</mark></p><p><b>変更後　レア・パワー・コスト0</b><mark>ミニガンの弾1発につき威力＋1。</mark><mark>再利用・フラッシュバック・追加攻撃にも有効。</mark></p></div>
+</section>
+<section id="card-1231-stGauge" data-name="赤い圧力計"><h3><a href="#card-1231-stGauge">赤い圧力計</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stGauge"><p><b>変更前　レア・スキル・コスト1</b>2枚引く。<mark>再利用（ミラの攻撃）エネルギー＋1。</mark></p><p><b>変更後　レア・スキル・コスト1</b>2枚引く。<mark>再利用（ミラの攻撃）エネルギー＋1（毎ターン1回）。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stGauge+"><p><b>変更前　レア・スキル・コスト1</b>3枚引く。<mark>再利用（ミラの攻撃）エネルギー＋1。</mark></p><p><b>変更後　レア・スキル・コスト1</b>3枚引く。<mark>再利用（ミラの攻撃）エネルギー＋1（毎ターン1回）。</mark></p></div>
+</section>
+<section id="card-1231-stGuard" data-name="死者の守護"><h3><a href="#card-1231-stGuard">死者の守護</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stGuard"><p><b>変更前　レア・パワー・コスト2</b><mark>蘇生・再利用・フラッシュバックのたび、9ブロックを得る。</mark></p><p><b>変更後　レア・パワー・コスト2</b><mark>蘇生・再利用・フラッシュバックのたび、9ブロック。</mark><mark>生成札は2ブロック。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stGuard+"><p><b>変更前　レア・パワー・コスト1</b><mark>蘇生・再利用・フラッシュバックのたび、11ブロックを得る。</mark></p><p><b>変更後　レア・パワー・コスト1</b><mark>蘇生・再利用・フラッシュバックのたび、11ブロック。</mark><mark>生成札は3ブロック。</mark></p></div>
+</section>
+<section id="card-1231-stLast" data-name="最後のひと息"><h3><a href="#card-1231-stLast">最後のひと息</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stLast"><p><b>変更前　レア・攻撃・コスト2</b>全敵に最大連鎖×4ダメージ。<mark>フラッシュバック1（連鎖後）。</mark></p><p><b>変更後　レア・攻撃・コスト2</b>全敵に最大連鎖×4ダメージ。<mark>連鎖後、フラッシュバック1で全敵に最大連鎖×4ダメージ。</mark><mark>廃棄。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stLast+"><p><b>変更前　レア・攻撃・コスト2</b>全敵に最大連鎖×5ダメージ。<mark>フラッシュバック1（連鎖後）。</mark></p><p><b>変更後　レア・攻撃・コスト2</b>全敵に最大連鎖×5ダメージ。<mark>連鎖後、フラッシュバック1で全敵に最大連鎖×5ダメージ。</mark><mark>廃棄。</mark></p></div>
+</section>
+<section id="card-1231-stRose" data-name="錆びた薔薇"><h3><a href="#card-1231-stRose">錆びた薔薇</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stRose"><p><b>変更前　レア・攻撃・コスト1</b>10ダメージ。脱力1。再利用（脱力付与）弱体1。5ダメージ。</p><p><b>変更後　レア・攻撃・コスト1</b>10ダメージ。脱力1。再利用（脱力付与）弱体1。5ダメージ。<mark>弱体3以上なら威力＋4。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stRose+"><p><b>変更前　レア・攻撃・コスト1</b>14ダメージ。脱力1。再利用（脱力付与）弱体1。8ダメージ。</p><p><b>変更後　レア・攻撃・コスト1</b>14ダメージ。脱力1。再利用（脱力付与）弱体1。8ダメージ。<mark>弱体3以上なら威力＋4。</mark></p></div>
+</section>
+<section id="card-1231-stWaltz" data-name="魂の輪舞曲"><h3><a href="#card-1231-stWaltz">魂の輪舞曲</a></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="stWaltz"><p><b>変更前　レア・パワー・コスト2</b>3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×2ダメージ。</p><p><b>変更後　レア・パワー・コスト2</b>3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×2ダメージ。<mark>武器攻撃の対象外。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="stWaltz+"><p><b>変更前　レア・パワー・コスト2</b>3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×3ダメージ。</p><p><b>変更後　レア・パワー・コスト2</b>3連鎖以上で連鎖を終えるたび、敵全体にその連鎖数×3ダメージ。<mark>武器攻撃の対象外。</mark></p></div>
+</section>
+<section id="card-1231-amane_stBolt" data-name="銀の鋲"><h3><a href="#card-1231-amane_stBolt">銀の鋲</a><small>支援者</small></h3>
+<div class="version">通常版</div>
+<div class="pair" data-print="amane_stBolt"><p><b>変更前　ベーシック・攻撃・コスト0</b>5ダメージ。弱体1。<mark>再利用（脱力付与）3ダメージ。</mark></p><p><b>変更後　ベーシック・攻撃・コスト0</b>5ダメージ。弱体1。<mark>蘇生可。</mark></p></div>
+<div class="version">強化版</div>
+<div class="pair" data-print="amane_stBolt+"><p><b>変更前　ベーシック・攻撃・コスト0</b>8ダメージ。弱体1。<mark>再利用（脱力付与）5ダメージ。</mark></p><p><b>変更後　ベーシック・攻撃・コスト0</b>8ダメージ。弱体1。<mark>蘇生可。</mark></p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare" open><summary>ジェフ<span>1種</span></summary>
+<p class="groupIntro">《アテナ》を使うと、そのターンは実際にブロックで防いだ分だけ反撃します。手札にある間の威光は変更ありません。</p>
+<section id="card-1231-jw1" data-name="アテナ"><h3><a href="#card-1231-jw1">アテナ</a></h3>
+<div class="version">強化なし</div>
+<div class="pair" data-print="jw1"><p><b>変更前　ベーシック・スキル・コスト2</b>保留。廃棄。<mark>15ブロックを得る。</mark><mark>このターン、ブロックした攻撃によるダメージを、攻撃してきた敵に跳ね返す。</mark>
+威光：自分のターン開始時に5ブロックを得る。</p><p><b>変更後　ベーシック・スキル・コスト2</b>保留。廃棄。<mark>15ブロック。</mark><mark>反響。</mark>
+威光：自分のターン開始時に5ブロックを得る。</p></div>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>新規カード ／ A紅牙<span>2種</span></summary>
+<p class="groupIntro">《番犬の連携》と、「強強強」で手札に加わる《強撃解放》を追加しました。</p>
+<section id="card-1231-kgU20" data-name="番犬の連携"><h3><a href="#card-1231-kgU20">番犬の連携</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="kgU20"><b>新規　アンコモン・パワー・コスト1</b>「番犬の勘」を発動。毎ターン最初に番犬でブロックを得た時、1枚引く。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="kgU20+"><b>新規　アンコモン・パワー・コスト0</b>「番犬の勘」を発動。毎ターン最初に番犬でブロックを得た時、1枚引く。</p>
+</section>
+<section id="card-1231-kgG4" data-name="強撃解放"><h3><a href="#card-1231-kgG4">強撃解放</a></h3>
+<div class="version">強化なし</div>
+<p class="newPrint" data-print="kgG4"><b>新規　生成・攻撃・コスト0</b>保留。蓄積を全て消費し、敵1体に蓄積×5ダメージ。蓄積5以上なら×8。廃棄。</p>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+<details class="compare"><summary>新規カード ／ Aエリアス<span>14種</span></summary>
+<p class="groupIntro">デッキに加えられる10種と、戦闘中に生成される残留札4種です。</p>
+<section id="card-1231-stSpark" data-name="記憶の火花"><h3><a href="#card-1231-stSpark">記憶の火花</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stSpark"><b>新規　ベーシック・攻撃・コスト1</b>5ダメージ。連鎖後、フラッシュバック0で4ダメージ。廃棄。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stSpark+"><b>新規　ベーシック・攻撃・コスト1</b>7ダメージ。連鎖後、フラッシュバック0で6ダメージ。廃棄。</p>
+</section>
+<section id="card-1231-stStake" data-name="試作杭"><h3><a href="#card-1231-stStake">試作杭</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stStake"><b>新規　ベーシック・攻撃・コスト1</b>6ダメージ。弱体中なら威力＋3。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stStake+"><b>新規　ベーシック・攻撃・コスト1</b>8ダメージ。弱体中なら威力＋4。蘇生可。</p>
+</section>
+<section id="card-1231-stAnalyze" data-name="破損解析"><h3><a href="#card-1231-stAnalyze">破損解析</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stAnalyze"><b>新規　コモン・スキル・コスト1</b>弱体1。弱体を付与する前から弱体中なら2枚、他は1枚引く。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stAnalyze+"><b>新規　コモン・スキル・コスト1</b>弱体1。弱体を付与する前から弱体中なら2枚、他は1枚引く。4ブロック。蘇生可。</p>
+</section>
+<section id="card-1231-stGather" data-name="残響採取"><h3><a href="#card-1231-stGather">残響採取</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stGather"><b>新規　コモン・攻撃・コスト1</b>5ダメージ。《火薬玉》を捨て札に生成。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stGather+"><b>新規　コモン・攻撃・コスト1</b>8ダメージ。《火薬玉》を捨て札に生成。蘇生可。</p>
+</section>
+<section id="card-1231-stGouge" data-name="傷口を抉る"><h3><a href="#card-1231-stGouge">傷口を抉る</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stGouge"><b>新規　コモン・攻撃・コスト1</b>6ダメージ。弱体中なら威力＋8。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stGouge+"><b>新規　コモン・攻撃・コスト1</b>8ダメージ。弱体中なら威力＋10。蘇生可。</p>
+</section>
+<section id="card-1231-stMend" data-name="繕いの記憶"><h3><a href="#card-1231-stMend">繕いの記憶</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stMend"><b>新規　コモン・スキル・コスト1</b>5ブロック。《端切れ》を捨て札に生成。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stMend+"><b>新規　コモン・スキル・コスト1</b>8ブロック。《端切れ》を捨て札に生成。蘇生可。</p>
+</section>
+<section id="card-1231-stBox" data-name="思い出の小箱"><h3><a href="#card-1231-stBox">思い出の小箱</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stBox"><b>新規　アンコモン・スキル・コスト1</b>《火薬玉》と《端切れ》を捨て札に生成。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stBox+"><b>新規　アンコモン・スキル・コスト1</b>《火薬玉》と《端切れ》を捨て札に生成。4ブロック。蘇生可。</p>
+</section>
+<section id="card-1231-stDismantle" data-name="解体作業"><h3><a href="#card-1231-stDismantle">解体作業</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stDismantle"><b>新規　アンコモン・攻撃・コスト2</b>8ダメージ。弱体1につき威力＋4（最大＋24）。蘇生可。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stDismantle+"><b>新規　アンコモン・攻撃・コスト2</b>12ダメージ。弱体1につき威力＋4（最大＋24）。蘇生可。</p>
+</section>
+<section id="card-1231-stDrive" data-name="過剰駆動"><h3><a href="#card-1231-stDrive">過剰駆動</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stDrive"><b>新規　アンコモン・パワー・コスト1</b>各ターン武器攻撃3回ごとに、その攻撃をもう一度行う。重複なし。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stDrive+"><b>新規　アンコモン・パワー・コスト0</b>各ターン武器攻撃3回ごとに、その攻撃をもう一度行う。重複なし。</p>
+</section>
+<section id="card-1231-stEncore" data-name="再演の合図"><h3><a href="#card-1231-stEncore">再演の合図</a></h3>
+<div class="version">通常版</div>
+<p class="newPrint" data-print="stEncore"><b>新規　アンコモン・パワー・コスト1</b>各ターン最初の蘇生後、《残弾》を1枚捨て札に生成。重複なし。</p>
+<div class="version">強化版</div>
+<p class="newPrint" data-print="stEncore+"><b>新規　アンコモン・パワー・コスト0</b>各ターン最初の蘇生後、《残弾》を1枚捨て札に生成。重複なし。</p>
+</section>
+<section id="card-1231-stAmmo" data-name="残弾"><h3><a href="#card-1231-stAmmo">残弾</a></h3>
+<div class="version">強化なし</div>
+<p class="newPrint" data-print="stAmmo"><b>新規　生成・攻撃・コスト0</b>生成・残留。連鎖後、フラッシュバック0で1×3ダメージ。廃棄。</p>
+</section>
+<section id="card-1231-stCrack" data-name="ひび割れ"><h3><a href="#card-1231-stCrack">ひび割れ</a></h3>
+<div class="version">強化なし</div>
+<p class="newPrint" data-print="stCrack"><b>新規　生成・スキル・コスト0</b>生成・残留。連鎖後、フラッシュバック0で弱体1。廃棄。</p>
+</section>
+<section id="card-1231-stPatch" data-name="端切れ"><h3><a href="#card-1231-stPatch">端切れ</a></h3>
+<div class="version">強化なし</div>
+<p class="newPrint" data-print="stPatch"><b>新規　生成・スキル・コスト0</b>生成・残留。連鎖後、フラッシュバック0で4ブロック。廃棄。</p>
+</section>
+<section id="card-1231-stPowder" data-name="火薬玉"><h3><a href="#card-1231-stPowder">火薬玉</a></h3>
+<div class="version">強化なし</div>
+<p class="newPrint" data-print="stPowder"><b>新規　生成・攻撃・コスト0</b>生成・残留。連鎖後、フラッシュバック0で4ダメージ。廃棄。</p>
+</section>
+<a class="return" href="#balance-1231">カード検索に戻る ↑</a>
+</details>
+</div>
+<h2 id="bosses-1231">ボスの初手と再戦報酬</h2>
+<ul>
+<li><strong>都市統括AI・EDEN</strong>　最初の行動に「権限剥奪」を追加しました。生存している全員に弱体99と脱力99を付与します。2手目からは従来の行動順に戻ります。</li>
+<li><strong>水葬機関ノーチラス</strong>　霊魂が60に達して暴走した後も、そのターンの終了まで霊体化が続きます。1ヒットのダメージは最大1で、暴走後はそのターン中に霊魂が再びたまることはありません。</li>
+<li><strong>ジェフと八神久遠の再戦</strong>　第3面の覚醒後、八神久遠＆ハーディスに勝つと、異常物品に加えて<strong>HPが全回復</strong>し、デッキから<strong>最大3枚</strong>を選んで強化できます。協力プレイでは全員の同意で挑戦し、勝利後は各自が強化するカードを選びます。</li>
+</ul>
+<h2 id="controls-1231">戦闘中の表示と操作</h2>
+<ul>
+<li><strong>敵の特性と行動</strong>　敵のHPの下にある特性名を押すと、行動の順番や対処法を確認できます。敵情報の「詳しい効果」には、装置を壊したときの変化や、特殊行動が発動する条件も載せました。</li>
+<li><strong>状態の確認</strong>　キャラクターや敵を押すと、バフ・デバフ・パワーなどの効果を種類別に確認できます。ジェフの《アテナ》や奏の曲で得られる「反響」は、そのターンにブロックで防いだ分だけ、攻撃ごとに反撃します。</li>
+<li><strong>カードの使い分け</strong>　夜刀の返し刃は、タップか上へのドラッグで表技と裏技を見比べてから使えます。奏＆シオンの演者や合体技、紅牙の命令も、発動前に対象と効果を確認できます。</li>
+<li><strong>アセンション</strong>　前回選んだ難度を記憶します。冒険中は画面上部の「A」と数字のボタンから、現在の制約を確認できます。</li>
+<li><strong>ボス戦の再開</strong>　「続きから」でボス戦に戻るときに、ボスの画像を先に読み込むようにしました。準備に時間がかかるときは「戦闘準備中…」と表示します。</li>
+</ul>
+<nav class="jump" aria-label="12月31日夜の記事から移動"><a href="index.html">ゲームを始める</a><a href="#update-20261231-night">記事の先頭へ</a><a href="#update-20261231">前回の不具合修正へ ↓</a></nav>
+</article>
 <article class="release" id="update-20261231">
 <header class="balance">
 <div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2026-12-31">2026年12月31日</time></div>
@@ -767,15 +2027,14 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
 </details>
 </div>
 <script>
-(()=>{
-  const root=document.getElementById('cards-1230');
-  const tools=root.querySelector('.cardTools');
+for(const tools of document.querySelectorAll('.cardChanges .cardTools')){
+  const root=tools.closest('.cardChanges');
   const search=tools.querySelector('input');
   const count=tools.querySelector('output');
   const toggle=tools.querySelector('button');
   const groups=[...root.querySelectorAll('details')];
   const entries=[...root.querySelectorAll('[data-name]')];
-  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s《》]/g,'').replace(/\+$/,'');
   const expanded=()=>groups.every(group=>group.hidden||group.open);
   const update=()=>{toggle.textContent=expanded()?'すべて閉じる':'すべて開く'};
   let previous;
@@ -808,7 +2067,7 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
   for(const group of groups)group.addEventListener('toggle',update);
   filter();
   tools.hidden=false;
-})();
+}
 </script>
 <h3>カード以外の変更</h3>
 <ul>
