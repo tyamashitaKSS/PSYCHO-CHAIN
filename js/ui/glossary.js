@@ -441,7 +441,17 @@ function setupTooltips(){
  // Allow gamepad users to browse nested terms without moving a pointer.
  document.addEventListener('pad-term',e=>show(e.detail));
 
+ function relicTarget(target){
+   if(target.closest('u[data-term]:not([data-prize]),.detailRelic,.goodsItem,.supplyBadge'))return;
+   const row=target.closest('[data-view-relic],.chestReward .relicRow,.relicRow.drop,.jfRewardRelic');
+   if(row)return row.querySelector('[data-relic]');
+   // In an event, only the object or its marked name opens the description.
+   // Keep the rest of the decision button available to choose the outcome.
+   if(!dialog.open)return target.closest('.event [data-relic]:not(button)');
+ }
  function touchTerm(target,point){
+   const relic=relicTarget(target);
+   if(relic)return relic;
    let node=target.closest('[data-term]');
    // Safari can target the containing button or paragraph, especially on
    // the dotted underline. Test each line of a wrapped word separately.
@@ -497,6 +507,7 @@ function setupTooltips(){
    // Avoid the mouse click that Safari can send to the enclosing card after a tap.
    if(event.cancelable)event.preventDefault();
    if(close)hide();
+   else if(keyword.dataset.relic){hide();inspectRelic(keyword)}
    else show(keyword,true);
  }
  // When a native touch is available, finish it once on touchend, even if
@@ -589,10 +600,11 @@ function setupTooltips(){
      e.preventDefault();e.stopImmediatePropagation();hide();return;
    }
    const touchClick=e.pointerType==='touch'||e.detail>0&&(matchMedia('(any-pointer:coarse)').matches||!e.pointerType&&navigator.maxTouchPoints>0);
-   const keyword=touchClick?touchTerm(e.target,e):e.target.closest('[data-tap-term]');
+   const keyword=touchClick?touchTerm(e.target,e):relicTarget(e.target)||e.target.closest('[data-tap-term]');
    if(keyword&&(touchClick||!keyword.closest('.hand'))){
      e.preventDefault();e.stopImmediatePropagation();
-     if(touchClick&&pinned&&keyword===current)hide();
+     if(keyword.dataset.relic){hide();inspectRelic(keyword)}
+     else if(touchClick&&pinned&&keyword===current)hide();
      else show(keyword,!!touchClick);
      return;
    }

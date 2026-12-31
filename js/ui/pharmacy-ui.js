@@ -42,7 +42,8 @@ const vialUI=(()=>{
    l.card?button('cards','<b>▤</b> カード報酬 <small>3枚から1枚選択</small>'):'',
    l.gold?button('gold','<b>◉</b> '+l.gold+' ゴールド'):'',
    ...l.bottles.map((id,i)=>stockButton(id,i,'claim')),
-   l.relic?button('relic',relicIcon(l.relic)+relics[l.relic].name+'<small>異常物品</small>',0,false,relics[l.relic].desc):''
+   l.relic?'<div class="rxOffer"><button data-view-relic aria-haspopup="dialog">'+relicIcon(l.relic)+
+    '<span>'+relics[l.relic].name+'<small>異常物品</small></span></button>'+button('relic','受け取る')+'</div>':''
   ].join('');
   const heading=g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利';
   main.innerHTML='<section class="summary rxSummary"><header>'+ascentBadge(g)+'<b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
@@ -119,7 +120,7 @@ const vialUI=(()=>{
  // Only synthesize inspections, never the adjacent pickup or purchase.
  let inspection;
  document.addEventListener('touchstart',ev=>{
-  const button=ev.target.closest('[data-view-vial],[data-rx="inspect"]');
+  const button=ev.target.closest('[data-view-vial],[data-rx="inspect"],.goodsItem[data-relic]');
   const t=ev.touches[0];
   inspection=button&&ev.touches.length===1?{button,id:t.identifier,x:t.clientX,y:t.clientY}:null;
  },{passive:true});

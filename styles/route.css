@@ -109,6 +109,21 @@ dialog .purchase.aliceUpgrades{flex-wrap:wrap;gap:1.8em 4cqw;padding:1em 0 0}
 .relicList .relicIcon{width:7cqw}
 .detailRelic{margin:2em auto}
 .detailRelic .relicIcon{width:13cqw}
+dialog:has(>.relicDetailPanel){width:min(92vw,36em);padding:clamp(12px,2vw,26px);font-size:clamp(15px,1.15vw,18px)}
+dialog>.relicDetailPanel{margin:0 0 1em;align-items:flex-start}
+dialog>.relicDetailPanel .relicIcon{width:clamp(52px,16cqw,84px)}
+dialog>.relicDetailPanel .relicCopy small{display:block;margin:.22em 0 .5em}
+dialog>.relicDetailPanel~nav:last-child{margin-bottom:0}
+.relicList button.relicRow:is(:hover,:focus-visible){border-color:#edd18c}
+.chestReward .relicRow,.relicRow.drop,.jfRewardRelic,.event .relicIcon{cursor:pointer}
+.event .seaChoice .relicIcon{pointer-events:auto}
+.rxOffer [data-view-relic]{flex:1;min-width:0;text-align:left;white-space:normal}
+.rxOffer [data-view-relic] small{display:block;font-size:.8em;color:#d7b8ff}
+.rxOffer [data-view-relic] .relicIcon{width:2.35em}
+@media(max-width:700px){
+ .relicList{grid-template-columns:minmax(0,1fr)}
+ .relicList .relicIcon{width:44px}
+}
 .withDrop h2{font-size:2.9cqw;margin:.1em 0}
 .withDrop .offers{transform:scale(1.22);margin:3.75cqw auto 4.2cqw}
 .drop{min-width:48cqw;border-color:#f4cc75;box-shadow:0 0 1.4em #efad3829}
@@ -149,6 +164,8 @@ dialog .purchase.aliceUpgrades{flex-wrap:wrap;gap:1.8em 4cqw;padding:1em 0 0}
  }
 }
 .relicRail:hover{background:none;box-shadow:none}
+.relicRail button[data-view-relic]{display:flex;flex:none;border:0;border-radius:.45cqw;padding:0;background:none;touch-action:pan-x pinch-zoom}
+.relicRail button:focus-visible{outline:2px solid #ffdf76}
 .relicRail .relicIcon{width:var(--relic-size);height:var(--relic-size);border:1px solid #bf996baf;border-radius:.45cqw;position:relative}
 .relicRail .relicIcon:hover{border-color:#ffdf76;box-shadow:0 0 .8em #eae1a368}
 .relicIcon i{display:none}
@@ -498,4 +515,4 @@ main .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .pla
 .hound:not(:hover):not(.target):not(.castTarget) .sprite{filter:drop-shadow(0 0 .46cqw var(--fang))}
 
 .relicIcon.starter{background:radial-gradient(circle,#32314b,#090919);box-shadow:inset 0 0 0 1px currentColor}
-.relicIcon.starter svg{display:block;width:100%;font-weight:700}
+.relicIcon.starter svg{display:block;width:100%;height:auto;margin:0;font-weight:700}

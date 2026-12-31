@@ -165,8 +165,24 @@ function relicIcon(id){
 }
 function relicInfo(id,tag=''){
  const r=relics[id];
+ const desc=id==='starter_concert'&&game?.key==='concert'&&!game.concertRules?concertKit.classicHero.hint:r.desc;
  return relicIcon(id)+'<span class="relicCopy"><strong>'+r.name+'</strong><small class="grade '+r.rarity+'">'+rarityName(id)+'　'+
-   (r.source?r.source+'限定'+(r.owner?'・'+heroes[r.owner].name+' 専用':'')+(tag?'・'+tag:''):tag||(r.boss?'ボス限定':r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(r.desc+seaUI.hint(id)+(id.startsWith('s3_')?zenUI.hint(id):'')+(id==='s1_encore'&&game?.key==='yato'?' 最初の攻撃が奥義なら、その場でもう1回発動する。':''))+'</span></span>';
+   (r.source?r.source+'限定'+(r.owner?'・'+heroes[r.owner].name+' 専用':'')+(tag?'・'+tag:''):tag||(r.boss?'ボス限定':r.owner?heroes[r.owner].name+' 専用':'共通'))+'</small><span>'+terms(desc+seaUI.hint(id)+(id.startsWith('s3_')?zenUI.hint(id):'')+(id==='s1_encore'&&game?.key==='yato'?' 最初の攻撃が奥義なら、その場でもう1回発動する。':''))+'</span></span>';
+}
+function inspectRelic(node){
+ const id=node.dataset.relic,list=node.closest('.relicList');
+ if(!relics[id]||dialog.open&&!list)return;
+ const offset=dialog.scrollTop;
+ const owned=game?.owns(id);
+ const count=owned&&['signal','phones','punch','decade'].includes(id)?node.dataset.hint:'';
+ const history=id==='starter_jeff'&&game?.key==='jeff'?btn('jHistory:2','錬成履歴'):'';
+ const back=list?'<button data-relic-back>一覧に戻る</button>':btn('close','戻る');
+ modal('異常物品','<div class="relicRow detailRelic relicDetailPanel">'+relicInfo(id,owned?'所持中':'')+'</div>'+
+   (count?'<p>'+count+'</p>':'')+'<nav>'+back+history+'</nav>');
+ if(list)dialog.querySelector('[data-relic-back]').onclick=()=>{
+   showRelics(list.dataset.scope==='all');
+   dialog.scrollTop=offset;
+ };
 }
 function showRelics(all=false){
  const rank=id=>relics[id].source?4:relics[id].boss?3:['common','uncommon','rare'].indexOf(relics[id].rarity);
@@ -175,7 +191,7 @@ function showRelics(all=false){
    btn('relics:all','全物品　'+Object.keys(relics).length,all?'primary':'')+'</nav>':'';
  modal('異常物品'+(all||!game?'図鑑':''),tabs+
   '<p>通常品は宝箱・イベント・強敵・ショップなどから入手。第2面では久世か天音、第3面では鋳留か八神から限定品を1個ずつ選べます。ボス限定品は第1・2面クリア時に1個ずつ入手。効果はこのラン中、自動で発動します。</p>'+
-  (ids.length?'<div class="relicList">'+ids.map(id=>'<div class="relicRow">'+relicInfo(id,all&&game?.owns(id)?'所持中':'')+'</div>').join('')+'</div>':'<p>まだ異常物品を持っていません。</p>'));
+  (ids.length?'<div class="relicList" data-scope="'+(all?'all':'owned')+'">'+ids.map(id=>'<button class="relicRow" data-view-relic aria-haspopup="dialog">'+relicInfo(id,all&&game?.owns(id)?'所持中':'')+'</button>').join('')+'</div>':'<p>まだ異常物品を持っていません。</p>'));
 }
 function toolbar(){
  return (window.lab?btn('lab','検証'):'')+relicButton()+btn('help',icon('help'),'tool','aria-label="遊び方"')+btn('settings',icon('settings'),'tool','aria-label="設定"');
@@ -324,7 +340,7 @@ function paintTitle(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>
  <a class="prologueLink" href="opening.html${journal.isPreview?'?trial=sumire':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 1 15 8 3 15Z"/></svg>オープニング</a>
- <a href="patch-notes.html?v=20261231-night-vialTap1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ <a href="patch-notes.html?v=20261231-night-relicTap1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
@@ -1319,7 +1335,7 @@ function battle(skipDeal=false,inlineChoice=null){
  <header>${ascentBadge(g)}${btn('foe:'+focus,icon('elite')+'敵情報'+(g.lineup?' '+g.lineup:''))}<span class="location">${trial?`${trialName}試遊　${g.formationInfo?.title||g.foe.name}`: `${g.sector?sectorName(g)+"　":""}地点 ${g.floor} / ${g.floorCount}　 ${g.node?.ambush?'イベント遭遇戦':routeTypes[g.foe.kind][0]}　${g.lineup?formationUI.heading(g):(g.city?.fighting&&g.city.n===11?'地下闘技場':g.foe.place)}`}</span>
  <span class="line"></span>${trial?'':journey.badges(g)}<strong class="turnNumber">TURN　${g.turn}</strong>
  ${trial?btn(g.yatoTrial?'ytMenu':'qfMenu','試遊','', 'aria-label="試遊メニュー"'):btn('peek',icon('map')+'マップ')}${btn('deck',icon('deck')+'デッキ '+g.deck.length)}${trial?btn(g.yatoTrial?'yaHelp':'qfHelp',icon('help'),'tool','aria-label="使い方"')+btn('settings',icon('settings'),'tool','aria-label="設定"'):toolbar()}</header>
- ${g.relics.length?btn('relics',g.relics.map(relicIcon).join(''),'relicRail','aria-label="所持している異常物品"'):''}
+ ${g.relics.length?'<div class="relicRail" role="group" aria-label="所持している異常物品">'+g.relics.map(id=>'<button data-view-relic aria-haspopup="dialog">'+relicIcon(id)+'</button>').join('')+'</div>':''}
  ${seaUI.hud(g)}${zenUI.hud(g)}
  <div class="field">${fighter()}${info(g)}${g.koga?kogaUI.forecast():""}<div class="enemies" data-group="${g.enemies[0].stage!=null||!!g.foe.genesis||!!g.foe.infinity||!!g.foe.justice||!!g.foe.eden||!!g.foe.maria||!!g.foe.drive||!!g.foe.command||!!g.foe.poles||!!g.foe.judge||!!g.foe.summons||!!g.foe.wings||!!g.foe.brood||g.stage===10}" data-count="${g.enemies.filter(x=>x.hp||x.infinityRevive).length}">${formation.map(fighter).join('')}</div></div>
  <div class="controls">${battleSupply(g,g.concert&&!prompt)}
@@ -1628,7 +1644,7 @@ function help(){
  <p>点線の付いた用語にマウスを合わせるか、スマホやタブレットで用語をタップすると、効果や発動条件を確認できます。手札の文字が小さいときは、カードの絵をタップして拡大してから用語をタップしてください。説明欄か同じ用語をタップすると閉じます。</p>
  <h4>ポーション</h4>画面上部のポーションをタップ（PCではクリック）すると、効果を確認できます。使用するときは説明画面のボタンを押すか、瓶を対象までドラッグしてください。報酬や入手時の一覧では、瓶や名前を押すと説明が開き、「受け取る」で所持枠に入ります。
  <h4>コントローラー</h4>ボタンを一度押すと水色の枠と操作案内が表示されます。十字キーか左スティックで選び、通常の札は対象を確認してもう一度決定します。モードを選ぶ札は選択時に発動します。ターン終了は長押しです。「設定」の「コントローラー操作」で現在の配置を確認し、「キーコンフィグ」でボタンを変更できます。
- <h4>異常物品</h4>各キャラクターは専用の初期レリックを1個持って冒険を開始します。強敵の撃破時はカード報酬とは別に未所持の1個を自動入手。ショップには未所持の物品が最大2個並びます。効果と所持品は「異常物品」で確認できます。所持品は次のランには引き継がれません。
+ <h4>異常物品</h4>戦闘中のアイコンや「異常物品」の一覧にある項目をタップ（PCではクリック）すると、効果を確認できます。戦闘報酬では、アイコンや名前を押して効果を確認し、「受け取る」で入手します。各キャラクターは専用の初期レリックを1個持って冒険を開始します。ショップでは未所持の物品を購入できます。所持品は次のランには引き継がれません。
  <h4>全3面・各${game?.floorCount||15}地点を突破</h4>${game&&!game.compact?'':(game&&!game.longRoutes?'各面は12地点とボス戦。':'各面の15地点目がボスです。どのルートでも通常戦闘は3回以上、強敵戦は1回以上。休憩所はボス直前を含めて最大3回です。')+'7マス目の宝箱では異常物品を必ず1つ獲得します。イベントは初回安全。訪問ごとに次の戦闘確率が10ポイントずつ上がります（上限50％、面をまたいで継続）。<br>'}第2面では干潮→増水→満潮の順で水位が変化。第3面では支援装置を無視して本体を倒しても勝利。第1・2面のボス撃破で全回復し、限定異常物品と150 / 250 Gを獲得。レアカードはスキップ可能です。<br>光っている地点を選んで左から右へ進みます。通過した分岐には戻れません。強敵を倒すと75 Gと異常物品を獲得。通常戦闘は18 G。ショップではカード購入・削除ができます。共通カードのうち30種はショップ（アンコモン80G、レア140G）とイベント「残留思念」で入手できます。銀の栞・紙の城・金の鍵は冒険開始時のアリスの贈り物限定です。
  <h4>休憩所とカード強化</h4>休息・最大HP強化・カード強化のうち、1つを選択。強化はデッキ内の1枚につき1回まで。緑の「＋」が付いたカードはこのラン中ずっと強化されます。カード図鑑でも強化前後を確認できます。
  <h4>エンチャント</h4>${firstCity.enchantRule}同名のカードでも、別の1枚には個別に付与できます。左端中央のアイコンが目印です。カードを強化しても効果は残ります。
