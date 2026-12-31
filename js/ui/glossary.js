@@ -324,7 +324,7 @@ function setupTooltips(){
  tip.setAttribute('role','tooltip');
  const heading=document.createElement('strong'),body=document.createElement('div');
  tip.append(heading,body);
- let current,press,inspected;
+ let current,press,inspected,pinned=false;
  function cancelPress(){
    if(press)clearTimeout(press.timer);
    press=null;
@@ -333,6 +333,7 @@ function setupTooltips(){
    cancelPress();
    current?.removeAttribute('aria-describedby');
    current=null;
+   pinned=false;
    tip.remove();
  }
  function show(node,tapped=false){
@@ -409,6 +410,7 @@ function setupTooltips(){
      body.textContent=node.hasAttribute('data-queen-term')?queenLexicon.meaning(node.dataset.term):node.hasAttribute('data-steam-term')?steamTerms[node.dataset.term]:node.hasAttribute('data-elias-term')?activeEliasTerm(node.dataset.term):activeTerm(node.dataset.term);
    }
    current=node;
+   pinned=tapped;
    if(!node.matches('.rxSlot'))node.setAttribute('aria-describedby',tip.id);
    (node.closest('dialog')||document.body).append(tip);
    const box=node.getBoundingClientRect(),grid=node.closest('.prizeGrid');
@@ -439,20 +441,29 @@ function setupTooltips(){
  // Allow gamepad users to browse nested terms without moving a pointer.
  document.addEventListener('pad-term',e=>show(e.detail));
 
- // Hand cards use the first tap to open their preview. Keep pile buttons and
- // other controls actionable even when their label doubles as a glossary entry.
- function touchTerm(target){
-   const node=target.closest('[data-term]');
-   if(!node?.dataset.term||node.closest('.hand,.pile')||node.hasAttribute('data-bj-suit'))return;
+ function touchTerm(target,point){
+   let node=target.closest('[data-term]');
+   // Safari can target the containing button or paragraph, especially on
+   // the dotted underline. Test each line of a wrapped word separately.
+   if(!node){
+     const text=target.closest('.desc,.card,p,li');
+     if(!text)return;
+     const {clientX:x,clientY:y}=point;
+     node=Array.from(text.querySelectorAll('u[data-term]')).find(word=>
+       Array.from(word.getClientRects()).some(r=>x>=r.left-2&&x<=r.right+2&&y>=r.top-2&&y<=r.bottom+4));
+   }
+   if(!node?.dataset.term||node.closest('.pile')||node.hasAttribute('data-bj-suit'))return;
+   // Only visible words in a normal hand take priority over the card.
+   if(node.closest('.hand')&&(!node.matches('u')||node.closest('.picking,.dealing')||handSelection||selected>=0||game?.wheelPending))return;
    if(node.matches('u')||node.closest('.phonePreview')||!node.closest('button'))return node;
  }
  document.addEventListener('pointerdown',e=>{
    inspected=null;
    if(e.target.closest('#termTip.tapTermTip'))return;
-   const previous=current;
+   const previous=pinned?current:null;
    hide();
    if(e.pointerType!=='touch'||!e.isPrimary||e.button!==0||document.body.classList.contains('aiming'))return;
-   const keyword=touchTerm(e.target);
+   const keyword=touchTerm(e.target,e);
    const suit=e.target.closest('[data-bj-suit]')||e.target.closest('.card')?.querySelector('.bjFace[data-bj-suit]');
    if(!keyword&&suit?.closest('.bjTable')){show(suit);return}
    const node=e.target.closest('[data-prize],.card [data-term="すり替え"]')||suit;
@@ -475,7 +486,14 @@ function setupTooltips(){
  function endTap(point,event){
    const {keyword,x,y,close}=press;
    cancelPress();
-   if(!keyword?.isConnected||Math.hypot(point.clientX-x,point.clientY-y)>10)return;
+   if(!keyword?.isConnected)return;
+   const card=keyword.closest('.hand .card');
+   const distance=Math.hypot(point.clientX-x,point.clientY-y);
+   if(card){
+     // Resolve before the drag controller can open a card's action menu.
+     if(typeof cardCast==='undefined'||distance>=castFX.distance||!cardCast.cancelTap(card))return;
+     phoneBattle.close();
+   }else if(distance>10)return;
    // Avoid the mouse click that Safari can send to the enclosing card after a tap.
    if(event.cancelable)event.preventDefault();
    if(close)hide();
@@ -488,14 +506,14 @@ function setupTooltips(){
    const finger=e.touches[0];
    const target=document.elementFromPoint(finger.clientX,finger.clientY)||e.target;
    const dismiss=target.closest('#termTip.tapTermTip');
-   const keyword=dismiss?current:touchTerm(target)||touchTerm(e.target);
+   const keyword=dismiss?current:touchTerm(target,finger)||press?.keyword||(target!==e.target&&touchTerm(e.target,finger));
    if(!keyword){
      if(!press)inspected=null;
      if(current&&tip.classList.contains('tapTermTip'))hide();
      return;
    }
    if(press?.keyword!==keyword){
-     const close=!!dismiss||current===keyword;
+     const close=!!dismiss||pinned&&current===keyword;
      if(!dismiss)hide();
      press={keyword,close,x:finger.clientX,y:finger.clientY};
      inspected=dismiss?tip:keyword.closest('button')||keyword;
@@ -514,7 +532,8 @@ function setupTooltips(){
    if(t?.identifier===press.finger)endTap(t,e);
  },{capture:true,passive:false});
  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{
-   if(press?.id!==e.pointerId||press.finger!=null)return;
+   if(press?.id!==e.pointerId)return;
+   if(press.finger!=null&&(event==='pointercancel'||!press.keyword?.closest('.hand')))return;
    if(event==='pointercancel')cancelPress();
    else endTap(e,e);
  },true);
@@ -526,7 +545,7 @@ function setupTooltips(){
 
  // New prizes or shop goods can appear under a stationary mouse.
  document.addEventListener('pointerover',e=>{
-   if(e.pointerType!=='mouse'||document.body.classList.contains('rxDragging'))return;
+   if(pinned||press||e.pointerType!=='mouse'||document.body.classList.contains('rxDragging'))return;
    const item=e.target.closest('.market button.goodsItem,[data-prize]');
    if(item&&item!==current)show(item);
  },true);
@@ -534,20 +553,21 @@ function setupTooltips(){
  // A hand card rises under a stationary pointer. Only actual pointer movement
  // should change the selected word during that transition.
  document.addEventListener('pointermove',e=>{
-   if(e.target.closest('#termTip.tapTermTip'))return;
+   if(pinned||e.target.closest('#termTip.tapTermTip'))return;
    if(e.pointerType==='touch'){
      if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancelPress();
      if(press||inspected||e.target.closest('[data-prize],[data-term]'))return;
-   }
+   }else if(press)return;
    const node=document.body.classList.contains('rxDragging')?null:e.target.closest(selector);
    if(node!==current)show(node);
  },true);
  document.addEventListener('pointerout',e=>{
-   if(e.pointerType!=='touch'&&(!e.relatedTarget||current?.hasAttribute('data-prize')&&!current.contains(e.relatedTarget)))hide();
+   if(!pinned&&!press&&e.pointerType!=='touch'&&(!e.relatedTarget||current?.hasAttribute('data-prize')&&!current.contains(e.relatedTarget)))hide();
  },true);
  for(const event of ['keydown','close'])document.addEventListener(event,hide,true);
  document.addEventListener('scroll',e=>{if(!tip.contains(e.target))hide()},true);
  document.addEventListener('focusin',e=>{
+   if(pinned||press)return;
    if(e.target.matches('.goodsItem:focus-visible,[data-eye-cuts],.rxSlot[data-slot]:focus-visible,.rqJudge:focus-visible,[data-prize]:focus-visible,.bjStock:focus-visible'))show(e.target);
    else if(e.target.matches('.card:focus-visible'))show(e.target.querySelector('.enchantBadge')||e.target.querySelector('[data-bj-suit]'));
  },true);
@@ -565,12 +585,12 @@ function setupTooltips(){
    if(e.target.closest('#termTip.tapTermTip')){
      e.preventDefault();e.stopImmediatePropagation();hide();return;
    }
-   const touchClick=e.detail&&matchMedia('(pointer:coarse)').matches;
-   const keyword=e.target.closest('[data-tap-term]')||(touchClick&&touchTerm(e.target));
-   if(keyword&&!keyword.closest('.hand')){
+   const touchClick=e.pointerType==='touch'||e.detail>0&&(matchMedia('(any-pointer:coarse)').matches||!e.pointerType&&navigator.maxTouchPoints>0);
+   const keyword=touchClick?touchTerm(e.target,e):e.target.closest('[data-tap-term]');
+   if(keyword&&(touchClick||!keyword.closest('.hand'))){
      e.preventDefault();e.stopImmediatePropagation();
-     if(touchClick&&keyword===current)hide();
-     else show(keyword,true);
+     if(touchClick&&pinned&&keyword===current)hide();
+     else show(keyword,!!touchClick);
      return;
    }
    const detail=e.target.closest('[data-eye-cuts],.bjStock[data-term]');

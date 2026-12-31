@@ -2,7 +2,9 @@
 const phoneBattle=(()=>{
  const mobile=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)');
  const portrait=matchMedia('(max-width:700px) and (orientation:portrait)');
+ let tap;
  function close(){
+   tap=null;
    const panel=document.querySelector('.phonePreview');
    if(panel?.source?.isConnected&&game?.steam)steamUI.preview(null);
    panel?.remove();
@@ -39,10 +41,10 @@ const phoneBattle=(()=>{
    hand.classList.toggle('twoRows',count>5);
  }
  // Observe taps separately from the drag controller, including disabled cards.
- let tap;
  document.addEventListener('pointerdown',e=>{
    tap=null;
-   if(!mobile.matches||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
+   // Large tablets keep the desktop layout but still need tap previews.
+   if((!mobile.matches&&e.pointerType!=='touch')||!e.isPrimary||e.button!==0||typeof castFX==='undefined')return;
    const card=e.target.closest('.battle .hand .card');
    if(e.target.closest('#termTip.tapTermTip,.field>.phonePreview,.phonePreview [data-term]'))return;
    const same=document.querySelector('.phonePreview')?.source===card;

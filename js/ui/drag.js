@@ -451,7 +451,9 @@ const cardCast=(()=>{
    source.setPointerCapture(ev.pointerId);
  });
  function startTouch(ev){
-   if(!phoneBattle.mobile.matches||ev.touches.length!==1)return;
+   // A tablet can use the desktop layout. Claim its card touches too, so
+   // Safari doesn't follow a preview with a click on the original card.
+   if(ev.touches.length!==1)return;
    const point=ev.touches[0];
    // A freshly rendered hand can receive the touch without a pointerdown.
    // In that case start the same gesture from the native contact.
