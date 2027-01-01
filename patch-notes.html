@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>アナザー5組の調整とカードの変更前・変更後 ｜ PSYCHO CHAIN パッチノート</title>
+<title>Aアルコル参戦と新ステージ追加 ｜ PSYCHO CHAIN パッチノート</title>
 <link rel="stylesheet" href="styles/gamepad.css?v=pad2">
 <script src="js/ui/pad-input.js?v=pad2" defer></script>
 <script src="js/ui/pad-panel.js?v=pad2" defer></script>
@@ -181,8 +181,90 @@ dd b{color:#bcb3dc}dd+dd b{color:#81f2df}
  .dec30 h1 span{font-size:.64em}
  .release .dateLine small{letter-spacing:.05em}
 }
+.rimeUpdate{margin:1.25rem 0 3rem;border-bottom:1px solid #484060;padding-bottom:1rem}
+.rimeUpdate header{position:relative;isolation:isolate;background:none;padding:2.2rem 0}
+.rimeUpdate header::before{content:"";position:absolute;z-index:-1;inset:0 0 0 41%;background:url(assets/images/web/alcor/rime.webp) 12% center/cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 28%),linear-gradient(transparent,#000 10%,#000 80%,transparent);mask-composite:intersect}
+.rimeUpdate .dateLine{flex-direction:column;align-items:flex-start;gap:.25rem}
+.rimeUpdate .dateLine+h1{color:#f4fbff;font-size:clamp(1.55rem,5vw,2.65rem)}
+.rimeUpdate h1 span{color:#a6eaff;font-size:.53em}
+.rimeUpdate nav:first-of-type{grid-template-columns:repeat(4,1fr)}
+.rimeUpdate .jump a{padding:.5rem .15rem;text-decoration:none;font-size:.94rem;line-height:1.6}
+.rimeUpdate h2{color:#a6eaff}
+.rimeUpdate h2:target{color:#ffd88a}
+.rimeUpdate h3{margin:1.35rem 0 .25rem;font-size:1.1rem}
+.rimeUpdate h3 small{color:#81f2df;margin-right:.8rem;font-size:.85rem;white-space:nowrap}
+.rimeUpdate h3+p{margin:.25rem 0}
+.rimeUpdate details{padding:.55rem 1rem}
+.rimeUpdate details ul{margin:.4rem 0}
+.rimeUpdate details li{margin:.1rem 0}
+.rimeUpdate .return{display:block;text-align:right;font-size:.9rem}
+@media(max-width:42rem){
+ .rimeUpdate nav:first-of-type{grid-template-columns:repeat(2,1fr)}
+ .rimeUpdate header{padding:1.25rem 0}
+ .rimeUpdate header::before{left:42%;background-position:6% center}
+ .rimeUpdate .dateLine+h1{font-size:clamp(1.3rem,6.3vw,2rem)}
+ .rimeUpdate h1 span{font-size:.6em;max-width:12em}
+ .rimeUpdate h1 span b{display:block}
+}
 </style>
 <a href="index.html">← PSYCHO CHAIN に戻る</a>
+<article class="release rimeUpdate" id="update-20270101">
+<header>
+<div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2027-01-01">2027年1月1日</time></div>
+<h1>Aアルコル参戦<span>新たな3ステージと<b>12組のボス</b></span></h1>
+</header>
+<nav class="jump" aria-label="1月1日の更新内容">
+<a href="#rime-alcor">Aアルコル</a>
+<a href="#rime-sumire">Aスミレ</a>
+<a href="#rime-stages">新ステージ</a>
+<a href="#rime-changes">その他修整</a>
+</nav>
+
+<h2 id="rime-alcor">Aアルコルの追加</h2>
+<p>キャラクター選択で「アルコル」を選び、「アナザー」に切り替えると、ソロでも協力プレイでも使えます。</p>
+<p>初期異常物品《極光の芯》の効果で、手札に残った最後の氷閃剣が<strong>《極光反転》</strong>に変わります。攻撃回数は連撃数＋1回。今すぐ撃つか、手札に保留して連撃数と強化を次のターンに持ち越すかを選べます。</p>
+<p>専用の報酬カードは全50種。カード図鑑で、剣を鍛えて連打する「氷閃剣」、敵の頭上に剣を降らせる「凍結」、最終段の威力を高める「一閃」の3系統と、共通カードを確認できます。</p>
+
+<h2 id="rime-sumire">Aスミレの不具合修整</h2>
+<ul>
+<li><strong>すり替え</strong>　《仕込み》などで、勝負開始時の2枚目もヒット直後の札と同じように交換できるようにしました。手札を選ぶと、確定前に交換後の合計を確認できます。</li>
+<li><strong>数字札の補充</strong>　山札に数字札がなくなると、捨て札をシャッフルして補充します。数字札が足りないときは、勝負開始やヒットなど、実行できない操作を選べないようにしました。</li>
+<li><strong>21の連続判定</strong>　同じ2枚だけで21が繰り返し成立し、勝負が終わらなくなる不具合を修整しました。</li>
+<li><strong>ポーション</strong>　勝負中は所持本数と「勝負中は使用不可」を表示します。すり替え中にドラッグしても、使用演出は出ず、ポーションも減りません。</li>
+</ul>
+
+<h2 id="rime-stages">新ステージ追加</h2>
+<p>各面にステージを1つずつ追加しました。ソロ・協力ともに、各面で従来のステージか新ステージのどちらかを<strong>50％ずつ</strong>の確率で抽選します。1回の冒険はこれまでどおり全3面、45地点です。</p>
+<h3><small>第1面</small>暴走鉄道</h3>
+<p>戦闘は青信号から始まり、毎ターン青、黄、赤の順に切り替わります。黄信号では次の赤信号の攻撃も予告されます。信号を押して、大技を弱める条件を確認しましょう。</p>
+<details><summary>暴走鉄道のボス4組を見る</summary>
+<ul><li>暴走機関車《終着》</li><li>永遠の車掌</li><li>双頭列車《上りと下り》</li><li>廃駅の主</li></ul>
+</details>
+<h3><small>第2面</small>残響放送局</h3>
+<p>そのターンに使った録音可能なカードのうち、最後の1枚を次のターンに再放送。コピーが手札に加わり、対象を選び直して使えます。使わなかったコピーはターン終了時に消えます。</p>
+<details><summary>残響放送局のボス4組を見る</summary>
+<ul><li>狂気の放送局長</li><li>視聴率の怪物《ミリオンアイ》</li><li>永久再生装置《リワインド》</li><li>存在しないニュースキャスター《昨日と明日》</li></ul>
+</details>
+<h3><small>第3面</small>変異実験棟</h3>
+<p>敵のHPバーに変異ラインと次の能力を表示します。連撃などで複数のラインを一気に越えると、途中の形態とその効果を飛ばせます。</p>
+<details><summary>変異実験棟のボス4組を見る</summary>
+<ul><li>実験棟長《ドクター・ゼロ》</li><li>寄生脳《ワタリ》</li><li>完成型装甲実験体《ヤマアラシ》</li><li>第七被験者《ナナシ》</li></ul>
+</details>
+
+<h2 id="rime-changes">その他修整</h2>
+<ul>
+<li><strong>戦闘バランス</strong>　共通の倍率を使う敵は、攻撃1ヒットあたりの倍率を1.5倍から1.3倍に引き下げました。HPの倍率は1.5倍のままです。新ステージの敵にはそれぞれ専用の数値を設定しています。</li>
+<li><strong>ボス戦</strong>　ソロの通常難度（A0）でガイウスのHPを1,020から800に変更しました。体勢崩壊中に与えるダメージは1.5倍から1.3倍になり、崩壊のたびに体勢の上限が5ずつ、最大15まで上がります。</li>
+<li><strong>アセンション</strong>　A10のボス戦に、条件を満たすと解除できる特殊効果を追加しました。詳しくは<a href="#ascension">制約一覧</a>をご覧ください。</li>
+<li><strong>A刹那</strong>　ターンの最初に《一心》を使うと、エネルギーも1増えます。《一言で十分だ》に必要な花弁を4枚から3枚に減らしました。</li>
+<li><strong>支援</strong>　第2面に雨宮 昴の「神託」、第3面にベルカーノの「施術」を追加しました。各面の入口で3人のうち1人に出会えます。</li>
+<li><strong>ポーション</strong>　猛攻薬・技巧薬・異能薬・無色薬を追加しました。提示された3枚から1枚を選んで手札に加え、そのターンだけ0コストで使えます。</li>
+<li><strong>図鑑と戦闘画面</strong>　カード図鑑でビルド別にカードを絞り込めます。戦闘中は敵のHP欄や行動予告から、固有効果の解除条件や進み具合を確認できます。</li>
+</ul>
+<p class="tip">協力プレイを始める前に、参加者全員がゲームのページを一度再読み込みしてください。</p>
+<a class="return" href="#update-20270101">今回の更新の先頭へ ↑</a>
+</article>
+
 <article class="release night" id="update-20261231-night">
 <header class="balance">
 <div class="dateLine"><small>封鎖都市 ／ パッチノート</small><time datetime="2026-12-31">2026年12月31日　夜の更新</time></div>
@@ -2617,7 +2699,10 @@ for(const tools of document.querySelectorAll('.cardChanges .cardTools')){
 <dt>A7</dt><dd><b>枯渇</b>　レアカードの抽選率が通常戦で5%から3%、強敵戦で10%から7%に下がります。</dd>
 <dt>A8</dt><dd><b>頑強なる敵</b>　敵のHPが1.1倍になります。</dd>
 <dt>A9</dt><dd><b>凶悪なる敵</b>　敵の攻撃に1.1倍の補正がかかります。</dd>
-<dt>A10</dt><dd><b>連戦</b>　第3面で異なる最終ボスと2連戦。間に追加の回復や報酬はありません。</dd>
+<dt>A10</dt><dd><b>連戦</b>　封鎖市街地の重力干渉者、アウル、ルナ、ガイウスに特殊効果が追加されます。暴走鉄道のボスは「暴走運転」中、赤信号の本体攻撃の基礎威力が合計12点上がります。<br>
+水没地下都市のボス4体は《深海の守護》で、初回の干潮は最大HPの15%、増水は25%までしかHPを失いません。最初の満潮で守護が解けます。水位ごとに変わる固有効果は、敵のHP欄で解除条件と進み具合を確認できます。<br>
+天頂管理区画のボス4体には、3段階で解除できる固有効果が加わります。EDENは権限奪取か黒陽撃破、JUSTICEは攻撃と非攻撃の交互使用か装置破壊、INFINITYは各形態の弱点攻略、GENESISは指定装置の破壊で解除できます。<br>
+第3面では異なる最終ボスと2連戦。間に追加の回復や報酬はありません。</dd>
 </dl>
 
 <h2 id="balance-1224">既存キャラクターの調整</h2>
