@@ -27,15 +27,17 @@ const journey=(()=>{
    eye:'その眼には、俺の槍の軌道も見えてるのか？　一本手合わせしたいな！',
    concert:'その一音で、もう客席は総立ちだ。次の曲も聴かせてくれよ！',
    kanade:'息ぴったりだな！　二人なら、どんな音だって響かせられそうだ。',
+   rime:'その大剣、振るたびに薄くなるな。最後の一枚を剥がすと何が出るんだ？',
    alcor:'その剣、炎をまとったらどうなるんだ？　灰まで力にできたりしてな！'
  };
  function art(id){
+   if(id.startsWith('rime'))return 'alcor/rime.webp';
    if(id.startsWith('queenForge'))return 'awakening/queen-forge'+id.at(-1)+'.webp';
    // Keep the wide cut-ins separate from the square relic art.
    if(/^(?:yato|koga|concert|queen|sumire|steam)[0-2]$/.test(id))return 'awakening/another-'+id+'.webp';
-   return 'awakening/'+id+(id==='amane'||id==='itome'?'.png':'.webp');
+   return 'awakening/'+id+(['amane','itome','subaru','berkano'].includes(id)?'.png':'.webp');
  }
- const accent=g=>({steam:'#7ae0c3',sumire:'#bd99ff',queen:'#e9bd79',concert:'#69e9ff',koga:'#ff655b',yato:'#ffc6db',elias:'#75dfc2',violette:'#c8aaff',jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
+ const accent=g=>({rime:'#81e5ff',steam:'#7ae0c3',sumire:'#bd99ff',queen:'#e9bd79',concert:'#69e9ff',koga:'#ff655b',yato:'#ffc6db',elias:'#75dfc2',violette:'#c8aaff',jeff:'#4285ff',chain:'#c27aff',blood:'#ff3759',eye:'#ffc449',ice:'#50daff',kanade:'#ff59df',alcor:'#ff8b34'})[g.key];
  const classicConcert=[["客席の星空","影の護りで得るブロック＋5"],["届いた声","声援による次の攻撃の強化量＋4"],["待ちきれない開演","前奏を使うと追加でエネルギー＋3、2枚引く"]];
  const skills=g=>g.key==='concert'&&!g.concertRules?classicConcert:kuonSkills[g.queenRules==='forge'?'queenForge':g.key];
  const skillId=(g,i)=>(g.queenRules==='forge'?'queenForge':g.key)+i;
@@ -91,11 +93,198 @@ const journey=(()=>{
    if(dialog.open||target.closest('button,a,input,select,textarea,[role=button]'))return;
    main.querySelector('.encounter .conversation:enabled')?.click();
  });
+ // The original widescreen illustrations include the old stage. Clip just the
+ // actors in the same 896 × 504 coordinates for both sizes of each sheet.
+ const kuzeOutline=`M376 504L356 482 359 465 349 452 358 413 377 380 380 356
+   355 370 345 384 334 386 321 399 296 397Q272 427 260 414Q247 421 241 403Q224 420 220 401
+   Q197 411 202 380Q176 381 221 332Q198 330 202 319Q205 312 223 315L252 311 281 317 292 322
+   297 308 305 302 309 286 324 277 327 266 335 261 342 244Q332 228 336 222Q350 170 370 170
+   Q381 166 404 172L424 168 399 148 432 142 421 127 415 124 417 118 411 113 414 120
+   404 112 406 118 396 109 398 116Q385 106 385 92L383 101Q373 81 387 56L376 70
+   Q387 47 406 36L397 40 410 30Q421 17 439 19Q427 10 412 18Q428 7 441 18Q463 9 488 31
+   Q507 41 510 69L507 63 506 85 504 79 497 106 500 137Q516 139 559 161L538 185
+   578 203 583 210 597 287 605 327 615 336 620 346 613 359 615 368 608 379 619 392
+   606 420 609 436 578 476 586 504Z`;
+ const amaneOutline=`M30 504Q81 440 165 389L190 373Q202 370 217 373Q265 360 349 387L376 378
+   Q388 351 403 330L358 383Q353 370 367 351L349 384Q346 369 356 352L317 374 306 372
+   350 344 387 325 413 303 425 281 397 306Q435 256 448 222L421 254 453 211 432 215
+   387 191 375 183 349 181Q342 166 342 138L328 139 317 147 302 177Q286 196 296 174
+   L306 146 313 134 284 158Q272 166 271 162L309 125Q278 136 268 124L332 111
+   Q309 94 314 87L342 105Q360 97 378 119L418 142 447 160 457 151 469 91Q474 57 495 36
+   Q516 19 548 31Q579 43 593 84Q611 163 668 211L647 201Q724 236 766 294L739 274
+   Q833 375 777 429Q816 358 749 287Q833 417 756 456Q809 395 763 345Q782 404 737 445
+   Q777 384 744 356Q734 408 713 424Q742 381 726 364Q708 406 693 414L706 426
+   785 476 863 504Z
+   M399 374L419 328 399 365 417 349 412 365 432 328 425 364 447 329 433 357 467 346
+   462 359 490 339 503 322 493 297 479 272 503 313 493 289 473 235 481 266 446 306
+   421 315Z
+   M677 399Q695 398 697 355L680 393 687 369 671 378 650 352Z`;
+ const kuonHead=`L398 198 405 187Q410 166 460 158L457 151 436 142 436 149 430 141 425 144
+   416 132 409 139 411 122 402 130 404 119 393 128 397 109Q389 116 374 110
+   Q387 112 397 99L377 102 390 96 387 91 396 81Q368 86 361 71Q370 82 388 75
+   L397 69Q375 68 371 50Q377 65 398 59L404 47Q388 45 386 28Q394 43 423 33
+   Q440 23 455 37Q442 -1 410 18Q422 1 452 12Q467 17 467 35Q473 26 485 32
+   L480 32Q500 44 507 29Q508 44 498 52Q515 65 526 50Q522 62 512 65
+   L521 73 516 75Q524 80 533 71Q527 84 517 83L528 92 519 92 525 102 513 98 516 109
+   511 107 509 116 500 118 503 145 538 138 557 140 571 161Q588 162 587 188L629 234`;
+ const jeffHead=`L384 195Q380 186 394 177Q395 160 441 153L434 140 426 139 422 144 423 137
+   411 125 402 129 410 116 397 121 403 105Q388 108 381 96Q393 102 401 99L393 93 403 85
+   Q381 88 376 78Q389 86 399 79L408 68Q381 68 383 50Q384 63 403 59L421 46
+   Q408 41 410 26Q411 45 442 27Q453 21 478 33Q452 -3 427 14Q439 0 467 10
+   Q488 19 487 45L496 42 511 54Q519 56 523 48Q524 61 515 67Q524 82 535 72
+   Q531 82 523 83L530 94 536 93 524 100Q526 108 533 105Q529 111 518 110L520 119
+   513 118 508 129 498 133 492 146Q534 144 548 152L556 168 568 174 573 189 629 234`;
+ function kuonOutline(jeff){
+   // Both poses share the lance and the ends of the sash.
+   return `M340 504L289 302 277 291 264 271 263 248 275 235 263 194 267 192 264 184 270 179
+     268 175 257 186Q246 235 213 240Q191 256 201 283Q188 275 187 261L184 277
+     178 254 166 264Q175 238 200 222Q158 207 139 237Q150 209 202 218L241 199 252 189
+     258 178 261 172 255 168 258 164Q244 143 236 154Q237 135 215 131Q233 129 245 138
+     Q236 115 219 113Q240 110 224 2Q258 91 279 101Q259 113 270 135Q277 117 294 115
+     Q278 127 285 144Q268 139 273 161L281 174 276 177 283 191 280 192 292 230 299 232 307 253 306 274 320 289
+     ${jeff?'337 295 350 272 356 269 375 209':'350 300 357 286 374 267 391 220'} ${jeff?jeffHead:kuonHead}
+     Q654 237 656 245L658 263Q686 271 665 294L663 317 643 330 597 377 598 383 575 403 543 405
+     Q601 430 630 437Q718 396 731 469Q685 422 650 448Q611 470 546 415L555 434
+     548 438Q592 453 610 469Q658 443 668 497Q653 471 617 479Q585 483 548 447
+     L555 474 581 504 446 504 451 483 443 504 353 504 360 486 354 486 365 462
+     363 453 375 434 371 425 388 399 378 396 388 370 376 366 371 373 364 370 368 364 361 353Q341 358 331 332L310 313L355 504Z
+     M${jeff?'552 267L561 269':'550 260L560 269'} 581 283 580 290 594 296 599 305 602 319 580 360 564 374 541 367Q566 355 566 343L549 306Z
+     M204 220L234 206 212 219Z M215 238Q246 226 251 206Q238 226 215 238Z`;
+ }
+ // Keep the blade and floating cards continuous where they cross the hair.
+ const amaneLight=`M131 215L254 229 243 219 277 233 305 238 283 224 314 240
+   365 248 341 233 386 250 493 272 510 298 462 285 477 295 445 280 403 273
+   418 284 385 269 308 252 322 261 289 249 263 242 280 253 252 239Z
+   M350 164L385 167 346 224 311 217Z M365 282L405 273 388 336 342 345Z
+   M339 186C220 173 202 224 282 243C205 218 232 177 339 189Z
+   M378 190C474 210 471 231 357 253C478 237 476 207 378 190Z
+   M285 289Q254 324 351 326Q260 319 285 289Z M382 329Q523 327 494 293Q516 321 382 329Z`;
+ function portrait(id,cover,facingJeff){
+   const outline=id==='kuze'?kuzeOutline:id==='amane'?amaneOutline:kuonOutline(facingJeff);
+   return `<svg class="supportPortrait" viewBox="0 0 896 504" aria-hidden="true">
+     <defs><clipPath id="supportClip">
+       <path clip-rule="evenodd" d="${outline}"/>
+       ${id==='amane'?'<path d="'+amaneLight+'"/>':''}
+     </clipPath></defs>
+     <image width="896" height="504" preserveAspectRatio="none" href="${battleArt.source(cover)}" clip-path="url(#supportClip)"/>
+   </svg>`;
+ }
+ // The atlas order belongs to the artwork, independent of offer order and saves.
+ const pactArt={
+   subaru:{
+     speaker:'雨宮 昴',frame:'awakening/oracle-tablet.webp',sheet:'awakening/oracle-scenes.webp',
+     keys:['light','grace','guide','sin','return','silence','echo','seal','rain']
+   },
+   berkano:{
+     speaker:'ベルカーノ',frame:'awakening/treatment-chart.webp',sheet:'awakening/treatment-scans.webp',
+     keys:['youth','nerve','cycle','copy','stitch','burn','regen','rebirth','arms']
+   }
+ };
+ // A choice can be reconsidered. Only the confirmation below changes the run.
+ const pactLines={
+   subaru:{
+     light:'『祈りを捧げ、敵を討て』……最後の一発はお任せください。神様が、誰を撃つべきか教えてくださいますから。',
+     grace:'『剣を振るったその手を、今度は祈りのために合わせよ』……ええ、血に濡れたままで構いませんよ。',
+     guide:'『同じ音が二度響くとき、汝に道を示そう』……おや。今の鐘の音、あなたには聞こえませんでしたか？',
+     sin:'『一度目は警告。二度目は宣告』……ええ、聞き間違いではありません。あの方々、全員です。',
+     return:'『悪しき刃は持ち主に返せ』……あなたは防ぐことに専念してください。お返しは、僕がいたします。',
+     silence:'『剣を置き、静かに待て』……耳を澄ませてみてください。あなたの鼓動だけが、少しずつ力強くなっていくでしょう？',
+     echo:'『祈れ。もう一度、祈れ』……二度目の祈りは、あなたの声が途絶えたあとも、盾となって残るのです。',
+     seal:'『ただひとつ、胸に秘めよ』……何をお選びになったのか、僕にもおっしゃらないでくださいね。神様と、あなたとの約束です。',
+     rain:'『惜しまず捧げよ。恵みは雨となって降り注ぐ』……ああ、もう雨の匂いがしますね。'
+   },
+   berkano:{
+     youth:'若い頃のように走り回りたい？　いいとも。……ただ、転んだときのことまでは保証しかねるよ。',
+     nerve:'頭の回転に体が追いつかなくなるかもしれないね。まあ、そのときは追いつく方法を考えればいい。すぐに思いつくさ。',
+     cycle:'薬が効いているうちに、二つほど用事を済ませてくれたまえ。揺り戻し？　ああ、それは律儀にやって来るとも。',
+     copy:'君の記憶をふたつ写したら、魂もふたつ増えるのかな？　試してみようじゃないか',
+     stitch:'右を引けば左の糸が緩む。左を引けば、今度は右だ。……おっと、同じ方ばかり引くと締まってしまうよ。',
+     burn:'一度覚えたことを、もう一度だけ完璧に再現してみせよう。燃料は何かって？　今しがた覚えた、その記憶さ。',
+     regen:'傷ならいくらでも治してあげよう。だから、そう一生懸命に身を守らないでくれたまえ。経過が見られないじゃないか。',
+     rebirth:'万一のときは、君の体を材料に君を作り直そう。二割ほど目減りするが……まあ、私に言わせれば誤差だね。',
+     arms:'力は今の倍だ。ひとつ、ふたつ、みっつ、よっつ。……五つ目は？　はは、そこで腕が動かなくなるのさ。',
+     decline:'おや、残念。……いや、待てよ。施術を受けなかった君の経過も、比較には必要だな。うん、やっぱり君は人助けをしてくれたよ。'
+   }
+ };
+ function pactSpeech(phase,key){
+   const name=pactArt[phase].speaker;
+   return `<div class="pactSpeech ${phase}" data-reply="${key}">
+     <span class="replyPortrait"><img src="${battleArt.source(art(phase))}" alt=""></span>
+     <div><b>${name}</b><p>「${pactLines[phase][key]}」</p></div>
+   </div>`;
+ }
+ function confirmPact(g,key){
+   const oracle=g.phase==='subaru',decline=key==='decline';
+   const r=relics[g.phase+'_'+key];
+   const title=decline?'施術を断る':r.name;
+   const confirm=decline?'断って進む':oracle?'神託を授かる':'施術を受ける';
+   const desc=decline?'施術を受けずに第3層へ進みます。追加の報酬はありません。':r.desc;
+   const note=key==='youth'?'<p>最大HP　'+g.max+' → '+Math.max(1,Math.floor(g.max*7/10))+'</p>':'';
+   modal(title,pactSpeech(g.phase,key)+'<p>'+desc+'</p>'+note+
+     '<nav>'+btn('close','選び直す')+'<button class="primary acceptPact">'+confirm+'</button></nav>');
+   dialog.querySelector('.acceptPact').onclick=()=>{
+     dialog.close();
+     commit(oracle?'oracleChoice':'treatmentChoice',key);
+   };
+ }
+ function pactImage(id){
+   const [host,key]=id.split('_'),{sheet,keys}=pactArt[host];
+   return supportPosition(keys.indexOf(key))+';--sheet:'+battleArt.scene(sheet,new URL('.',document.baseURI).href);
+ }
+ function emblem(id){
+   const r=relics[id];
+   return `<span class="relicIcon rare pactMark" style="${pactImage(id)}" data-relic="${id}" data-hint="" role="img" aria-label="${r.name}　${r.desc}"></span>`;
+ }
+ function pactMenu(g,host){
+   const oracle=g.phase==='subaru',offers=oracle?g.oracleOffers:g.treatmentOffers;
+   const speaker=pactArt[g.phase].speaker;
+   host.classList.add('choosing');
+   host.style.setProperty('--pact-frame',battleArt.scene(pactArt[g.phase].frame,new URL('.',document.baseURI).href));
+   host.innerHTML=`<header>${ascentBadge(g)}
+     <span class="pactSigner"><span><img alt="" src="${battleArt.source(art(g.phase))}"></span>
+       <b>${speaker}<small>第${g.sector}面　${sectorName(g)}</small></b></span>
+     <span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
+     <div class="pactPanel">
+       <h2>${oracle?'神託を授かる':'施術カルテ'}</h2>
+       <p>${oracle?'神託をひとつ選択。条件を満たすと毎ターン1回まで発動します。':'恩恵と副作用を確認し、施術をひとつ選ぶか、断ってください。'}</p>
+       <div class="pactRow">${offers.map(key=>{
+         const id=g.phase+'_'+key,r=relics[id];
+         return `<button class="pactChoice" data-pact="${key}">
+           <b>${r.name.replace('神託・','')}</b>
+           <span class="pactIllustration" aria-hidden="true" style="${pactImage(id)}"></span>
+           <span class="pactDetail"><em>${oracle?'条件':'恩恵'}</em>${oracle?r.condition:r.benefit}</span>
+           <span class="pactDetail ${oracle?'blessing':'risk'}"><em>${oracle?'恩恵':'副作用'}</em>${oracle?r.benefit:r.risk}</span>
+           <strong>${oracle?'この神託を選ぶ':key==='copy'?'転写するカードを選ぶ':'施術を確認する'}</strong>
+         </button>`;
+       }).join('')}</div>
+       ${oracle?'':'<button class="declinePact" data-pact="decline">施術を断る　›</button>'}
+     </div>`;
+   for(const button of host.querySelectorAll('[data-pact]'))button.onclick=()=>{
+     if(busy)return;
+     const key=button.dataset.pact;
+     if(!oracle&&key==='copy')return pickSupply(g,'transcribe');
+     confirmPact(g,key);
+   };
+ }
+ function guidePanel(g){
+   return `<div class="guidePanel" role="dialog" aria-modal="true" aria-label="導きの声">
+     <h2>神託・導きの声</h2><p>山札の上から順に表示しています。1枚を手札に加え、このターン中コスト0にします。</p>
+     <div>${g.draw.slice(-5).reverse().map((id,i)=>tile(id,'guideChoice:'+i)).join('')}</div></div>`;
+ }
  function encounter(g){
    const id=g.phase,kuon=id==='kuon',amane=id==='amane',itome=id==='itome';
    const facingJeff=kuon&&g.key==='jeff';
    if(main.querySelector('.encounter.'+id))return;
-   const lines=itome?[
+   const subaru=id==='subaru',berkano=id==='berkano',pact=subaru||berkano;
+   const lines=subaru?[
+     'ようこそ。あなたがいらっしゃるのを、心待ちにしておりました。……ええ、すべて分かっていますとも。',
+     'ああ、神よ。迷える子羊を救い給え。……はい。……ええ、仰せのままに。',
+     'あなたへの御言葉です。『三つの教えより、ひとつを選べ。汝がそれに従うたび、我が祝福を授けよう』'
+   ]:berkano?[
+     'ちょうどよかった。君には被験体になってもらいたい。何、ちょっとした人助けだと思ってくれたまえ。',
+     'おっと、名乗るのが先だったね。私はベルカーノ。ところで君、自分の才能を伸ばしたいと思ったことはないかな？',
+     'いいとも。ぜひ、君の才能を伸ばそうじゃないか。ただし、少しだけ代償が必要だがね。'
+   ]:itome?[
      itomeLines[g.itomeLine],
      '……大丈夫です。ここなら、少し肩の力を抜いてもいいんですよ。',
      'どこを治すか、一緒に決めましょう。'
@@ -116,26 +305,24 @@ const journey=(()=>{
      '……これ、持っていけ。',
      '礼はいらない。死なれると面倒だからな。'
    ];
-   const speaker=itome?'鋳留 有吾　<em>イトメ ユウゴ</em>':amane?'天音 礼生':names[+kuon];
-   const action=itome?'体を見せる':amane?'手ほどきを受ける':kuon?'覚醒を選ぶ':'支給品を選ぶ';
+   const speaker=pact?pactArt[id].speaker:itome?'鋳留 有吾　<em>イトメ ユウゴ</em>':amane?'天音 礼生':names[+kuon];
+   const action=subaru?'神託を聞く':berkano?'施術の説明を聞く':itome?'体を見せる':amane?'手ほどきを受ける':kuon?'覚醒を選ぶ':'支給品を選ぶ';
+   const cover=facingJeff?'jeff/kuon-encounter.png':art(id);
+   const stage=battleArt.world(g,'battle');
+   const ready=Promise.all([battleArt.load(stage,'high'),battleArt.load(cover,'high')]);
    main.innerHTML=`<section class="encounter ${id}">
-     ${itome?'<div class="itomePortrait"></div><div class="gravityEye" aria-hidden="true"></div>':''}
+     ${pact?'<img class="pactPortrait" alt="" src="'+battleArt.source(cover)+'">':itome?'<div class="itomePortrait"></div><div class="gravityEye" aria-hidden="true"></div>':portrait(id,cover,facingJeff)}
      <header>${ascentBadge(g)}<b>第${g.sector}面　${sectorName(g)}</b><span class="line"></span>${btn('deck','デッキ確認')}${toolbar()}</header>
      <button class="conversation"><small>${speaker}</small><b></b><span></span></button></section>`;
    const host=main.querySelector('.encounter'),talk=host.querySelector('.conversation');
    if(facingJeff)host.classList.add('jfArrival');
-   const cover=facingJeff?'jeff/kuon-encounter.png':art(id);
-   const ready=battleArt.load(cover,'high');
-   if(itome)battleArt.load('sector-3-map.png','high');
-   if(!itome){
-     host.style.backgroundImage=battleArt.background(cover);
-     host.style.setProperty('--glow',amane?'#ecabff':kuon?accent(g):'#5cfff6');
-   }
+   host.style.setProperty('--stage',battleArt.background(stage,new URL('.',document.baseURI).href));
+   if(!itome)host.style.setProperty('--glow',subaru?'#ffdf9a':berkano?'#6ef4fc':amane?'#ecabff':kuon?accent(g):'#5cfff6');
    let i=0;
    function next(){
      if(i===lines.length){
        talk.disabled=true;
-       return itome?finishItome(g,host):amane?amaneMenu(g):choices(g);
+       return pact?pactMenu(g,host):itome?finishItome(g,host):amane?amaneMenu(g):choices(g);
      }
      talk.querySelector('b').textContent='「'+lines[i++]+'」';
      if(facingJeff&&motion&&typeof jeffClash!=='undefined')jeffClash.omen(host,i);
@@ -147,6 +334,11 @@ const journey=(()=>{
    };
    // Let the dialogue appear first. A quick skip loads the same URLs on demand.
    battleArt.follow(g,ready,()=>{
+     if(pact){
+       battleArt.load(pactArt[id].frame);
+       battleArt.load(pactArt[id].sheet);
+       return;
+     }
      const offered=itome?g.itomeOffers:amane?g.lessons:g.supplies;
      if(!kuon&&offered.some(key=>relics[id+'_'+key].supportArt!=null))battleArt.load(supportSheet);
      if(kuon)skills(g).forEach((_,i)=>battleArt.load(art(skillId(g,i))));
@@ -221,10 +413,10 @@ const journey=(()=>{
    };
  }
  function pickSupply(g,kind){
-   const duel=kind==='duel',polish=duel||kind==='polish';
-   const n=duel?g.duelUpgrades:polish?Math.min(3,g.deck.filter(id=>cards[id].upgrade).length):kind==='erase'?2:['copy','priority'].includes(kind)?1:0;
+   const transcribe=kind==='transcribe',duel=kind==='duel',polish=duel||kind==='polish';
+   const n=duel?g.duelUpgrades:polish?Math.min(3,g.deck.filter(id=>cards[id].upgrade).length):kind==='erase'?2:['copy','priority','transcribe'].includes(kind)?1:0;
    const selectedSlots=new Set();
-   const [name,desc]=duel?['久遠との再戦　／　勝利報酬','強化するカードを最大'+n+'枚までまとめて選んでください。確定するとマップに戻ります。']:
+   const [name,desc]=transcribe?['魂の転写実験',relics.berkano_copy.desc]:duel?['久遠との再戦　／　勝利報酬','強化するカードを最大'+n+'枚までまとめて選んでください。確定するとマップに戻ります。']:
      polish?amaneLessons.polish:supplyData(g,kind);
    const options=n&&!polish?g.deck.map(id=>{
      if(kind==='erase')return deckActionTile(id);
@@ -232,7 +424,7 @@ const journey=(()=>{
      const copy=firstCity.permanent(g.compact&&cards[id].upgrade||id);
      return prizeTile(id,'',copy);
    }).join(''):'';
-   modal(name,'<p>'+desc+'</p>'+(n?'<div class="list supplyList">'+options+'</div>':'')+
+   modal(name,(transcribe?pactSpeech('berkano','copy'):'')+'<p>'+desc+'</p>'+(n?'<div class="list supplyList">'+options+'</div>':'')+
      (polish&&n?'<nav class="upgradeBar">'+upgradeToggle():'<nav>')+
      btn('close',duel?'戻る':'選び直す')+'<button class="primary supplyConfirm">確定</button></nav>');
    const confirm=dialog.querySelector('.supplyConfirm');
@@ -241,7 +433,7 @@ const journey=(()=>{
      confirm.textContent=n?(duel?'強化して進む':'確定')+'　'+selectedSlots.size+' / '+n:'受け取る';
    };
    const bindCards=()=>dialog.querySelectorAll('.supplyList .card').forEach((el,i)=>{
-     if((kind==='erase'&&g.deck[i]==='ascentCurse')||(kind==='copy'&&cards[g.deck[i]].noCopy)||(polish&&!cards[g.deck[i]].upgrade)){el.disabled=true;return}
+     if((transcribe&&!g.canTranscribe(i))||(kind==='erase'&&g.deck[i]==='ascentCurse')||(kind==='copy'&&cards[g.deck[i]].noCopy)||(polish&&!cards[g.deck[i]].upgrade)){el.disabled=true;return}
      el.disabled=false;
      el.classList.toggle('marked',selectedSlots.has(i));
      el.onclick=()=>{
@@ -257,6 +449,7 @@ const journey=(()=>{
    update();
    confirm.onclick=()=>{
      dialog.close();
+     if(transcribe)return commit('treatmentChoice','copy',[...selectedSlots]);
      if(duel)return commit('duelContinue',[...selectedSlots]);
      commit(polish?'amaneChoice':'supplyChoice',kind,[...selectedSlots]);
    };
@@ -266,13 +459,19 @@ const journey=(()=>{
    if(game[op](arg,slots)!==false){selected=-1;render()}
  }
  function badges(g){
-   const s=g.supply?supplyData(g,g.supply):null;
-   const a=g.itome?itomeRepairs[g.itome]:g.awake?ability(g):null;
+   const s=g.supply?supplyData(g,g.supply):g.subaru?[relics['subaru_'+g.subaru].name,relics['subaru_'+g.subaru].desc]:null;
+   const a=g.itome?itomeRepairs[g.itome]:g.berkano?[relics['berkano_'+g.berkano].name,relics['berkano_'+g.berkano].desc]:g.awake?ability(g):null;
    const lesson=['training','ward','flash','aura','steps','prayer'].includes(g.amane)?amaneLessons[g.amane]:null;
-   return (lesson?btn('supplyInfo','✦ '+lesson[0],'supplyBadge','title="'+lesson[1]+'"'):'')+(s?btn('supplyInfo',relicIcon('kuze_'+g.supply)+(g.revived?'蘇生済み':s[0]),'supplyBadge','title="'+s[1]+'"'):'')+
+   return (lesson?btn('supplyInfo','✦ '+lesson[0],'supplyBadge','title="'+lesson[1]+'"'):'')+(s?btn('supplyInfo',relicIcon(g.subaru?'subaru_'+g.subaru:'kuze_'+g.supply)+(g.revived?'蘇生済み':s[0]),'supplyBadge','title="'+s[1]+'"'):'')+
     (a?btn('awakeInfo','✦ '+a[0],'awakeBadge','style="--glow:'+accent(g)+'" title="'+a.slice(1).join('。')+'"'):'');
  }
  function info(g,awake){
+   if(awake?g.berkano:g.subaru){
+     const r=relics[awake?'berkano_'+g.berkano:'subaru_'+g.subaru];
+     const copy=awake&&g.soulCard?'<p>転写対象　'+cards[g.soulCard].name+'</p>':'';
+     const state=!awake&&g.phase==='battle'&&g.supportTurn?.invoked?'<p>このターンは発動済みです。</p>':'';
+     return modal(r.name,'<p>'+r.desc+'</p>'+copy+state);
+   }
    if(awake&&g.itome)return modal(itomeRepairs[g.itome][0],'<p>'+itomeRepairs[g.itome][1]+'</p>');
    if(!awake&&g.amane)return modal(amaneLessons[g.amane][0],'<p>'+amaneLessons[g.amane][1]+'</p>');
    const [name,...details]=awake?ability(g):supplyData(g,g.supply);
@@ -304,5 +503,5 @@ const journey=(()=>{
    gameAudio.schedule(g.key==='jeff'?'zeus':'awakenStrike',1300);
    setTimeout(()=>{el.remove();busy=false},3200/effectSpeed());
  }
- return {encounter,commit,badges,info,cut,choiceArt,supportPosition,duelUpgrades:g=>pickSupply(g,'duel')};
+ return {encounter,commit,badges,info,cut,emblem,guidePanel,choiceArt,supportPosition,duelUpgrades:g=>pickSupply(g,'duel')};
 })();

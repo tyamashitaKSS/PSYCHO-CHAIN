@@ -19,6 +19,7 @@ const bossGuide=(()=>{
    const g=phase===current?battle:null,e=g?.enemies[0];
    const guide={current,count,phase,live:!!g,name:s.name,trait:s.trait,rule:s.rule,tip:s.tip,
      next:'',details:[],moves:s.moves,art:e||{},order:'行動順',status:''};
+   if(s.rail||s.broadcast||s.mutation)return {...guide,count:1,phase:1,moves:[]};
    if(s.rematch)duel(guide,s,g,battle?.partySize||1);
    else if(s.infinity)infinity(guide,s,g,game?game.bossHPVersion||0:s.infinity.health.length-1);
    else if(s.genesis)genesis(guide,s,g);
@@ -30,6 +31,110 @@ const bossGuide=(()=>{
    else if(s.summons)gravity(guide,s,g);
    else moon(guide,s,g);
    return guide;
+ }
+
+ function firstBossA10(id,game){
+   if(game?.ascent!==10||game.legacyFirstBossA10Replay)return null;
+   const stage=Number(id),live=game.phase==='battle'&&game.stage===stage;
+   const e=live?game.enemies[0]:null;
+   if(e&&e.a10Active==null)return null; // In-progress battles from before the update.
+   const released=e?.a10Active===false;
+   function info(name,progress,effect,goal){
+     return {name,released,progress:released?'解除済み':progress,effect,goal};
+   }
+   switch(stage){
+     case 4:
+       return info('重力汚染','瓦礫破壊 '+(e?.a10Rubble||0)+'/3',
+         '重力解放で捨て札に瓦礫2枚。重力崩壊で残る瓦礫1個につきHP10回復（最大30）。',
+         '敵の瓦礫を累計3個壊すと解除。追加された瓦礫も消える。');
+     case 15:{
+       const judgment=!e||game.enemies[1].hp>0,mercy=!e||game.enemies[2].hp>0;
+       const effect=[judgment&&'裁きは2ターンごとに脱力1',mercy&&'慈愛は毎ターンHP10回復',
+         judgment&&mercy&&'両翼で毎ターン筋力＋1（最大＋4）'].filter(Boolean).join('。');
+       return info('神聖なる加護','翼破壊 '+(2-judgment-mercy)+'/2',effect?effect+'。':'',
+         '壊した翼の効果と追加筋力が消える。両翼破壊で完全解除。');
+     }
+     case 16:
+       return info('月蝕の呪縛',e?.a10MoonGuard?'下弦の盾 残り'+e.block:e?.moonUsed&&!e.skipMoon?'下弦の盾を破壊':'下弦を飛ばすか盾破壊',
+         '新月は脱力1、上弦は捨て札に混乱1枚、満月は筋力＋1（最大＋3）、下弦はHP25回復。',
+         '《月詠み》で下弦を飛ばすか、下弦のブロック24を壊すと解除。');
+     case 17:
+       return info('黒鉄の鎧','プレート '+(e?.a10Plate??15)+'／体勢崩壊でも解除',
+         '毎ターン残りプレート分のブロックを得て、プレート−1。2ターンごとに筋力＋1（最大＋3）。',
+         '攻撃1ヒットごとにプレート−1。0になるか体勢崩壊で解除。');
+     default:return null;
+   }
+ }
+
+ function seaBossA10(id,game){
+   const stage=Number(id);
+   if(game?.ascent!==10||game.legacySeaBossA10Replay||![32,33,34,35].includes(stage))return null;
+   const g=game.phase==='battle'&&game.stage===stage?game:null,e=g?.enemies[0];
+   if(g&&e.seaA10==null)return null;
+   const released=e?.seaA10===false,rate=g?g.seaDamagePercent(e):100;
+   const modifier=rate<100?(100-rate)+'%軽減':rate>100?'被ダメージ×'+rate/100:'';
+   const protection='初回のみ、本体が失うHPは干潮で最大HPの15%、増水で25%まで。満潮で解除。';
+   const guard=e?.deepGuard!=null?(e.pendingHowl?'満潮で特殊勝利':e.deepGuard?'あと'+e.deepGuard+'削れる':'上限到達'):'';
+   function info(name,progress,effect,goal){
+     if(released)progress=modifier||'解除済み';
+     if(released&&stage===34&&g.tide===1&&e.seaBonus)progress='満潮で×'+(100+e.seaBonus)/100;
+     return {name,progress,effect,goal,released,guard,protection:!g||guard?protection:''};
+   }
+   switch(stage){
+     case 32:{
+       const count=g?g.enemies.slice(1).filter(x=>x.hp).length:2;
+       return info('母なる海の加護',modifier||(!count?'満潮で解除':'眷属 残り'+count+'体'),
+         '干潮で捨て札に感染2枚。眷属1体につき干潮は40%、増水は20%軽減。満潮は眷属全滅で被ダメージ1.5倍。',
+         '眷属を全滅させて満潮を迎えると解除。');
+     }
+     case 33:
+       return info('深海の呪詛',g?.tide===2?Math.min(80,e.surfacingDamage)+'/80・'+(e.surfaced?'浮上済':'浮上待ち'):'満潮で80＋浮上',
+         '干潮で脱力2・弱体2・混乱2枚。増水で敵に30ブロック、自分の敏捷−2。満潮で呪詛が消え、敵の被ダメージ1.5倍。',
+         '同じ満潮中に敵のHPを80削り、《水面への浮上》で浮上成功すると解除。');
+     case 34:
+       return info('深海特殊装甲',g?.tide===0?'プレート '+e.seaPlate:g?.tide===1?'魚雷破壊 '+(e.loadSize-e.torpedoes)+'/4':modifier||'魚雷4発で解除',
+         '干潮でプレート30。1ヒットで−1、霊魂10ごとに−5。増水で残りの2倍のブロック。満潮は魚雷破壊1発につき被ダメージ＋15%（最大60%）。',
+         '増水中に魚雷を4発壊し、誘爆させると解除。');
+     case 35:
+       return info('絶対王権',modifier||'威厳0で解除',
+         '威厳1につき干潮は15%軽減、増水開始時に10ブロック。満潮は威厳5から順に被ダメージ1、1.1、1.2、1.3、1.5、2倍。',
+         '威厳0で王権崩壊すると解除。崩壊ターンは被ダメージ2倍。');
+   }
+ }
+
+ function finalBossA10(id,game){
+   const stage=Number(id);
+   if(game?.ascent!==10||game.legacyFinalBossA10Replay||![50,51,52,53].includes(stage))return null;
+   const g=game.phase==='battle'&&game.stage===stage?game:null,e=g?.enemies[0];
+   if(e&&e.a10Seals==null)return null;
+   const n=e?.a10Seals??3;
+   function info(name,progress,effect,goal){
+     return {name,released:n===0,progress:n?progress:stage===52?'解除・露出＋1T':'解除済み',effect,goal};
+   }
+   switch(stage){
+     case 50:
+       return info('管理者権限',n+'／3　−'+20*n+'%',
+         '本体の被ダメージ−'+20*n+'%、毎ターンHP＋'+20*n+'。',
+         '《権限奪取》か黒陽撃破で権限−1。0で開幕の弱体・脱力と今ある斜陽を解除。');
+     case 51:{
+       const next=e?.scalesAttack==null?'':e.scalesAttack?'→非攻撃':'→攻撃';
+       return info('正義の天秤','印'+n+'　'+(e?.scalesRun||0)+'/4'+next,
+         '攻撃か非攻撃を連続使用すると本体にブロック＋'+10*(n+1)+'。',
+         '交互に4枚（次ターンに持ち越し可）か装置破壊で裁定印−1。0で本体のブロック消失・弱体2。');
+     }
+     case 52:{
+       const goal=['修復装置を破壊','分身を全滅','位相崩壊','心臓露出'][e?.infinityForm-1];
+       return info('永久動力炉','残り'+n+'基',
+         '本体に毎ターンブロック＋'+20*n+'、HP＋'+10*n+'。停止・心臓露出中は休止。',
+         (goal||'修復装置破壊・分身全滅・位相崩壊・心臓露出')+'で予備炉−1。0で弱体2、以後の心臓露出＋1ターン。');
+     }
+     case 53:{
+       const target=g?.designatedDevice(),rate=10+20*n;
+       return info('世界の設計図',n+'／3　'+(target||!g?rate+'%転送':'指定なし'),
+         '本体へのダメージの'+rate+'%を'+(target?target.name:'指定装置')+'に転送。毎ターン開始時に指定。',
+         '指定装置の破壊で設計図−1。0でブロックと創造をリセット。終末期はブロック消失・終末まで＋3。');
+     }
+   }
  }
 
  function gravity(d,s,g){
@@ -102,14 +207,14 @@ const bossGuide=(()=>{
    if(d.phase===2){
      d.trait='修羅の境地';
      d.moves=s.asura;
-     d.rule='体勢の上限は45。《修羅連斬》の次は居合《断罪の大剣》。体勢を0にすると行動を止められる。';
-   }else d.next='HPが半分以下で修羅の境地へ。体勢の上限が35から45に上がる。';
-   d.details=['1ターンにガイウスのHPを15削ると体勢−5。30削るとさらに−5。',
-     '体勢を0にすると行動中止。《致命の一撃》が使え、次の自ターン終了まで与えるダメージが1.5倍になる。'];
+   }else d.next='HP半分以下で修羅の境地へ。体勢上限＋10。崩壊で増えた分も引き継ぐ。';
+   d.details=['1ターンにHPを'+s.postureStep+'削ると体勢−5。合計'+(2*s.postureStep)+'でさらに−5。',
+     '体勢崩壊で0コストの《致命の一撃》を獲得。'];
+   if(d.phase===2)d.details.unshift('《修羅連斬》の次は居合《断罪の大剣》。体勢上限は45〜60。');
    if(d.phase===1)d.details.unshift('守の構えでは最初に25ブロック。残っている間は攻撃カード1枚につき3ダメージの反撃。壊すと体勢−10。');
    if(e){
      d.status='体勢 '+e.posture+' / '+e.postureMax;
-     if(e.brokenOn!=null)d.tip='体勢崩壊中。'+(e.brokenOn===g.turn?'次の自ターン':'今ターン')+'終了まで、与えるダメージは1.5倍。';
+     if(e.brokenOn!=null)d.tip='体勢崩壊中。'+(e.brokenOn===g.turn?'次の自ターン':'今ターン')+'終了まで与ダメージ1.3倍。';
      else if(e.parrying)d.tip='攻撃後も敵のブロックが残ると反撃で3ダメージ。壊せば反撃が止まり、体勢−10。';
    }
  }
@@ -265,6 +370,10 @@ const bossGuide=(()=>{
      if(g&&!wall)d.decree=true;
    }
    d.details=[];
+   if(!battle||battle.enemies[0].attackRate===s.justice.solo.attackRate){
+     const {hp,attackRate}=s.justice.solo;
+     d.details.push('ソロのA0～A10では本体HPは'+hp+'固定。下記の攻撃値には本体・副砲ともに'+Math.round(attackRate*100)+'％の補正がかかる。');
+   }
    if(!absolute)d.details.push('開幕時に40ブロック。《判決執行》は両方稼働で40＋ブロック40、防壁だけなら30＋ブロック60、副砲だけなら14×3。');
    if(!g||g.justiceTarget()){
      d.details.push('装置を壊すと本体の筋力＋4、次の攻撃の初撃＋15。防壁を壊すと本体のブロックは消える。残った装置はHPを40回復し、40ブロックと増幅1段階を得る。',
@@ -335,13 +444,13 @@ const bossGuide=(()=>{
      d.moves=g?g.infinityActions(e):spec.final;
      d.trait='無限再起動';
      d.rule='本体のHPを0にすると心臓が現れる。心臓を破壊すれば勝利。';
-     d.tip='本体を倒したターンの残りと、その後の2ターンが攻撃のチャンス。心臓のダメージは残る。';
+     d.tip='本体を倒したターンの残りと、その後の'+(e?.a10Seals<=1?3:2)+'ターンが攻撃のチャンス。心臓のダメージは残る。';
      d.status=e?'心臓 HP '+(e.heartOpen?e.hp:e.heartHP)+' / '+e.heartMax+'　再起動 '+e.reboots+'回':'';
      if(e?.heartOpen){
        d.trait='心臓露出';
        d.order='再起動までの行動';
-       d.rule='心臓を破壊すれば勝利。'+(e.exposedOn===g.turn?'今ターンの残りと、次の2ターンで攻撃できる。':
-         e.heartTurns===1?'今ターン終了時に再起動する。':'次のターン終了時に再起動する。');
+       d.rule='心臓を破壊すれば勝利。'+(e.exposedOn===g.turn?'今ターンの残りと、次の'+e.heartTurns+'ターンで攻撃できる。':
+         e.heartTurns===1?'今ターン終了時に再起動する。':e.heartTurns===2?'次のターン終了時に再起動する。':'今ターンを含めてあと3ターン。');
        d.tip='再起動しても心臓のダメージは残る。心臓の残りHPが少ないほど復活する本体も弱くなる。';
      }else d.next=(e?'':'基本HPは本体が'+hp[3]+'、心臓が'+heart+'。')+
        '本体は行動するたびに筋力＋'+(g?g.infinityGrowth(e):3)+'、ブロック＋'+(g?g.infinityBarrier(e):30)+'。';
@@ -444,6 +553,6 @@ const bossGuide=(()=>{
    }else if(lines[index]&&(!m.name||d.names||lines[index].name===m.name))lines[index].current=true;
    return lines;
  }
- return {describe,sequence};
+ return {describe,sequence,firstBossA10,seaBossA10,finalBossA10};
 })();
 if(typeof module!=='undefined')module.exports=bossGuide;

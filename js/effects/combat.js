@@ -51,6 +51,11 @@ const combat=(()=>{
  const powerCells={chain:0,blood:1,ice:2,eye:3,beast:4,kanade:5,alcor:6,fire:7,jeff:8};
  function charge(sprite,actor,events,ms){
    if(actor.key==='elias')return eliasUI.pose(sprite,'charge',ms);
+   // Shared skills must keep Rime's scarf and ice sleeves on the fighter canvas.
+   if(actor.key==='rime'){
+     if(events.some(e=>e[2]==='sfx'&&e[1]==='block'))pose(sprite,'rime',0,true);
+     return;
+   }
    let form=actor.key;
    if(form==='blood'&&sprite.classList.contains('beast'))form='beast';
    if(form==='alcor'){
@@ -129,8 +134,9 @@ const combat=(()=>{
      return;
    }
    if(key==='blood'&&sprite.classList.contains('beast'))key='blood-beast';
-   if(key==='alcor'){
+   if(key==='alcor'||key==='rime'){
      sprite.dataset.alPose=guard?'guard':['idle','strike','hurt'][n];
+     if(key==='rime')rimeStyle.rest(sprite);
      return;
    }
    if(!sheets[key]?.naturalWidth||sprite.dataset.slam)return;
@@ -158,6 +164,7 @@ const combat=(()=>{
      delete sprite.dataset.frame;
      delete sprite.dataset.duetPose;
      delete sprite.dataset.alPose;
+     if(sprite.classList.contains('riFighter'))rimeStyle.rest(sprite);
      delete sprite.dataset.vtPose;
      delete sprite.dataset.swing;
      delete sprite.dataset.yaPose;
@@ -212,10 +219,12 @@ const combat=(()=>{
  function attack(unit,actor,events,flight,cardId,performer){
    if(flight?.arsenal)return flight.arsenal.ms;
    if(actor.key==='queen'||actor.key==='sumire')return 0;
+   // A follow-up can interrupt the recovery after the last confirmed hit.
    if(flight?.card?.violette)return flight.card.ms;
    if(flight?.card?.concert)concertUI.pulse(unit,flight.card);
    if(flight?.card?.concert)return flight.card.ms;
    if(flight?.card?.duet)return flight.card.ms;
+   if(flight?.card?.rime)return flight.card.ready??flight.card.ms;
    if(flight?.card?.alcor){
      const spec=flight.card,sprite=unit?.querySelector('.sprite');
      spec.bindSprite(sprite);
@@ -297,6 +306,7 @@ const combat=(()=>{
    const sprite=unit.querySelector('.sprite');
    if(flight){
      flight.fxStart=performance.now();
+     flight.syncRime?.();
      if(flight.card?.alcor)flight.alcorStart=flight.fxStart;
      if(flight.card?.jeff)flight.jeffStart=flight.fxStart;
      flight.vtStart?.();
@@ -362,7 +372,7 @@ const combat=(()=>{
    if(!motion||!unit||!events.some(([i,,kind])=>i>=0&&kind==='hit'))return 0;
    if(events.some(([,id,type])=>type==='throw'&&['auto','cargo','train'].includes(id)))return 400;
    const sprite=unit.querySelector('.sprite');
-   if(key==='alcor'){
+   if(key==='alcor'||key==='rime'){
      // Solo has already rendered the new stance, while party replay still has the old one.
      const shift=events.find(([,id,t])=>t==='alcor'&&['再起動','オーバーヒート'].includes(id));
      sprite.dataset.swing=events.some(([,id,t])=>t==='alcor'&&id==='極光剣')?'fire':
@@ -374,7 +384,7 @@ const combat=(()=>{
      if(duration)return duration;
    }
    pose(sprite,key,0);
-   const distance=key==='alcor'?(sprite.dataset.swing==='fire'?'46%':'65%'):key==='blood'||key==='eye'||key==='yato'?'30%':'13%';
+   const distance=key==='rime'?'61%':key==='alcor'?(sprite.dataset.swing==='fire'?'46%':'65%'):key==='blood'||key==='eye'||key==='yato'?'30%':'13%';
    const anim=move(sprite,[{translate:'0'},{translate:'-5%',offset:.25},
      {translate:distance,offset:.46},{translate:distance,offset:.57},{translate:'0'}],400);
    setTimeout(()=>{
@@ -425,7 +435,7 @@ const combat=(()=>{
    setTimeout(()=>fx.remove(),1150/speed);
    return 1150;
  }
- function impact(stream,event,foe,transforming){
+ function impact(stream,event,foe,transforming,group){
    const {root,actor}=stream;
    const [i,,,hp,block,damage,enemyHP,enemyBlock]=event;
    const sprite=root.querySelector('.sprite');
@@ -438,7 +448,9 @@ const combat=(()=>{
    if(beast&&!transforming)sprite.classList.add('beast');
    if(actor.key==='concert'&&typeof concertFX!=='undefined')concertFX.reaction(sprite,damage);
    if(actor.key==='queen'&&damage)queenFX.lower(sprite);
-   const parried=!damage&&(actor.key==='yato'&&yatoStyle.guard(sprite)||actor.key==='queen'&&queenFX.guard(sprite));
+   if(actor.key==='rime')sprite.classList.toggle('riBraced',block>0);
+   const reacted=actor.key==='rime'&&rimeStyle.reaction(sprite,damage,group?.some(ev=>ev[2]==='pulse'&&ev[1]==='riMirror'));
+   const parried=reacted||!damage&&(actor.key==='yato'&&yatoStyle.guard(sprite)||actor.key==='queen'&&queenFX.guard(sprite));
    if(parried){
      active.get(sprite)?.cancel();
    }else if(actor.key==='kanade'){
@@ -557,8 +569,16 @@ const combat=(()=>{
      const hit=group[j]?.hits[h]?.event;
      return actor.key==='queen'&&hit?.[3]>0&&!hit[5];
    });
+   let reaction;
+   for(const [j,s] of streams.entries()){
+     const hit=group[j]?.hits[h]?.event;
+     if(s.actor.key!=='rime'||!hit||!hit[3]&&!hit[5])continue;
+     reaction=hit[5]?'riHurt':'riWard';
+     if(s.root?.id==='unit-1')break;
+   }
    if(kuon!=null)kuonFX.sound(kuon,h,time);
-   else if(!bossEffects(stage).sound(stage,group[0],h,hits,time))gameAudio.schedule('enemy',time);
+   else if(!bossEffects(stage).sound(stage,group[0],h,hits,time)&&!reaction)gameAudio.schedule('enemy',time);
+   if(reaction)gameAudio.schedule(reaction,time,.96+.045*(h%3));
    if(guarded)gameAudio.schedule('rqWard',time,1.04+(h%3)*.085);
  }
  function quickRound(streams,stage){
@@ -727,6 +747,8 @@ const combat=(()=>{
        }
        if(hits)streams.forEach(({root,actor},j)=>{
          const first=group[j]?.hits[0];
+         if(root&&actor.key==='rime'&&first?.event[3]&&!first.event[5])
+           rimeStyle.brace(root.querySelector('.riFighter'));
          if(root&&first&&!first.event[5]&&(actor.key==='yato'||actor.key==='queen')){
            const defender=root.querySelector('.sprite');
            if(defender)(actor.key==='queen'?queenFX:yatoStyle).guard(defender,true);
@@ -754,7 +776,7 @@ const combat=(()=>{
            const hit=group[j]?.hits[h];
            if(!hit)return;
            const duration=s.remote?0:transform(s.root,hit.group);
-           if(s.root)impact(s,hit.event,foe,duration>0);
+           if(s.root)impact(s,hit.event,foe,duration>0,hit.group);
            howl=Math.max(howl,duration);
          const beat=cast&&effects===sectorBossFX?{index:h,total:hits}:null;
          tail=Math.max(tail,play(s,hit.group,beat)||0);

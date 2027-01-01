@@ -1,8 +1,9 @@
 'use strict';
 // Positive values attack, negatives grant block, zero is a setup turn.
 // IDs 0–4 retain the original encounter order.
-const enemyScale=1.5;
-function enemyPower(n){return Math.round(n*enemyScale)}
+const enemyScale=1.5; // HP, including summons
+const enemyAttackScale=1.3;
+function enemyPower(n,g){return g?.legacyEnemyReplay?n:Math.round(n*enemyAttackScale)}
 const rubbleArmor=7;
 // The run records this index. Version 0 is also used by co-op and practice.
 // Reboot HP follows the remaining heart from the highest third to the lowest.
@@ -61,7 +62,7 @@ const encounters=[
  {kind:'elite',place:'鏡面回廊',name:'鏡界の魔女',hp:110,trait:'鏡界展開',
   summons:['紅鏡','蒼鏡'],summonHP:Math.ceil(30*enemyScale),
   moves:[[-8,1,{name:'鏡界展開'}],[7,1,{name:'鏡写し'}],[10,1,{name:'幻惑の光'}],[0,1,{name:'魔鏡吸収',strength:0,perMirror:12}]],
-  rule:'HP'+Math.ceil(30*enemyScale)+'の紅鏡と蒼鏡を召喚。2・3手目に魔女がそのターンに失ったHPを記録し、敵の行動時に反射。紅鏡は最大の単発ダメージの半分（切り捨て）、蒼鏡はHPを削った攻撃1ヒットにつき2。各上限12の記録値を'+enemyScale+'倍して反射。',
+  rule:'HP'+Math.ceil(30*enemyScale)+'の紅鏡と蒼鏡を召喚。2・3手目に魔女がそのターンに失ったHPを記録し、敵の行動時に反射。紅鏡は最大の単発ダメージの半分（切り捨て）、蒼鏡はHPを削った攻撃1ヒットにつき2。各上限12の記録値を'+enemyAttackScale+'倍して反射。',
   tip:'鏡を壊せば記録も消える。4手目は反射せず、残った鏡を消費して1枚につきHPを12回復。'},
  {kind:'boss',place:'天頂送信塔',name:'日輪天使アウル',hp:208,finalHP:312,soloHP:490,trait:'双翼の太陽',
   wings:['裁きの翼','慈愛の翼'],wingHP:50,
@@ -73,10 +74,10 @@ const encounters=[
   moves:[[18,1,{name:'新月',effect:'双方の与ダメージ半減'}],[6,2,{name:'上弦の月',effect:'エネルギー＋1・ドロー＋1 ／ ルナの攻撃回数＋1'}],[20,1,{name:'満月',strength:2,effect:'双方の与ダメージ＋50% ／ 攻撃後に筋力＋2'}],[-16,1,{name:'下弦の月',effect:'双方のブロック＋50% ／ 残った防御を持ち越す'}],[0,1,{name:'皆既月蝕',strength:0,effect:'エネルギー＋2 ／ カード使用ごとにHPを2失う'}]],
   rule:'月相は毎ターン変わる。新月では敵味方のダメージが半分、満月では1.5倍になる。',
   tip:'《月詠み》で次の月相を1回だけ飛ばせる。満月を飛ばすとルナの筋力も上がらない。'},
- {kind:'boss',place:'崩壊した中央大橋',name:'黒鉄の剣聖・ガイウス',hp:220,finalHP:300,soloHP:680,trait:'剣聖の構え',
+ {kind:'boss',place:'崩壊した中央大橋',name:'黒鉄の剣聖・ガイウス',hp:220,finalHP:300,soloHP:533,trait:'剣聖の構え',postureStep:12,
   moves:[[6,3,{name:'連斬・黒鉄',stance:'攻'}],[0,1,{name:'鉄壁・返し刃',stance:'守',parry:25,strength:0}],[32,1,{name:'断罪の大剣',stance:'居合',heavy:true}],[0,1,{name:'戦鬼の咆哮',stance:'戦鬼',strength:3,restore:10}]],
   asura:[[8,3,{name:'修羅連斬',stance:'修羅'}],[35,1,{name:'断罪の大剣',stance:'居合',heavy:true}],[12,2,{name:'双刃断ち',stance:'修羅'}],[0,1,{name:'戦鬼の咆哮',stance:'戦鬼',strength:3,restore:10}]],
-  rule:'体勢を0にするとガイウスの行動を止められる。次の自ターン終了まで、与えるダメージは1.5倍。',
+  rule:'体勢0で行動中止。次の自ターン終了まで与ダメージ1.3倍。崩壊ごとに体勢上限＋5（最大＋15）。',
   tip:'完全防御で体勢−10。居合を防ぎ切ると−20。余るブロックが5以下ならさらに−5。'}
 ];
 // Local index 0–7: regular, 8–13: elite, 14–17: boss.
@@ -150,6 +151,7 @@ for(const sector of [2,3]){
      names:[row[0],'増殖機関・INFINITY','超越機関・INFINITY','無限機関・INFINITY']
    }:null;
    const justice=!sea&&local===15?{
+     solo:{hp:4224,attackRate:.55},
      deviceHP:[160,140],
      moves:[[26,1,{name:'執行剣'}],[10,3,{name:'断罪連撃'}],[-45,1,{name:'正義の布告',strength:2}],[40,1,{name:'判決執行',verdict:true}]],
      absolute:[[32,1,{name:'絶対断罪'}],[8,4,{name:'無慈悲なる執行'}],[45,1,{name:'最終判決',converge:true}]]
@@ -322,7 +324,7 @@ function mariaPlan(g,e,maria,move){
    [value,hits]=action;
    Object.assign(move,action[2]);
    if(fallen){
-     if(core.inherited===gun.device&&value>0){move.follow=2;move.followPower=enemyPower(6)}
+     if(core.inherited===gun.device&&value>0){move.follow=2;move.followPower=enemyPower(6,g)}
      notice=core.inherited===repair.device?'慈愛の継承 ・ 回復＋15':'殲滅の継承';
    }else if(waiting){
      const left=waiting.reviveTurn-g.turn;
@@ -674,7 +676,7 @@ function sectorPlan(g,e,spec,team){
    Object.assign(move,{name:'位相崩壊',interrupted:true});
  }else if(spec.infinity&&h.infinityForm===4&&!e.device){
    const action=g.infinityActions(h);
-   index=h.heartOpen?(h.exposedOn===g.turn?0:3-h.heartTurns):h.finalStep;
+   index=h.heartOpen?(h.exposedOn===g.turn?0:action.length-h.heartTurns):h.finalStep;
    [value,hits]=action[index];
    Object.assign(move,action[index][2]);
    if(!h.heartOpen){
@@ -915,6 +917,7 @@ function finishSectorRound(g,team){
  devices.forEach(d=>{
    if(i===7&&g.turn===3)d.hp=0;
    if(!d.hp&&i===16&&g.turn%3===0){
+     delete d.broken;
      Object.assign(d,{hp:d.max,rebuilt:true,wound:0,frost:0,bind:0,weak:0,down:0,block:0});
    }
    d.aliveAtStart=!!d.hp;
@@ -922,7 +925,7 @@ function finishSectorRound(g,team){
 }
 function reduced(value){return Math.floor(value*0.75)}
 function ascentAttack(g,n){
- const base=enemyPower(n);
+ const base=enemyPower(n,g);
  return g.ascent>=9?Math.round(base*11/10):base;
 }
 function scaledAttack(g,e,n){
@@ -1068,6 +1071,8 @@ function forecast(g,e,team){
      break;
    }
    case 15:{
+     // A lethal bind on a wing resolves before the core's attack.
+     if(e.a10Strength&&g.enemies.some(w=>w.wing&&w.hp&&w.bind&&g.bindDamage(w,team)>=w.hp))mod-=e.a10Strength;
      if(e.wing){
        const awake=!g.enemies[3-e.i].hp;
        notice=awake?'片翼覚醒':'双翼';
@@ -1099,12 +1104,12 @@ function forecast(g,e,team){
      if(e.brokenOn===g.turn){
        value=0;hits=0;move={name:'体勢崩壊',stunned:true,strength:0};
      }
-     notice=e.brokenOn!=null?'致命の隙 ・ 被ダメージ＋50%':move.parry?(e.block?'攻撃ごとに反撃3':'反撃解除'):
+     notice=e.brokenOn!=null?'致命の隙 ・ 被ダメージ＋30%':move.parry?(e.block?'攻撃ごとに反撃3':'反撃解除'):
        move.restore?'体勢回復＋10':move.stance+'の構え';
      break;
  }
  const power=value+e.str+g.attackBonus+mod;
- const base=move.mirror?enemyPower(value):scaledAttack(g,e,id===16?g.moonDamage(power):power);
+ const base=move.mirror?enemyPower(value,g):scaledAttack(g,e,id===16?g.moonDamage(power):power);
  const defense=value<0?-value:move.guard||0;
  const guard=defense;
  if(value<0)value=-guard;

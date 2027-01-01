@@ -1,7 +1,7 @@
 'use strict';
 // Draw in the battle canvas so contact marks share the projectile's clock.
 const hitFX=(()=>{
- const accents={concert:'#68efff',alcor:'#ff932e',chain:'#c0a0fc',blood:'#d58b93',koga:'#ff755b',ice:'#72e1fc',eye:'#ffce75',yato:'#ffaace'};
+ const accents={concert:'#68efff',alcor:'#ff932e',rime:'#75edff',chain:'#c0a0fc',blood:'#d58b93',koga:'#ff755b',ice:'#72e1fc',eye:'#ffce75',yato:'#ffaace'};
  const tau=Math.PI*2;
  // One entry per combatant. Auxiliary wings and devices retain normal recoil.
  const eliteColors={
@@ -19,16 +19,31 @@ const hitFX=(()=>{
    const i=Number(unit.id.slice(4)),seal=i===0&&bossSeals[game.stage];
    const eliteColor=eliteColors[game.stage]?.[i];
    const color=flight.piercing?'#ff1343':blade?'#63eaff':accents[hero]||'#fff2ce';
-   if(flight.rose?.compact||flight.reijiRecoil?.has(i)||(flight.card?.alcor||flight.card?.jeff)&&flight.card.reduced||flight.card?.violette&&flight.card.compact){
+   if(flight.rose?.compact||flight.reijiRecoil?.has(i)||(flight.card?.alcor||flight.card?.rime||flight.card?.jeff)&&flight.card.reduced||flight.card?.violette&&flight.card.compact){
      flight.hits.push({i,delay});
      return;
    }
    const sprite=unit.querySelector('.sprite');
-   if(seal)bossRecoil(sprite,power,sign,delay,seal[2]);
+   const slam=flight.card?.rime&&flight.card.slam;
+   if(slam&&delay===slam.at)slamRecoil(sprite,power,delay,slam.stop,seal?.[2]||eliteColor||color);
+   else if(seal)bossRecoil(sprite,power,sign,delay,seal[2]);
    else if(eliteColor)eliteRecoil(sprite,power,sign,delay,eliteColor);
    else recoilSprite(sprite,(rect?rect(sprite):sprite.getBoundingClientRect()).width,power,cut,sign,delay,flight.piercing,color);
    flight.hits.push({i,delay,cut,sign,power,lightning,piercing:flight.piercing,color,eliteColor,sealColor:seal?.[2]});
    flight.impact=Math.max(flight.impact,delay);
+ }
+ // Pin the victim at the feet until the ice blade and contact marks
+ // resume. Keep the hold linear in time, easing only the rebound.
+ function slamRecoil(sprite,power,delay,stop,color){
+   const duration=stop+188,force=.08+.06*power;
+   const brace={transform:'translate(1%,1%) rotate(2deg) scale('+(1+force*.5)+','+(1-force)+')',
+     filter:'brightness(1.55) drop-shadow(0 0 6px '+color+')'};
+   sprite.animate([
+     {...brace,offset:0},
+     {...brace,offset:stop/duration,easing:'ease-out'},
+     {transform:'translate(3%,-1%) rotate(-1deg) scale(.99,1.03)',filter:'brightness(1.08)',offset:(stop+67)/duration,easing:'ease-out'},
+     {transform:'none',filter:'none',offset:1}
+   ].map(f=>({...f,transformOrigin:'50% 94%'})),{delay,duration}).playbackRate=effectSpeed();
  }
  function recoilSprite(sprite,width,power,cut,sign,delay,piercing,color){
    // Recoil only the illustration. Nameplate, intent and targeting stay fixed.

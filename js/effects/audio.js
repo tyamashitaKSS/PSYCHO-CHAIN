@@ -399,6 +399,12 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
  if(events.some(e=>e[2]==='revival'))cues.push({id:'revival',time:0,rate:1});
  const queen=key==='queen'&&events.find(e=>e[2]==='queen'&&e[1]!=='evolve');
  const add=(id,time=0,rate=1)=>cues.push({id,time,rate});
+ const rime=key==='rime'&&(flight?.card?.rime||events.some(e=>e[2]==='rimeSwing'||e[2]==='pulse'&&e[1]==='riMirror'));
+ if(rime){
+   const style=typeof module!=='undefined'?require('./rime-style.js'):rimeStyle;
+   const spec=flight?.card?.rime?flight.card:style.select(events,true);
+   if(spec)cues.push(...style.sounds(spec,speed));
+ }
  const alcor=key==='alcor'&&flight?.card?.alcor?flight.card:null;
  if(alcor)alcorCues(alcor,speed,add);
  if(key==='chain'&&flight?.card?.sounds)return [...cues,...flight.card.sounds];
@@ -631,6 +637,8 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
      if(kind==='steamCard'||kind==='steamFlash'){steamHit=null;if(kind==='steamCard'&&ev[3].why==='channel')unique('elPulse',t??0)}
    }
    if(vt&&(kind==='hit'&&i>=0||kind==='sfx'&&['violetteChain','violetteSkill','block'].includes(label)))continue;
+   if(key==='rime'&&!rime&&kind==='pulse'&&label==='riHeart')unique('riForge',t??0);
+   if(rime&&(kind==='hit'&&i>=0||kind==='sfx'&&label==='block'||kind==='activate'&&flight?.card?.kind==='power'))continue;
    if(alcor&&kind==='hit'&&i>=0&&ev[4]!=='lightning')continue;
    if(ice&&(kind==='iceShot'||kind==='ice'||kind==='hit'&&i>=0||kind==='activate'||
      kind==='sfx'&&['block','create','freeze','shatter'].includes(label)))continue;
@@ -770,7 +778,7 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
    const bloodImpact=bloodImpacts.get(i);
    bloodImpacts.delete(i);
    const bloodHit=bloodImpact==='rake'?'claw':bloodImpact==='thorns'?'thorns':'crash';
-   const id={sumire:'bj-strike',concert:'lcHit',chain:'punch',blood:bloodHit,ice:'pierce',eye:blade,yato:'ya-blade',alcor:blade,violette:'violetteHit'}[key];
+   const id={sumire:'bj-strike',concert:'lcHit',chain:'punch',blood:bloodHit,ice:'pierce',eye:blade,yato:'ya-blade',alcor:blade,rime:blade,violette:'violetteHit'}[key];
    if(!id||key==='ice'&&shatter)continue;
    // Area attacks share an impact. Separate successive hits on the same target.
    const lead=key==='blood'&&id!=='thorns'?60:0;
@@ -785,6 +793,15 @@ function soundCues(key,events,flight,speed=1,counter=cutLabels){
  if(!cues.length&&effects.has('violetteSkill'))add('violetteSkill',0,.85);
  return cues;
 }
+
+const rimeSounds={
+ riEdge:['ri-edge',null,.86],riReturn:['ri-return',null,.83],riRake:['ri-rake',null,.82],riFlick:['ri-flick',null,.8],
+ riCoating:['ri-ice-coat',null,.82],riSlam:['ri-ice-stroke',null,.93],riReversal:['ri-shatter',null,.98],
+ riSweep:['ri-crescent',null,.86],riGuard:['ri-clash',null,.78],riPierce:['ri-spike',null,.77],
+ riBrace:['ri-brace',null,.82],riHurt:['ri-hurt',null,.84],riWard:['ri-ward',null,.73],
+ riForge:['ri-freeze',null,.83],riAura:['ri-aura',null,.81],riHilt:['ri-hilt',null,.7],
+ riEcho:['ri-echo',null,.96]
+};
 
 // Short edits of local impact, metal, air and thunder recordings.
 // tools/mix-jeff-sfx.py also packs the file:// copy used by the gallery.
@@ -885,6 +902,7 @@ const gameAudio=(()=>{
    bindTick:['チェーン・鎖01'],chain:['チェーン・鎖04'],claw:['刀で斬る2'],thorns:[null,'slash'],pierce:['弓矢が刺さる','crystal'],
    create:[null,'grow'],shot:['氷魔法1'],freeze:['氷魔法で凍結',null,.58],
    shatter:['ガラスが割れる1'],blade:['剣で斬る2'],iai:['剣で斬る3'],
+   ...rimeSounds,
    deathPoint:['剣で斬る3','piercing'],finisher:['剣で斬る3','heavy'],eclipse:['剣で斬る3','deep']
  };
  const tracks=new Map(),buffers=new Map(),voices=new Set(),pending=new Set();
@@ -1031,6 +1049,7 @@ const gameAudio=(()=>{
    blood:['claw','crash','howl',...Object.keys(sounds).filter(id=>id.startsWith('blood'))],
    koga:Object.keys(sounds).filter(id=>id.startsWith('kg')),
    ice:['shot','freeze','shatter','pierce',...Object.keys(iceSounds)],eye:['blade','iai',...Object.keys(eyeSounds),...new Set(Object.values(eyeRareSounds).flat())],yato:[...Object.keys(yaSounds),...Object.keys(yaGains)],
+   rime:[...Object.keys(rimeSounds),'blade','iai','pierce'],
    alcor:['blade','iai','note','pierce','bindTick','bloodRush','bloodBreak','kgHeavy','ya-draw','ya-fleck',
      'ya-turn','ya-cross','ya-silver','ya-forge','ya-mark-moon'],
    jeff:Object.keys(duelSounds).filter(id=>!id.startsWith('ku')||
@@ -1042,8 +1061,8 @@ const gameAudio=(()=>{
    kanade:Object.keys(sounds).filter(id=>id!=='rhapsody'&&sounds[id][0]?.startsWith('duet-'))
  };
  let samples=[],cast=[];
- const localCast=new Set(['queen','violette','sumire','jeff','koga','yato','concert','chain','steam','elias']);
- const bankRevision={jeff:3,chain:3,queen:2};
+ const localCast=new Set(['queen','violette','sumire','jeff','koga','yato','concert','chain','steam','elias','rime']);
+ const bankRevision={jeff:3,chain:3,queen:2,rime:3};
  function localBytes(encoded){
    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(encoded).buffer;
    const raw=atob(encoded),bytes=new Uint8Array(raw.length);
@@ -1423,7 +1442,7 @@ const gameAudio=(()=>{
      const audio=new Audio(path(source));
      v={stop:()=>{audio.pause();finish()},adjust:()=>audio.volume=gain*se/100*(beat?.soft ? .69 : 1)};
      v.adjust();
-     if(/^(?:vt|ya|ic|rq|duet|jf|ku|rj|st)-/.test(source)||source===sounds.violetteRole[0])audio.preservesPitch=false;
+     if(/^(?:vt|ri|ya|ic|rq|duet|jf|ku|rj|st)-/.test(source)||source===sounds.violetteRole[0])audio.preservesPitch=false;
      audio.playbackRate=rate;
      if(offset>0)audio.currentTime=offset;
      audio.onended=audio.onerror=finish;
@@ -1697,7 +1716,7 @@ const gameAudio=(()=>{
    }
    if(!audible()||!se)return;
    // These actions have recorded short edits for accelerated play.
-   const speed=key==='violette'||key==='queen'||key==='blood'||key==='koga'||key==='steam'||key==='elias'||key==='yato'||key==='eye'||key==='ice'||key==='concert'||key==='kanade'||key==='alcor'?effectSpeed():1;
+   const speed=key==='violette'||key==='queen'||key==='blood'||key==='koga'||key==='steam'||key==='elias'||key==='yato'||key==='eye'||key==='ice'||key==='concert'||key==='kanade'||key==='alcor'||key==='rime'?effectSpeed():1;
    const beats=new Map();
    const level=key==='chain'?reijiMix(flight?.card,effectSpeed()):1;
    const audioStart=ctx?.currentTime||0,latency=Math.min(.09,(ctx?.outputLatency||0)+(ctx?.baseLatency||0));
@@ -1743,4 +1762,4 @@ const gameAudio=(()=>{
  }
  return {spectrum,load,scene,queenPreview,violettePreview,jeffPreview,reijiPreview,duelBeat,play,schedule,rhythm,prepareZenith:prepareBoss,prepareBoss,get latency(){return ctx?Math.min(240,1000*((ctx.outputLatency||0)+(ctx.baseLatency||0))):0},action,volume,unlock,stopEffects,get bgm(){return bgm},get se(){return se}};
 })();
-if(typeof module!=='undefined')module.exports={soundCues,steamSounds,eliasAttacks,concertSounds,concertPatch,duetSounds,duelSounds,reijiSounds,reijiMix};
+if(typeof module!=='undefined')module.exports={soundCues,rimeSounds,steamSounds,eliasAttacks,concertSounds,concertPatch,duetSounds,duelSounds,reijiSounds,reijiMix};

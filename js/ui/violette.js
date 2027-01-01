@@ -81,6 +81,7 @@ const violetteUI=(()=>{
    const controls=main.querySelector('.controls');
    controls.querySelector('.vtInline')?.remove();
    handSelection={violette:true};
+   vialUI.syncRack();
    preview(null);
    controls.querySelector('[data-do=end]').disabled=true;
    for(const b of main.querySelectorAll('.hand [data-do^="play:"]')){

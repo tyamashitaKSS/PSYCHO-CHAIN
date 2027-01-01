@@ -1,0 +1,140 @@
+/* The timetable occupies the clear strip above the train, leaving the
+   character gauges and the relic bar in their usual positions. */
+.city.railMap{
+  background:linear-gradient(180deg,#05071bb3 0%,#07112794 43%,#05091dd6 75%,#090922 97%),
+    url(../assets/images/web/railway/rooftop.webp) center top/cover no-repeat,#080b21
+}
+.railMap .map-title h2{color:#fff6dd;text-shadow:0 0 1em #ff6f48}
+.railMap .map-title h2::before{
+  content:"";display:inline-block;vertical-align:.06em;width:.42em;height:.72em;margin-right:.4em;
+  background:repeating-linear-gradient(-45deg,#ffb93b 0 .12em,#171525 .12em .24em)
+}
+.railMap .stop.boss .foeArt{background-size:contain}
+.battle[data-rail],main .battle[data-rail][data-hero=sumire]{
+  --rail-color:#63ffe1;
+  background:linear-gradient(#070d24a6,transparent 23%,#05051830 46%,#09081baf 62%,#08081b 78%),
+    url(../assets/images/web/railway/rooftop.webp) center -9.1cqw/100% auto no-repeat,#060619
+}
+.battle[data-signal="1"]{--rail-color:#ffdb61}
+.battle[data-signal="2"]{--rail-color:#ff697e}
+.battle .railBoard,.battle .railBoard:hover{
+  position:absolute;z-index:4;top:3.49cqw;left:39.5cqw;right:2cqw;
+  display:flex;align-items:center;justify-content:flex-start;gap:.76em;text-align:left;
+  padding:.36em 1em .38em .72em;height:3.95cqw;font-size:1.05cqw;line-height:1.26;
+  color:#f1f3ff;background:linear-gradient(102deg,#0c1028fa,#10172cf5);
+  border:1px solid #aabfe075;border-left:.24em solid var(--rail-color);
+  border-radius:.4em;box-shadow:0 .24em .6em #04031477;white-space:normal;
+  font-variant-numeric:tabular-nums
+}
+.battle .railBoard:is(:hover,:focus-visible){border-color:var(--rail-color);box-shadow:0 0 .5em #5966be8c}
+.railBoard>strong{color:var(--rail-color);font-size:1.15em;white-space:nowrap}
+.railBoard>svg{flex:none;color:#bcd1ef;width:1em;height:1em;margin-left:auto}
+.railLights{
+  display:inline-flex;align-items:center;justify-content:space-between;flex:none;gap:.32em;
+  border-radius:2em;border:1px solid #586380;padding:.36em;background:#040514;
+  box-shadow:inset 0 .15em .3em #000
+}
+.railLights i{
+  flex:none;display:block;width:1.04em;height:1.04em;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#434358,#181933 70%);
+  box-shadow:inset 0 0 0 1px #64647766
+}
+[data-signal="0"] .railLights i:first-child,[data-signal="1"] .railLights i:nth-child(2),[data-signal="2"] .railLights i:last-child{
+  background:radial-gradient(circle at 40% 36%,white 0 7%,var(--rail-color) 37%,var(--rail-color) 56%,#222534);
+  box-shadow:0 0 .65em var(--rail-color),0 0 .15em var(--rail-color)
+}
+.railTotal{
+  white-space:nowrap;border-left:1px solid #b7bdcf54;padding-left:.92em;
+  display:flex;align-items:baseline;gap:.3em;flex:none;color:#e0e6ff
+}
+.railTotal b{font-size:1.57em;line-height:1;color:#fff}
+.railTotal.red,.railWarning{color:#ffabb4}
+.railTotal.red b{color:#ff7c8f}
+.railAdvice{border-left:1px solid #b7bdcf54;padding-left:.98em;color:#dae2f7;text-wrap:balance;font-size:.95em}
+.battle[data-rail] .field .enemies .foe .intent{
+  flex:none;display:flex;flex-flow:column nowrap;height:auto;min-height:2.15cqw;
+  line-height:1.22;padding:.24em .62em;gap:.17em;justify-content:center;
+  border-radius:.55em;font-size:1.07cqw;text-wrap:balance;
+  color:white;background:#1b0f24f2;border-color:#f8849aab
+}
+.battle[data-rail] .intent>span{display:flex;gap:.4em;align-items:center;justify-content:center;max-width:100%}
+.battle[data-rail] .intent b{color:#ff9aa9;font-size:1.12em;white-space:nowrap}
+.battle[data-rail] .intent em{font-style:normal;color:#81d8ff;white-space:nowrap}
+.battle[data-rail] .intent .railNext{color:#ffafbb;border-top:1px solid #ff77944a;padding-top:.15em;width:100%;flex-wrap:wrap;row-gap:.12em}
+.railNext small{background:#b62b46;border-radius:.22em;padding:.1em .24em;line-height:1.12;color:white;white-space:nowrap}
+.battle[data-rail] .foe .sprite{position:relative;filter:drop-shadow(0 .25cqw .4cqw #06091dcc)}
+.battle[data-rail] .foe:hover .sprite{filter:brightness(1.15) drop-shadow(0 0 .5cqw #c3efff)}
+.battle[data-signal="2"] .foe .sprite{filter:drop-shadow(0 0 .4cqw #fb3d677a)}
+.battle[data-signal="2"] .foe .intent{background:#480f21f2;border-color:#ff627d}
+.battle[data-rail] .foe[data-rail-role=lamp] .sprite{scale:.82}
+.battle[data-rail] .foe[data-rail-role=shadow] .sprite{scale:.88}
+.battle[data-rail] .foe .plate{font-variant-numeric:tabular-nums}
+.battle[data-rail] .railBeacon{position:absolute;top:9%;right:1.4%;flex-direction:column;font-size:.68em}
+.battle[data-rail] .railLens{
+  position:absolute;inset:22.9% auto auto 22.5%;width:8.6%;height:29.1%;flex-direction:column;
+  background:none;box-shadow:none;border:0;padding:0;gap:0
+}
+.battle[data-rail] .railLens i{width:100%;height:auto;aspect-ratio:1;background-color:transparent}
+.battle[data-rail] [data-rail-role=eternal] .railLens{top:32.5%;left:5.7%;width:4.65%;height:15.4%}
+@media (prefers-reduced-motion:no-preference){
+  [data-signal="2"] .railLights i:last-child{animation:rail-flare 1.3s ease-in-out infinite alternate}
+}
+@keyframes rail-flare{to{box-shadow:0 0 1em .26em #ff324d,0 0 .2em .1em #ffb59f;filter:brightness(1.3)}}
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+  main .battle[data-rail] .field .enemies[data-group=true]{translate:0 1.8cqw}
+  main .battle[data-rail] .field .enemies[data-group=true] .foe{height:21cqw;justify-content:center}
+  main .battle[data-rail] .field .enemies[data-group=true] .foe>.sprite{
+    width:var(--rail-art,15cqw);height:var(--rail-art,15cqw);flex:none;margin:.18cqw auto
+  }
+  main .battle[data-signal="1"] .field .enemies{--rail-art:13.2cqw}
+  main .battle[data-rail] .field .enemies[data-count="3"]{--rail-art:12.8cqw}
+  main .battle[data-rail] .field .enemies[data-count="4"]{--rail-art:11.2cqw}
+  main .battle[data-rail] .field .enemies[data-count="4"] .intent{font-size:.93cqw;padding-inline:.3em}
+  main .battle[data-rail] .field .enemies[data-count="3"] .intent{font-size:1cqw}
+}
+.railGuide{display:grid;gap:.62em;width:100%;line-height:1.55}
+.railGuide h3,.railGuide h4,.railGuide p,.railGuide ol{margin:0}
+.railGuide h3{font-size:1.32em}
+.railGuide h4{color:#ffdab0}
+.railGuide .railRule{background:#163041;color:#bbece9;padding:.6em .9em;border-left:3px solid #68f8cf}
+.railGuide .railTip{color:#ffdf96}
+.railEntry{display:flex;align-items:center;gap:.9em;padding:.36em .75em;background:#18203b;border:1px solid #b6c1fa35;border-radius:.55em}
+.railEntry>i{flex:none;width:4.8em;height:4.8em}
+.railEntry strong{color:#f3f6ff}
+.railGuide summary{cursor:pointer;padding:.35em 0;color:#c6deff}
+.railGuide ol{padding:0}
+.railGuide li{display:grid;grid-template-columns:auto 1fr auto;gap:.8em;align-items:center;padding:.46em .2em;border-bottom:1px solid #ffffff21;font-size:.93em}
+.railGuide li b{color:#57f9d4}
+.railGuide li[data-signal="1"] b{color:#ffda68}
+.railGuide li[data-signal="2"] b{color:#ff7584}
+.railGuide li strong{white-space:nowrap}
+.railLinks{display:flex;justify-content:flex-end;gap:.55em}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+  main .battle[data-rail][data-hero]{background-size:cover,auto 68%;background-position:center,center top}
+  main .battle[data-rail] .railBoard{
+    flex:none;position:relative;inset:auto;width:calc(100% - 12px);height:auto;
+    margin:2px auto 0;padding:4px 7px;gap:.6em;font-size:clamp(11px,1.36vw,14px);line-height:1.18
+  }
+  main .battle[data-rail] .railBoard .railTotal{gap:.12em;padding-left:.55em}
+  main .battle[data-rail] .railBoard .railTotal b{font-size:1.26em}
+  main .battle[data-rail] .railLights{font-size:.85em}
+  main .battle[data-rail] .railAdvice{font-size:1em;padding-left:.65em}
+  main .battle[data-rail] .field .enemies[data-group=true] .foe .intent{
+    font-size:clamp(11px,1.49vw,14px);line-height:1.1;min-height:0;padding:2px .24em;gap:.09em;
+    white-space:normal;max-width:100%
+  }
+  main .battle[data-rail] .intent>span{gap:.26em}
+}
+@media (max-width:700px) and (orientation:portrait){
+  main .battle[data-rail] .railBoard{flex-wrap:wrap;justify-content:center;row-gap:3px;font-size:12px}
+  main .battle[data-rail] .railBoard>svg{display:none}
+  main .battle[data-rail] .railAdvice{width:100%;border:0;text-align:center;font-size:11px;padding:0}
+  .railEntry>i{width:3.5em;height:3.5em}
+  main .battle[data-rail] .field .foe .intent .railNext small{font-size:9px}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:1100px),(orientation:landscape) and (max-width:700px){
+  main .battle[data-rail][data-hero]{background-size:cover,100% auto;background-position:center,center -13vw}
+  main .battle[data-rail] .railBoard{margin-top:0;min-height:28px;padding-block:2px}
+  main .battle[data-rail] .railBoard>svg{display:none}
+  main .battle[data-rail] .railAdvice{line-height:1.1}
+}

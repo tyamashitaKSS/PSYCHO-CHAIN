@@ -112,7 +112,7 @@ const healthFX=(()=>{
  function contacts(flight,actor){
    if(!flight?.delays?.size||!enabled()||combat.playing)return;
    // Some characters supply their own intermediate snapshots via set().
-   if(actor===game&&(flight.syncJin||flight.syncRime||flight.arsenal?.plates?.length))return;
+   if(actor===game&&(flight.syncRime||flight.arsenal?.plates?.length))return;
    const tracks=new Map();
    for(const [event,at] of flight.delays){
      const [i,,kind,amount]=event;

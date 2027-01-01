@@ -351,10 +351,10 @@ const jeffClash=(()=>{
   const zoom=battleArt.sizeEffect(canvas,box,h);
   canvas.className='jfOmen';canvas.setAttribute('aria-hidden','true');
   host.append(canvas);
-  const style=getComputedStyle(host);
-  const s=style.backgroundSize==='cover'?Math.max(1,h/720):h*.76/720;
-  const x=(1280-1280*s)*parseFloat(style.backgroundPositionX)/100;
-  const y=(h-720*s)*parseFloat(style.backgroundPositionY)/100;
+  const portrait=host.querySelector('.supportPortrait').getBoundingClientRect();
+  const s=portrait.width/box.width;
+  const x=(portrait.left-box.left)*1280/box.width;
+  const y=(portrait.top-box.top)*1280/box.width;
   const art=battleArt.image('jeff/kuon-encounter.png');
   const speed=effectSpeed(),ms=[0,1090,1200,1140][line];
   const cues=line===2?[[64,'kuRuby',1.16],[277,'kuRuby',.9],[413,'jfArc',.86]]:

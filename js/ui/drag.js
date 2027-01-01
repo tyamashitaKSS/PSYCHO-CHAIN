@@ -116,6 +116,10 @@ const cardCast=(()=>{
    document.body.append(layer);
    Object.assign(d,{layer,ghost,origin,target:null,path:layer.querySelector('svg'),
      hint:layer.querySelector('.castHint'),unit:main.clientWidth/1280});
+   if(d.card.rime&&phoneBattle.portrait.matches){
+     const bar=main.querySelector('.battle .controls');
+     if(bar)d.hint.style.setProperty('--ri-bar',bar.getBoundingClientRect().top+'px');
+   }
    if(d.card.liveSong&&d.material<0){
      d.full=concertUI.armed(game);
      concertUI.castFace(d,game);
@@ -131,8 +135,10 @@ const cardCast=(()=>{
    if(d.checkCut)preview(d);
  }
  function clearPreview(d){
+   if(d.labPreview)mutationUI.clear(d);
    if(d.touch&&!d.previewing)return;
    d.previewing=false;
+   if(d.card.rime)d.ghost.classList.toggle('riConditionMet',d.source.classList.contains('riConditionMet'));
    main.querySelectorAll('.willCut').forEach(el=>el.classList.remove('willCut'));
    seals.preview(null);
    if(d.originalGauge){
@@ -156,7 +162,7 @@ const cardCast=(()=>{
  }
  function preview(d){
    clearPreview(d);
-   d.bonus='';d.cutPreview=false;
+   d.bonus='';d.cutPreview=false;d.riAim='';
    if(d.wager)return;
    if(d.checkCut)main.classList.remove('lineAim');
    if((!d.checkCut&&!d.target)||d.mode==='material'||d.card.flip&&!d.card.chosen)return;
@@ -176,6 +182,7 @@ const cardCast=(()=>{
      player.steam&&d.card.pick?steamUI.previewHand(player,d.index,target):
      player.previewPlay(d.material>=0?d.material:d.index,target,d.material<0&&d.held,choice);
    d.previewing=true;
+   if(player.foe.mutation)mutationUI.preview(player,sim,d,allies);
    seals.preview(sim);
    if(player.yato){
      // Restore the live SVG when the finger leaves the enemy instead of
@@ -200,7 +207,31 @@ const cardCast=(()=>{
      if(kind==='cut')main.querySelector('#unit'+i+' .sight .'+line)?.classList.add('willCut');
    }
    if(d.returning==='reserve'&&sim)d.bonus='　'+(sim.hand.length-player.hand.length+1)+'枚ドロー';
+   if(sim?.rime){
+     if(d.card.rime)d.ghost.classList.toggle('riConditionMet',rimeKit.conditionMet(player,d.card,player.enemies[target],sim));
+     const generation=rimeKit.generationPreview(player,d.card,sim);
+     if(generation)d.bonus+='　'+generation.hint;
+     if(generation?.text){
+       const desc=d.ghost.querySelector('.desc');
+       if(desc){
+         d.originalDesc=desc.cloneNode(true);
+         desc.innerHTML=terms(generation.text,'rime',d.card);
+       }
+     }
+     const light=sim.rime.chain.charge-player.rime.chain.charge;
+     if(light>0)d.bonus+='　蓄光 ＋'+light;
+     if(d.card.rime==='Sky'&&!player.rime.reversals)
+       d.bonus+='　反転0回で攻撃なし。エネルギー'+player.energy+'消費、自己凍結'+sim.rime.frost;
+     if(d.card.rime==='Arc')d.bonus+='　自己凍結'+sim.rime.frost+'、筋力＋'+(sim.strength-player.strength);
+     if(d.card.rime==='Raise'){
+       const max=rimeKit.raiseChoice(player).max;
+       if(max)d.bonus+='　頭上に最大'+max+'本移動';
+     }
+     if(d.card.rime==='Visor')d.bonus+=player.hand.length>1?'　廃棄する枚数だけ攻撃':'　廃棄できる手札なし。攻撃なし';
+     if(d.card.rime==='Cleave')d.bonus+='　廃棄1枚につきエネルギー＋1';
+   }
    if(sim?.block>player.block)d.bonus+='　防御 ＋'+(sim.block-player.block);
+   if(d.card.rime&&phoneBattle.portrait.matches)d.riAim=d.bonus.trim();
    // 応援セットの防御札でもシオンの追撃が敵に当たる。
    if(d.mode==='self'&&!(d.reuse&&player.steam)&&!player.concert?.live||d.mode==='discard')return;
    const rows=player.previewDamage(d.index,target,d.held,allies,sim);
@@ -208,7 +239,14 @@ const cardCast=(()=>{
    if(desc&&(rows.length||d.outcome&&sim)){
      d.originalDesc=desc.cloneNode(true);
      // 本奏の多段や追撃を合計に含めたら、元の「×3」「＋追撃」は重ねて表示しない。
-     if(d.outcome){
+     if(d.card.rime&&d.card.type==='攻撃'&&sim){
+       const extra=rimeKit.aimed(player,d.card,player.enemies[target],sim);
+       desc.innerHTML=damageDescription('',rows)+(extra?'<br>'+terms(extra,'rime',d.card):'');
+       if(phoneBattle.portrait.matches){
+         const damage=desc.querySelector('.predictedDamage')?.textContent;
+         if(damage)d.riAim=damage+(extra?'\n'+extra:'');
+       }
+     }else if(d.outcome){
        const damageShown=rows.some(r=>r.hits);
        const rest=concertUI.liveText(player,d.card,true,false,{damageShown,full:d.full,result:sim});
        const effect=terms(rest,'concert',d.card);
@@ -301,7 +339,12 @@ const cardCast=(()=>{
    const hint=d.clickAim&&phoneBattle.mobile.matches?'敵を選んで攻撃':
      target?label+d.bonus+'　／　'+(d.clickAim?'敵を選んで':d.pad?'決定で':'離して')+action:
        (single?'敵に合わせる':area?'敵エリアへ':d.mode==='discard'?'左の山札へ':'手札より上へ')+'　／　Esc で取消';
-   if(d.action){
+   if(d.card.rime)d.hint.classList.toggle('riAim',!!d.riAim);
+   if(d.riAim){
+     const scope=label;
+     const message=d.riAim+'\n'+scope+'　／　'+(d.clickAim?'敵を選んで':d.pad?'決定で':'離して')+action;
+     if(d.hint.textContent!==message)d.hint.textContent=message;
+   }else if(d.action){
      const prompt=target?(d.pad?'決定で':'離して')+(d.full?'本奏':'発動'):
        single?'敵に重ねて離す':area?'敵の方へドラッグ':'上にドラッグして離す';
      const message=target?label+(d.pad&&single?d.bonus:'')+'　／　'+prompt:prompt+' ・ 手札で離すと取消';
@@ -347,6 +390,8 @@ const cardCast=(()=>{
    }
    const reiji=valid&&motion&&game.key==='chain'&&d.mode!=='material'&&!d.returning&&!d.card.pick&&
      !d.card.returnFrom&&typeof reijiStyle!=='undefined'&&reijiStyle.supports(d.card);
+   // These close-range strokes already have an impact at the blade's contact frame.
+   const quickCut=d.card.rime==='Slash'||d.card.rime==='Finish';
    let flying=false;
    function done(){
      main.classList.remove('lineAim');
@@ -356,14 +401,14 @@ const cardCast=(()=>{
      if(!valid)return;
      busy=false;
      if(!d.source.isConnected||selected!==d.material){flushEnd();return}
-     if(motion&&!reiji&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
+     if(motion&&!reiji&&!quickCut&&!d.held&&d.mode!=='material'&&!d.card.returnFrom&&!d.card.pick&&d.card.owner!=="kanade"&&(!d.card.flip||d.card.chosen)&&!d.returning){
        castFX.impact(dest);
      }
      if(d.reuse)eliasUI.use(d.index,d.mode==='single'?Number(target.id.slice(4)):undefined);
      else useCard(d.index,d.material<0&&d.held,d.modeTarget,d.full);
      flushEnd();
    }
-   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
+   if(!motion||d.touch||reiji||d.pad&&!valid||valid&&(quickCut||d.card.owner==="kanade"||d.card.pick||d.held&&!d.returning||d.card.returnFrom&&!d.returning))return done();
    // The spent card flies as in solo. Submit the aim immediately, while
    // the detached visual finishes independently of the server response.
    if(valid&&game.coop){

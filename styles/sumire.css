@@ -17,9 +17,6 @@
   .battle[data-hero=sumire] #unit-1>.sprite{background-size:auto 100%!important}
 }
 .battle[data-hero=sumire] .hero .sprite{filter:drop-shadow(0 2px 6px #100922) drop-shadow(0 0 9px #a369d666)}
-.battle[data-hero=sumire]:not([data-incident-stage]){
-  background:linear-gradient(to bottom,#0d081e5e,#1a0b2f14 33%,#0c081ced 71%),url(../assets/images/web/sumire/scenes/scene-1.webp) center top /cover no-repeat,#0e081a
-}
 .battle[data-hero=sumire][data-bet=active]:not([data-incident-stage]){
   background:linear-gradient(#13092150,#13062432 32%,#100724eb 71%),url(../assets/images/web/sumire/scenes/scene-0.webp) center 52% / cover no-repeat,#0e081a
 }
@@ -51,7 +48,6 @@ button.bjAction,button.vtGuideBtn{
 :is(.bjAction,.vtGuideBtn):where(:not(:disabled)):hover{filter:brightness(1.12);border-color:var(--light)}
 :is(.bjAction,.vtGuideBtn):focus-visible{outline:2px solid #fff3be;outline-offset:2px}
 :is(.bjAction,.vtGuideBtn):not(:disabled):active{translate:0 1px;filter:brightness(.94);box-shadow:inset 0 2px 5px #14062666}
-.bjAction:disabled{opacity:.45;cursor:default}
 .bjAction.bjGold{
   --top:#fff1bc;--base:#eeb14e;--edge:#ffedaa;--light:#713808;--shade:#71370d;
   color:#371c09;text-shadow:0 1px #fff6
@@ -608,7 +604,7 @@ main .battle[data-hero=sumire] .controls .bjAction.bjKeep{
 .bjAction.bjRebet{min-width:6.9em;padding-inline:.7em}
 .bjRebet>b{display:inline-flex;align-items:center;gap:.08em}
 .bjRebet>b svg{width:1.05em;height:1.05em;fill:#713808;stroke:#713808}
-.bjRebet:disabled{opacity:.6;filter:saturate(.45)}
+.bjAction:disabled{opacity:.68;filter:grayscale(1);cursor:not-allowed}
 .bjDealGuide.bjRepeat em:empty{display:none}
 @media (orientation:portrait) and (max-width:700px){
   main .battle[data-hero=sumire] .controls .bjRebet{flex:0 0 auto;min-width:6.2em;padding:4px;gap:3px;font-size:13px}
@@ -708,13 +704,6 @@ body:not(.aiming) .bjFoe[data-do][aria-pressed=true] .intent::before{content:"â—
   .battle:not([data-wager]) .bjRepeat b{font-size:10px!important;letter-spacing:0}
 }
 
-/* The extra posture gauge and stance need a row of their own above
-   the technique buttons in the single-target training fight. */
-.battle[data-hero=sumire] .field .foe.gaius .plate{flex:none}
-.battle[data-hero=sumire] .field .foe.gaius .plate>.tags:not(:empty){
-  position:relative;inset:auto;width:100%;margin-top:2px
-}
-.battle[data-hero=sumire] .field .foe.gaius>.sprite{flex-shrink:1;min-height:0}
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
   .battle[data-hero=sumire] .field .foe.gaius .posture{font-size:10px;line-height:1.2}
 }

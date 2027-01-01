@@ -35,7 +35,7 @@ const sumireUI=(()=>{
     const v=sumireKit.view(g);
     if(!v)return '';
     const cost=sumireKit.wagerCost(g);
-    return '　すり替え '+v.stock+'　'+(v.round?'BET '+v.round.bet+'　合計 '+v.total+'　'+v.chain+'連勝':g.enemies[0]?.infinityRevive?'復活待ち':v.repeatable?'再勝負（消費'+cost+'）':v.spent?'勝負終了':g.energy<cost?'BETに必要なエネルギーが不足':cost?'BET 2':'BET 2（消費0）')+
+    return '　すり替え '+v.stock+'　'+(v.round?'BET '+v.round.bet+'　合計 '+v.total+'　'+v.chain+'連勝':g.enemies[0]?.infinityRevive?'復活待ち':!v.canDeal?'引ける数字札なし':v.repeatable?'再勝負（消費'+cost+'）':v.spent?'勝負終了':g.energy<cost?'BETに必要なエネルギーが不足':cost?'BET 2':'BET 2（消費0）')+
       (v.cash&&(!v.spent||v.round||v.repeatable)?'　連打 '+v.cash.used+'/'+v.cash.limit:'');
   }
   const resultName={cash:'連打',stand:'スタンド',bust:'バースト',self:'自力 21',swap:'交換 21'};
@@ -117,22 +117,27 @@ const sumireUI=(()=>{
     const ask=bet&&!area&&living(g).length>1&&pick.target==null;
     const aim='敵を選ぶ<i>かドラッグ</i>';
     const cost=sumireKit.wagerCost(g),short=cost-g.energy;
+    if(!pick&&!v.repeatable){
+      const reason=!v.canDeal?'引ける数字札なし':short>0?'あと'+short+'でBET 2':'賭け札なし';
+      return '<div class="bjDealGuide" role="status"><b>'+reason+'</b><span>手札から技を使用</span></div>'+
+        button(g,'Bet','勝負','bjGold',true);
+    }
     if(v.repeatable){
       const last=v.last;
       const head=bet?'再勝負 BET 2':last?(last.cashEnd?'決める':resultName[last.method])+' '+last.sum:'勝負終了';
       const guide=bet?(ask?aim:'数字札<i>で開始</i>・消費'+cost):
-        short>0?'あと'+short+'<i>エネルギー</i>':!pick?'賭け札なし':'<i>手札から</i>技を使用';
+        !v.canDeal?'引ける数字札なし':short>0?'あと'+short+'<i>エネルギー</i>':!pick?'賭け札なし':'<i>手札から</i>技を使用';
       const note=bet?tip:((last?'威力 '+last.power:'')+(v.chain?'　'+v.chain+'連勝':'')+(tip?'　'+tip:''));
       const action=bet?button(g,'Unbet',glyph('Back')+'取消','bjUnbet'):
         button(g,'Rebet','再勝負<b>'+icon('bolt')+cost+'</b>','bjGold bjRebet',!pick);
       return '<div class="bjDealGuide bjRepeat" role="status"><b>'+head+'</b><span>'+guide+
         '</span><em>'+note+'</em></div>'+action;
     }
-    const head=bet?(g.legacySumirePayout?'旧配当 BET 2':'自動BET 2'):pick?(locked?'技を固定中':'技を1枚'):short>0?'あと'+short+'でBET 2':'賭け札なし';
-    const guide=ask?aim:bet?(cost?'数字札で開始':'数字札<i>で開始</i>・消費0'):pick?'次<i>の</i>ターンも有効':'<i>使える</i>技を選択';
+    const head=bet?(g.legacySumirePayout?'旧配当 BET 2':'自動BET 2'):locked?'技を固定中':'技を1枚';
+    const guide=ask?aim:bet?(cost?'数字札で開始':'数字札<i>で開始</i>・消費0'):'次<i>の</i>ターンも有効';
     const pay=sumireKit.payouts(g);
-    const note=bet?v.cash?'19・20で連打可':area&&living(g).length>1?'役で敵全体を攻撃':'自力21 '+pay.self+'　交換21 '+(pay.swap+sumireKit.swapBonus(g)):pick?(cost?'BETにはエネルギーが'+cost+'必要':'BET 2は消費0'):'';
-    const toggle=pick?button(g,'Unbet',glyph(bet?'Skills':'Back')+(locked?'BETへ':pick.skill?'戻る':'技'),'bjUnbet'):'';
+    const note=bet?v.cash?'19・20で連打可':area&&living(g).length>1?'役で敵全体を攻撃':'自力21 '+pay.self+'　交換21 '+(pay.swap+sumireKit.swapBonus(g)):cost?'BETにはエネルギーが'+cost+'必要':'BET 2は消費0';
+    const toggle=button(g,'Unbet',glyph(bet?'Skills':'Back')+(locked?'BETへ':pick.skill?'戻る':'技'),'bjUnbet');
     if(pick?.skill&&!locked)return '<div class="bjDealGuide"><b>'+head+'</b>'+
       button(g,'Lock',glyph('Lock')+'技を固定','bjKeep')+'</div>'+toggle;
     return '<div class="bjDealGuide" role="status"><b>'+head+'</b><span>'+guide+'</span>'+
@@ -222,8 +227,9 @@ const sumireUI=(()=>{
     const need='あと'+(21-v.total)+'で21';
     const advice=preview?preview.sum===21?'交換で21　威力 '+preview.power:
         preview.sum>21?'交換後もバースト':preview.cashPower?'交換後に連打 '+preview.cashPower:
-        preview.cashEnd?'交換後に決める '+preview.power:'交換後は続行可　スタンド '+preview.power:
+        preview.cashEnd?'交換後に決める '+preview.power:(v.canDeal?'交換後は続行可　':'交換後は')+'スタンド '+preview.power:
       over?v.swap.length?'手札を選んで救済':'すり替え不可':
+      !v.canDeal?(v.swap.length?'ヒット不可・すり替え可':'引ける数字札なし'):
       v.pairRefill?'「もう1組」ですり替え＋1':
       v.cashEnd?'決める威力は ＋'+v.cashEnd+' 込み':v.cash?.power?
         (v.cash.stock?'無料続行・すり替え＋1':'連打で次の2枚へ'):
@@ -233,11 +239,11 @@ const sumireUI=(()=>{
       v.chain?v.chain+'連勝 ・ 無料':r.repeat?'再勝負':'最初の勝負';
     const stake=v.nextMultiplier>1?'次の21 ×'+v.nextMultiplier:
       (g.legacySumirePayout?'旧 ':'')+'BET '+r.bet+(r.bet===2?' ×'+sumireKit.payouts(g).scale:'');
-    const search=!over&&v.hitPlan?.depth;
+    const search=v.canDeal&&!over&&v.hitPlan?.depth;
     const band=preview?'<span class="bjAfter">→ '+face(preview.card)+'<b>'+preview.sum+'</b></span>':'';
     return '<aside class="bjTable'+(over?' bjOver':'')+(preview?' bjPreview':'')+(preview?.sum===21?' bjPerfect':'')+'" aria-label="ブラックジャックの場">'+
       '<div class="bjTop"><b'+(v.nextMultiplier>1?' class="bjNext"':'')+'>'+stake+'</b><span>'+ state+
-      '</span><span>'+(search?'<em class="bjCount">上'+search+'枚で21優先</em>':r.reserve?'予備':'山札')+'</span></div>'+
+      '</span><span>'+(search?'<em class="bjCount">上'+search+'枚で21優先</em>':!v.canDeal?'数字札なし':'山札')+'</span></div>'+
       '<div class="bjScore" aria-live="polite"><div class="bjPips" style="--cards:'+Math.max(3,live)+'">'+suit+'</div>'+
       '<strong><small>合計</small>'+v.total+'</strong>'+band+'</div>'+
       '<div class="bjAdvice">'+advice+'</div>'+
@@ -261,12 +267,12 @@ const sumireUI=(()=>{
     else if(v.selected)body=button(g,'Confirm:'+r.selected,glyph('Confirm')+'すり替え確定','bjMint')+button(g,'Cancel','取消','bjMinor');
     else if(has('burst'))body=button(g,'Burst',glyph('Burst')+'バースト確定','bjBust')+(v.swap.length?'<span class="bjRescue">手札で救済可</span>':'');
     else{
-      if(has('hit'))body+=button(g,'Hit',glyph('Hit')+'ヒット','bjGold');
+      body+=button(g,'Hit',glyph('Hit')+'ヒット','bjGold',!has('hit'));
       if(has('cash'))body+=button(g,'Cash',glyph('Cash')+'連打 <b>'+v.cash.power+'</b>','bjMint bjCash');
       if(has('stand'))body+=button(g,'Stand',glyph(v.cashEnd?'Finish':'Stand')+(v.cashEnd?'決める':'スタンド')+' <b>'+v.stand+'</b>',v.cashEnd?'bjMint bjFinish':'bjStand');
-      if(has('allIn'))body+=button(g,'AllIn',glyph('AllIn')+'オールイン <b>＋'+v.allInPower+'</b>','bjAll');
-      if(has('second'))body+=button(g,'Second',glyph('Second')+'もう1組','bjMint');
-      if(has('redraw'))body+=button(g,'Redraw',glyph('Redraw')+'引き直す','bjMint');
+      if(v.allInPower!=null)body+=button(g,'AllIn',glyph('AllIn')+'オールイン <b>＋'+v.allInPower+'</b>','bjAll',!has('allIn'));
+      if(g.awake==='sumire2'&&!g.bj.turn.second&&r.free&&r.fresh)body+=button(g,'Second',glyph('Second')+'もう1組','bjMint',!has('second'));
+      if(r.free&&r.fresh&&r.redraw)body+=button(g,'Redraw',glyph('Redraw')+'引き直す','bjMint',!has('redraw'));
       if(v.swap.length&&g.hand.some((id,i)=>cards[id]?.preHit&&g.canPlay(i)))body+=button(g,'Skills',glyph('Skills')+'技','bjSkill');
     }
     const guide=btn('bjHelp',icon('help')+'説明','bjAction bjRules vtGuideBtn',stamp(g)+' aria-haspopup="dialog" aria-label="ブラックジャックの説明"');
@@ -284,9 +290,9 @@ const sumireUI=(()=>{
   function specialistHelp(g){
     const b=g.bj;
     return '<h4>すり替えと素引き</h4><p>すり替えは確定時に数えます。この勝負で一度もすり替えずに作った21が「素引き21」です。最初の2枚、山札の並べ替え、配札の引き直しも対象です。新しい配札で再び狙えます。</p>'+
-      '<p>このターンのすり替え '+b.turn.swaps+'回　素引き21 '+(b.turn.clean||0)+'回</p>'+
+      '<p>このターンのすり替え '+(b.turn.swaps??0)+'回　素引き21 '+(b.turn.clean||0)+'回</p>'+
       (sumireKit.support(g)?'<h4>ヒットで21を優先</h4><p>《追い風》《一か八か》は、すり替えるまで山札の上数枚から21になる札を引きます。《運命の予告》は宣言した数字が範囲内にあれば、その札を最優先します。</p>'+
-        '<p>'+sumireKit.suitSearch+' 21が複数なら場と同じ解禁済みの印を優先。21がなければ同じ印の19・20を狙い、先頭でバーストするときは安全な札を探します。</p>'+
+        '<p>'+(sumireKit.suitSearch||'')+' 21が複数なら場と同じ解禁済みの印を優先。21がなければ同じ印の19・20を狙い、先頭でバーストするときは安全な札を探します。</p>'+
         '<p>探索範囲は最も広い効果を使います。選ばなかった札は元の順で山札に残ります。オールインも対象。これらのヒットはすり替えに数えません。</p>':'')+
       '<h4>スートをそろえる</h4><p>下のカードを技として使うと、通常はターン中、強化後は戦闘中その印を解禁します。19・20・21の精算時に場の印を数えます。連打も対象。✦は数えません。</p>'+
       '<table><thead><tr><th>技</th><th>効果</th><th>2枚</th><th>3枚以上</th></tr></thead><tbody>'+
@@ -306,13 +312,13 @@ const sumireUI=(()=>{
       '<p>毎ターンの初回は無料。エネルギーが0でも始められます。スタンドやバーストの後は手札を技として使えます。「再勝負」を押して数字札を出すと、そのたびに'+cost+'エネルギーで新しい勝負を開始。回数制限はなく、札を出す前なら「取消」で消費なし。21と「連打」の次の配札は無料です。</p>')+
       (sumireKit.areaPayout(game)?'<p>21・スタンド・連打・「決める」は敵全体を攻撃します。各敵に同じ威力で攻撃し、ブロックや耐性はそれぞれに適用されます。敵の選択は不要です。敵をタップすると状態を確認できます。</p>':'<p>敵が複数なら、先に標的を選ぶか、狙う敵に札をドラッグします。</p>')+
       '<p>「技」を押すと、次の1枚だけ技になります。攻撃対象は技ごとに決まります。「戻る」で取り消せます。続けて「技を固定」を押すと、この戦闘ではターンをまたいで技を使えます。「BETへ」で解除。技は札のコストを消費します。数字のない札はそのまま使えます。</p>'+
-      (awakening?'<h4>覚醒《'+awakening.name+'》</h4><p>'+awakening.desc+'</p>'+refillNote(game):'')+
+      (awakening?.desc?'<h4>覚醒《'+awakening.name+'》</h4><p>'+awakening.desc+'</p>'+refillNote(game):'')+
       '<table><thead><tr><th>結果</th><th>'+(game.legacySumirePayout?'旧配当　':'')+'BET '+(game.bj.round?.bet||sumireKit.betLevel)+'の威力</th></tr></thead><tbody>'+
       '<tr><td>自力で21</td><td>'+pay.self+'</td></tr><tr><td>交換で21</td><td>'+(pay.swap+sumireKit.swapBonus(game))+'</td></tr>'+
       '<tr><td>19でスタンド</td><td>'+9*pay.stand+'</td></tr><tr><td>20でスタンド</td><td>'+10*pay.stand+'</td></tr></tbody></table>'+
-      '<h4>ヒットする前に《仕込み》</h4><p>'+glossary['すり替え']+'</p>'+
-      '<p>Aは1か11、絵札は10。数字札が足りなければ予備の52枚を使います。手札に来た予備と交換専用札は連勝が終わると消え、余ったすり替えは1回分だけ翌ターンに残ります。</p>'+
-      '<h4>21なら、次の2枚は無料</h4><p>最後の札を引いて決めれば、途中で交換しても自力21。同じBETで再配札します。スタンドは10を超えた点数×'+pay.stand+'。バーストは今回の攻撃だけが0。どちらも連勝終了です。再勝負では連勝数とJACKPOTの段階がリセットされます。</p>'+
+      '<h4>《仕込み》ですり替え</h4><p>'+(glossary['すり替え']||'開始時にめくった2枚目やヒット直後の札を、手札の数字札と交換できます。')+'</p>'+
+      '<p>Aは1か11、絵札は10。交換専用札は連勝が終わると消え、余ったすり替えは1回分だけ翌ターンに残ります。</p><h4>山札に数字札がないとき</h4><p>捨て札をシャッフルして山札に戻します。どちらにも数字札がなければ、勝負やヒットはできません。勝負中はスタンドで精算できます。「もう1組」には数字札が2枚必要です。</p>'+
+      '<h4>21なら、次の2枚は無料</h4><p>最後の札を引いて決めれば、途中で交換しても自力21。数字札が2枚以上あれば同じBETで再配札します。直前の21と同じ2枚しかない場合は勝負を終了します。スタンドは10を超えた点数×'+pay.stand+'。バーストは今回の攻撃だけが0。どちらも連勝終了です。再勝負では連勝数とJACKPOTの段階がリセットされます。</p>'+
       (sumireKit.chainEnabled(game)?'<h4>21の連勝で威力倍増</h4><p>自力とすり替えを問わず、21の威力は1勝目から等倍 → 2倍 → 4倍 → 8倍と倍増します。♠や《JACKPOT》などの威力ボーナスを足してから倍率を掛けます。19・20の「連打」は倍率を保ちます。倍率が掛かるのは21のダメージだけです。</p>':'')+
       (sumireKit.oldBuild(game)?'':specialistHelp(game))+
       '<h4>♦10《途中精算》で19・20を連打</h4>'+
@@ -329,13 +335,13 @@ const sumireUI=(()=>{
     const targetLine=aiming?'<div class="bjTargets" role="group" aria-label="標的を選択">'+
       targets.map(e=>button(g,'Mark:'+e.i,e.name+' <b>HP '+e.hp+(e.block?' ＋盾 '+e.block:'')+'</b>','bjMark')).join('')+'</div>':
       '<p class="bjTarget">'+(c.target?'標的　'+targets[0]?.name+'　HP '+targets[0]?.hp:'自分の手札')+'</p>';
-    modal(c.face+'　'+c.name,'<section class="bjWindow bjInspect" data-key="'+k+'" data-target="'+(aiming?'':targets[0]?.i)+'">'+
+    modal((c.face?c.face+'　':'')+c.name,'<section class="bjWindow bjInspect" data-key="'+k+'" data-target="'+(aiming?'':targets[0]?.i)+'">'+
       '<div class="bjCardView">'+tile(c.id,'','',c)+'</div><div class="bjChoices">'+
       '<p class="bjWallet">エネルギー <b>'+g.energy+'</b>　すり替え <b>'+b.stock+'</b></p>'+
       (aiming?'<h4>標的を選んでください</h4>':'')+targetLine+
        (c.bj===34||c.bj===36?refillNote(g):'')+
       button(g,'Use',glyph('Skills')+'技を使う <b>−'+price+'</b>','bjTechnique',!tech||aiming)+
-      (b.round?'<p>この技を使うと、直前のヒットの交換受付は終了します。</p>':'')+
+      (b.round?.window&&b.round.table.length>2?'<p>この技を使うと直前の札は交換できなくなります。</p>':'')+
       '</div></section>');
     const root=dialog.querySelector('.bjInspect');
     for(const el of root.querySelectorAll('.bjMark'))el.setAttribute('aria-pressed','false');
@@ -524,7 +530,7 @@ const sumireUI=(()=>{
           b.round.table.map((a,j)=>button(g,'Again:'+j,face(a),'bjPickOne')).join('')+'</div></div>');
       case 'bjAgain':return dispatch('redraw',{index:+arg});
       case 'bjSkills':
-        return modal('ヒット前に使う技','<div class="bjWindow"><p>技を使うと直前の交換受付は終了します。</p><div class="bjOptions">'+
+        return modal('ヒット前に使う技','<div class="bjWindow"><p>配札直後は技を使ってから2枚目を交換できます。ヒットで引いた札は、次の技を使う前に交換してください。</p><div class="bjOptions">'+
           g.hand.map((id,j)=>g.canPlay(j)?button(g,'Skill:'+j,face(sumireKit.at(g,j))+'<span>'+cards[id].name+'　−'+g.cost(j)+'</span>','bjPickOne'):'').join('')+'</div></div>');
       case 'bjSkill':return inspect(+arg);
       case 'bjPending':return pending(g);

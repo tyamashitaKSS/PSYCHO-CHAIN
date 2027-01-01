@@ -56,7 +56,9 @@ const kogaUI=(()=>{
    const compact=short[c.code]?.[+!!c.base];
    let body=compact?(c.grantsGuard?K.guardActivation:'')+compact:c.body;
    if(c.special)body=['全体の防御破壊。12＋破壊合計ダメージ。','防いだ値の2倍を返す。','全体に傷6。1体ごとに血液＋3。'][+c.code[1]-1]+'締めで3技。エセリアル。';
-   if(c.code==='R06'&&c.base&&g?.koga?.seen.length===9)return '9種達成。この戦闘に勝利する。';
+   if(c.code==='R06'&&c.base&&g?.koga?.seen.length===9)return g.labLifeSupport?
+     '9種達成。4ターン目の開始時まで生き残ると特殊勝利。':g.enemies?.[0]?.deepGuard!=null?
+     '9種達成。深海の守護が解ける初回満潮に勝利する。':'9種達成。この戦闘に勝利する。';
    if(c.code==='R07'&&g?.koga){
      const e=K.enemy(g,g.enemies[g.target]);
      if(e)body=body.replace('3×3回','3×'+K.pursuitHits(g,e)+'回');
@@ -361,7 +363,11 @@ const kogaUI=(()=>{
    const item=(kind,text)=>'<span class="kgStat kgStat-'+kind+'">'+text+'</span>';
    const amount=n=>'<b>'+n+'</b>';
    const delta=n=>amount(n>0?'＋'+n:'−'+Math.abs(n));
-   if(sim.koga.howl){
+   if(sim.enemies[0]?.lab?.victoryT4!=null){
+     show(-1,'紅牙',[item('win','4ターン目に特殊勝利')]);
+   }else if(sim.enemies[0]?.pendingHowl){
+     show(-1,'紅牙',[item('win','満潮で特殊勝利')]);
+   }else if(sim.koga.howl){
      show(-1,'紅牙',[item('win','特殊勝利')]);
    }else{
      for(const {e,old,damage,guard,wound,weak,down} of targetsAfter(g,sim)){
@@ -441,14 +447,14 @@ const kogaUI=(()=>{
    const total=bonus?' <span class="kgGuardTotal">（'+terms(K.guardText(bonus),'koga')+'）</span>':'';
    return (rules?'<p>'+terms(rules,'koga')+total+'</p>':'')+steps;
  }
- function inspect(id){
+ function inspect(id,build,label=tierLabels[cards[id].rarity]){
    const c=cards[id],other=c.upgrade||c.base;
    const how=c.id===K.smashCard?'「強強強」で生成':c.code==='Forge'?'天音礼生の錬成':c.special?'CERBERUSの必殺技':c.code?.[0]==='G'?'「合図を待て」で生成':
-     c.bossPower?'ボス報酬限定':c.rarity==='basic'?'初期デッキ':tierLabels[c.rarity];
+     c.bossPower?'ボス報酬限定':c.rarity==='basic'?'初期デッキ':label;
    const related=c.bossPower?['kgS1','kgS2','kgS3']:c.code==='U13'?['kgG1','kgG2','kgG3']:[];
    modal('鬼灯 紅牙（アナザー）　／　'+how,'<div class="detail kgDetail">'+tile(id)+'<article>'+
-     cardSummary(c,null)+(other?btn('inspect:'+other,c.base?'強化前を見る':'強化後を見る','primary'):'')+
-     btn('catalog:koga,'+tier(id),'一覧に戻る')+'</article></div>'+
+     cardSummary(c,null)+(other?btn('inspect:'+other+(build?','+build:''),c.base?'強化前を見る':'強化後を見る','primary'):'')+
+     btn('catalog:koga,'+(build||tier(id)),'一覧に戻る')+'</article></div>'+
      (related.length?'<div class="list">'+related.map(k=>tile(k,'inspect:'+k)).join('')+'</div>':''));
  }
  const button=(kind,value,label,on=false,disabled=false)=>'<button type="button" data-kg-'+kind+'="'+value+

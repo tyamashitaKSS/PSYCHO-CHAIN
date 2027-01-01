@@ -11,6 +11,7 @@ const vialUI=(()=>{
   return '<span class="relicIcon rxSeal '+r.rarity+'" style="background-image:url(assets/images/pharmacy/'+r.id+'.svg),radial-gradient(circle,#403968,#0e1023)" data-relic="'+r.id+'" data-hint="" role="img" aria-label="'+rarityName(r.id)+'　'+r.name+'　'+r.desc+'"></span>';
  }
  function effect(id){
+  if(book[id].cardType&&game?.owns('rx_catalyst'))return book[id].desc.replace('1枚選んで','最大2枚選んで');
   return id==='beast'&&game?.key==='koga'?'マックスが戦闘終了まで暴走し、血液＋10':book[id].desc;
  }
  function info(id){
@@ -47,7 +48,7 @@ const vialUI=(()=>{
   ].join('');
   const heading=g.foe.kind==='boss'?sectorName(g)+' 突破':g.elite?'強敵撃破':'戦闘勝利';
   main.innerHTML='<section class="summary rxSummary"><header>'+ascentBadge(g)+'<b class="life">♥ '+g.hp+' / '+g.max+'</b><b class="gold">'+g.gold+' G</b><span class="line"></span>'+btn('peek','マップ')+btn('deck','デッキ確認')+relicButton()+'</header>'+
-    '<small>'+sectorName(g)+'　／　'+(g.formationInfo?.title||g.foe.name)+(g.heal?'　HP ＋'+g.heal:'')+'</small><h2>'+(picking?'カードを1枚選択'+(g.concertRules==='live'?'<span class="lsTipHint">下線で用語を確認</span>':''):heading)+'</h2>'+
+    '<small>'+sectorName(g)+'　／　'+(g.formationInfo?.title||g.foe.name)+(g.heal?'　HP ＋'+g.heal:'')+(g.railPayout?'　'+g.railPayout:'')+'</small><h2>'+(picking?'カードを1枚選択'+(g.concertRules==='live'?'<span class="lsTipHint">下線で用語を確認</span>':''):heading)+'</h2>'+
     (picking?'<div class="offers">'+g.offers.map(rewardCard).join('')+'</div><nav>'+button('back','戻る')+(g.key==='queen'?queenUI.offerButton(g):'')+(g.concertRules==='live'?btn('lcHelp','応援一覧'):'')+btn('offerUpgrades','強化後')+btn('skip','スキップ')+'</nav>':
     '<div class="rxRows">'+rows+'</div><nav>'+(rows?'<small>残した報酬は失われます</small>'+button('next','次へ　›'):'')+'</nav>')+'</section>';
   const root=main.firstElementChild;
@@ -77,7 +78,8 @@ const vialUI=(()=>{
    if(hp)hp.dataset.rxSeat=window.online?.seatIndex??0;
  }
  function handLocked(){
-   return game?.phase==='battle'&&!!sumireLock(game);
+   return game?.phase==='battle'&&!!(handSelection||selected>=0||game.wheelPending||sumireLock(game)||
+     dialog.open&&dialog.hasAttribute('data-hand-pick'));
  }
  // The battle header is built before the hand picker is bound.
  function syncRack(){
@@ -124,8 +126,24 @@ const vialUI=(()=>{
   if(battle&&a.op==='use')resolveAction();else render(true);
   return true;
  }
+ function needsChoice(id){
+  return !!book[id].cardType||['recover','seek','redraw'].includes(id);
+ }
  function selectCards(a){
   const g=game,boost=g.owns('rx_catalyst')?2:1;
+  if(book[a.id].cardType){
+   const ids=g.vialCardOffers(a.i),max=Math.min(boost,g.handLimit-g.hand.length),turn=g.turn;
+   if(!ids.length)return notify('対象のカードか手札の空きがありません');
+   const variants=ids.map(id=>({...cards[id],cost:0}));
+   return pickCards({name:book[a.id].name,desc:(max>1?'濃縮触媒で2枚まで選べます。':'')+'選んだカードはこのターンのみ0コストです。'},
+     {kind:'vial',ids,variants,slots:ids.map((_,i)=>i),min:1,max},picks=>{
+       const current=game?.vialCardOffers(a.i);
+       if(game?.turn!==turn||ids.some((id,j)=>id!==current[j])){
+         dialog.close();return notify('状況が変わりました。薬瓶を選び直してください');
+       }
+       act({...a,picks});
+     });
+  }
   if(a.id==='redraw'){
    selected=-1;
    return battle(true,{
@@ -217,7 +235,7 @@ const vialUI=(()=>{
    if(a.op==='drop'){
      modal(book[a.id].name+'を捨てますか？','<nav>'+btn('close','戻る')+'<button id="rxDrop">捨てる</button></nav>');
      dialog.querySelector('#rxDrop').onclick=()=>act(a);
-   }else if(['recover','seek','redraw'].includes(a.id)){
+   }else if(needsChoice(a.id)){
      if(dialog.open)dialog.close();
      selectCards(a);
    }else return act(a);
@@ -230,7 +248,7 @@ const vialUI=(()=>{
    function add(text,target,op='use'){
      choices.push({text,action:{op,target,i,id,serial}});
    }
-   const battle=game.phase==='battle';
+   const battle=game.phase==='battle',full=battle&&item.cardType&&game.hand.length>=game.handLimit;
    if(id==='bribe'&&game.phase==='shop')add('100 G に換金',undefined,'cash');
    if(battle&&item.mode==='enemy'){
      for(const el of main.querySelectorAll('.enemies .foe:not(.regrowing)')){
@@ -243,8 +261,8 @@ const vialUI=(()=>{
        if(!p.hp||battle!==(p.phase==='battle')||id==='heal'&&p.hp>=p.max)return;
        add((team.length>1?(j+1)+'P '+heroes[p.key].name:'自分')+'　HP '+p.hp+' / '+p.max,j);
      });
-   }else if(battle&&item.mode!=='auto')add(item.mode==='area'?'敵全体に使用':'使用する');
-   const note=item.mode==='auto'?'自動で発動する薬瓶です。':'今は使用できません。';
+   }else if(battle&&!full&&item.mode!=='auto')add(item.mode==='area'?'敵全体に使用':'使用する');
+   const note=full?'手札に空きがありません。':item.mode==='auto'?'自動で発動する薬瓶です。':'今は使用できません。';
    function run(a,confirmed=false){
      if(!slot.isConnected||game?.vials?.serial!==serial||game.vials.slots[i]!==id){
        dialog.close();return notify('状況が変わりました。薬瓶を選び直してください');
@@ -256,9 +274,12 @@ const vialUI=(()=>{
    const targets='<nav class="padVial">'+(buttons||note)+'</nav>';
    return {i,id,item,choices,note,targets,run,drop:{op:'drop',i,id,serial}};
  }
+ function canSelect(slot){
+   return game?.vials&&!slot.disabled&&!busy&&!pendingEnd&&!dialog.open&&!drag&&!handLocked()&&
+     (game.phase!=='battle'||!window.online?.finished&&!main.querySelector('.dealing'));
+ }
  function select(slot){
-   if(!game?.vials||slot.disabled||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||handLocked()||
-      game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
+   if(!canSelect(slot))return;
    const bottle=vialActions(slot);
    if(!bottle)return;
    const aim=bottle.choices.some(c=>c.action.target!=null)?'<p>使用する対象を選択</p>':'';
@@ -383,7 +404,7 @@ const vialUI=(()=>{
   d.path.style.display=self||area?'none':'';
   if(!self&&!area)castFX.arrow(d,cx,cy,d.dest);
   const label=op==='drop'?'破棄を確認':op==='cash'?'100Gに換金':
-   ['recover','seek','redraw'].includes(d.id)?'カードを選択':'使用';
+   needsChoice(d.id)?'カードを選択':'使用';
   const help=game.phase!=='battle'?(d.id==='bribe'&&game.phase==='shop'?'冷泉へ':['life','heal'].includes(d.id)?'HP欄へ':'破棄のみ'):
    ({enemy:'敵に合わせる',area:'敵エリアへ',ally:'自分か仲間へ',self:'戦闘エリアへ',auto:'自動発動'})[v.mode];
   d.hint.textContent=v.name+'　／　'+(node?'離して'+label:help+'　／　Esc で取消');
@@ -403,7 +424,7 @@ const vialUI=(()=>{
   d.zone?.classList.remove('dropZone');
   d.path.remove();d.hint.remove();d.bin.remove();d.seats?.remove();
   document.body.classList.remove('aiming','rxDragging');
-  const choose=a&&['recover','seek','redraw'].includes(a.id);
+  const choose=a&&needsChoice(a.id);
   const fly=a&&a.op!=='drop'&&!choose;
   const concurrent=fly&&motion&&game?.coop;
   function done(){
@@ -428,8 +449,7 @@ const vialUI=(()=>{
  document.addEventListener('pointerdown',ev=>{
   const slot=ev.target.closest('[data-slot].rxSlot');
   if(ev.isPrimary)pointerSlot=slot;
-  if(!slot||slot.disabled||!ev.isPrimary||ev.button!==0||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||handLocked()||
-    game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
+  if(!slot||!ev.isPrimary||ev.button!==0||!canSelect(slot))return;
   ev.preventDefault();ev.stopPropagation();
   const i=+slot.dataset.slot,id=game.vials.slots[i];
   drag={i,id,slot,serial:game.vials.serial,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};

@@ -224,6 +224,13 @@ function createSteam(heroes,cards){
   const stock=align(g.steam,'stock',g.draw);
   stock.splice(stock.length-slots.length,slots.length,...slots.map(i=>stock[i]).reverse());
  }
+ // Move the same physical token as the card, including any spent marker.
+ function bottom(g,source,i){
+  const s=g.steam,stock=align(s,'stock',g.draw);
+  const [t]=(source==='draw'?stock:sync(g)).splice(i,1);
+  if(t.key===s.kept)s.kept=null;
+  stock.unshift(t);
+ }
  function toTop(g,slots){
   const s=g.steam,pile=sync(g),moved=slots.map(i=>pile[i]);
   if(moved.some(t=>t.key===s.kept))s.kept=null;
@@ -497,6 +504,7 @@ function createSteam(heroes,cards){
   if(revived)g.finishCardResolution(card,c.id,false);
   else g.cardUsed(card,c.id,c.type==='攻撃',false);
   g.useMilestones();
+  g.supportCard(card,paid);
   g.steamAfterUse(card,paid,aim);
  }
  function drain(g){
@@ -506,7 +514,7 @@ function createSteam(heroes,cards){
   try{
    while(living(g)){
     // Recheck the physical card, since a draw can reshuffle the grave during a chain.
-    if(!f.stack.length)break;
+    if(!f.stack.length||g.labCardsFull(g.resolvingCard?1:0))break;
     const t=f.stack.pop();
     if(!sync(g).some(x=>x.key===t.key))continue;
     use(g,t);
@@ -533,7 +541,7 @@ function createSteam(heroes,cards){
  }
  function option(g,i){
   const s=g.steam,c=cards[g.discard[i]],a=c?.steam;
-  if(!s||s.flow||!a||!living(g)||g.zen?.transition||g.citySwap||g.wheelPending||g.justiceForced())return null;
+  if(!s||s.flow||!a||!living(g)||g.labCardsFull()||g.zen?.transition||g.citySwap||g.wheelPending||g.justiceForced())return null;
   if(a.flash!=null)return s.best&&g.energy>=a.flash?{op:'flash',cost:a.flash}:null;
   return a.canChannel&&s.channel?{op:'channel',cost:0}:null;
  }
@@ -583,7 +591,7 @@ function createSteam(heroes,cards){
   const t=g.steam.pile[i];if(!t||t.id!==g.discard[i])return null;
   return {op:a.op,slot:i,key:t.key,id:t.id,target,turn:g.turn};
  }
- return {weapons,flashBonus,generated,fromHand,trackHand,powerTotal,fresh,begin,signal,open,drain,close,option,command,action,sync,leave,forecast,toTop,discard,shuffle,refill,mill,triggers,describe,hand,needsAim};
+ return {weapons,flashBonus,generated,fromHand,trackHand,powerTotal,fresh,begin,signal,open,drain,close,option,command,action,sync,leave,forecast,toTop,bottom,discard,shuffle,refill,mill,triggers,describe,hand,needsAim};
 }
 createSteam.weapons=Object.freeze({
   stFuneral:'rocket',stRose:'drill',stLast:'cannon',

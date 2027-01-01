@@ -62,7 +62,7 @@ function createQueenForge(queen,cards,ailments,city){
  const C=(...args)=>define(...args.slice(0,3),'common',...args.slice(3));
  const U=(...args)=>define(...args.slice(0,3),'uncommon',...args.slice(3));
  const R=(...args)=>define(...args.slice(0,3),'rare',...args.slice(3));
- C('C01','一心','鍛造',1,[6,9],n=>tempered(n)+'ターン最初の札なら鍛造＋4。');
+ C('C01','一心','鍛造',1,[6,9],n=>tempered(n)+'ターン最初の札なら鍛造＋4、エネルギー＋1。',{openingEnergy:1});
  C('C02','赤熱','鍛造',1,[15,19],n=>tempered(n)+'次のターンにエネルギー＋1。');
  C('C03','戴冠の火','鍛造',2,[15,20],(n,up,t)=>tempered(n)+'敵1体に'+t.hit+'×'+t.hits+'ダメージ。',
   {...one,petalCost:2,valuesByLevel:{hit:[5,5],hits:[6,7]}});
@@ -73,7 +73,8 @@ function createQueenForge(queen,cards,ailments,city){
  const intimidateText=(all,n)=>(all?'敵全体':'敵1体')+'の筋力をターン終了時まで'+n+'下げる。';
  C('C10','口を慎め','威圧',1,[8,8],(n,up)=>intimidateText(true,n)+(up?'':'廃棄。'),(_,up)=>up?area:{...area,...banish});
  C('C11','玉座の盾','防御',2,[18,24],(n,up,t)=>n+'ブロック。次のターンに'+t.nextShield+'ブロック。',{petalCost:2,valuesByLevel:{nextShield:[9,12]}});
- C('C12','耳障りだ','威圧',1,[3,5],n=>intimidateText(false,n)+'1枚引く。',one);
+ C('C12','耳障りだ','威圧',1,[3,5],(n,up,t)=>intimidateText(false,n)+'攻撃予告中なら'+t.intentBlock+'ブロック。1枚引く。',
+  {...one,valuesByLevel:{intentBlock:[4,6]}});
  C('C13','緋の幕','威圧',1,[8,11],n=>'ターン終了時まで敵全体の筋力と防御予告をそれぞれ'+n+'下げる。',{...area,petalCost:1});
  C('C14','控えの間','防御',1,[6,8],(n,up,t)=>n+'ブロック。次のターン、'+t.nextDraw+'枚多く引く。',{valuesByLevel:{nextDraw:[1,2]}});
  C('C15','黒よ、散れ','粉砕',[1,0],[6,6],n=>'手札の黒の巨剣を砕き、花弁3／5／10枚と敵全体に弱体1。鍛造'+shatterForge+'。砕けなければ'+n+'ブロック。',{breakColor:'black',petal:true});
@@ -108,7 +109,7 @@ function createQueenForge(queen,cards,ailments,city){
  R('D09','形見','花弁',1,[2,3],n=>'花弁を1枚支払うたび、次の単独斬りに威力＋'+n+'。交差斬りでは消費しない。',{...power,petal:true});
  R('D10','落花の冠','花弁',[2,1],[2,2],n=>'次のターンから毎ターン開始時に花弁を'+n+'枚得る。',{...power,petal:true});
  R('D11','動くことを禁ず','防御',1,[10,12],n=>'保留。プレート'+n+'を得る。廃棄。',{...reserve,petalCost:5});
- R('D12','一言で十分だ','花弁',1,[36,48],n=>'敵1体に'+n+'ダメージ。',{...strikeOne,petalCost:4});
+ R('D12','一言で十分だ','花弁',1,[36,48],n=>'敵1体に'+n+'ダメージ。',{...strikeOne,petalCost:3});
  R('D13','王冠の重み','妨害',[1,0],[0,0],()=>'敵1体の正の筋力とブロックを0にする。廃棄。',{...one,...banish});
  // The quest reward is never rolled as an ordinary card.
  for(const up of [0,1]){
@@ -195,11 +196,19 @@ function createQueenForge(queen,cards,ailments,city){
  const priorHero={...hero,initial:hero.initial.map(id=>id==='qfB08'?'qfB03':id),
   tiers:{...tiers,basic:tiers.basic.filter(id=>id!=='qfB08'),uncommon:tiers.uncommon.filter(id=>id!=='qfU21')},
   pool:hero.pool.filter(id=>id!=='qfU21')};
+ // Between the petal rework and the reward buffs, D12 was already an attack.
+ const previousRewards=Object.create(null);
+ const priorReward=(...args)=>print(c=>previousRewards[c.id]={...c,cell:cards[c.id].cell},...args);
+ priorReward('C01','一心','鍛造','common',1,[6,9],n=>tempered(n)+'ターン最初の札なら鍛造＋4。');
+ priorReward('C12','耳障りだ','威圧','common',1,[3,5],n=>intimidateText(false,n)+'1枚引く。',one);
+ priorReward('D12','一言で十分だ','花弁','rare',1,[36,48],n=>'敵1体に'+n+'ダメージ。',{...strikeOne,petalCost:4});
  function printed(g,c){
   if(!c?.qf)return c;
   const archived=g.legacyQueenPetalsReplay||g.legacyQueenU20Replay&&c.code==='U20'||g.legacyQueenC10Replay&&c.code==='C10';
-  if(!archived)return c;
-  const prev=previous[c.raw||c.id];
+  const oldRewards=g.legacyQueenRewardsReplay||g.legacyQueenPetalsReplay||g.legacyQueenCrownReplay||g.legacyQueenBalanceReplay;
+  if(!archived&&!oldRewards)return c;
+  const id=c.raw||c.id;
+  const prev=archived&&previous[id]||oldRewards&&previousRewards[id];
   return !prev?c:c.raw?city.decorate(prev,c.id):prev;
  }
  const oldInitial=()=>'B01 B01 B02 B02 B02 B03 B03 B04 B05 B06'.split(' ').map(code=>'qf'+code);
@@ -234,6 +243,7 @@ function createQueenForge(queen,cards,ailments,city){
  }
  function petalCost(g,c){
   if(!c?.petalCost||g?.legacyQueenPetalsReplay)return 0;
+  if(g&&c.code==='D12')c=printed(g,c);
   // Only the copies created at zero by Afterglow and Broken Mirror waive
   // the second cost. A -1 discount, ordinary free play and Encore do not.
   if(c.petalCost==='all')return g?.queenForge?.petals||0;
@@ -430,7 +440,7 @@ function createQueenForge(queen,cards,ailments,city){
     const [id]=g.draw.splice(j,1);
     if(!indices.includes(j))g.discardCard(id);
    }
-   for(const id of chosen)g.give(id);
+   for(const id of chosen){const slot=g.hand.length;g.give(id);if(g.hand.length>slot)g.railSelected(slot)}
    return;
   }
   if(kind==='qfReady'){g.take(n,'card');played=Infinity}
@@ -906,7 +916,8 @@ function createQueenForge(queen,cards,ailments,city){
   function unit(j,id){
    if(!drawId&&g.vortexFree?.includes(g.handKeys[j]))return 0;
    const off=drawId?0:(g.discounts[j]||0)+(g.seaFight?.amber?.[g.handKeys[j]]||0);
-   return Math.max(0,blade(g.queenForge,cards[id].sword).cost-off);
+   const railOff=g.railDiscount?.(id,drawId?null:g.handKeys[j])||0;
+   return Math.max(0,blade(g.queenForge,cards[id].sword).cost-off-railOff);
   }
   const single=unit(i,drawId??g.hand[i]);
   if(mode?.kind!=='cross')return single;
@@ -1133,7 +1144,10 @@ function createQueenForge(queen,cards,ailments,city){
    case 'C03':
     petalAttack(g,c,e,n,paid);
     return forge(g,n,c);
-   case 'H05':case 'C01':case 'U15':return forge(g,forgeValue(g,c),c);
+   case 'C01':
+    if(!copy&&!g.played&&c.openingEnergy)g.energy+=c.openingEnergy;
+    return forge(g,forgeValue(g,c),c);
+   case 'H05':case 'U15':return forge(g,forgeValue(g,c),c);
    case 'B07':g.debuff(e,'weak',n);g.debuff(e,'down',n);gainPetals(g,c.petalGain);break;
    case 'B08':return g.gainBlock(n);
    case 'B03':case 'G01':case 'C08':case 'C17':case 'C19':return g.gainBlock(n);
@@ -1150,7 +1164,9 @@ function createQueenForge(queen,cards,ailments,city){
     g.gainBlock(n);
     if(c.tune.nextShield)g.nextShield+=g.blockGain(c.tune.nextShield);
     break;
-   case 'C12':intimidate(g,e,n);g.take(1,'card');break;
+   case 'C12':
+    if(c.tune.intentBlock&&hits(g.intent(e)).length)g.gainBlock(c.tune.intentBlock);
+    intimidate(g,e,n);g.take(1,'card');break;
    case 'C13':for(const t of g.enemies){
     intimidate(g,t,n,'first');
     hinderGuard(g,t,n);
@@ -1178,6 +1194,7 @@ function createQueenForge(queen,cards,ailments,city){
    case 'D12':q.word=true;g.give('qfC18');break;
    case 'D13':
     e.str=Math.min(e.str||0,0);e.block=0;
+    if(e.a10Strength)e.a10Strength=0;
     if(e.skillStrength)e.skillStrength=0;
     if(e.parrying)e.parrying=false;
     g.events.push([e.i,'王冠の重み','down']);break;

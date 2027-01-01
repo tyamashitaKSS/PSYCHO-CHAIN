@@ -106,7 +106,9 @@ function createSeaCombat(cards,city,sea){
  }
  function apply(g,choice,indices,played,team){
    if(choice.kind==='seaScore'){
+     const slot=g.hand.length;
      for(const j of indices.slice().sort((a,b)=>b-a))grant(g,drawSlot(g,j));
+     if(g.hand.length>slot)g.railSelected(slot);
    }else if(choice.kind==='seaRope')rescue(g,indices[0],team);
    else for(const j of indices){
      const i=j>played?j-1:j;

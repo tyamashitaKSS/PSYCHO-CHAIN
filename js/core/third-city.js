@@ -99,6 +99,7 @@ function createThirdCity(cards,items,encounters,city,games,shared){
    const past=history(g),rank=1+past.filter(x=>x===key).length,bonus=new Set([...past,key]).size===3;
    const info={rank,bonus};
    if(key==='route')info.text=['7地点目の全ルートを開放。','つながっていない道に2回移動できる。','第3層の残り全地点で自由に道を選べる。'][rank-1];
+   if(key==='route'&&g.labDoorPaid)info.text+=' 非常口の代金'+g.labDoorPaid+' Gを払い戻す。';
    if(key==='card'){
      info.card=['s1shift','s2double','s3float'][rank-1];info.text=describe(info.card);
    }
@@ -259,7 +260,10 @@ function createThirdCity(cards,items,encounters,city,games,shared){
      getItem('潜水艇アカリに救援を頼む','radio');
      add('明日の自分に電話する','各ボス戦の直前、配札が決まっていない削除可能なカードを最大3枚預ける。戦闘後に返却。','phone');break;
    }
-   return show(g,'main',scenes[n-1][1],opts);
+   let story=scenes[n-1][1];
+   if(n===11&&g.railWindow)story=story.replace('一度目は交差点','一度目は走る列車の窓辺');
+   if(n===11&&g.airWindow)story=story.replace('二度目は海の底','二度目は残響放送局のラジオの前');
+   return show(g,'main',story,opts);
  }
  const mods={linkAtk:8,linkSkill:8,graft:9,first:10,triple:11,last:12};
  const titles={book:'3ターン目にコスト0で届く1枚を選ぶ',edit:'校正する1枚を選ぶ',linkAtk:'連結するアタックを選ぶ',linkSkill:'相方のスキルを選ぶ',
@@ -422,12 +426,18 @@ function createThirdCity(cards,items,encounters,city,games,shared){
    g.zenDeposit=deposit;delete g.zenWaitBoss;delete g.zen;g.choices=[];
    g.start(boss);return true;
  }
+ // A door bought at room 6 may overlap the wish made directly afterwards.
+ // Only the seat that paid for it has a receipt.
+ function grantRoute(g,rank){
+   g.zenRouteRank=rank;g.zenFree=rank===3?g.floorCount:rank;
+   if(g.labDoorPaid){g.gold+=g.labDoorPaid;delete g.labDoorPaid}
+   delete g.labDoor;
+ }
  function hood(g,key){
    const w=wish(g,key);
    g.zenAnswer=key;
    if(key==='route'){
-     g.zenRouteRank=w.rank;
-     g.zenFree=w.rank===3?g.floorCount:w.rank;
+     grantRoute(g,w.rank);
    }else if(w.card)grant(g,w.card);
    else if(!g.owns(w.relic))g.relics.push(w.relic);
    if(w.bonus){
@@ -568,7 +578,7 @@ function createThirdCity(cards,items,encounters,city,games,shared){
    g.clearPowers();
    return done(g,note);
  }
- return {scenes,relics,cardIds,battles,floors,games,once,describe,wish,reserved,beforeRemove,eligible,slots,menu,start,
+ return {scenes,relics,cardIds,battles,floors,games,once,describe,wish,grantRoute,reserved,beforeRemove,eligible,slots,menu,start,
    respond,mini,panels,between,won,beforeBoss,beginBoss};
 }
 if(typeof module!=='undefined')module.exports=createThirdCity;

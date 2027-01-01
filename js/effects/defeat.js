@@ -85,6 +85,14 @@ const defeatFX=(()=>{
      'この眼を閉じても、今の一手は忘れぬ。',
      '刀を拾う手が……震えるとはな。'
    ],
+   rime:[
+     '刀身、破断。……柄は離すな。',
+     'あと一振り、残っていたのに。','氷装、解除。……重いな。',
+     '反転、間に合わず。','指が……柄から離れない。',
+     '剣の陰に入れ。まだ、盾にはなる。',
+     '足場ごと、砕かれたか。','……次は、初手から斬り込む。',
+     '刃に、映っていたのは……。','極光を、見失った。'
+   ],
    alcor:[
      '残火、ゼロ。……ここまでか。',
      '極光剣、再起動。……応答しろ。',
@@ -186,6 +194,7 @@ const defeatFX=(()=>{
  // Draw once per scene. Each hero has a separate pool, unrelated to the run seed.
  const pools=new Map();
  function nextLine(key){
+   if(!lines[key].length)return '';
    if(!pools.has(key))pools.set(key,{remaining:[],last:null});
    const pool=pools.get(key);
    if(!pool.remaining.length)pool.remaining=lines[key].slice();
@@ -566,7 +575,9 @@ const defeatFX=(()=>{
    title.querySelector('small').textContent=clear?'CLEAR':'DEFEAT';
    title.querySelector('strong').textContent=clear?'第3層突破':'戦闘敗北';
    title.querySelector('b').textContent=duet?'鳴瀬 奏':hero.name;
-   title.querySelector('p').textContent='「'+(duet?line[0]:line)+'」';
+   const quote=title.querySelector('p');
+   if(line&&lines[key].length)quote.textContent='「'+(duet?line[0]:line)+'」';
+   else quote.remove();
    if(duet){
      const reply=document.createElement('div');
      reply.className='reply';
@@ -596,7 +607,7 @@ const defeatFX=(()=>{
      title.style.translate=(-2*(1-enter)**3)+'cqw 0';
      name.style.opacity=clamp((t-.74)/.36);
      const lineAt=reply ? .8 : g.key==='koga'&&!clear?rest:1.02;
-     quote.style.opacity=clamp((t-lineAt)/.4);
+     if(quote)quote.style.opacity=clamp((t-lineAt)/.4);
      if(reply)reply.style.opacity=clamp((t-1.65)/.4);
    }
    return {stage,image,canvas,title,name,quote,reply,duration:reply?4.35:3.6,

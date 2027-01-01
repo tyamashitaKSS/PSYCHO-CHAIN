@@ -196,7 +196,12 @@ function createYato(heroes,cards,city){
  function deliver(g,id,free=false){
    const slot=g.hand.length;
    if(slot>=g.handLimit){if(!cards[id].echo)g.discardCard(id);return}
-   g.give(id);if(free)g.discounts[slot]=cards[id].cost;
+   g.give(id);
+   if(free&&g.hand.length>slot){
+     // The chosen sword art can arrive on this turn or the following one.
+     g.discounts[slot]=cards[id].cost;
+     g.railSelected(slot);
+   }
  }
  // Some bosses replace a defeated device with a new one in the same slot.
  function reserveShot(y,e,damage){

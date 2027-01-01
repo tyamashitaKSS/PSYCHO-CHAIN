@@ -1,0 +1,147 @@
+/* The upper strip is reserved for the program, not the player's gauges. */
+main[data-sector="2"] .city.broadcastMap,main .battle[data-broadcast][data-hero]{
+  --trim:#79ecf9;--panel:#1a1434;--air-pink:#ff8fa6;--air-blue:#79edf9;
+  --studio:url(../assets/images/web/broadcast/studio.webp)
+}
+main[data-sector="2"] .city.broadcastMap{
+  background:linear-gradient(#08081fc9,#0e132b8c 46%,#100d25cd 78%,#09081ef2),var(--studio) center/cover no-repeat,#09091c
+}
+.broadcastMap .map-title h2::before,.airNow>strong::before,.airReceive::before{
+  content:"";display:inline-block;vertical-align:.14em;width:.55em;height:.55em;margin-right:.42em;
+  background:#ff536e;border-radius:50%;box-shadow:0 0 .55em #ff2b69
+}
+.broadcastMap .stop.boss .foeArt{background-size:contain}
+main[data-sector="2"] .battle[data-broadcast]:before{display:none}
+main .battle[data-broadcast][data-hero]{
+  background:linear-gradient(#0a0824a1,#0c0d240d 31%,#0d0a1f21 47%,#090820bc 61%,#08071a 77%),
+    var(--studio) center -3.3cqw/100% auto no-repeat,#08071a
+}
+.battle button.airBoard,.battle button.airBoard:hover{
+  position:absolute;z-index:4;top:3.5cqw;left:36.9cqw;right:1.8cqw;
+  display:grid;grid-template-columns:11% 29% 35% 25%;gap:0;align-items:stretch;
+  padding:.46em .36em;white-space:normal;font-size:1cqw;line-height:1.25;
+  color:#f9fbff;text-align:left;font-variant-numeric:tabular-nums;
+  background:linear-gradient(95deg,#25142bfa,#100f26fa 42%,#101835f5);
+  border:1px solid #99789794;border-left:.24em solid #ff5473;border-radius:.52em;
+  box-shadow:0 .24em .8em #08031c80
+}
+.battle .airBoard:is(:hover,:focus-visible){border-color:var(--air-blue)}
+.airBoard>span:not(.airDetail){
+  display:flex;flex-direction:column;justify-content:center;gap:.12em;min-width:0;padding:0 .74em;border-left:1px solid #aeb2df4d
+}
+.airBoard>span.airPower{align-items:center;border:none;text-align:center;padding:0}
+.airBoard strong,.airBoard small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.airBoard small{font-size:.91em;color:#ece9f8}
+.airBoard .airPower strong{color:#ffb3aa;font-size:1.36em;line-height:1}
+.airBoard .airPower strong small{font-size:.66em;color:inherit}
+.airBoard .airNow strong{color:var(--air-pink)}
+.airBoard .airNext strong{color:var(--air-blue)}
+.airBoard .airQueue strong{color:#ffe395}
+.airBoard .airDetail{
+  display:flex;justify-content:center;gap:.6em;align-items:center;
+  grid-column:1/-1;margin:.37em .34em 0;padding-top:.28em;border-top:1px solid #aaabd541;
+  font-size:.94em;line-height:1.35;color:#efeafd;text-align:center
+}
+.airDetail b,.airStep.active{color:#ffe497}
+.airStep{display:inline-block;margin:0 .14em;padding:.12em .54em;border-radius:.25em;background:#a18bff1f}
+.airStep.active{background:#f8b23e22;box-shadow:inset 0 0 0 1px #ffcf6870}
+.airBomb{display:inline-block;width:1.25em;height:1.25em;background:center/contain no-repeat;vertical-align:middle}
+.airBand{display:inline-block;width:1em;height:.9em;background:#655970;vertical-align:middle}
+.airBand.lit{background:#f5e46b}
+.airBand.lit:nth-of-type(2){background:#3ce2ed}
+.airBand.lit:nth-of-type(3){background:#5bffa2}
+.airBand.lit:nth-of-type(4){background:#ff65bd}
+.airBand.lit:nth-of-type(5){background:#ff686f}
+.airMeter{
+  display:inline-block;vertical-align:middle;width:10em;height:.66em;border-radius:.1em;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - .16em),#1b132d calc(25% - .16em) 25%),
+    linear-gradient(90deg,#ff6083 var(--rating),#493552 var(--rating))
+}
+.battle[data-broadcast] .field .enemies .foe .intent{
+  flex:none;display:flex;flex-flow:column nowrap;height:auto;min-height:2cqw;gap:.12em;
+  justify-content:center;padding:.26em .6em;border-radius:.48em;
+  line-height:1.2;color:#fff5f4;background:#180e25f5;border-color:#be839bb0;
+  font-size:1.04cqw;text-wrap:balance
+}
+.battle[data-broadcast] .foe[data-receiving] .intent{border-color:#ff839f;box-shadow:0 0 .8em #ff58702e}
+.battle[data-broadcast] .intent .airBadges{display:flex;gap:.5em;align-items:center;justify-content:center}
+.airBadges b{font-size:.9em;line-height:1.18;letter-spacing:.07em}
+.airReceive{color:#ffa0b3}
+.battle[data-broadcast="bcE5"] .foe[data-receiving] .intent{border-color:#64e8fc;box-shadow:0 0 .8em #4bdbfd40}
+.battle[data-broadcast="bcE5"] :is(.airReceive,.airNow strong){color:var(--air-blue)}
+.battle[data-broadcast="bcE5"] :is(.airReceive,.airNow strong)::before{background:var(--air-blue);box-shadow:0 0 .55em #52d9ff}
+.airBadges .airLive{
+  color:white;background:#b30f35;border:1px solid #ff6c83;box-shadow:0 0 .55em #ff2b6970;
+  padding:.06em .25em;letter-spacing:.04em;border-radius:.25em;white-space:nowrap
+}
+.battle[data-broadcast] .foe .intent strong{color:#ffa59f;white-space:nowrap;font-size:1.1em}
+.battle[data-broadcast] .foe .intent small{color:#99e6ff;font-size:.92em}
+.battle[data-broadcast] .foe .sprite{position:relative;filter:drop-shadow(0 .25cqw .4cqw #04031acc)}
+.battle[data-broadcast="bc04"] .foe:not([data-receiving],[data-out]):not(:hover) .sprite{filter:brightness(.76) saturate(.76)}
+.battle[data-broadcast="bc04"] .foe[data-receiving] .sprite{filter:brightness(1.16) drop-shadow(0 0 .43em #ff729e70)}
+.battle[data-broadcast] .foe:hover .sprite{filter:brightness(1.15) drop-shadow(0 0 .5cqw #d4f5ff)}
+.battle[data-broadcast] [data-air-role=caster] .sprite{background:none!important;display:flex;justify-content:center}
+.airFace{position:relative;height:100%;aspect-ratio:1;flex:none;filter:brightness(.75)}
+.airFace.active{filter:drop-shadow(0 0 .35em #ff617c)}
+.airFace:nth-child(2){transform:scaleX(-1)}
+.airFace b{
+  position:absolute;bottom:.35em;left:50%;padding:0 .55em;line-height:1.42;transform:translateX(-50%);font-size:1em;
+  background:#150f26fa;color:white;border:1px solid #947e9e;border-radius:.28em
+}
+.airFace:nth-child(2) b{transform:translateX(-50%) scaleX(-1)}
+.airFace.active b{background:#a31439;border-color:#ffa2ba}
+.battle .hand .card.airCopy{outline:2px solid #80fbff;outline-offset:-2px}
+.card .airTag{
+  position:absolute;z-index:6;top:4%;left:50%;transform:translateX(-50%);pointer-events:none;
+  background:#92f7ff;color:#0b2546;text-shadow:none;font-size:.87em;font-weight:900;line-height:1.42;
+  padding:.08em .46em;border-radius:.3em;white-space:nowrap;box-shadow:0 .12em .4em #0d0a2ca8
+}
+
+.airGuide{display:grid;gap:.6em;line-height:1.58}
+.airGuide :is(p,h3,h4,ol){margin:0}
+.airGuide h3,.airGuide summary,.airUnit b{color:#ff97ad}
+.airGuide .airRule,.airTip{background:#211a36;padding:.72em 1em;border-left:.22em solid #ed718f;border-radius:.36em}
+.airGuide .airTip{background:#112439;color:#a9f3fc;border-left-color:#69daff}
+.airUnit{display:flex;align-items:center;gap:1em;padding:.4em .85em;background:#181b36;border:1px solid #747c9c5e;border-radius:.5em}
+.airUnit.active{border-color:#ff78988f}
+.airUnit>i{display:inline-block;width:4.4em;height:4.4em;flex:none}
+.airGuide summary{cursor:pointer}
+.airGuide ol{padding:0;list-style:none}
+.airGuide li{display:grid;grid-template-columns:2.3em 1fr auto;gap:.45em;padding:.44em .5em;border-bottom:1px solid #afa5fe30}
+.airGuide li strong{color:#ffb8b2}
+.airLinks{display:flex;gap:.6em;justify-content:center}
+@media (min-width:701px) and (pointer:fine),(min-width:1101px){
+  main .battle[data-broadcast] .field .enemies[data-group=true]{translate:0 2.5cqw}
+  main .battle[data-broadcast] .field .enemies[data-group=true] .foe{height:20.2cqw;justify-content:center}
+  main .battle[data-broadcast] .field .enemies[data-group=true] .foe>.sprite{
+    width:var(--air-size,13.8cqw);height:var(--air-size,13.8cqw);flex:none;margin:.22cqw auto
+  }
+  main .battle[data-broadcast] .enemies[data-count="3"]{--air-size:12.5cqw}
+  main .battle[data-broadcast] .enemies[data-count="4"]{--air-size:10.6cqw}
+  main .battle[data-broadcast] .enemies[data-count="4"] .foe .intent{font-size:.9cqw;padding-inline:.26em}
+  main .battle[data-broadcast] .enemies[data-count="3"] .foe .intent{font-size:.98cqw}
+}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){
+  main .battle[data-broadcast][data-hero]{background-size:cover,auto 68%;background-position:center,center top}
+  main .battle[data-broadcast] button.airBoard{
+    flex:none;position:relative;inset:auto;width:calc(100% - 12px);height:auto;
+    margin:2px auto 0;padding:4px 7px;font-size:clamp(11px,1.36vw,14px);line-height:1.16
+  }
+  main .battle[data-broadcast] .airBoard .airDetail{margin-top:.22em;padding-top:.24em;line-height:1.18}
+  main .battle[data-broadcast] .field .enemies[data-group=true] .foe .intent{
+    font-size:clamp(11px,1.49vw,14px);line-height:1.1;min-height:0;padding:2px .24em;gap:.09em;
+    white-space:normal;max-width:100%
+  }
+  main .battle[data-broadcast] [data-air-role=caster] .airFace{max-width:95%}
+}
+@media (max-width:700px) and (orientation:portrait){
+  main .battle[data-broadcast] button.airBoard{grid-template-columns:14% 29% 33% 24%;font-size:11px;padding:5px 2px}
+  .airBoard>span:not(.airDetail,.airPower){padding:0 .35em;align-items:center;text-align:center}
+  .airBoard strong,.airBoard small{white-space:normal;text-wrap:balance;line-height:1.24}
+  .airBoard .airDetail{gap:.2em;flex-wrap:wrap}
+  .airBoard .airMeter{width:5em}
+  .airBoard .airStep{padding:.12em .2em}
+  main .battle[data-broadcast] [data-air-role=caster] .airFace{width:80%;height:88%;align-self:end}
+  .battle .hand .card .airTag{font-size:9px;line-height:1.3}
+  .airUnit>i{width:3.5em;height:3.5em}
+}

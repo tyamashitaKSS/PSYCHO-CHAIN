@@ -20,7 +20,7 @@ const yatoUI=(()=>{
        '<svg viewBox="-16 -16 32 32" aria-hidden="true">'+symbols[i]+'</svg></i>';
    }).join('');
  }
- const versions={elias:'steam',violette:'sumire',ice:'queen',eye:'yato',blood:'koga',kanade:'concert'};
+ const versions={alcor:'rime',elias:'steam',violette:'sumire',ice:'queen',eye:'yato',blood:'koga',kanade:'concert'};
  function switcher(key){
    const base=Object.keys(versions).find(k=>k===key||versions[k]===key);
    return '<div class="yaSwitch" role="group" aria-label="'+heroes[base].name+'のスタイル">'+
@@ -388,16 +388,16 @@ const yatoUI=(()=>{
    const pair=[0,1].map(side=>yatoKit.face(null,cards[id],side));
    return '<div class="yaCompare">'+pair.map((face,i)=>'<div>'+(i?'裏技':'表技')+'　'+marks(face.marks)+tile(id,'','',face)+(printed(face)===face.desc?'':'<span>'+face.desc+'</span>')+'</div>').join('')+'</div>';
  }
- function inspect(id){
+ function inspect(id,build,label=tierLabels[cards[id].rarity]){
    const c=cards[id],extra=c.ultimate||c.bossPower||c.code?.startsWith('Forge');
    const body=c.flip?compare(id):tile(id)+'<p>'+c.desc+'</p>';
    const toggle=c.base||c.upgrade;
-   modal('雪月花と魔眼　／　'+(c.ultimate?'奥義':c.bossPower?'ボスパワー':c.code?.startsWith('Forge')?'天音・雪華双刃':tierLabels[c.rarity]),
+   modal('雪月花と魔眼　／　'+(c.ultimate?'奥義':c.bossPower?'ボスパワー':c.code?.startsWith('Forge')?'天音・雪華双刃':label),
      '<article class="yaInspect">'+body+
      (c.flip?'<p>返し刃　使用する面を選べます。印と効果は選んだ面に従います。</p>':'')+
      (c.ultimate?'<p>各ターン1枚。生成したターン限定。印・残心は変化しません。</p>':'')+
-     '<nav>'+(toggle?btn('inspect:'+toggle,c.base?'強化前を見る':'強化後を見る','primary'):'')+
-     btn('catalog:yato,'+(extra?'arts':c.rarity),'‹ 一覧に戻る')+'</nav></article>');
+     '<nav>'+(toggle?btn('inspect:'+toggle+(build?','+build:''),c.base?'強化前を見る':'強化後を見る','primary'):'')+
+     btn('catalog:yato,'+(build||(extra?'arts':c.rarity)),'‹ 一覧に戻る')+'</nav></article>');
  }
  function relic(id){
    const r=relics[id],file=r.illustration||'web/yato/mirror.webp';

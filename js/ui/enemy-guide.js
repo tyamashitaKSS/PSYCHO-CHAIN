@@ -19,7 +19,7 @@ const enemyGuide=(()=>{
    14:'2・3手目に鏡がダメージを反射\n鏡を壊すと反射を阻止',
    15:'本体を倒せば勝利\n両翼を同じターンに壊すと継承を阻止',
    16:'新月は双方のダメージ半減\n満月は双方1.5倍\n《月詠み》で次の月相を飛ばせる',
-   17:'完全防御で体勢を削る\n体勢0で行動中止、与ダメージ1.5倍',
+   17:'完全防御で体勢を削る\n体勢0で行動中止、与ダメージ1.3倍\n崩壊ごとに体勢上限＋5（最大＋15）',
    18:'満潮に連撃',
    19:'干潮は敵へのダメージが1.5倍',
    20:'満潮は直接攻撃に2ダメージで反撃',
@@ -74,6 +74,7 @@ const enemyGuide=(()=>{
  // Map nodes use the opening description. Only use live counters for the
  // matching encounter and form, including when browsing the bestiary.
  function brief(id,game,guide){
+   if(/^(rail|bc|mt)/.test(id))return (typeof module!=='undefined'?require('../core/enemies.js').encounters:encounters)[id]?.tip;
    const fight=game?.phase==='battle'&&!game.lineup&&String(game.stage)===String(id)?game:null;
    const g=guide&&!guide.live?null:fight,e=g?.enemies[0],phase=guide?.phase||1;
    switch(String(id)){
@@ -94,9 +95,9 @@ const enemyGuide=(()=>{
        if(e?.moonUsed)return '新月は双方のダメージ半減、満月は1.5倍\n《月詠み》は使用済み';
        break;
      case '17':
-       if(e?.brokenOn!=null)return '体勢崩壊で与ダメージ1.5倍\n'+(e.brokenOn===g.turn?'次の自ターン':'今ターン')+'終了まで';
+       if(e?.brokenOn!=null)return '体勢崩壊で与ダメージ1.3倍\n'+(e.brokenOn===g.turn?'次の自ターン':'今ターン')+'終了まで';
        if(e?.parrying)return 'ブロックが残ると反撃\n壊すと反撃停止、体勢−10';
-       if(phase===2)return '連斬の次は居合。完全防御で体勢−20\n体勢0で行動中止、与ダメージ1.5倍';
+       if(phase===2)return '連斬の次は居合。完全防御で体勢−20\n体勢0で行動中止、与ダメージ1.3倍\n崩壊ごとに体勢上限＋5（最大＋15）';
        break;
      case '32':
        if(g&&!g.enemies.slice(1).some(x=>x.hp))return '眷属は全滅。次の干潮まで本体を狙おう';
@@ -158,7 +159,7 @@ const enemyGuide=(()=>{
        if(phase===1&&e&&!e.spectral)return 'スキル使用で敵の筋力＋2\n'+(g.enemies[1].hp?'修復装置が毎ターン本体を回復':'修復装置の再建前に本体を攻撃');
        if(phase===2)return '分身3体で増殖すると完全同期\n分身を倒すと本体にもダメージ';
        if(phase===3)return e&&e.phaseBreakTurn===g.turn?'位相崩壊で行動中止。今が攻め時':'霊体には連撃と貫通が有効\n安定度0で実体に戻り、行動中止';
-       if(phase===4)return e?.heartOpen?'心臓を壊せば勝利\n'+(e.exposedOn===g.turn?'あと2ターン攻撃可能':e.heartTurns===1?'今ターン終了時に再起動':'次のターン終了時に再起動'):'本体のHPを0にすると心臓が露出\n心臓を壊せば勝利';
+       if(phase===4)return e?.heartOpen?'心臓を壊せば勝利\n'+(e.exposedOn===g.turn||e.heartTurns>2?'あと'+e.heartTurns+'ターン攻撃可能':e.heartTurns===1?'今ターン終了時に再起動':'次のターン終了時に再起動'):'本体のHPを0にすると心臓が露出\n心臓を壊せば勝利';
        break;
      case '53':
        if(phase===3){

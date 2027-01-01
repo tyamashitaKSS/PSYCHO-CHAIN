@@ -44,7 +44,11 @@ dialog .inkTools{margin-top:1em;font-size:1.2cqw}
 .supplyBadge,.awakeBadge{color:#87fafa;padding-inline:.8em}
 .awakeBadge{color:var(--glow);border-color:currentColor;text-shadow:0 0 .8em currentColor}
 .inkSheet polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.encounter{background:#090d1f center / cover}
+.encounter{background:linear-gradient(#05091e38,#05091e14 55%,#05091e66),var(--stage) center/cover no-repeat,#090d1f}
+.supportPortrait{
+ position:absolute;top:5%;height:95%;width:auto;margin:0;left:var(--focus,50%);translate:calc(-1 * var(--focus,50%)) 0;
+ pointer-events:none;filter:drop-shadow(0 .3cqw .65cqw #03051cab)
+}
 body:has(.encounter .conversation:enabled){cursor:pointer}
 .encounter header{position:relative;z-index:1}
 .conversation{position:absolute;bottom:2%;left:6%;width:88%;height:19%;text-align:left;padding:1.2em 3em;background:linear-gradient(100deg,#05091efc,#0b1024dc);border:1px solid var(--glow);box-shadow:0 0 2em #030517aa;font-size:1.48cqw;white-space:normal}
@@ -130,7 +134,7 @@ main:has(.awakeningCut){position:relative}
 .amane .giftRow{margin-left:25%;position:relative;gap:1cqw}
 
 /* 鋳留 有吾 */
-.encounter.itome{--glow:#93e4ff;background:radial-gradient(ellipse at 48% 36%,#28577a99,#030918ea 84%),var(--art-sector-3-map,url(../assets/images/web/sector-3-map.webp)) center/cover}
+.encounter.itome{--glow:#93e4ff}
 .itomePortrait{position:absolute;inset:0;background:var(--art-awakening-itome,url(../assets/images/web/awakening/itome.webp)) center 1.2cqw/51cqw auto no-repeat;filter:drop-shadow(0 0 2cqw #6ac8ff44)}
 .itome .conversation{height:21%;line-height:1.55;padding:1em 2.4em 1.5em}
 .itome .conversation em{font:normal .66em sans-serif;letter-spacing:.18em}
@@ -188,3 +192,150 @@ main:has(.awakeningCut){position:relative}
 .aliceGifts .giftItem b{font-size:1.78cqw;letter-spacing:.02em;line-height:1.25;text-wrap:balance}
 .aliceGifts .giftItem>span{font:600 1.35cqw/1.5 "Yu Gothic UI",sans-serif;margin-inline:1cqw}
 .aliceGifts .giftItem strong{font-size:1.5cqw;margin-inline:1cqw}
+
+/* 雨宮 昴・ベルカーノ */
+.encounter .pactPortrait{
+ position:absolute;top:7%;left:50%;height:136%;translate:-50% 0;pointer-events:none;
+ filter:drop-shadow(.3cqw .6cqw .7cqw #010515ba);transition:left .38s ease;
+}
+.encounter.berkano .pactPortrait{top:3%;height:130%}
+.encounter.choosing{
+ --aura:#ffcb6b;--mist:#94471942;
+ background:radial-gradient(ellipse at 50% 23%,var(--mist),transparent 68%),linear-gradient(#070b1dde,#130e245e 48%,#080919b8),var(--stage) center/cover no-repeat,#090d1f
+}
+.encounter.choosing.berkano{--aura:#67eefb;--mist:#0087913d}
+.encounter.choosing header{height:6.4cqw;background:none;border:0;box-shadow:none;pointer-events:none}
+.encounter.choosing header button{pointer-events:auto}
+.pactSigner{display:flex;align-items:center;gap:.8cqw;font-size:1.54cqw;text-align:left;color:var(--glow)}
+.pactSigner small{display:block;letter-spacing:.04em;font:600 1cqw/1.7 sans-serif;color:#dfebff}
+.pactSigner>span{
+ position:relative;width:4.8cqw;aspect-ratio:1;overflow:hidden;border-radius:50%;border:.1cqw solid var(--glow);
+ background:radial-gradient(#fff7da,#715529);box-shadow:0 0 1.35cqw #ffd27638
+}
+.pactSigner img{position:absolute;width:145%;left:-22.5%;top:5%;max-width:none}
+.berkano .pactSigner>span{background:radial-gradient(#518ba2,#0e1e35);box-shadow:0 0 1.35cqw #2ddffe44}
+.berkano .pactSigner img{width:146%;left:-22%;top:-7%}
+.pactPanel{position:absolute;inset:0;text-align:center;color:#f7fbff}
+.pactPanel h2,.guidePanel h2{margin:0;color:var(--glow);font:700 2.65cqw/1.4 "Yu Mincho",serif;letter-spacing:.15em;text-shadow:0 .08em .25em #040923}
+.pactPanel h2{margin-top:.72cqw;font-size:2.85cqw;color:#fffaf0;text-shadow:0 0 .52em var(--aura),0 .08em .2em #040923}
+.pactPanel h2:before,.pactPanel h2:after{content:"";display:inline-block;width:6cqw;height:1px;background:linear-gradient(90deg,transparent,var(--aura));vertical-align:middle;margin:0 1cqw}
+.pactPanel h2:after{transform:rotate(180deg)}
+.pactPanel p,.guidePanel p{font-size:1.17cqw;margin:.5cqw 0 1.6cqw;text-shadow:0 .1em .3em #040923}
+.pactPanel p{margin:.22cqw 0;color:#fff;letter-spacing:.045em;font-size:1.23cqw}
+.pactRow{position:absolute;inset:7.75cqw 3% 1.55cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4cqw}
+.berkano .pactRow{bottom:5.55cqw}
+.pactRow .pactChoice{
+ --inset:10%;--ink:#513017;--label:#784416;
+ box-sizing:border-box;position:relative;isolation:isolate;display:grid;
+ grid-template-rows:3.5cqw 11.6cqw 1fr 1.14fr 3.25cqw;align-items:center;
+ padding:8.65cqw var(--inset) 3.9cqw;min-width:0;min-height:0;
+ border:0;white-space:normal;text-align:left;box-shadow:none;
+ background:var(--pact-frame) center/100% 100% no-repeat;
+ filter:drop-shadow(0 .6cqw .8cqw #030719b0);
+ color:var(--ink);text-shadow:none;line-height:1.44;letter-spacing:normal;
+ transition:transform .18s ease-out,filter .18s ease-out
+}
+.berkano .pactRow .pactChoice{
+ --inset:12.9%;--ink:#112b38;--label:#076461;
+ grid-template-rows:3.4cqw 10.75cqw 1.23fr 1fr 3.16cqw;
+ padding-block:6.32cqw 5.7cqw
+}
+.pactRow .pactChoice:is(:hover,:focus-visible){
+ transform:translateY(-.42cqw);filter:drop-shadow(0 0 .72cqw var(--aura)) drop-shadow(0 .48cqw .55cqw #04051199)
+}
+.pactChoice b{text-align:center;font:900 2.02cqw/1.18 "Yu Mincho","Hiragino Mincho ProN",serif;text-shadow:0 .075em #fff;letter-spacing:.04em}
+.berkano .pactChoice b{font:bold 1.87cqw/1.2 "Yu Gothic",sans-serif;color:#0d4249}
+.pactIllustration,.relicIcon.pactMark{display:block;position:relative;overflow:hidden;isolation:isolate}
+.pactIllustration{
+ align-self:stretch;border:.14cqw solid #92612a;border-radius:.5cqw;
+ background:#192343;box-shadow:0 0 0 .1cqw #ffe6a2,0 0 0 .18cqw #b58a54,0 .24cqw .55cqw #6035043b
+}
+.berkano .pactIllustration{border:.21cqw solid #183948;border-radius:.14cqw;box-shadow:0 .15cqw .36cqw #192c4057}
+/* Each sheet has 3x3 pictures. Inset the sample to keep adjacent pictures out at fractional sizes. */
+.pactIllustration:before,.relicIcon.pactMark:before{
+ content:"";position:absolute;inset:-10% -1.5%;background-image:var(--sheet);
+ background-size:300% 300%;background-position:calc(var(--col) * 50%) calc(var(--row) * 50%);
+ transition:transform .28s ease
+}
+.berkano .pactIllustration:before{inset:-21% -11% -20% -32%}
+.pactChoice:is(:hover,:focus-visible) .pactIllustration:before{transform:scale(1.036)}
+.pactDetail{display:block;font-size:1.3cqw;font-weight:650;text-wrap:balance;line-break:strict;overflow-wrap:anywhere}
+.pactDetail+.pactDetail{align-self:stretch;padding-top:.64cqw;border-top:1px solid #83581d6e}
+.pactDetail em{
+ display:inline-block;background:var(--label);color:#fff9eb;border-radius:.22em;
+ font:700 1.06cqw/1.58 sans-serif;letter-spacing:.1em;padding:0 .46em;margin:0 .48em .1em 0;vertical-align:.08em
+}
+.pactDetail.blessing em{background:#26456e}
+.pactDetail.risk{border-top-color:#a12a3f63}
+.pactDetail.risk em{background:#9c2f44}
+.pactChoice strong{
+ justify-self:center;width:88%;display:flex;align-items:center;justify-content:center;height:100%;
+ font:700 1.37cqw/1 "Yu Mincho",serif;text-align:center;letter-spacing:.07em;color:#ffe9ae;
+ background:linear-gradient(#403257,#19162e);border:.12cqw solid #906224;border-radius:.3cqw;
+ box-shadow:inset 0 0 0 .08cqw #ffdc80,inset 0 0 0 .24cqw #271c39,inset 0 0 0 .29cqw #d3ac75,0 .2cqw .32cqw #28110050
+}
+.pactChoice strong:before,.pactChoice strong:after{content:"";width:.47em;aspect-ratio:1;background:currentColor;transform:rotate(45deg);margin:0 .82em;box-shadow:0 0 .48em currentColor}
+.berkano .pactChoice strong{
+ width:98%;font-family:"Yu Gothic",sans-serif;color:white;background:linear-gradient(#116766,#0c404b);
+ border-color:#073841;border-radius:.25cqw;box-shadow:inset 0 0 0 .085cqw #78d4c6,0 .2cqw .32cqw #0d313345
+}
+.berkano .pactChoice strong:before{display:none}
+.berkano .pactChoice strong:after{background:none;box-shadow:none;border:solid #8cfff5;border-width:.12em .12em 0 0;margin:0 0 0 1em}
+.pactChoice:is(:hover,:focus-visible) strong{filter:brightness(1.33)}
+.pactPanel .declinePact{position:absolute;bottom:.86cqw;left:50%;translate:-50% 0;font-size:1.32cqw;background:#091328eb;padding:.54em 2.1em;border-color:#bdc8dc}
+.relicIcon.pactMark{display:inline-block;vertical-align:middle;border-radius:.25em;background:#121833;border:1px solid #e4c17c;aspect-ratio:1}
+.relicIcon.pactMark:before{inset:-2% -43%}
+.supplyBadge .pactMark{width:1.55em;height:1.55em;margin-right:.35em}
+@media (prefers-reduced-motion:reduce){.pactRow .pactChoice,.pactIllustration:before{transition:none}}
+/* Give the reply its own place above the rules and the optional deck picker. */
+dialog:has(>.pactSpeech){font-size:max(14px,1em);padding:1.4em 1.7em 1.1em;border-color:#dcb579}
+dialog:has(>.pactSpeech.berkano){border-color:#65bfc9}
+dialog:has(>.pactSpeech)>nav:last-child{margin:1.1em 0 0}
+.pactSpeech{
+ --voice:#ffe3a4;--tint:#b47c39;display:flex;flex-shrink:0;align-items:center;gap:1.2em;isolation:isolate;
+ padding:0 1.5em 0 0;overflow:hidden;border:1px solid #ffde9747;border-radius:.55em;
+ background:radial-gradient(ellipse 32% 160% at 5% 73%,var(--tint),transparent),linear-gradient(115deg,#2a1e36,#15172e 72%);
+ box-shadow:0 .22em .8em #03041340
+}
+.pactSpeech.berkano{
+ --voice:#82f5f4;--tint:#176574;border-color:#8ce7ef52;
+ background:radial-gradient(ellipse 32% 160% at 5% 73%,var(--tint),transparent),linear-gradient(115deg,#07253b,#0c1429 75%)
+}
+.pactSpeech .replyPortrait{flex:0 0 18%;position:relative;align-self:stretch;min-height:15cqw;overflow:hidden}
+.pactSpeech .replyPortrait img{
+ position:absolute;left:50%;top:6%;width:100%;max-width:none;translate:-50% 0;
+ filter:drop-shadow(0 .2em .55em #0b071899)
+}
+.pactSpeech.berkano .replyPortrait img{top:-5%;width:113%}
+.pactSpeech>div{padding:.8em 0;flex:1}
+.pactSpeech b{color:var(--voice);font-size:1.04em;letter-spacing:.1em}
+.pactSpeech p{font-size:1.17em;font-weight:600;line-height:1.7;margin:.35em 0 0;text-indent:-.5em;line-break:strict;text-wrap:balance;color:#fff}
+dialog>.pactSpeech+p{line-height:1.65;color:#e2e5ff}
+@media(max-height:520px),(max-width:700px){
+ dialog:has(>.pactSpeech){width:min(92vw,690px);max-height:94dvh;padding:.8em 1em}
+ dialog:has(>.pactSpeech)>nav:first-child{margin-bottom:.55em}
+ dialog:has(>.pactSpeech)>nav:last-child{margin-top:.55em}
+ .pactSpeech{gap:.8em;padding-right:.9em}
+ .pactSpeech>div{padding:.5em 0}
+ .pactSpeech p{font-size:1.05em;line-height:1.5}
+ dialog>.pactSpeech+p{margin:.65em 0;line-height:1.45}
+}
+/* Keep the transfer cards next to the reply on short landscape screens. */
+@media(min-width:620px) and (max-height:520px){
+ dialog[open]:has(>.pactSpeech):has(>.supplyList){
+  display:grid;grid-template-columns:43% minmax(0,1fr);grid-template-rows:repeat(4,auto);
+  align-items:center;column-gap:1em;width:min(96vw,960px);height:94dvh;overflow:auto
+ }
+ dialog:has(>.pactSpeech)>.supplyList{
+  grid-area:1/2/5;align-self:stretch;align-content:start;contain:size;overflow:auto;overscroll-behavior:contain
+ }
+ dialog:has(>.pactSpeech)>.supplyList+nav{position:static;margin:0;padding:.2em 0}
+ dialog:has(>.supplyList)>.pactSpeech .replyPortrait{min-height:0}
+}
+.guidePanel{
+ --glow:#ffe2a4;position:absolute;inset:0;z-index:45;display:grid;place-content:center;text-align:center;
+ color:#fff;background:#060b20e8;backdrop-filter:blur(.4cqw)
+}
+.guidePanel>div{display:flex;gap:1.1cqw;justify-content:center;margin-top:1.5cqw}
+.guidePanel .card{width:16cqw}
+@media(prefers-reduced-motion:reduce){.encounter .pactPortrait{transition:none}}

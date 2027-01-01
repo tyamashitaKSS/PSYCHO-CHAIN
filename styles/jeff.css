@@ -299,9 +299,7 @@ dialog:has(.jfHistory){padding:0;color:#eef5ff;background:radial-gradient(ellips
   .jfDuel.jfMeeting nav{margin-top:6px}
   .jfDuel.jfMeeting nav button{min-height:42px}
  }
- .encounter.kuon.jfArrival:has(.conversation){
-  background-size:auto 76%;background-position:39% top;background-repeat:no-repeat;background-color:#070d22;
- }
+ .jfArrival .supportPortrait{--focus:39%;top:auto;bottom:20%;height:min(76%,155cqw)}
  .jfArrival:has(.conversation)::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(#050b26aa,transparent 15% 59%,#070d22 76%);

@@ -277,7 +277,12 @@ function createQueen(heroes,cards,rows){
   if(i===-1||--jobs[0].n===0)jobs.shift();
   if(i!==-1)switch(kind){
    case 'law': enact(g,i+1);cue(g,'law',i+1);break;
-   case 'search':case 'recover':fetchCard(g,pile,i);break;
+   case 'search':case 'recover':{
+    const slot=g.hand.length;
+    fetchCard(g,pile,i);
+    if(pile==='draw'&&g.hand.length>slot)g.railSelected(slot);
+    break;
+   }
    case 'prepare':{
     const id=pile==='hand'?removeHand(g,i):g.discard.splice(i,1)[0];
     g.draw.push(id);g.prepared.push(id);break;
@@ -310,6 +315,9 @@ function createQueen(heroes,cards,rows){
  }
  function purge(g){
   g.frail=g.down=g.shockTurn=0;g.shocked=false;
+  delete g.edenLock;
+  delete g.a10Down;
+  delete g.a10Confused;
   g.drawDebt=Math.min(0,g.drawDebt||0);g.debt=Math.min(0,g.debt||0);
   if(g.lightChain){g.lightChain=false;g.chainedKeys=[]}
   if(g.dexPenalty){g.dexterity+=g.dexPenalty;g.dexPenalty=0}
@@ -535,7 +543,7 @@ function createQueen(heroes,cards,rows){
    case 'G04':bump(t,'guard',12);break;
    case 'G05':g.fullCarry=true;break;
    case 'G06':bump(t,'shield');break;
-   case 'G07':g.down=g.frail=0;break;
+   case 'G07':g.down=g.frail=0;delete g.a10Down;delete g.edenLock;break;
    case 'G08':g.gainBlock(g.max-g.hp);break;
    case 'R01':sin(g,q.history);break;
    case 'R02':grant(g,[e]);break;
@@ -653,10 +661,14 @@ function createQueen(heroes,cards,rows){
     case 'G04':g.gainBlock(20,false);break;
     case 'G07':debuff('weak',3);break;
     case 'R07':if(q.history)debuff('weak',3);break;
-    case 'L01':for(const x of all){if(g.blockDebuff(x,x.str))continue;x.str=Math.min(0,x.str);x.parrying=false}break;
+    case 'L01':for(const x of all){
+     if(g.blockDebuff(x,x.str))continue;
+     x.str=Math.min(0,x.str);x.parrying=false;
+     if(x.a10Strength)x.a10Strength=0;
+    }break;
     case 'L02':q.order.noGuard=true;break;
     case 'L03':for(const x of all)if(!g.blockDebuff(x,1))bump(q.order.prison??=[],x.i);break;
-    case 'L04':debuff('weak',g.frail||0);debuff('down',g.down||0);g.frail=g.down=0;break;
+    case 'L04':debuff('weak',g.frail||0);debuff('down',g.down||0);g.frail=g.down=0;delete g.a10Down;delete g.edenLock;break;
     case 'L10':free(g,'K');break;
     case 'H05':case 'H06':case 'H08':case 'L09':after.push(code);break;
    }

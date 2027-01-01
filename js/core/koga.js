@@ -422,6 +422,11 @@ function createKoga(heroes,cards){
    g.take(1,'card');
    return true;
  }
+ function winHowl(g){
+   for(const x of g.enemies){x.hp=0;x.block=0}
+   g.events.push([-1,'victory','koga']);
+   if(g.koga)g.koga.howl=true;
+ }
  function resolve(g,c,selected,play,copy){
    if(!ongoing(g))return;
    const k=g.koga,t=k.turn,up=!!c.base,code=c.code;
@@ -437,9 +442,11 @@ function createKoga(heroes,cards){
      if(t.galeRemaining<=0)t.gale=0;
    }
    if(code==='R06'&&up&&play.seen.length===9){
-     for(const x of g.enemies){x.hp=0;x.block=0}
-     g.events.push([-1,'victory','koga']);
-     k.howl=true;return;
+     if(g.enemies[0].deepGuard!=null){
+       g.enemies[0].pendingHowl=true;
+       g.events.push([0,'満潮で特殊勝利','down']);
+     }else if(!g.deferLabVictory?.())winHowl(g);
+     return;
    }
    if(c.grantsGuard&&!copy){
      activateGuard(g);
@@ -683,6 +690,6 @@ function createKoga(heroes,cards){
  }
  return {commands,heads,force,title,effectText,orderText,comboName,comboCount,comboCaption,comboPower,comboGuard,comboId,comboPath,patterns,matrix,fee,scale,cardBlock,enemy,level,count,
    chargeLimit,chargePower,followPower,smashCard,smashRate,smashPower,activateGuard,guardActivation,guardBonus,guardText,isMulti,migrate,discount,start,begin,end,rage,wound,ordered,choice,keepSlots,valid,defaults,prepare,resolve,upkeep,
-   galeLimit,royalLimit,memoryReward,releasesLeft,pursuitHits,canAct,action,feastSlots,spentCard,tag};
+   galeLimit,royalLimit,memoryReward,releasesLeft,pursuitHits,canAct,action,feastSlots,spentCard,tag,winHowl};
 }
 if(typeof module!=='undefined')module.exports=createKoga;

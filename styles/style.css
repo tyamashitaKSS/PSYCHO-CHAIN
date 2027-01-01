@@ -206,11 +206,24 @@ h4{color:#ba9aff;margin:1em 0 0}
 @keyframes foil{to{transform:translateX(100%)}}
 .filters{display:flex;gap:.7em;margin-bottom:.8em}
 .filters button{flex:1;padding:.55em}
-.catalogCharacters{display:grid;grid-template-columns:repeat(var(--columns),1fr)}
-.catalogCharacters button{min-width:0;padding-inline:.25em;letter-spacing:normal;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
-@container (max-width:55em){
-  .catalogCharacters{gap:.3em}
-  .catalogCharacters button{font-size:min(1em,max(11px,3cqw))}
+.catalogCharacters{
+ display:grid;grid-template-columns:repeat(var(--columns),minmax(5.4em,1fr));gap:.35em;
+ font-size:clamp(12px,1.32cqw,1em);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#7561a8 #18132e
+}
+.catalogCharacters button{min-width:0;padding:.45em .2em;letter-spacing:normal;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;line-height:1.3}
+.catalogCharacters small{display:block;color:#c6b5ff;font-size:.85em;letter-spacing:.05em}
+.catalogCharacters .primary small{color:inherit}
+.filters.catalogBuilds button{color:#cdf3ff;border-color:#5c93ae;padding-block:.4em;min-width:0;letter-spacing:normal;white-space:normal;text-wrap:balance}
+.filters.catalogBuilds button[aria-pressed=true]{color:#102739;background:#aeeaff;border-color:#e1fbff}
+@media(max-width:600px){
+ dialog:has(.catalog) .filters.catalogBuilds[role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .filters.catalogBuilds button{font-size:12px}
+ .catalogBuilds button:last-child:nth-child(odd){grid-column:1/-1}
+ @container (min-width:310px){
+  dialog:has(.catalog) .filters.catalogBuilds:has(>button:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .catalogBuilds:has(>button:nth-child(5)) button{grid-column:span 2}
+  .catalogBuilds:has(>button:last-child:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
+ }
 }
 .catalog{gap:2cqw 3.45cqw;justify-content:center}
 .catalog .card{cursor:pointer;zoom:1.32}
@@ -319,6 +332,13 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 
 .hero .tags{width:165%;left:-32.5%;white-space:nowrap}
 .tags{flex-wrap:wrap;row-gap:.45cqw}
+/* A boss meter and wrapped effects must both fit above the action bar. */
+.battle .field .foe:has(>.plate>.tags:not(:empty))>:is(.intent,.plate){flex:none}
+.battle .field .foe:has(>.plate>.tags:not(:empty))>.sprite{min-height:0;flex-shrink:1}
+.battle .field .foe>.plate>.tags:not(:empty){
+  position:relative;inset:auto;width:100%;margin-top:.22cqw;line-height:1.14;row-gap:.22cqw;white-space:normal
+}
+.battle .field .foe>.plate>.tags>.notice{max-width:100%;overflow-wrap:anywhere}
 .statusIcon,.powerToken{display:inline-grid;place-items:center;position:relative;vertical-align:middle;width:2.3cqw;aspect-ratio:1;border:1px solid #ffd786;border-radius:25%;background:radial-gradient(#682e92,#210938);box-shadow:0 0 .35cqw #bb58ff77;color:#fff0c4}
 .statusIcon{flex:none;margin:.17cqw .28cqw .22cqw;border-color:#e2b377}
 .statusIcon img,.powerToken img{min-width:0;min-height:0;width:96%;height:96%;pointer-events:none}
@@ -347,6 +367,14 @@ dialog input,dialog select{background:#100e26;border:1px solid #65598c;color:#ff
 
 .reducedBlock,.fx.frail{color:#ffab79!important;font-weight:900;font-style:normal}
 .gaius .plate{width:21cqw}
+.plate .a10Meter{display:flex;align-items:center;justify-content:space-between;gap:.3em;margin-top:.3em;padding:.15em .4em;border:1px solid #ce9efa99;border-radius:.32em;background:#321e50;color:#fff4ff;font-size:.9em;line-height:1.35;font-variant-numeric:tabular-nums}
+.a10Meter b{white-space:nowrap;color:#ffd983}
+.a10Meter span{text-align:right;text-wrap:balance}
+.plate .a10Meter.released{border-color:#62cbb988;background:#123439;color:#a1f3df}
+.a10Meter.released b{color:inherit}
+.plate .a10Meter.deepGuard{border-color:#609fda;background:#102e52;color:#ecfbff}
+.a10Meter.deepGuard b{color:#97eaff}
+.plate .a10Meter.deepGuard,.plate .deepGuard+.a10Meter{margin-top:.18em;padding-block:.05em;line-height:1.25}
 .gaius .posture{margin-top:.28cqw;border:1px solid #eda759;border-radius:.35cqw;background:linear-gradient(90deg,#b65817 var(--remaining),#261321 var(--remaining));text-align:center;font-size:.96cqw;line-height:1.35;font-weight:bold;color:#fff7dd;text-shadow:0 1px 3px #1e0701;font-variant-numeric:tabular-nums}
 .gaius .intent{background:#26121af5;border-color:#ffab66;white-space:nowrap;font-size:1.08cqw}
 .gaius.heavy .intent{background:#a50f28;border-color:#ff8064;color:#fff;box-shadow:0 0 1.2em #ff302788}

@@ -6,8 +6,6 @@
 @media (min-width:701px),(orientation:landscape){
  .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1{font-size:2.18cqw}
  .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1 small{font-size:1.02cqw}
- .roster:is([data-style=elias],[data-style=steam]) .heroDetails p{min-height:6.5cqw}
- .roster:is([data-style=elias],[data-style=steam]) .heroDetails h3{margin-top:1.25cqw;padding-top:.9cqw}
 }
 @media (max-width:700px) and (orientation:portrait){
  .roster:is([data-style=elias],[data-style=steam]) .heroDetails h1{font-size:4.8cqw}

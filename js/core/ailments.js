@@ -15,6 +15,54 @@ function createAilments(cards){
    cards[id]={id,name,art,ailment:true,type:'状態異常',rarity:'basic',cost:cost??0,
      unusable:cost==null,exile:cost!=null,keep:id==='timeBomb'||id==='sealLock',targetMode:'self',desc,tune:{}};
  });
+ // Keep the source through shuffles and saves without adding entries to the card pool.
+ for(const [id,kind] of [['a10Debris','debris'],['a10Confusion','confusion'],['a10Infection','infection']]){
+   Object.defineProperty(cards,id,{value:{...cards[kind],id},configurable:true});
+ }
+ // The six lab bombs can enter the hand on different turns. The remaining
+ // fuse travels with a card through discard, redraw, save and restore. The
+ // ordinary timeBomb (including the broadcaster's delivery) keeps its rules.
+ const timers=['labBomb1','labBomb2','labBomb3'];
+ for(const [i,id] of timers.entries())Object.defineProperty(cards,id,{configurable:true,value:{
+   ...cards.timeBomb,id,labFuse:i+1,desc:'保留。手札であと'+(i+1)+'ターン経過すると15ダメージ。使用または針を折ると解除。'
+ }});
+ Object.defineProperty(cards,'attrition',{configurable:true,value:{
+   ...cards.sunset,id:'attrition',name:'衰耗',desc:'使用不可。ターン終了時に3ダメージ。ナナシが3ターンごとに＋3点。'
+ }});
+ Object.defineProperty(cards,'neuralgia',{configurable:true,value:{
+   ...cards.slashWound,id:'neuralgia',name:'神経痛',desc:'使用不可。ターン終了時、このターンに使用したカードの枚数ぶんダメージ。'
+ }});
+ const neuralgiaDamage=g=>g.hand.filter(id=>id==='neuralgia').length*(g.played||0);
+ const attritionPower=g=>3*Math.max(1,Math.ceil(g.turn/3));
+ const attritionDamage=g=>g.hand.filter(id=>id==='attrition').length*attritionPower(g);
+ const labBombs=g=>['hand','draw','discard'].reduce((n,k)=>n+g[k].filter(id=>timers.includes(id)).length,0);
+ // Prioritize bombs that will explode first. Do not disturb the order of
+ // the other cards or the hand keys when a needle breaks.
+ function disarm(g){
+   for(const pile of ['hand','draw','discard']){
+     for(const id of timers){
+       const i=pile==='draw'?g.draw.lastIndexOf(id):g[pile].indexOf(id);
+       if(i<0)continue;
+       if(pile==='draw'&&i>=g.draw.length-g.prepared.length)g.prepared.splice(i-(g.draw.length-g.prepared.length),1);
+       takeOut(g,pile,i);
+       g.events.push([-1,'時限爆弾を解除','shield']);
+       return true;
+     }
+   }
+   return false;
+ }
+ function tickBombs(g){
+   for(let i=g.hand.length-1;i>=0;i--){
+     const tick=timers.indexOf(g.hand[i]);
+     if(tick<0)continue;
+     if(tick)g.hand[i]=timers[tick-1];
+     else{
+       takeOut(g,'hand',i);
+       g.events.push([-1,'時限爆弾が爆発','ailment']);
+       damage(g,15);
+     }
+   }
+ }
  // Each row belongs to an encounter, not an individual hit. The same rule drives intent and resolution.
  const rules=[
   ['down','瀕死時の初撃',p=>p.e.hp*4<=p.e.max&&!p.g.rampaged&&!p.e.rampaged,true],
@@ -140,10 +188,17 @@ function createAilments(cards){
    }
  }
  const piles=['hand','draw','discard'];
- const copies=(g,id)=>piles.reduce((n,k)=>n+g[k].filter(x=>x===id).length,0);
+ const infection=id=>id==='infection'||id==='a10Infection';
+ const copies=(g,id)=>piles.reduce((n,k)=>n+g[k].filter(x=>infection(id)?infection(x):x===id).length,0);
  function inflict(g,r){
    if(!g.hp||!r||g.queen&&g.queenBlockStatus())return;
    const {id,pile,count}=r;
+   if(id==='labHowl'){
+     g.labHowl=count;
+     g.strength-=count;
+     g.events.push([-1,r.label,'down']);
+     return;
+   }
    if(id==='dexPenalty'){
      g.dexPenalty=count;
      g.dexterity-=count;
@@ -151,18 +206,24 @@ function createAilments(cards){
      return;
    }
    if(!cards[id]){
-     g[id]=(g[id]??0)+(count??1);
+     const amount=id==='down'&&g.softenWeak?g.softenWeak(count??1):count??1;
+     if(!amount)return;
+     g[id]=(g[id]??0)+amount;
      g.events.push([-1,r.label,id]);
      return;
    }
    for(let i=0;i<count;i++){
-     if(id==='infection'&&copies(g,id)>=5)break;
-     if(cards[id].keep&&(copies(g,id)||g.incoming.includes(id)))break;
+     if(infection(id)&&copies(g,id)>=5)break;
+     if(cards[id].keep&&!cards[id].labFuse&&(copies(g,id)||g.incoming.includes(id)))break;
      if(pile==='hand')g.incoming.push(id);
      else if(pile==='draw'){
+       if(g.quarantineStatus?.(id))continue;
        const slots=Math.max(0,g.draw.length-g.prepared.length)+1;
        g.draw.splice(Math.floor(g.randomOrder.random()*slots),0,id);
-     }else g.discardCard(id);
+     }else{
+       if(g.quarantineStatus?.(id))continue;
+       g.discardCard(id);
+     }
      g.events.push([-1,cards[id].name,'ailment']);
    }
  }
@@ -172,17 +233,26 @@ function createAilments(cards){
    inflict(g,r);
  }
  function reset(g){
+   delete g.edenLock;
+   delete g.a10Down;
+   delete g.a10Confused;
+   delete g.labUses;delete g.labCuts;delete g.labHowl;
    g.dexPenalty=0;
    Object.assign(g,{down:0,incoming:[],sealedKey:null,fuse:0,lockedSlot:-1,shockTurn:0,shocked:false,rampaged:false,pairTriggered:false});
  }
  function sealed(g,i){return (g.formationSeal!=null&&g.handKeys[i]===g.formationSeal)||(g.sealedKey!=null&&g.handKeys[i]===g.sealedKey&&g.hand.includes('sealLock'))}
  function drawEffect(g,id){
    if(id==='timeBomb'&&!g.fuse)g.fuse=3;
-   if(id!=='confusion'&&id!=='sealLock')return;
+   if(id!=='confusion'&&id!=='a10Confusion'&&id!=='sealLock')return;
    const targets=g.hand.map((k,i)=>i).filter(i=>!cards[g.hand[i]].unusable&&g.hand[i]!=='alAsh'&&g.hand[i]!=='sealLock');
    if(!targets.length)return;
    const i=targets[Math.floor(g.randomOrder.random()*targets.length)];
-   if(id==='confusion')g.discounts[i]=(g.discounts[i]||0)-1;
+   if(id==='a10Confusion'){
+     const key=g.handKeys[i];
+     g.a10Confused??={};
+     g.a10Confused[key]=(g.a10Confused[key]||0)+1;
+   }
+   else if(id==='confusion')g.discounts[i]=(g.discounts[i]||0)-1;
    else g.sealedKey=g.handKeys[i];
  }
  function begin(g){
@@ -208,26 +278,59 @@ function createAilments(cards){
    return g.foe?.guilty?.bomb??15;
  }
  function endDamage(g){
-   return (g.foe?.eden?g.incomingDamage(g.sunsetCount(g.hand)*g.sunsetPower()):0)+g.incomingDamage(g.hand.filter(id=>(id==='burn'||id==='s1burn')).length*3)+g.incomingDamage(g.hand.includes('timeBomb')&&g.fuse===1&&!g.bombStoppedByBind?.()?bombDamage(g):0);
+   const lab=g.foe?.mutation?g.incomingDamage(attritionDamage(g))+g.incomingDamage(neuralgiaDamage(g))+g.hand.filter(id=>id==='labBomb1').length*g.incomingDamage(15):0;
+   const trial=g.labTrial?.pain?g.incomingDamage(g.labTrial.pain):0;
+   return lab+trial+(g.foe?.eden?g.incomingDamage(g.sunsetCount(g.hand)*g.sunsetPower()):0)+
+     g.incomingDamage(g.hand.filter(id=>id==='burn'||id==='s1burn').length*3)+
+     g.incomingDamage(g.hand.includes('timeBomb')&&g.fuse===1&&!g.bombStoppedByBind?.()?bombDamage(g):0);
+ }
+ function spreadInfection(g){
+   for(const id of g.hand)if(infection(id)&&copies(g,id)<5&&!g.quarantineStatus?.(id))g.discardCard(id);
  }
  function end(g){
    const burns=g.hand.filter(id=>id==='burn'||id==='s1burn').length;
    if(burns)damage(g,3*burns);
+   if(g.foe.mutation){
+     if(g.labTrial?.pain){
+       g.events.push([-1,'治験の副作用 '+g.labTrial.pain,'down']);
+       damage(g,g.labTrial.pain);
+     }
+     const lost=attritionDamage(g);
+     if(lost)damage(g,lost);
+     const nerve=neuralgiaDamage(g);
+     if(nerve)damage(g,nerve);
+     tickBombs(g);
+   }
    if(g.foe.eden&&g.hand.includes('sunset'))damage(g,g.sunsetCount(g.hand)*g.sunsetPower());
-   for(const id of g.hand)if(id==='infection'&&copies(g,id)<5)g.discardCard(id);
+   spreadInfection(g);
    if(g.hand.includes('timeBomb')&&--g.fuse<=0){
      remove(g,'timeBomb');
      damage(g,bombDamage(g));
    }
+ }
+ function takeOut(g,k,i){
+   if(g.steam&&(k==='discard'||k==='draw'))g.removePileCard(k,i);
+   else g[k].splice(i,1);
+   if(k==='hand'){g.discounts.splice(i,1);g.handKeys.splice(i,1)}
  }
  function remove(g,id){
    if(id==='sealLock')g.sealedKey=null;
    else if(id==='timeBomb')g.fuse=0;
    for(const k of [...piles,'prepared','incoming']){
      for(let i=g[k].length-1;i>=0;i--)if(g[k][i]===id){
-       g[k].splice(i,1);
-       if(k==='hand'){g.discounts.splice(i,1);g.handKeys.splice(i,1)}
+       takeOut(g,k,i);
      }
+   }
+ }
+ function clearA10(g,id){
+   if(g.a10Down){
+     g.down=Math.max(0,g.down-g.a10Down);
+     delete g.a10Down;
+   }
+   if(id){
+     remove(g,id);
+     g.gone=g.gone.filter(card=>card!==id);
+     if(id==='a10Confusion')delete g.a10Confused;
    }
  }
  function sync(g){
@@ -240,6 +343,6 @@ function createAilments(cards){
    if(!g.hand.includes('sealLock'))g.sealedKey=null;
    if(!copies(g,'timeBomb'))g.fuse=0;
  }
- return {rule,predict,resolve,inflict,reset,begin,drawEffect,endDamage,end,sync,sealed,clearSeal:g=>remove(g,'sealLock'),clearConfusion:g=>remove(g,'confusion')};
+ return {attritionPower,labBombs,disarm,rule,predict,resolve,inflict,reset,begin,drawEffect,endDamage,end,sync,sealed,spreadInfection,remove,clearA10,clearSeal:g=>remove(g,'sealLock'),clearConfusion:g=>remove(g,'confusion'),clearInfection:g=>remove(g,'infection')};
 }
 if(typeof module!=='undefined')module.exports=createAilments;

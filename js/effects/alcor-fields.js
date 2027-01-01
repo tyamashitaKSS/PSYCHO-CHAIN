@@ -12,7 +12,8 @@ const alcorFields=(()=>{
  const portraits={
    shadow:[.692,.399,1,cyan],halo:[.334,.244,-1,cyan],bind:[.704,.352,1,'#caabff'],
    white:[.452,.295,-1,gold],flow:[.663,.279,1,'#ff962a'],draw:[.309,.292,-1,'#ff7142'],
-   ash:[.344,.347,-1,amber],inferno:[.805,.251,1,aqua],visor:[.5,.399,1,gold]
+   ash:[.344,.347,-1,amber],burial:[.647,.339,1,'#78e8ff'],
+   inferno:[.805,.251,1,aqua],visor:[.5,.399,1,gold]
  };
  const tone=s=>portraits[s.kind]?.[3]||(s.fire||['alS29','alS30','alS38','alS39','alS40'].includes(s.id)?amber:s.critical?gold:cyan);
  function gradient(c,x,y,w,h,colors,vertical=false){
@@ -89,7 +90,7 @@ const alcorFields=(()=>{
    const k=Math.min(1,H/638,tall?s.stage.top/559:1);
    const h=(kind==='draw'||portrait===s.visor||kind==='visor'?207:259)*k*(open-close);
    if(h<.3)return;
-   const tilt=(kind==='flow'||kind==='halo'?1:-1)*k*(final?0:13);
+   const tilt=(kind==='flow'||kind==='halo'||kind==='burial'?1:-1)*k*(final?0:13);
    const veil=clamp((open-close)*1.6)*(1-lift);
    c.save();
    if(tall&&veil>0&&portrait?.naturalWidth){
@@ -122,7 +123,7 @@ const alcorFields=(()=>{
    const high=kind==='halo'||kind==='flow'||kind==='draw';
    c.translate(pos+dir*(65-94*(1-out(part(t,.038,.381)))),(high?-62:114)*k);
    c.scale(k,k);
-   const lead=final?'灰燼覚醒':kind==='ash'?'灰燼':kind==='visor'?'共通技':fire?'炎技':spec.critical?'臨界剣技':'剣技';
+   const lead=final?'灰燼覚醒':kind==='ash'?'灰燼':kind==='burial'?'霧氷':kind==='visor'?'共通技':fire?'炎技':spec.critical?'臨界剣技':'剣技';
    lettering(c,name,lead,dir,col,final?115:name.length>=4?91:104);
    if(final){
      c.fillStyle=gold;c.font='bold 27px "Yu Gothic",sans-serif';
@@ -223,7 +224,7 @@ const alcorFields=(()=>{
  }
  function environment(c,s,ms){
    const {backdrop,H,spec,stage}=s,{top,h,k,floor}=stage;
-   const fire=spec.kind==='ash'||spec.fire&&spec.kind!=='inferno';
+   const fire=spec.kind==='ash'||spec.fire&&spec.kind!=='inferno',frozen=spec.kind==='burial';
    const color=tone(spec),t=ms*.001;
    const w=Math.max(1300,h*backdrop.naturalWidth/backdrop.naturalHeight),height=w*backdrop.naturalHeight/backdrop.naturalWidth;
    const x=(1280-w)*.5;
@@ -259,15 +260,16 @@ const alcorFields=(()=>{
    for(let i=0;i<86;i++){
      const u=(i*.61803+t*(fire?.061:-.054)*(1+i%3))%1;
      const X=((u+1)%1)*1280;
-     const Y=top+h*((i*.371+t*(fire?-.15:.51)*(1+i%4*.27)+3)%1);
+     const Y=top+h*((i*.371+t*(fire?-.15:frozen?.15:.51)*(1+i%4*.27)+3)%1);
      if(fire)ember(c,X,Y,-1.12+sin(t+i)*.4,2+(i%6),i%5?amber:'#fff6bd');
+     else if(frozen)ember(c,X,Y,1.12+sin(t+i)*.4,2+(i%6),i%5?'#a6eaffbf':snow);
      else if(Y<floor)stroke(c,X,Y,X-5*k,Y+32*k,'#7eccff4a',1.3);
      else {
        const p=(i*.29+t*1.93)%1;
        ring(c,X,Y,(3+p*16)*k,'rgba(125,225,255,'+(1-p)*.49+')',1,.17);
      }
    }
-   if(!fire){
+   if(!fire&&!frozen){
      for(let j=0;j<3;j++){
        const path=u=>[1280*u,top+h*(.114+.077*sin(u*5.3+ms*.002+.22*j)-.05*u)];
        ribbon(c,path,0,1,(16+j*24)*k,j===2?cyan:aqua,.19,false);
@@ -642,7 +644,7 @@ const alcorFields=(()=>{
    if(kind==='bind')bind(c,o,d);
    if(kind==='white'||kind==='flow')pillar(c,o,d,kind==='white',s.eruption);
    if(kind==='inferno'){divide(c,s,o,d);return}
-   const slash=!['spark','flash','white','flow','ash','ground'].includes(kind);
+   const slash=!['spark','flash','white','flow','ash','burial','ground'].includes(kind);
    const heavy=spec.rare||kind==='heavy';
    const r=Math.min(263,Math.max(95,o.size*(heavy?.89:.58)));
    const tilt=kind==='thrust'?-.082:kind==='halo'?-.28:kind==='bind'?-1.24:
@@ -660,15 +662,17 @@ const alcorFields=(()=>{
        edge(c,path,part(d,8,201),part(d,-105,43),38,red,true);
      }
      c.restore();
-   }else if(kind==='ash'){
+   }else if(kind==='ash'||kind==='burial'){
      const t=part(d,-194,0);
-     if(s.eruption?.naturalWidth){
+     const frozen=kind==='burial';
+     if(frozen)s.plume(c,o,j,d,s.eruption);
+     else if(s.eruption?.naturalWidth){
        plume(c,s.eruption,o.x,o.foot??o.y+o.size*.44,o.size*1.49,d,2,j%2?1:-1,pulse(d,-48,24,94,264));
      }
      c.save();c.globalAlpha*=1-part(d,0,91);
      for(let i=0;i<15;i++){
-       const a=i*2.398+t*1.85,v=(1-t)*r;
-       ember(c,o.x+v*cos(a),o.y+v*sin(a),a+t,16,i%3?'#291c28':amber);
+       const a=i*2.398+(frozen?-1:1)*t*1.85,v=(1-t)*r;
+       ember(c,o.x+v*cos(a),o.y+v*sin(a),a+t,16,frozen?(i%3?'#83cfff':snow):(i%3?'#291c28':amber));
      }
      c.restore();
    }
@@ -783,7 +787,8 @@ const alcorFields=(()=>{
        c.fillStyle='rgba(3,6,22,'+alpha+')';c.fillRect(0,0,1280,H);
      }
      if(!spec.attack||spec.shield)ward(c,s,b,ms);
-     if(spec.kind==='inferno')quickDraw(c,s,b,o,ms);
+     if(spec.kind==='burial')s.plant(c,b,ms);
+     else if(spec.kind==='inferno')quickDraw(c,s,b,o,ms);
      else if(spec.attack){
        bridge(c,s,b,o,ms);
        actor(c,s,b,o,ms);

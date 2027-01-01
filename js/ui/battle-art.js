@@ -9,7 +9,7 @@ const battleArt=(()=>{
  const variable=file=>'--art-'+name(file).replaceAll('/','-');
  // Some newer sets ship as WebP only. Their full-size backup sits in web/,
  // not beside the source PNGs. A bad small sheet must not make a pose vanish.
- const fullWeb=/^(?:steam|sumire|concert|yato|koga|eye|blood|duet|ice|reiji|alcor|boss-fx)\//;
+ const fullWeb=/^(?:mutation|broadcast|railway|steam|sumire|concert|yato|koga|eye|blood|duet|ice|reiji|alcor|boss-fx)\//;
  const original=file=>root+(file==='elias/starter.webp'?'elias/cards-atlas.webp':
    fullWeb.test(file)&&file.endsWith('.webp')?'web/'+file:file.replace(/^thumb\//,''));
  const narrow=matchMedia('(max-width:700px)').matches;
@@ -38,8 +38,10 @@ const battleArt=(()=>{
    return compact&&(small.has(file)||/^(?:select-|foes-|elite-|final-|finale\/|rare-|shared-(?!relic)|awakening\/[\w-]+\d\.webp$)/.test(file));
  }
  function source(file){
+   if(file==='awakening/subaru.png'||file==='awakening/berkano.png')return original(file);
    if(file.startsWith('events/')||file.startsWith('queen/')&&!reduced(file)||originals.has(file))return original(file);
    const revision=/^(?:deck-concert[124]|concert-stance|concert\/(?:cuts|defeat|gravity|poses|victory))\.png$/.test(file)?'?v=liveHands1':
+     file==='boss-powers/POLARIS.png'?'?v=polaris2':
      file==='alcor/inferno.webp'?'?v=alFlash3':
      file==='violette/battle/flush.webp'?'?v=vtPalm1':
      /^jeff\/(?:tenth|thirteenth)\.png$/.test(file)?'?v=grip5':
@@ -62,6 +64,7 @@ const battleArt=(()=>{
    koga:['heart.png','koga/order-3.webp'],
    steam:['steam/battle.webp'],sumire:['sumire/battle/stance.webp'],yato:['yato/stance.webp'],
    eye:['eye/guard.webp','yato-dragons.png','yato-eye-anime.png'],
+   rime:['alcor/rime-swing.webp','alcor/rime-react.webp','alcor/rime-forms.webp','alcor/rime-turn.webp','alcor/rime.webp'],
    alcor:['aurora-sword.png'],kanade:['kanade-idle.png'],
    jeff:['jeff/normal.png','jeff/03-athena.png'],violette:['violette-right.png'],
    elias:['elias/battle/E11.webp','elias/battle/M11.webp']
@@ -72,6 +75,7 @@ const battleArt=(()=>{
    ice:['deck-ice1.jpg'],eye:['deck-eye1.jpg'],steam:['steam/basics.webp','steam/cards-ink.webp','steam/cards-memories.webp'],
    sumire:Array.from({length:6},(_,i)=>'sumire/cards/card-'+i+'.webp'),yato:[],koga:[],
    concert:['concert/basics.webp','thumb/deck-concert4.png'],
+   rime:['alcor/cards-opening.webp'],
    alcor:['deck-alcor-blade.png','deck-alcor-support.png'],kanade:['deck-kanade1.jpg'],
    jeff:['jeff/basic.png','jeff/relics.png'],elias:['elias/starter.webp'],
    violette:[0,1,2,3,54,55].map(id=>'violette/cards/vt'+id+'.png')
@@ -83,13 +87,15 @@ const battleArt=(()=>{
    'awakening/kuon.webp','awakening/kuze.webp','gaius.png','gaius-stances.png','no09.png',
    'sector-3-boss-forms.png','sector-3-forms.png','levia-brood.png','solar-wings.png',
    'hounds.png','witch-mirrors.png','serpent-heads.png','eden-eclipse.png','arbiter-wings.png',
-   'deck-defense.png','deck-alcor-fire.png','chain-ice.png','yato-arts.png','ascension.png','skills.png',
+   'deck-defense.png','deck-alcor-fire.png','deck-alcor-rare.png','chain-ice.png','yato-arts.png','ascension.png','skills.png',
    'deck-kanade.jpg','jeff/uncommon.png','jeff/rare.png','jeff/divine.png',
    ...['kuon-encounter','faceoff','kuon1','kuon2','kuon3','kuon3ten','kuon-revival','kuon-ten','ten','blade-lock','jeff-solo'].map(k=>'jeff/'+k+'.png'),
    ...['duelist','battlement','first-spark','consentes','fulmen','olympus','thirteenth','abyss','tenth','hunt','war','tide','vault','hearth','banquet'].map(k=>'jeff/'+k+'.png'),
    ...Object.values(decks).flat().filter(file=>!file.startsWith('violette/')&&!file.startsWith('thumb/')),
    ...['blood','eye','alcor','kanade','violette','elias'].flatMap(key=>fighters[key])]);
  for(const group of ['chain','eye','blood','ice','kanade'])small.add('deck-'+group+'2.jpg');
+ // Only the opening sheet is preloaded. Fetch reward art as it appears.
+ for(const sheet of ['field','blades','frost','light','rare'])small.add('alcor/cards-'+sheet+'.webp');
  for(const sector of [2,3])for(const room of ['map','battle'])small.add('sector-'+sector+'-'+room+'.png');
  for(const file of ['awaken','collapse','skyline','vertical','towers','barrage','strike','ascend','chaincast',
    'roundhouse','relay','anchor','arsenal','salvage'])small.add('reiji/'+file+'.webp');
@@ -118,12 +124,16 @@ const battleArt=(()=>{
    });
  }
  function portrait(key){
+   if(key==='rime')return 'alcor/rime.webp';
    return key==='steam'?'steam/select.webp':key==='sumire'?'sumire/select.webp':key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+(key==='jeff'?'jeff-lightning':key)+'.png';
  }
  // Portraits omit the action index. On the battlefield use the announced move.
  const cityPoses={radio:{3:'radio-live'},boxer:{1:'boxer-windup'},safe:{2:'safe-shield'}};
  const memberArt=e=>e.device?sectorArt.file(e.device):['egg','larva','fry'].includes(e.role)?'levia-brood.png':foe(e.stage);
  function foe(id,step,stunned=false){
+   if(typeof encounters!=='undefined'&&encounters[id]?.mutation)return 'mutation/'+(id==='mtB2'?'brain':encounters[id].labUnits[0][0])+'.webp';
+   if(typeof encounters!=='undefined'&&encounters[id]?.broadcast)return broadcastFile(encounters[id].airUnits[0][0]);
+   if(typeof encounters!=='undefined'&&encounters[id]?.rail)return 'railway/'+encounters[id].railUnits[0][0]+'.webp';
    if(typeof encounters!=='undefined'&&encounters[id]?.zen)return 'events/s3-enemies.webp';
    if(['hermit','ferryman','wreck'].includes(id))return 'events/s2-'+id+'.webp';
    if(Object.hasOwn(cityPoses,id)){
@@ -138,7 +148,8 @@ const battleArt=(()=>{
    if(id<50)return 'elite-'+['arbiter','guardian','guilty','order','maria','rage'][id-44]+'.png';
    return 'final-'+['eden','justice','infinity','genesis'][id-50]+'.webp';
  }
- const boss=id=>'thumb/'+foe(id);
+ const broadcastFile=role=>'broadcast/'+(['left','right'].includes(role)?'speaker':role)+'.webp';
+ const boss=id=>typeof encounters!=='undefined'&&(encounters[id]?.rail||encounters[id]?.broadcast||encounters[id]?.mutation)?foe(id):'thumb/'+foe(id);
  // On a missing/corrupt derivative, switch even backgrounds already on screen
  // to their original. A failed original must never hold up navigation.
  function setBackground(file,path){
@@ -339,6 +350,7 @@ const battleArt=(()=>{
  }
  register(['kanade'],new Image(),'kanade-cut.png');
  register(['alcor-rare'],new Image(),'alcor-cut.png');
+ for(const art of ['burial','winter','spires'])small.add('alcor/rime-'+art+'.webp');
  register(['kanade-together'],new Image(),'kanade-moves.png');
  for(const pose of ['fire','finish','trail'])register(['alcor-fire'],new Image(),'aurora-'+pose+'.png');
  function prepare(key){
@@ -358,6 +370,9 @@ const battleArt=(()=>{
  }
  function combatants(actor){
    const list=fighters[actor.key]||[];
+   // Rime's still and defensive poses only use the swing and reaction sheets.
+   if(actor.key==='rime'&&(!motion||matchMedia('(prefers-reduced-motion: reduce)').matches))
+     return list.filter(file=>file!=='alcor/rime-forms.webp'&&file!=='alcor/rime-turn.webp');
    if(actor.key!=='koga')return list;
    return [...list,...(enraged(actor)?['koga/rage-ready.webp','koga/max-rage.webp']:['koga/stance.webp','koga/max.webp'])];
  }
@@ -453,6 +468,11 @@ const battleArt=(()=>{
        }
      }
    }
+   if(actor.key==='rime'&&!reducedMotion&&typeof rimeFields!=='undefined'){
+     const files=rimeFields.assets(ids);
+     if(!saving&&!files.includes('alcor/rime-reversal.webp'))files.push('alcor/rime-reversal.webp');
+     warm(files,true,'next');
+   }
    if(actor.alcor){
      if(actor.alcor.fire||actor.alcor.invasion>=alcorKit.criticalStart)prepare('alcor-fire');
      warm(alcorStyle.rareAssets(ids));
@@ -488,17 +508,18 @@ const battleArt=(()=>{
  }
  function select(key){
    load(portrait(key),'high');
-   if(key!=='sumire'&&key!=='steam')load('thumb/'+portrait(key),'auto');
+   if(key!=='sumire'&&key!=='steam'&&key!=='rime')load('thumb/'+portrait(key),'auto');
    roster();
    if(!saveData())load('alice-opening.png');
  }
  function firstBattle(run,priority='low'){
    const deck=run.key==='queen'&&run.queenRules!=='forge'?['queen/basic.webp']:decks[run.key];
-   const files=['city.png','fighters.png',...combatants(run),...deck];
+   const files=[world(run,'battle'),'fighters.png',...combatants(run),...deck];
+   if(run.onRailway)files.push('railway/rider.webp');
    // These visible controls have a single resolution, even on phones.
    if(run.queenRules==='forge')files.push('queen/rose-buds.webp');
    if(run.key==='steam')files.push('steam/heart.webp');
-   if(run.key==='sumire')files.push('sumire/scenes/scene-1.webp','sumire/icons/stock.webp',
+   if(run.key==='sumire')files.push('sumire/icons/stock.webp',
      'sumire/table/chips/bet2.webp','sumire/invitation.webp');
    // A restored first fight can have a much larger deck than its opening hand.
    if(run.key==='koga'||run.key==='yato'){
@@ -532,6 +553,9 @@ const battleArt=(()=>{
    return key?'events/s'+sector+'-'+key+'-stage.webp':null;
  }
  function eventPicture(sector,s){
+   if(s.sectorHood)return sectorEventUI.illustration(s.sectorHood,15);
+   if(s.area==='air'||s.area==='lab')return sectorEventUI.illustration(s.area,s.n);
+   if(s.railWindow)return 'events/rail-15.webp';
    if(sector===1&&s.n===11&&s.wins===2)return 'events/s1-champion.webp';
    if(sector===2&&s.n===2&&s.train?.stops.length===3)return 'events/s2-homecoming.webp';
    if(sector===3&&s.step==='fall')return 'events/s3-weightless.webp';
@@ -541,15 +565,31 @@ const battleArt=(()=>{
  }
  function world(run,room){
    if(room==='battle'&&(run.city?.fighting||run.sea?.fighting||run.zen?.fighting)&&cityStage(run))return cityStage(run);
+   if(room==='map'?run.onMutation:room==='battle'&&(run.phase==='battle'?run.foe?.mutation:run.onMutation))return 'mutation/wing.webp';
+   if(room==='map'?run.onBroadcast:room==='battle'&&(run.phase==='battle'?run.foe?.broadcast:run.onBroadcast))return 'broadcast/studio.webp';
+   if(room==='map'?run.onRailway:room==='battle'&&(run.phase==='battle'?run.foe?.rail:run.onRailway))return 'railway/rooftop.webp';
    if(run.sector>1)return 'sector-'+run.sector+'-'+room+'.png';
    return room==='map'?'city-map.png':'city.png';
  }
  function map(run,priority){
-   return batch([world(run,'map'),boss(run.map.at(-1).stage)],priority);
+   const last=run.map.at(-1);
+   return batch([world(run,'map'),boss(last.mutationStage??last.broadcastStage??last.railStage??last.stage)],priority);
  }
  function roomFiles(run,type){
    switch(type){
      case 'event':
+       if(run.storyEvent){
+         const {area,n}=run.storyEvent;
+         if(n<12)return [eventPicture(run.sector,run.storyEvent)];
+         const spec=(area==='air'?broadcastKit:mutationKit).eventFoes[n];
+         return (spec.airUnits||spec.labUnits).map(([role])=>(area==='air'?'broadcast':'mutation')+'/'+role+'.webp');
+       }
+       if(run.railEvent){
+         const {n}=run.railEvent;
+         if(n<=8)return [railwayEventUI.illustration(n)];
+         if(n>=12)return ['railway/rooftop.webp',railwayUI.file(railKit.eventFoes[n].railUnits[0][0])];
+         return ['railway/rooftop.webp'];
+       }
        if(run.zen)return [eventPicture(3,run.zen)];
        if(run.sea)return [eventPicture(2,run.sea)];
        if(run.sector===1&&run.newRoutes&&!run.oldCity){
@@ -566,6 +606,15 @@ const battleArt=(()=>{
  }
  function battleFiles(run,id){
    const spec=encounters[id];
+   if(spec.mutation)return [world(run,'battle'),...mutationUI.files(id)];
+   if(spec.broadcast){
+     const roles=spec.airUnits.map(([role])=>role);
+     if(roles.includes('bear'))roles.push('awake');
+     if(roles.includes('chair'))roles.push('ghost');
+     if(roles.includes('drone'))roles.push('bomb');
+     return [world(run,'battle'),...new Set(roles.map(broadcastFile))];
+   }
+   if(spec.rail)return [world(run,'battle'),...new Set(spec.railUnits.map(([role])=>'railway/'+role+'.webp'))];
    // Opening sprites can differ from the portrait shown on the map.
    const body=({10:'hounds.png',17:'gaius-stances.png',27:'serpent-heads.png',28:'no09.png'})[id]||foe(id);
    const files=[world(run,'battle'),body];
@@ -609,11 +658,15 @@ const battleArt=(()=>{
    // wait for visit() to resolve it before requesting any artwork.
    if(node.type==='event'&&saveData())return;
    if(run.formationVersion&&node.type==='fight'){
+     if(run.onRailway||run.onBroadcast||run.onMutation){
+       const tag=formationRules.peek(run).slice(-2);
+       return batch(battleFiles(run,(run.onRailway?'rail':run.onBroadcast?'bc':'mt')+tag),priority);
+     }
      const id=node.lineup||formationRules.peek(run);
      const units=formationRules.sets[id].members;
      return batch([world(run,'battle'),...units.map(memberArt)],priority);
    }
-   const files=node.stage==null?roomFiles(run,node.type):battleFiles(run,node.stage);
+   const files=node.stage==null?roomFiles(run,node.type):battleFiles(run,run.routeStage(node));
    return batch(files,priority);
  }
  // Speculative work must not compete with the current scene, block an input
@@ -704,7 +757,9 @@ const battleArt=(()=>{
      // On resume the map has not warmed these files. Defer effects until the
      // visible combatants are decoded, even if the city was already cached.
      const files=(run.foe.kind==='boss'||run.city?.fighting||run.sea?.fighting||run.zen?.fighting)&&run.turn===1?battleFiles(run,run.stage):[world(run,'battle')];
-     if(run.lineup)for(const e of run.enemies)if(e.hp)files.push(memberArt(e));
+     if(run.foe.broadcast||run.foe.mutation)files.push(...battleFiles(run,run.stage));
+     else if(run.foe.rail){for(const e of run.enemies)if(e.hp)files.push('railway/'+e.railRole+'.webp')}
+     else if(run.lineup)for(const e of run.enemies)if(e.hp)files.push(memberArt(e));
      if(run.key==='chain')files.push('fighters.png');
      else if(!run.elias&&!run.jeff)files.push(...combatants(run));
      if(run.alcor?.fire)files.push('aurora-fire.png');
@@ -727,6 +782,7 @@ const battleArt=(()=>{
        // Warm teammates' field poses without traversing their full decks.
        if(run.coop&&!saveData())for(const ally of window.online?.allies||[]){
          if(ally.key!==run.key)prepare(ally.key);
+         // A teammate may play a throw before the local seat has drawn one.
        }
        if(!saveData()){
          if(!run.first||run.turn>1||run.hp<=run.max/2)defeatFX.preload(run.key);
@@ -753,7 +809,7 @@ const battleArt=(()=>{
  function overlayScale(w,h){
    return Math.min(globalThis.devicePixelRatio||1,2,1440/w,Math.sqrt(1280000/(w*h)));
  }
- return {sizeEffect,overlayScale,register,upcoming,source:element,background,scene,card,portrait,foe,boss,cityStage,eventPicture,title,select,firstBattle,resumeBoss,load,image,texture,snapshot,warm,destination,follow};
+ return {sizeEffect,overlayScale,register,upcoming,source:element,background,scene,card,portrait,foe,boss,world,cityStage,eventPicture,title,select,firstBattle,resumeBoss,load,image,texture,snapshot,warm,destination,follow};
 })();
 
 // A cold GPU can spend more than a frame compiling each combination of

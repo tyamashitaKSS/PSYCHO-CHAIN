@@ -423,7 +423,7 @@
     min-height:40px;height:auto;gap:4px;padding:2px 6px;font-size:12px;background:#08091cef
   }
   .encounter header button{font-size:12px;min-width:34px;min-height:34px;padding:4px 6px}
-  .encounter:is(.kuze,.amane,.kuon):has(>.conversation){background-position:50% 40px;background-repeat:no-repeat}
+  .supportPortrait{top:40px;height:calc(100% - 40px)}
   /* Keep the bottom of the cutout behind the dialogue even when the header wraps. */
   .encounter.itome:has(>.conversation){
     display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)
@@ -471,7 +471,7 @@
 }
 
 @media (orientation:portrait) and (max-width:700px){
-  .encounter.kuze:has(>.conversation){background-position:42% 40px}
+  .kuze .supportPortrait{--focus:45%}
   .encounter:has(.conversation)>header,.encounter:not(.kuon) .giftPanel>header{justify-content:center}
   .encounter header .line{min-width:0;flex:1}
   .encounter header button{padding-inline:3px}
@@ -663,7 +663,7 @@
   .summary .offers .card .art{position:absolute;left:1%;width:34%;top:50%;translate:0 -50%}
   .summary .offers .card.bossPower .art{left:3%;width:min(30%,14dvh)}
   .summary .offers .card :is(strong,.desc,small){text-align:left}
-  .encounter:is(.amane,.kuon):has(>.conversation){background-position:60% 40px}
+  .amane .supportPortrait{--focus:59%}
   .duetCut:before{width:100vw}
   body:not(.partyBattle) .battle[data-hero=kanade] .field{grid-template-columns:9% 37% 52%}
   body:not(.partyBattle) .battle[data-hero=kanade] .field .enemies{width:100%!important}

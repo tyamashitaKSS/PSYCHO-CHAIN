@@ -74,11 +74,12 @@ function partyFormation({room,i,members,connected}){
    unit.style.cssText='--seat:'+partyColors[j]+';left:'+x+'cqw;top:'+y+'cqw;transform:translateX(-50%) scale('+size+');z-index:'+(n+1);
    unit.title=(j+1)+'P '+(members?members[j].name+' ／ ':'')+heroes[p.key].name;
    unit.innerHTML=(p.key==='chain'?throwFX.gates(p.volley,p.fullAwakening):'')+
-     (p.queenForge||p.queen?queenUI.sprite(p):p.concert?concertUI.sprite(p):p.koga?kogaUI.sprite(p):p.steam?steamUI.sprite():p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
+     (p.queenForge||p.queen?queenUI.sprite(p):p.concert?concertUI.sprite(p):p.koga?kogaUI.sprite(p):p.rime?rimeSprite(p):p.steam?steamUI.sprite():p.elias?eliasUI.sprite(p):p.jeff?jeffUI.sprite(Run.restore(room.players[j])):p.alcor?alcorSprite(p):p.duet?duetUI.sprite(p.duet):'<div class="sprite'+(p.beast?' beast':'')+'" style="'+portrait(p.key)+'"></div>')+
      (p.key==='ice'?p.reserve.map(iceFX.spear).join(''):'')+
      '<span class="seatLabel">'+(j+1)+'P</span>'+
      '<div class="allyVitals">'+healthBar(p.hp,p.max,p.block)+'</div>';
    field.append(unit);
+   if(p.rime)rimeStyle.rest(unit.querySelector('.riFighter'));
    if(p.key==='ice')iceFX.sync([],unit,p);
  }
  for(const j of seats){
@@ -162,8 +163,8 @@ function partyFeedback(previous,room,i,entries,local){
    const sprite=unit(j)?.querySelector('.sprite');
    if(!sprite)continue;
    const card=cards[entry.card];
-   const name=entry.side!=null?yatoKit.faces[card.raw||entry.card][entry.side].name:
-     entry.card===concertKit.lastChord.id?concertKit.lastChord.name:card?.name||'マックスへの命令';
+   const name=(entry.side!=null?yatoKit.faces[card.raw||entry.card][entry.side].name:
+     entry.card===concertKit.lastChord.id?concertKit.lastChord.name:card?.name||'マックスへの命令');
    cue(sprite,'card'+j,(j+1)+'P　'+name,partyColors[j],true);
  }
  room.players.forEach(({state},j)=>{
@@ -238,8 +239,6 @@ function partyPaint(room,i,previous,continuing){
    });
  }
  if(streams.length&&!showRound)combat.quickRound(streams,game.stage);
- if(old?.phase==='event')showEventCard(game,old.deck.length);
- if(game.phase==='map')partyVoteMarks(room,i);
  if(!showRound||plays.length)partyFeedback(previous,room,i,plays,local);
 }
 async function pasteInviteCode(input,notice){
@@ -272,7 +271,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const titleButton=()=>button('open','協力プレイ　2〜4人','primary');
  const notice=msg=>{const node=el('#partyLog')||el('main #partyNotice')||el('#partyNotice');if(node)node.textContent=msg};
  function memberPortrait(key){
-   return ['steam','sumire','queen','yato','koga','concert'].includes(key)?
+   return ['rime','steam','sumire','queen','yato','koga','concert'].includes(key)?
      selectionPortrait(key,true):portrait(key);
  }
  function menu(){
@@ -285,7 +284,10 @@ window.addEventListener('DOMContentLoaded',()=>{
     (journal.read('pc.party.code','')?button('resume','前回のルームに復帰'):'')+
     '<p>進行は最後の操作から7日間保存。同じブラウザで復帰できます。ブラウザのデータを消すと復帰できません。</p><output id="partyNotice"></output></article>');
    const select=el('#partyHero'),styles=dialog.querySelectorAll('.partyStyles button');
-   const showDifficulty=()=>{el('#partyMenu .partyDifficulty').innerHTML=difficultyMeter(select.value)};
+   const showSelection=()=>{
+     const key=select.value;
+     el('#partyMenu .partyDifficulty').innerHTML=difficultyMeter(key);
+   };
    const changeStyle=style=>{
      const base=select.selectedOptions[0]?.dataset.base;
      for(const b of styles)b.setAttribute('aria-pressed',b.value===style);
@@ -299,10 +301,10 @@ window.addEventListener('DOMContentLoaded',()=>{
        options.push(option);
      }
      select.replaceChildren(...options);
-     showDifficulty();
+     showSelection();
    };
    for(const b of styles)b.onclick=()=>changeStyle(b.value);
-   select.onchange=showDifficulty;
+   select.onchange=showSelection;
    changeStyle('normal');
    el('#guest').value=journal.read('pc.party.name','');
  }
@@ -320,7 +322,8 @@ window.addEventListener('DOMContentLoaded',()=>{
    modal((j+1)+'P　'+members[j].name+' ／ '+p.hero.name,
     '<article>招待コード　'+code+'　照準 '+(p.enemies?.[p.target]?.name||'—')+
     (p.alcor?'　'+(p.alcor.fire?'炎':alcorKit.critical(p)?'臨界':'極光剣')+'　侵蝕率 '+p.alcor.invasion+'%':'')+
-    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+(p.queenForge?'　鍛造 '+p.queenForge.total+'　花弁 '+p.queenForge.petals+'枚'+(p.queenForge.broken?'　'+cards[queenForgeKit.swords[p.queenForge.broken]].name+'粉砕中':''):p.queen?queenUI.status(p):p.concert?concertUI.status(p):p.koga?kogaUI.status(p):p.steam?steamUI.status(p):p.bj?sumireUI.status(p):p.yato?yatoUI.status(p):'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0))+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
+    '　筋力 '+(p.strength||0)+'　血液 '+(p.blood||0)+(p.queenForge?'　鍛造 '+p.queenForge.total+'　花弁 '+p.queenForge.petals+'枚'+(p.queenForge.broken?'　'+cards[queenForgeKit.swords[p.queenForge.broken]].name+'粉砕中':''):p.queen?queenUI.status(p):p.concert?concertUI.status(p):p.koga?kogaUI.status(p):p.rime?'　連撃 '+p.rime.chain.hits+'　反転 '+p.rime.turn.ends+'回　生成 '+p.rime.generated+'本'+
+      (p.rime.chain.charge?'　蓄光 ＋'+p.rime.chain.charge:'')+(rimeKit.atEnd(p)?'　自己凍結 '+p.rime.frost+' → '+rimeKit.atEnd(p):''):p.steam?steamUI.status(p):p.bj?sumireUI.status(p):p.yato?yatoUI.status(p):'　陰 '+(p.yin||0)+'　陽 '+(p.yang||0))+(p.duet?'　共鳴 '+p.duet.res+'/'+p.resonanceLimit+'　直前 '+(duetKit.roles[p.duet.last]||'―')+'　呼応 '+(p.duet.used.response?'済':'可')+'　合体技 '+(p.reserve.length?'保留':'未生成')+'　音紋 '+p.enemies.map(x=>p.duet.marks[x.i]||0).join(' / '):p.key==='ice'?'　氷弾 '+p.reserve.length:'')+(p.key==='chain'?'　連射 '+(p.volley||1):'')+
     (p.steam?.trace.length?'<br>発動順　'+steamUI.shortTrace(p.steam.trace):'')+
     '<p>パワー　'+(p.activePowers.map(id=>cards[id].name).join(' ／ ')||'なし')+'</p><p>手札　'+yatoUI.handNames(p)+'</p>'+
     '<nav>'+['よろしく！','攻撃します','待って！','防御します','ありがとう！','準備OK'].map((x,k)=>button('say-'+k,x)).join('')+'</nav>'+
@@ -333,14 +336,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  function status(p,j){
    if(!state.connected[j])return '切断';
-   if(p.zen?.vote!=null)return '投票済み';
+   if(p.zen?.vote!=null||p.railEvent?.vote!=null||p.storyEvent?.vote!=null)return '投票済み';
    if(p.zen?.step==='climb')return '続行を選択中';
    if(p.zen?.step==='ready')return '準備完了';
    if(!p.hp)return '戦闘不能';
    if(p.phase==='battle')return (state.room.done[j]?'✓ 終了':'◆'+p.block+' ⚡'+p.energy);
    if(state.room.votes[j]!=null)return '投票済み';
    const choice=state.room.choices?.[j];
-   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',rematch:'再戦の投票中',duelWon:'再戦勝利',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
+   return (p.phase==='map'&&choice?'✓ ':'')+(choice||({subaru:'神託を選択中',berkano:'施術を検討中',amane:'手ほどきを選択中',kuze:'支給品を選択中',itome:'身体機能を選択中',kuon:'覚醒を選択中',rematch:'再戦の投票中',duelWon:'再戦勝利',alice:'アリスと会話中',aliceCards:'カード選択中',shop:'買い物中',rest:'休憩中',reward:'報酬選択中',event:'選択中',map:'進路選択中'})[p.phase]||'完了');
  }
  // Cursor packets are ephemeral, use their own topic and never trigger a game sync.
  const pointers=new Map();
@@ -468,14 +471,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  // Allow the static client and Edge Function to roll out independently.
  // The old client cannot forecast fixed formations. A new client can still
  // restore rooms served by the previous rules during a staged rollout.
- let protocol=3;
+ let protocol=4;
  async function api(op,extra={},signal=AbortSignal.timeout(12000),retry=true){
    const res=await fetch(local?local.api:'https://'+host+'/functions/v1/psycho-chain',{method:'POST',headers:{'Content-Type':'application/json'},
     signal,body:JSON.stringify({op,version:protocol,token,code:state?.code,rev:state?.rev,...extra})});
    if(!res.ok)throw Error('通信できません。再試行してください');
    const result=await res.json();
    if(retry&&!signal.aborted&&result.error==='ページを更新してください'){
-     protocol=protocol===3?2:3;
+     protocol=protocol===4?3:4;
      return api(op,extra,signal,false);
    }
    return result;

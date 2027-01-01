@@ -76,7 +76,7 @@ function createAlcor(heroes,cards){
    [38,'炎心',2,'炎技ごとに'+(4+2*u)+'ブロック。'],
    [39,'炎天',2-u,'毎ターン最初の炎技を2回発動。重ねると対象枚数＋1。使用直後から有効。'],
    [40,'灰燼炉',2-u,'毎ターン最初の廃棄時、エネルギー＋1。1枚引く。']
- ])register(n,false,u,name,cost,desc,{pick,type:n===29||n===30||n>=37?'パワー':'スキル',exile:[25,28,36].includes(n)});
+ ])register(n,false,u,name,cost,desc,{pick,type:n===36?'攻撃':n===29||n===30||n>=37?'パワー':'スキル',exile:[25,28,36].includes(n)});
  for(const u of [0,1]){
    register(41,false,u,'臨界起動',0,'侵蝕率＋'+(20+10*u)+'%。臨界または炎技なら代わりに'+(1+u)+'枚引く。',{});
    register(43,false,u,'出力増幅',1,'筋力＋'+(2+u)+'。臨界なら代わりに＋'+(5+u)+'。2枚引く。廃棄。',{exile:true});
@@ -90,13 +90,13 @@ function createAlcor(heroes,cards){
  for(let n=1;n<=6;n++){
    const id=infernoId(n);
    cards[id]={id,name:'極光剣',owner:'alcor',art:0,rarity:'rare',cost:2,type:'攻撃',target:true,targetMode:'single',
-     keep:true,fused:n,desc:'保留。炎技と臨界中の剣技で成長。灰燼覚醒で強化。使用後も威力を維持。'};
+     keep:true,fused:n,desc:'保留。侵蝕率100%到達時、山札・捨て札・廃棄札から手札に戻る。手札が満杯なら捨て札へ。炎技と臨界中の剣技で成長。灰燼覚醒で強化。使用後も威力を維持。'};
  }
  heroes.alcor={name:'アルコル',kana:'ALCOR',skill:'極光剣＆侵蝕炎',max:70,color:'#ff8536',
    hint:'毎ターン最初の炎技で1枚引く。剣技は侵蝕率で強化、炎技は威力2倍。100%で灰燼を極光剣に変えて炎技へ。0%で剣技に復帰。',
    initial:[-4,-4,-4,-4,-3,-3,-3,-2,-1,0].map(n=>key(n)),opening:[-1,0,-3].map(n=>key(n)),
    tiers,pool:[...tiers.common,...tiers.uncommon,...tiers.rare],rares:tiers.rare,labels:['転換回数','極光剣使用']};
- const fresh=()=>({sword:null,fire:false,invasion:0,ashCount:0,pending:[],bank:0,doubles:0,kindled:false,spent:false,lock:false,bladeOff:0,fireOff:0});
+ const fresh=()=>({sword:null,fire:false,invasion:0,ashCount:0,pending:[],exhausts:0,bank:0,doubles:0,kindled:false,spent:false,lock:false,bladeOff:0,fireOff:0});
  const count=g=>g.hand.filter(id=>id===ash).length;
  const criticalStart=60;
  const critical=g=>!!g?.alcor&&!g.alcor.fire&&g.alcor.invasion>=criticalStart&&g.alcor.invasion<100;
@@ -138,7 +138,7 @@ function createAlcor(heroes,cards){
    if(before<90&&sword.damage>=90)g.events.push([-1,'白熱','swordHeat']);
  }
  function change(g,delta){
-   const a=g.alcor,was=critical(g);
+   const a=g.alcor,was=critical(g),previous=a.invasion;
    a.invasion=nextInvasion(a,delta);
    if(!a.fire){
      const spawned=[];
@@ -152,6 +152,7 @@ function createAlcor(heroes,cards){
      if(a.invasion===100)awaken(g,discardStart);
      else if(spawned.length)g.events.push([-1,'灰燼','ashBirth',spawned]);
    }else if(!a.invasion)a.ashCount=0;
+   else if(previous<100&&a.invasion===100&&a.sword)recallSword(g);
    if(a.fire?a.invasion>0:a.invasion<100){
      if(!was&&critical(g))g.events.push([-1,'臨界','alcor']);
      return false;
@@ -171,13 +172,17 @@ function createAlcor(heroes,cards){
    g.discounts.splice(index,1);
    return g.hand.splice(index,1)[0];
  }
- function deliver(g){
-   const queue=g.alcor.pending;
-   while(queue.length&&g.hand.length<g.handLimit)g.give(queue.shift());
+ function recallSword(g){
+   for(const pile of [g.draw,g.discard,g.gone,g.prepared]){
+     const index=pile.indexOf(inferno);
+     if(index>=0)pile.splice(index,1);
+   }
+   if(!g.hand.includes(inferno))g.give(inferno);
  }
  function migrate(g){
    const a=g.alcor;
    if(!a)return;
+   a.exhausts??=0;
    if(a.bank==null){
      Object.assign(a,{bank:0,doubles:power(g,39),kindled:false,spent:false,bladeOff:0,fireOff:a.fireOff||0});
      delete a.exchange;
@@ -197,10 +202,12 @@ function createAlcor(heroes,cards){
  // Older runs can contain several fixed-power cards. Preserve their combined value.
  function migrateSword(g){
    const a=g.alcor;
+   // Older saves queued the sword when the hand was full.
+   if(a.pending?.length)g.discard.push(...a.pending.splice(0));
    if('sword' in a)return;
    a.sword=null;
    a.pending??=[];
-   for(const pile of [g.hand,g.draw,g.discard,a.pending,g.gone]){
+   for(const pile of [g.hand,g.draw,g.discard,g.gone]){
      if(!pile)continue;
      for(let i=0;i<pile.length;i++){
        const n=cards[pile[i]]?.fused;
@@ -233,16 +240,16 @@ function createAlcor(heroes,cards){
    }
    g.prepared=g.prepared.filter(id=>id!==ash);
    const added=origins.length,existing=!!a.sword,before=a.sword?.damage||0;
-   if(!added)return;
+   if(!added&&!existing)return;
    if(!existing){
      a.sword={ashes:0,damage:2*added*a.bank,level:a.bank};
      a.bank=0;
-     a.pending.push(inferno);
    }
    a.sword.ashes+=added;
    a.sword.damage+=(g.awake==='alcor2'?11:3)*added;
    if(before<90&&a.sword.damage>=90)g.events.push([-1,'白熱','swordHeat']);
-   deliver(g);
+   recallSword(g);
+   if(!added)return;
    const slot=g.handKeys[g.hand.indexOf(inferno)]??null;
    g.events.push([-1,'灰燼覚醒','alcor',{origins,id:inferno,slot,existing}]);
  }
@@ -330,14 +337,14 @@ function createAlcor(heroes,cards){
        break;
    }
  }
- return {change,fresh,begin,migrate,boosted,invasionDelta,criticalStart,critical,shiftLabel,form,play,value,deliver,ash,inferno,
+ return {change,fresh,begin,migrate,boosted,invasionDelta,criticalStart,critical,shiftLabel,form,play,value,ash,inferno,
    endCritical(g){
      const extra=power(g,45),strength=power(g,46,2,3);
      if(extra){g.debt-=extra;g.drawDebt-=extra;g.pulse(key(45))}
      if(strength){g.strength+=strength;g.pulse(key(46));g.events.push([-1,'筋力＋'+strength,'strength'])}
    },
    exhausted(g,start){
-     const total=g.gone.length-start;
+     const total=g.alcor.exhausts-start;
      if(total<=0)return;
      const shield=power(g,29,5,6),damage=power(g,30,12,15);
      for(let i=0;i<total;i++){

@@ -5,6 +5,7 @@ const finale=(()=>{
  // Keep the full exchange together, including the line on the result screen.
  // Renders keep the selected exchange. A new clear draws independently of battle RNG.
  const selected=new WeakMap(),pools=new Map();
+ const questionAt=4.45;
  function nextExchange(key){
    if(!pools.has(key))pools.set(key,{remaining:[],last:null});
    const pool=pools.get(key);
@@ -29,6 +30,8 @@ const finale=(()=>{
    pile:[[4960,135]],hammer:[[6030,175]],cannon:[[7700,400]]
  };
  const finishers={
+   rime:{portrait:'alcor/rime-reversal.webp',lead:'氷の極光剣',name:'極光反転',extra:0,
+     contacts:[625,1075,1450,1770,2790].map((ms,i)=>[ms,standard[i]])},
    violette:{portrait:'face',lead:'怪盗の予告状',name:'ロイヤルストレートフラッシュ',
      contacts:[1590,2250,2860,3420,4660].map((ms,i)=>[ms,standard[i]])},
    sumire:{portrait:'sumire/cutins/cut-0.webp',lead:'最後の大勝負',name:'JACKPOT',
@@ -108,10 +111,17 @@ const finale=(()=>{
  const lead={eliasNeedle:.065,miraImpact2:.081,miraImpact3:.125,miraImpact5:.135,kgBite:.035,kgRake:.08,kgRend:.065,chain:.27,claw:.10,shot:.16,shatter:.015,iai:.13,blade:.12,thunder:.06,
    zeus:.08,kanadeHit:.07,shionHit:.09};
  function audioCues(key,speed,stage=1){
-   const {attacks,start,reply,repel,duration,special,weapons}=timeline(key);
+   const clock=timeline(key);
+   const {attacks,start,reply,repel,duration,special,weapons}=clock;
    const pair=key==='elias'?(typeof module==='undefined'?eliasAttacks:require('./audio.js').eliasAttacks):null;
    const cues=[];
-   if(key==='violette'||key==='sumire'){
+   if(key==='rime'){
+     const style=typeof module==='undefined'?rimeStyle:require('./rime-style.js');
+     const spec=style.endingScore(clock);
+     for(const {id,time,rate,gain} of style.sounds(spec,speed)){
+       cues.push({id,at:start+time/1000,rate,level:gain});
+     }
+   }else if(key==='violette'||key==='sumire'){
      const casino=key==='sumire',rush=speed===2?1.28:1;
      const sounds=casino?['bj-strike','bj-twenty-one','bj-reel-lock','bj-reel-lock','bj-jackpot']:
        ['vt-thrust','vt-cross','vt-edge','vt-thrust','vt-royal'];
@@ -211,7 +221,7 @@ const finale=(()=>{
    if(!gallery.has(file)){
      const image=new Image();
      image.decoding='async';
-     image.src='assets/images/'+(/yato[./]|koga[./]|^(?:eye|concert|sumire|steam)\//.test(file)?'web/'+file.replace(/\.png$/,'.webp'):file);
+     image.src='assets/images/'+(/yato[./]|koga[./]|^(?:alcor|eye|concert|sumire|steam)\//.test(file)?'web/'+file.replace(/\.png$/,'.webp'):file);
      image.decode?.().catch(()=>{});
      gallery.set(file,image);
    }
@@ -223,6 +233,7 @@ const finale=(()=>{
    return artwork(key);
  }
  function styleFor(key){
+   if(key==='rime'&&typeof rimeStyle!=='undefined')return rimeStyle;
    if((key==='violette'||key==='sumire')&&typeof sumireScenes!=='undefined')return sumireScenes[key];
    if(key==='queen'&&typeof queenFX!=='undefined')return queenFX;
    if(key==='steam'&&typeof steamFX!=='undefined')return steamFX;
@@ -234,7 +245,8 @@ const finale=(()=>{
  function artwork(key){
    const load=typeof battleArt==='undefined'?galleryImage:battleArt.image;
    const art={sky:load('finale/sky.webp'),boss:load('finale/kosuke.webp'),cut:load('finale/cut.webp'),
-     hero:load(key==='steam'?'steam/battle.webp':key==='sumire'?'sumire/battle/sheets/finale.webp':key==='queen'?'queen/stance.webp':key==='concert'?'concert-stance.png':'finale/'+key+'.webp'),face:load(key==='steam'?'steam/select.webp':key==='sumire'?'sumire/select.webp':key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+key+'.png')};
+     hero:load(key==='rime'?'alcor/rime-swing.webp':key==='steam'?'steam/battle.webp':key==='sumire'?'sumire/battle/sheets/finale.webp':key==='queen'?'queen/stance.webp':key==='concert'?'concert-stance.png':'finale/'+key+'.webp'),face:load(key==='rime'?'alcor/rime.webp':key==='steam'?'steam/select.webp':key==='sumire'?'sumire/select.webp':key==='queen'?'queen/select.webp':key==='concert'?'kanade-another-live.png':key==='kanade'?'kanade.png':'select-'+key+'.png')};
+   if(key==='rime')art.reaction=load('alcor/rime-react.webp');
    if(key==='sumire'&&!styleFor(key)){
      art.win=load('sumire/fx/atlas/win-4.webp');
      art.chip=load('sumire/table/chips/gold.webp');
@@ -265,7 +277,8 @@ const finale=(()=>{
    summary.querySelector('.stats').before(box);
    if(!selected.has(g))selected.set(g,nextExchange(g.key));
    const script=selected.get(g);
-   const showPose=defeatFX.result(summary,g,script.last,auto);
+   // null selects a loss. A silent clear still uses the clear backdrop and heading.
+   const showPose=defeatFX.result(summary,g,script.last??'',auto);
    if(auto)play(g,speed,script,showPose);
  }
  if(typeof window!=='undefined')window.addEventListener('storage',e=>{
@@ -293,15 +306,17 @@ const finale=(()=>{
    const panel=find('.finaleText'),cut=find('.finaleCut'),bar=find('.finaleTime'),hits=find('.finaleHits');
    const [next,skip]=scene.querySelectorAll('button');
    const beats=[
-     [.7,4.45,'神門 甲介',script.greeting,art.cut,'greeting'],
-     [4.45,start,key==='concert'?'鳴瀬 奏＆シオン':hero.name,script.question,art.face,'question'],
+     [.7,questionAt,'神門 甲介',script.greeting,art.cut,'greeting'],
+     [questionAt,start,key==='concert'?'鳴瀬 奏＆シオン':hero.name,script.question,art.face,'question'],
      [reply,repel,'神門 甲介',script.answer,art.cut,'reply']
-   ];
+   ].filter(beat=>beat[3]);
+   // Skip the missing hero turn on the shared visual and sound clock.
+   const omitted=script.question?0:start-questionAt;
    const finisher=styleFor(key)?.ending?.(art,clock,score.hits);
    if(finisher){
      const {portrait,lead,name}=finishers[key];
      const seal=document.createElement('div');
-     seal.className='finaleArt '+(finisher.liveStage?'finaleCards':key==='steam'?'finaleSteam':key==='koga'?'finaleKoga':key==='concert'?'finaleLive':key==='eye'?'finalePoint':key==='queen'?'finaleQueen':'finaleNine');
+     seal.className='finaleArt '+(key==='rime'?'finaleRime':finisher.liveStage?'finaleCards':key==='steam'?'finaleSteam':key==='koga'?'finaleKoga':key==='concert'?'finaleLive':key==='eye'?'finalePoint':key==='queen'?'finaleQueen':'finaleNine');
      seal.setAttribute('aria-hidden','true');
      seal.innerHTML='<i></i><b>'+lead+'</b><strong>'+name+'</strong>';
      seal.firstChild.style.backgroundImage='url("'+art[portrait].src+'")';
@@ -343,7 +358,8 @@ const finale=(()=>{
      if(move.textContent!==label)move.textContent=label;
      const hide=!count||state!=='assault';
      if(hits.hidden!==hide)hits.hidden=hide;
-     bar.style.transform='scaleX('+t/duration+')';
+     const elapsed=omitted&&t>=questionAt?Math.max(questionAt,t-omitted):t;
+     bar.style.transform='scaleX('+elapsed/(duration-omitted)+')';
      return {step,changed};
    }
    function paint(ctx,t,narrow){
@@ -352,17 +368,17 @@ const finale=(()=>{
      const attack=finisher&&t>=start&&t<reply&&finisher.ready();
      const live=key==='queen'||finisher?.liveStage;
      const time=t>=reply?t-clock.delay:attack&&!live?start+(t-start)*3.9/(reply-start):t;
-     const stage=projectile=>gravityStage.draw(ctx,art,key,hero.color,time,attack&&!live?[]:attacks,score.hits,narrow,false,projectile);
+     const stage=(projectile,melee)=>gravityStage.draw(ctx,art,key,hero.color,time,attack&&!live?[]:attacks,score.hits,narrow,false,projectile,melee);
      if(attack)finisher.draw(ctx,Math.round((t-start)*1000),narrow,stage);
      else if(special&&t>=reply)gravityStage.draw(ctx,art,key,hero.color,time,[],[],narrow);
      else stage();
    }
-   return {scene,art,beats,duration,next,skip,present,paint,clock};
+   return {scene,art,beats,duration,next,skip,present,paint,clock,omitted};
  }
  function play(g,speed,script,showPose){
    if(!cleared(g)||reduced()||document.querySelector('.finaleScene,.defeatScene'))return showPose();
    const {key}=g;
-   const {scene,art,duration,next,skip,present,paint}=duel(g,script);
+   const {scene,art,duration,next,skip,present,paint,omitted}=duel(g,script);
    defeatFX.preload(key,true);
    // Prefer a software-backed surface for this sequence. Accelerated 2D canvases
    // can lose their shared GPU context during the first additive impact on Edge.
@@ -418,7 +434,7 @@ const finale=(()=>{
      canvas.width=0;
      for(const stop of stops)stop();
      if(!valid())return;
-     if(!finished||!defeatFX.play(g,speed,script.last))showPose();
+     if(!finished||!defeatFX.play(g,speed,script.last??''))showPose();
    }
    function advance(){
      if(beat&&start!=null)start-=Math.max(0,beat[1]-lastTime)*1000/speed;
@@ -466,7 +482,8 @@ const finale=(()=>{
        if(!art.boss.naturalWidth||!art.hero.naturalWidth||!art.sky.naturalWidth)return close();
        start=now;
      }
-     const t=(now-start)*speed/1000;
+     const elapsed=(now-start)*speed/1000;
+     const t=elapsed<questionAt?elapsed:elapsed+omitted;
      if(t>=duration)return close(true);
      const {step,changed}=present(t);
      if(changed)beat=step;

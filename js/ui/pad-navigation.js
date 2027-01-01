@@ -4,7 +4,7 @@
 const padNavigation=(()=>{
  const controls='button,select,input:not([type=hidden]),a[href],summary,canvas[tabindex],[role=button]';
  const hand='.hand .card,.rewind .card';
- const overlays='.rqPicker,.jfChoice,.vtPending,.rxPending';
+ const overlays='.labConsent,.rqPicker,.jfChoice,.vtPending,.rxPending';
  const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
  const all=(root,selector)=>[...root.querySelectorAll(selector)];
  function scope(){

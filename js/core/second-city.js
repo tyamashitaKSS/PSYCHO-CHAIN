@@ -38,7 +38,7 @@ function createSecondCity(cards,items,encounters,city,games){
   beacon:['救難灯','各戦闘で1回、HPが半分以下でターンを迎えるとエネルギー＋2、HP8回復、16ブロック。']
  };
  for(const [art,[key,[name,desc]]] of Object.entries(relics).entries()){
-   const id='s2_'+key;items[id]={id,name,desc,art,source:'水没地下都市',rarity:'rare'};
+   const id='s2_'+key;items[id]={id,name,desc,art,source:'第2面イベント',rarity:'rare'};
  }
  function special(id,name,cost,desc,props={},plus){
    const c={id,name,cost,desc,tune:{cost},owner:'shared',art:0,artIndex:0,sea:id,type:'スキル',target:false,targetMode:'self',rarity:'rare',exile:true,...props};
@@ -130,7 +130,7 @@ function createSecondCity(cards,items,encounters,city,games){
  }
  function start(g,n){
    const id=choose(g,n);
-   if(!id)return g.finishRoom('水没地下都市の探索を終えた');
+   if(!id)return g.finishRoom('第2面の探索を終えた');
    if(!n)(g.seaSeen??=[]).push(id);
    const s=g.sea={n:id,step:'main'};
    g.phase='event';
@@ -157,6 +157,7 @@ function createSecondCity(cards,items,encounters,city,games){
    const s=g.sea,n=s.n;
    s.step='main';delete s.pick;delete s.selected;delete s.removed;delete s.target;
    s.title=scenes[n-1][0];s.story=scenes[n-1][1];g.choices=[];
+   if(n===11&&g.railWindow)s.story=s.story.replace('あの交差点で','あの列車で');
    const add=(label,desc,op,data,locked=false)=>g.choices.push({label,desc,op,data,locked});
    const get=(label,key,cost=0)=>add(label,(cost?'HP−'+cost+' ／ ':'')+item(key).name+'　'+item(key).desc,'get',key,g.hp<=cost);
    const card=(label,id)=>add(label,describe(id),'card',id);

@@ -49,7 +49,7 @@ function createSumire(heroes,cards,ailments){
   const hero={
     name:'銀城 菫（アナザー）',selectionName:'銀城 菫',kana:heroes.violette.kana,skill:'ブラックジャック',
     max:60,color:'#c19aff',labels:['21成立','最高連勝'],
-    hint:'初手7枚、エネルギー5。毎ターン最初の数字札で自動BET 2（消費0）。役で敵全体を攻撃。「技」で先に技を使える。《仕込み》でヒット直後の札を交換。21なら無料で続行し、連勝ごとに21の威力が倍増。再勝負は毎回2エネルギー。',
+    hint:'初手7枚、エネルギー5。毎ターン最初の数字札で自動BET 2（消費0）。役で敵全体を攻撃。「技」で先に技を使える。《仕込み》で開始時の2枚目やヒット直後の札を交換。21なら無料で続行し、連勝ごとに21の威力が倍増。再勝負は毎回2エネルギー。',
     initial:'bj0 bj0 bj0 bj1 bj2 bj3 bj4 bj4 bj5 bj5'.split(' '),opening:[],tiers,rares:tiers.rare
   };
   Object.defineProperty(heroes,'sumire',{value:hero});
@@ -338,8 +338,23 @@ function createSumire(heroes,cards,ailments){
     if(turnEnd){b.turn.forge=0;b.stock=Math.min(1,b.stock)}
     b.seq++;
   }
-  // The top of both decks is at the right. Only numeric slots may move. Prepared
-  // is the corresponding suffix of draw. No ordinary reshuffle or draw trigger.
+  // Archived actions and mirror forecasts were recorded with a separate shoe.
+  const oldShoe=g=>!!(g.legacySumireShoe||g.legacySumireBuilds||g.zenShadow);
+  // Availability checks must never shuffle or consume RNG, even in previews.
+  function canDeal(g,count=1){
+    if(oldShoe(g))return true;
+    for(const pile of [g.draw,g.discard]){
+      for(const id of pile)if(isNumber(id)&&--count===0)return true;
+    }
+    return false;
+  }
+  // The top is at the right. Preserve skipped non-number cards and the
+  // prepared suffix. Dealing a number is not a normal draw into the hand.
+  function refill(g){
+    if(!oldShoe(g)&&!g.draw.some(isNumber)&&g.discard.some(isNumber)){
+      g.draw.unshift(...g.randomOrder(g.discard.splice(0)));
+    }
+  }
   function drawSlots(g){
     const out=[];
     for(let i=g.draw.length-1;i>=0;i--)if(isNumber(g.draw[i]))out.push(i);
@@ -363,7 +378,12 @@ function createSumire(heroes,cards,ailments){
   // For a search straddling the two piles, store only the chosen source order.
   // Reserve IDs never enter draw, prepared, discard, gone or the permanent deck.
   function scan(g,n){
+    refill(g);
     const b=g.bj,slots=drawSlots(g),out=[];
+    if(!oldShoe(g))return slots.slice(0,n).map(slot=>{
+      const id=g.draw[slot],{face,num}=faceOf(g,cards[id]);
+      return {slot,res:false,id,face,num};
+    });
     let own=0,extra=0;
     for(let i=0;i<n;i++){
       // A normal draw proc may refill the player deck after the switch.
@@ -385,7 +405,15 @@ function createSumire(heroes,cards,ailments){
       const i=b.order.indexOf(false);
       if(i>=0)b.order.splice(i,1);
     }
-    if(b.pending?.list)b.pending.list=scan(g,b.pending.list.length);
+    if(b.pending?.list){
+      const p=b.pending;
+      p.list=scan(g,p.list.length);
+      if(!p.list.length){
+        b.pending=null;
+        if(p.kind==='ahead'){beginFree(g);settle(g)}
+        afterChoice(g,p);
+      }
+    }
   }
   function deal(g){
     const b=g.bj,[top]=scan(g,1);
@@ -406,7 +434,7 @@ function createSumire(heroes,cards,ailments){
       if(item.res)b.reserve[b.reserve.length-1-res++]=item.id;
       else put(g,positions[own++],item.id);
     }
-    b.order.splice(0,list.length,...list.map(x=>x.res));
+    if(oldShoe(g))b.order.splice(0,list.length,...list.map(x=>x.res));
   }
   function bottom(g,list,index){
     const item=list[index],b=g.bj;
@@ -419,12 +447,14 @@ function createSumire(heroes,cards,ailments){
     b.order.splice(index,1);
   }
   function insertSecond(g,i){
+    refill(g);
     const {id}=pull(g,i),slots=drawSlots(g),order=g.bj.order;
     const reserveFirst=!slots.length||order[0]===true;
     const pos=reserveFirst?g.draw.length:slots[0];
     const offset=pos-(g.draw.length-g.prepared.length);
     if(offset>=0)g.prepared.splice(offset,0,id);
     g.draw.splice(pos,0,id);
+    if(!oldShoe(g))return;
     if(!order.length)order.push(reserveFirst);
     order.splice(1,0,false);
   }
@@ -557,9 +587,10 @@ function createSumire(heroes,cards,ailments){
   }
   function dealPair(g){
     const r=g.bj.round;
+    if(!canDeal(g,2)){finish(g);return}
     if(!oldBuild(g))r.exchanges=0;
     r.table=[deal(g),deal(g)].filter(Boolean);
-    r.free=true;r.fresh=true;
+    r.free=true;r.fresh=true;r.window=!oldShoe(g);
     if(winner(g))g.bj.turn.second=false;
   }
   function award(g,result){
@@ -599,11 +630,14 @@ function createSumire(heroes,cards,ailments){
     receipt(g,result);
     paySuits(g,result);
     strike(g,result.power,true);
+    // Recycling only the same natural would pay 21 forever.
+    const samePair=r.table.length===2&&!canDeal(g);
     collect(g,r.table);
     r.table=[];r.selected=null;r.window=false;r.redraw=!!x.redraw;
     r.stock=x.ride||0;r.energy=x.bonusEnergy||0;
     b.faces={};b.effects={};
     if(tableClosed(g)){finish(g,!paused(g));return}
+    if(samePair||!canDeal(g,2)){finish(g);return}
     if(x.ahead){
       b.pending={kind:'ahead',list:scan(g,x.ahead)};
       return;
@@ -661,7 +695,7 @@ function createSumire(heroes,cards,ailments){
     const r=b.round={bet:a.bet,repeat,table:[first],target:a.target,window:false,selected:null,free:false,fresh:false,reserve:false};
     const other=deal(g);
     if(!other){stop(g);return}
-    r.table.push(other);
+    r.table.push(other);r.window=!oldShoe(g);
     g.events.push([a.target,'bet','blackjack',{bet:r.bet,faces:r.table.map(x=>x.face)}]);
     settle(g);
   }
@@ -730,8 +764,8 @@ function createSumire(heroes,cards,ailments){
     const b=g.bj,r=b.round,t=b.turn,i=g.handKeys.indexOf(r.selected),insert=at(g,i),back=r.table.pop();
     if(g.genesisBound(i))g.chainSpent=true;
     g.hand[i]=back.id;g.handKeys[i]=back.key;g.discounts[i]=0;
-    r.table.push(insert);r.window=false;r.selected=null;
-    b.stock--;t.swaps++;
+    r.table.push(insert);r.window=false;r.selected=null;r.fresh=false;
+    b.stock--;t.swaps=(t.swaps??0)+1;
     if(!oldBuild(g)){
       r.exchanges=(r.exchanges||0)+1;
       if(t.powder)g.gainBlock(t.powder);
@@ -749,7 +783,7 @@ function createSumire(heroes,cards,ailments){
     const r=g.bj.round,old=r.table[index];
     r.table[index]=deal(g)||old;
     if(old!==r.table[index])drop(g,old.id);
-    r.redraw=false;r.fresh=false;
+    r.redraw=false;r.fresh=false;r.window=false;
     g.events.push([r.target,'redraw','blackjack',{face:r.table[index].face}]);
     settle(g);
   }
@@ -771,6 +805,7 @@ function createSumire(heroes,cards,ailments){
     if(c.owner!=='sumire'||c.bossPower)return true;
     if(c.temporary&&c.temporary!=='free')return false;
     switch(c.bj){
+      case 8:case 11:return canDeal(g);
       case 14:return !!handOptions(g,'insert',i).length;
       case 19:return !!handOptions(g,'ace',i).length;
       case 20:return !!handOptions(g,'shift',i).length;
@@ -785,7 +820,11 @@ function createSumire(heroes,cards,ailments){
     b.seq++;
     delete b.faces[g.playKey];
     if(c.type==='攻撃')b.turn.discount=0;
-    if(r){r.window=false;r.fresh=false}
+    if(r){
+      // Setting up a swap after BET still allows replacing the auto-dealt card.
+      if(r.table.length!==2)r.window=false;
+      r.fresh=false;
+    }
   }
   function play(g,c,e,copy){
     const b=g.bj,t=b.turn,x=b.effects,u=Number(!!c.base),n=(a,d)=>u?d:a;
@@ -803,7 +842,10 @@ function createSumire(heroes,cards,ailments){
       (b.pending.queue??=[]).push(next);
     };
     const hand=()=>g.hand.map((id,i)=>at(g,i)).filter(Boolean);
-    const inspect=(kind,count,data)=>choose(kind,{list:scan(g,count),...data});
+    const inspect=(kind,count,data)=>{
+      const list=scan(g,count);
+      if(list.length)choose(kind,{list,...data});
+    };
     switch(c.bj){
       case 0:hit(value);break;
       case 1:hit(value);break;
@@ -938,6 +980,7 @@ function createSumire(heroes,cards,ailments){
       const next=queue.shift();
       if(next.scan!=null){next.list=scan(g,next.scan);delete next.scan}
       b.pending=next;
+      if(next.list&&!next.list.length){b.pending=null;continue}
       const items=options(g).items;
       if(items&&!items.length&&next.kind!=='seven'){b.pending=null;continue}
       if(queue.length)next.queue=queue;
@@ -955,7 +998,7 @@ function createSumire(heroes,cards,ailments){
   // An already paid round keeps its bet when loaded, including free deals.
   function canBet(g,i,amount=betLevel){
     const b=g.bj;
-    return ready(g)&&!paused(g)&&!b.pending&&!b.round&&(!b.turn.spent||!classic(g))&&valid(g,i)&&isNumber(g.hand[i])&&
+    return ready(g)&&!paused(g)&&!b.pending&&!b.round&&canDeal(g)&&(!b.turn.spent||!classic(g))&&valid(g,i)&&isNumber(g.hand[i])&&
       !cards[g.hand[i]].temporary&&(amount===betLevel||g.legacySumireReplay===true&&amount===1)&&g.energy>=wagerCost(g,amount);
   }
   function canSwap(g,i){
@@ -982,12 +1025,13 @@ function createSumire(heroes,cards,ailments){
     if(r.selected!=null)return a.type==='cancel'||a.type==='confirm'&&a.key===r.selected&&canSwap(g,g.handKeys.indexOf(a.key));
     const sum=points(r.table);
     switch(a.type){
-      case 'stand':case 'hit':return sum<21;
+      case 'stand':return sum<21;
+      case 'hit':return sum<21&&canDeal(g);
       case 'cash':return canCash(t,sum);
-      case 'allIn':return g.awake==='sumire0'&&!t.allIn&&(!oldAwakening(g)||g.energy>=1)&&sum<21;
+      case 'allIn':return canDeal(g)&&g.awake==='sumire0'&&!t.allIn&&(!oldAwakening(g)||g.energy>=1)&&sum<21;
       case 'burst':return sum>21;
-      case 'second':return g.awake==='sumire2'&&!t.second&&r.free&&r.fresh&&sum<21;
-      case 'redraw':return r.free&&r.fresh&&r.redraw&&sum<21&&(a.index===0||a.index===1);
+      case 'second':return canDeal(g,2)&&g.awake==='sumire2'&&!t.second&&r.free&&r.fresh&&sum<21;
+      case 'redraw':return canDeal(g)&&r.free&&r.fresh&&r.redraw&&sum<21&&(a.index===0||a.index===1);
       default:return false;
     }
   }
@@ -1023,7 +1067,7 @@ function createSumire(heroes,cards,ailments){
     const b=g.bj,r=b?.round;
     if(!b)return null;
     const allowed=type=>validAction(g,{type});
-    const result={seq:b.seq,turn:g.turn,stock:b.stock,chain:streak(b.turn),pending:options(g),last:b.last,
+    const result={seq:b.seq,turn:g.turn,stock:b.stock,canDeal:canDeal(g),chain:streak(b.turn),pending:options(g),last:b.last,
       spent:b.turn.spent,repeatable:!!b.turn.spent&&!classic(g),hand:g.hand.map((id,i)=>at(g,i)),actions:[],round:r};
     if(b.turn.cashBonus&&!b.turn.cashFinished){
       const pay=payouts(g);
@@ -1034,7 +1078,7 @@ function createSumire(heroes,cards,ailments){
     if(!b.pending)result.hitPlan=hitPlan(g);
     result.actions=['hit','stand','cash','burst','allIn','second','cancel'].filter(allowed);
     if(result.actions.includes('second')&&pairRefill(b))result.pairRefill=true;
-    if(result.actions.includes('allIn'))result.allInPower=oldAwakening(g)?g.energy*20:allInBonus.self;
+    if(g.awake==='sumire0'&&!b.turn.allIn&&(!oldAwakening(g)||g.energy>=1))result.allInPower=oldAwakening(g)?g.energy*20:allInBonus.self;
     if(result.actions.includes('cash'))Object.assign(result.cash,score(g,'cash'));
     if(validAction(g,{type:'redraw',index:0}))result.actions.push('redraw');
     result.total=points(r.table);
@@ -1047,7 +1091,7 @@ function createSumire(heroes,cards,ailments){
     result.jackpot=g.bossPower==='JACKPOT'?[7,77,777][result.chain%3]:0;
     return result;
   }
-  return {fresh,oldStarter,oldBuild,suitGifts,updateStarter,begin,finish,canPlay,spend,play,betLevel,betCost,repeatCost,wagerCost,oldWager:classic,payouts,oldAwakening,swapBonus,cashCard,printed,canBet,canSwap,view,validAction,action,
+  return {fresh,oldStarter,oldBuild,suitGifts,updateStarter,begin,finish,canPlay,spend,play,betLevel,betCost,repeatCost,wagerCost,oldWager:classic,payouts,oldAwakening,swapBonus,cashCard,printed,canDeal,canBet,canSwap,view,validAction,action,
     points,at,preview,sync,options,drop,drawn,score,reserveIds,dealPair,settle,suitGuide,areaPayout,chainEnabled,support,suitSearch};
 }
 if(typeof module!=='undefined')module.exports=createSumire;

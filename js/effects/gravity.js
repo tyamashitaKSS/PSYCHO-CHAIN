@@ -142,9 +142,9 @@ const gravityStage=(()=>{
    }
    c.restore();
  }
- function hitNumber(c,n,i,age,color,target,final){
+ function hitNumber(c,n,i,age,color,target,final,base=215){
    if(age<0||age>.79)return;
-   c.save();c.translate(target+(i%2?-108:99),215-80*ease(age/.79));
+   c.save();c.translate(target+(i%2?-108:99),base-(base-135)*ease(age/.79));
    c.globalAlpha=1-clamp((age-.43)/.36);
    const s=(final?1.32:1)*(1+.34*(1-clamp(age/.12)));
    c.scale(s,s);c.rotate(-.08);
@@ -522,7 +522,7 @@ const gravityStage=(()=>{
      c.restore();
    }
  }
- function draw(c,art,key,color,t,attacks,amounts,narrow,pack=false,projectile){
+ function draw(c,art,key,color,t,attacks,amounts,narrow,pack=false,projectile,melee){
    const home=narrow?396:322,target=narrow?882:945;
    const throne=key==='queen'&&typeof queenFX!=='undefined';
    const duo=key==='concert'&&t>=17.64&&art['concert/gravity.png']?.naturalWidth;
@@ -562,9 +562,11 @@ const gravityStage=(()=>{
    }
    c.globalAlpha=1;
    pressure(c,t,false,home,target);
+   // A close-range move paints its field behind Kosuke, then its weapon in front.
+   const foreground=melee?.(c,home,target,floor+7);
    const repel=ease((t-17.65)/1.8);
    const rise=repel*(1-clamp(slam/.24)**2);
-   const close=['blood','koga','eye','yato','alcor','violette','steam'].includes(key);
+   const close=['blood','koga','eye','yato','alcor','rime','violette','steam'].includes(key);
    const dash=clamp(1-Math.abs(wind+.012)/.245);
    const x=home+ease(dash)*(close?target-home-218:44)-34*repel;
    let pose=0;
@@ -582,10 +584,13 @@ const gravityStage=(()=>{
    if(slam>=.15)pose=4;
    if(slam>=.33)pose=5;
    const heroY=floor+7-94*rise-(close?41:8)*dash;
-   if(!duo&&!dogs&&!steam&&!pack)ground(c,x,181-55*rise);
+   if(!foreground&&!duo&&!dogs&&!steam&&!pack)ground(c,x,181-55*rise);
    const h=pose===6?392:pose===5?377:pose>=3?353:337;
    if(throne)queenFX.throne(c,art,home,target,t,attacks,floor);
    else if(key==='queen')c.drawImage(art.hero,home-138,172,276,414);
+   else if(key==='rime'){
+     if(!foreground)rimeStyle.duel(c,art,x,heroY,t>17.7?slam:null);
+   }
    else if(gambler)sumireScenes.landing(c,art,x,heroY,slam);
    else if(steam)fallingSteam(c,art['steam/gravity.webp'],home,t);
    else if(key==='steam'){
@@ -608,15 +613,18 @@ const gravityStage=(()=>{
    ground(c,target,175);
    const frame=t<17.77?0:t<18.36?1:t<18.98?2:t<19.55?3:t<20.58?4:t<21.16?5:0;
    sprite(c,art.boss,frame,target,floor+15,370,.55*(1-clamp(age/.14)));
+   foreground?.();
    if(throne)queenFX.flourish(c,art,home,target,t,attacks,floor);
    if(key==='sumire'&&!projectile&&end>=0)sevens(c,art,t-attacks[end],home,target);
    for(let i=0;i<attacks.length;i++){
      const dt=t-attacks[i],cy=351+(i%3-1)*42,cx=target+(i%2?-13:0);
      if(pack){packContact(c,i,dt,cx,cy,target,amounts[i],i===end);continue}
-     if(typeof projectile==='function')projectile(c,i,dt,cx,cy,home);
-     else if(!throne)strike(c,key,i,dt,color,cx,cy,home,target);
-     burst(c,cx,cy,dt/.40,color,i===end?1.38:.84);
-     hitNumber(c,amounts[i],i,dt,color,target,i===end);
+     if(!foreground){
+       if(typeof projectile==='function')projectile(c,i,dt,cx,cy,home);
+       else if(!throne)strike(c,key,i,dt,color,cx,cy,home,target);
+       burst(c,cx,cy,dt/.40,color,i===end?1.38:.84);
+     }
+     hitNumber(c,amounts[i],i,dt,color,target,i===end,foreground?179:215);
    }
    pressure(c,t,true,home,target,duo);
    const dim=1-clamp(t/.8)+clamp((t-21.22)/.58);

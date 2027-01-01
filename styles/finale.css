@@ -20,7 +20,7 @@ dialog.finaleScene {
 }
 .finaleScene::backdrop{background:#020109;backdrop-filter:none}
 .finaleScene canvas {position:absolute;inset:0;width:100%;height:100%}
-.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) canvas {object-fit:contain}
+.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga],[data-hero=rime]) canvas {object-fit:contain}
 .finaleScene::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 7cqw #030318aa;
@@ -54,6 +54,7 @@ dialog.finaleScene {
 .finaleScene[data-phase=reply] .finaleCut{background-position:center bottom}
 .finaleScene[data-phase=question] .finaleCut{border-color:var(--hero);background-position:center 38%}
 .finaleScene[data-hero=elias][data-phase=question] .finaleCut {background-position:center 22%}
+.finaleScene[data-hero=rime][data-phase=question] .finaleCut {background-position:center 8%}
 .finaleScene[data-hero=steam][data-phase=question] .finaleCut {
   /* Both faces sit in the upper right of the 3:2 selection painting. */
   background-size:max(100%,250cqh) auto;
@@ -68,12 +69,17 @@ dialog.finaleScene {
 .finaleHits small {grid-column:span 2;color:#fff3dc;letter-spacing:.12em}
 .finaleHits strong {color:#fff;font:italic 700 3.9cqw/1 Georgia,serif}
 .finaleHits span {font:700 1.5cqw Georgia,serif;color:var(--gold)}
-.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga]) .finaleHits {
+.finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga],[data-hero=rime]) .finaleHits {
   padding:.48em 1.45em .58em .9em;border-left:2px solid var(--seal,#9fe7ff);
   background:linear-gradient(90deg,#09051ae6,rgba(15,8,29,.7) 68%,transparent);
 }
 .finaleScene[data-hero=concert] .finaleHits[data-stroke="7"] strong{color:#fffad8;text-shadow:0 0 .4em #ffaf31}
 .finaleScene .finaleLive i{background-size:200% auto;background-position:0 13%;border-color:#60dcff}
+.finaleScene[data-hero=rime] .finaleHits{--seal:#80e7ff}
+.finaleScene[data-hero=rime] .finaleHits[data-stroke="5"]{--seal:#ffe49b}
+.finaleScene[data-hero=rime] .finaleHits[data-stroke="5"] strong{color:#fffadc;text-shadow:0 0 .38em #50d6fa}
+.finaleScene .finaleRime i{background-size:cover;background-position:68% 18%;border-color:#91ecff}
+.finaleScene .finaleRime strong{color:#ebffff;text-shadow:0 0 .45em #21cafa,0 .06em #152249}
 .finaleScene[data-hero=koga] .finaleHits{--seal:#ffba54}
 .finaleScene[data-hero=koga] .finaleHits[data-stroke="18"] strong{color:#ffe89c;text-shadow:0 0 .34em #ff773f}
 .finaleScene .finaleKoga i{background-position:center 18%;background-size:cover;border-color:#ffc067}
@@ -172,7 +178,7 @@ dialog.finaleScene {
   .finaleScene .finaleText p {text-wrap:balance}
   .finaleScene .finaleText b {font-size:min(4.5cqw,3.8cqh)}
   .finaleScene[data-phase=assault] .finaleHits:not([hidden]) {top:10%;left:5%;font-size:min(4cqw,3.4cqh)}
-  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] canvas {width:100%;mask-image:none}
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga],[data-hero=rime])[data-phase=assault] canvas {width:100%;mask-image:none}
   .finaleScene .finaleHits strong {font-size:min(9cqw,6.7cqh)}
   .finaleScene .finaleHits span {font-size:min(4cqw,3.4cqh)}
   .finaleScene:is([data-phase=gravity],[data-phase=repulsion]) .finaleMove {top:14%;font-size:6cqw}
@@ -181,7 +187,7 @@ dialog.finaleScene {
 /* Frame the uncropped lake with Yato's eyes and the name of the final art.
    All three panels share the same 16:9 blade path, even on a tall phone. */
 @container (aspect-ratio < 4/5) {
-  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga],[data-hero=rime])[data-phase=assault] .finaleHits:not([hidden]) {
     top:calc(46% + 28.125cqw + 18cqh);left:50%;transform:translateX(-50%);
     width:max-content;border:0;border-block:1px solid var(--seal,#9fe7ff);
     background:linear-gradient(90deg,transparent,#0a0724c9 24% 76%,transparent);
@@ -218,7 +224,7 @@ dialog.finaleScene {
 @container (3/5 <= aspect-ratio < 4/5) {
   .finaleArt b {margin-top:calc(47.5cqh + 28.125cqw);font-size:2.25cqh}
   .finaleArt strong {font-size:5.9cqh;line-height:1.3}
-  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga])[data-phase=assault] .finaleHits:not([hidden]) {
+  .finaleScene:is([data-hero=yato],[data-hero=violette],[data-hero=sumire],[data-hero=steam],[data-hero=queen],[data-hero=eye],[data-hero=concert],[data-hero=koga],[data-hero=rime])[data-phase=assault] .finaleHits:not([hidden]) {
     top:calc(60.5cqh + 28.125cqw);padding:.5em 1.4em;font-size:2.8cqh;
   }
 }

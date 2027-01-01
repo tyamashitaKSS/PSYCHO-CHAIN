@@ -514,9 +514,8 @@ const concertUI=(()=>{
    }
  }
  function relic(id){
-   const r=relics[id],base=id==='starter_concert';
-   const x=base?65:[3,35,65][Number(id.at(-1))],y=base?63:94;
-   return '<span class="relicIcon emblem '+r.rarity+'" style="background:'+battleArt.scene('thumb/deck-concert4.png')+' '+x+'% '+y+'% / 620% auto no-repeat" data-relic="'+id+'" data-hint="" role="img" aria-label="'+r.name+'　'+r.desc+'"></span>';
+   const r=relics[id],x=[3,35,65][Number(id.at(-1))];
+   return '<span class="relicIcon emblem '+r.rarity+'" style="background:'+battleArt.scene('thumb/deck-concert4.png')+' '+x+'% 94% / 620% auto no-repeat" data-relic="'+id+'" data-hint="" role="img" aria-label="'+r.name+'　'+r.desc+'"></span>';
  }
 // The hand picker handles an open offer. The stage gauge can stop a running queue.
  function liveLabel(g){

@@ -179,7 +179,47 @@ const seals=(()=>{
    return 'background:url(assets/images/queen/'+name+'.webp) '+axis(x,cols)+'% '+axis(y,rows)+'% / '+
      (100*cols/.966)+'% '+(100*rows/.966)+'% no-repeat;--rq-ratio:'+ratio;
  }
+ // Reuse the Alcor atlases by subject. The ordinary and upgraded faces share a panel.
+ function alcorPanel(sheet,tile,thumbnail){
+   const cols=sheet==='rare'?8:5,row=Math.floor(tile/cols);
+   const edges={fire:[0,209,411,618,827,1060],blade:[0,207,411,618,825,1060],
+     support:[0,223,446,645,840,1060],rare:[0,140,280,420,560,700,840,980,1106,1249,1402]}[sheet];
+   if(sheet==='rare'){
+     // Square paintings fill a 150 × 108 window inside a 150 × 140 art layer.
+     // Keep the atlas at its native aspect and center-crop each panel.
+     const width=cols*102,height=width*1402/1122;
+     const h=thumbnail?100:100*140/150;
+     const x=((tile%cols+.5)*102-50)*100/(width-100);
+     const center=(edges[row]+edges[row+1])/2;
+     const y=(center*height/1402-(thumbnail?50:38.5*h/100))*100/(height-h);
+     return `background-image:url(assets/images/deck-alcor-rare.png);background-size:${width}% auto;background-position:${x}% ${y}%`;
+   }
+   return panelArt({cols,x:tile%cols,top:edges[row],bottom:edges[row+1],height:edges.at(-1)},thumbnail,'deck-alcor-'+sheet+'.png');
+ }
+ // Each list follows the printed sheet, left to right. Temporary cards reuse
+ // their parent technique, but the event version of Start has its own art.
+ const rimePanels=new Map();
+ function rimeSheet(sheet,cols,ids){
+   const names=ids.split(' '),rows=names.length/cols;
+   names.forEach((id,cell)=>rimePanels.set(id,{sheet,cols,rows,cell}));
+ }
+ rimeSheet('opening',5,'Start Coat Guard Lead Catch Slash Finish Silver Sweep Spare');
+ rimeSheet('field',3,'Course Pommel Heave Clash Brace Ground Momentum Parry Plate');
+ rimeSheet('blades',3,'Dance Vent Twin Grip Engine Polish Spiral Wave Pressure');
+ rimeSheet('frost',3,'Orbit Raise Chill Shelf Trace Disarm Linger Cloud Sight');
+ rimeSheet('light',3,'Extend Steel Cleave Pivot Crystal Charge Circuit Tension Step');
+ rimeSheet('rare',4,'Horizon Chime Arsenal Torrent Visor Stand Canopy Stars Heart Arc Ritual Sky');
+ function rimeArt(c,thumbnail){
+   const id=/^amane_riStart\+?$/.test(c.raw||c.id)?'Silver':c.rime;
+   const panel=rimePanels.get(id);
+   if(!panel)return;
+   const {sheet,cols,rows,cell}=panel;
+   const folder=typeof battleArt==='undefined'?'web/':'';
+   return cardGrid(folder+'alcor/cards-'+sheet,cols,rows,cell,thumbnail);
+ }
+ // The printed IDs stay stable across upgrades, city enchants and deck reordering.
  function art(c,thumbnail=false,damage=0){
+   if(c.owner==='rime'&&!c.bossPower)return rimeArt(c,thumbnail);
    // A variant's origin also identifies its gameplay effects. Only a distinct
    // source card denotes Amane's alternate art. Keep the current battle face.
    if(c.raw)c={...c,id:c.raw,origin:c.origin===(c.base||c.raw)?undefined:c.origin};
@@ -332,21 +372,9 @@ const seals=(()=>{
      }else{
        sheet=c.fire?'fire':'blade';tile=n<16?n+4:n;
      }
-     const cols=sheet==='rare'?8:5,row=Math.floor(tile/cols);
-     const edges={fire:[0,209,411,618,827,1060],blade:[0,207,411,618,825,1060],
-       support:[0,223,446,645,840,1060],rare:[0,140,280,420,560,700,840,980,1106,1249,1402]}[sheet];
-     if(sheet==='rare'){
-       // Square paintings fill a 150 × 108 window inside a 150 × 140 art layer.
-       // Keep the atlas at its native aspect and center-crop each panel.
-       const width=cols*102,height=width*1402/1122;
-       const h=thumbnail?100:100*140/150;
-       const x=((tile%cols+.5)*102-50)*100/(width-100);
-       const center=(edges[row]+edges[row+1])/2;
-       const y=(center*height/1402-(thumbnail?50:38.5*h/100))*100/(height-h);
-       return `background-image:url(assets/images/deck-alcor-rare.png);background-size:${width}% auto;background-position:${x}% ${y}%`;
-     }
-     return panelArt({cols,x:tile%cols,top:edges[row],bottom:edges[row+1],height:edges.at(-1)},thumbnail,'deck-alcor-'+sheet+'.png');
+     return alcorPanel(sheet,tile,thumbnail);
    }
+
    if(c.owner==='kanade'){
      if(c.n===39||c.n===41||c.n===52){
        const file={39:'kanade-shadow-solo.webp',41:'kanade-blackout.webp',52:'kanade-applause.webp'}[c.n];
@@ -659,5 +687,5 @@ const seals=(()=>{
  }
  return {eyeStatus,previewCuts,guide,showPower,pointPower,highlightCuts,captureLines,revealLines,guardLine,lines,fracture,art,eye,blood,badge,change,preview,
    eliasCell:id=>eliasCells.get(id),
-   hasPanel:c=>c.owner==="steam"||c.owner==="sumire"||c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48||c.rarity==="uncommon":c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
+   hasPanel:c=>c.owner==="rime"||c.owner==="steam"||c.owner==="sumire"||c.owner==="queen"||c.owner==="concert"?true:c.owner==="koga"?c.art<48||c.rarity==="uncommon":c.owner==="yato"||c.owner==="elias"||c.owner==="violette"?c.rarity!=="rare":c.owner==="jeff"?c.rarity!=="rare":c.timeArt!=null||c.bloodArt!=null||c.yatoArt!=null?c.rarity!=='rare':c.def||c.bossPower?true:c.ailment||c.owner==="kanade"||c.owner==="alcor"?c.rarity!=="rare":panels.has(c.origin||c.base||c.id)};
 })();

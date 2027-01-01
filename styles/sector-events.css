@@ -1,0 +1,84 @@
+/* Keep the game's scene layout and controls. Each station has its own light. */
+.venue.sectorEvent.air{--set:url(../assets/images/web/broadcast/studio.webp);--mint:#80ecf9;--haze:#512749;--tint:#ffb899}
+.venue.sectorEvent.lab{--set:url(../assets/images/web/mutation/wing.webp);--mint:#86f0d1;--haze:#183d42;--tint:#dcffac}
+.venue.sectorEvent{background:linear-gradient(#080e2759,#090c20d6),var(--set) center/cover;--ivory:#fff1d3;--gold:#ffc272}
+.sectorEvent .scene{background:linear-gradient(140deg,var(--haze),#101329 72%);border-color:#91bccc75}
+.sectorEvent .story button.decision{border-left-color:var(--mint)}
+.sectorEvent .epFoes{position:relative;overflow:hidden;background:linear-gradient(#08092133,#0b102ac7),var(--set) center/cover}
+.sectorEvent .epFoes.n2 img{width:58%;height:77%;top:6%;left:-4%}
+.sectorEvent .epFoes.n2 img:nth-child(2){left:46%;top:14%}
+.sectorEvent .epBoard{
+ background:linear-gradient(90deg,#93ffed09 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(0deg,#93ffed09 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(150deg,#0b1026f7,#0c1c2bf2),var(--set) center/cover;
+ border-color:#95f3f142;gap:.55em;overflow:hidden;font-size:1.2cqw
+}
+.epBoard strong,.epBoard em{color:var(--tint);font-style:normal}
+.epBoard .railCaption,.epBoard p{flex-shrink:0}
+.epBoard .railCaption span{font-weight:700}
+.epBoard svg path,.epBoard svg circle,.epBoard svg rect{stroke-linecap:round;stroke-linejoin:round}
+.epFilm{display:grid;gap:.75em;padding:6% 0;text-align:center;border-block:.58em dashed #72899e;background:#22284480}
+.epFilm>div,.epShadows,.epClues{display:flex;gap:.32em;align-items:center;justify-content:center}
+.epFilm>div>div,.epClues span,.epShadows div{flex:1;min-width:0;padding:.6em .14em;text-align:center;border-radius:.35em;background:#1e3049;border:1px solid #53879a}
+.epFilm .on,.sectorEvent .railControls button.on{background:#19515b;border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}
+.epMotif svg{display:block;margin:0 auto .3em;width:85%;height:auto;max-height:4em;fill:var(--tint);stroke:var(--tint);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.epMotif b,.epClues b,.epClues span,.epShadows b{display:block;color:var(--ivory)}
+.epClues span{color:var(--mint)}
+.epBoard .epGrid{stroke:#496476;stroke-width:1.5;fill:none}
+.epBoard .epTarget,.epBoard .epLive{fill:none;stroke-width:3;stroke:var(--mint)}
+.epBoard .epTarget{stroke-width:6;stroke:var(--tint);stroke-dasharray:6 9}
+.epBoard .epDial{fill:#131d35;stroke:#50a5b0;stroke-width:4}
+.epBoard .epNeedle,.epBoard .epEnd{stroke:#ff9169;stroke-width:5}
+.epBoard .epGuide{fill:none;stroke:#8de4cf;stroke-width:2}
+.epBoard .epClip{fill:#185466;stroke:#73e0ef}
+.epBoard :is(.c1,.c3,.c5){fill:#633756;stroke:#fbac96}
+.epSchedule{text-align:center;color:var(--gold)}
+.epSchedule.over b{color:#ff987f}
+.epSchedule svg{display:block;margin:auto;width:100%;height:auto;max-height:10em}
+.epBoard .epRange{stroke:#fff4ac;stroke-width:3;fill:#fbbe64}
+.epBoard .epHP{stroke:#70ceb8;stroke-width:1.5;fill:#196269}
+.epBeast{fill:#b7e8e4;stroke:#b7e8e4;stroke-width:1.25}
+.epBeast .epEye{fill:#102c3d;stroke:none}
+.epBeast .epTail{stroke-width:7;fill:none}
+.epShadows{min-height:0}
+.epShadows svg{display:block;width:100%;height:auto;max-height:7.6em}
+.epBoard .epRoom{fill:#0c182a;stroke:#6a8092;stroke-width:1.6}
+.epBoard .epRoom path{fill:none;stroke-width:3.4}
+.epBoard .epRoom text{fill:#98acc3}
+.epBoard .epRoom.lit{stroke:var(--mint);fill:#1a565b}
+.epBoard .epRoom.lit text{fill:var(--ivory)}
+.epBoard .epRoom.lit circle{fill:var(--mint)}
+.sectorEvent .epPair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sectorEvent .epFour{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sectorEvent .epFive{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sectorEvent .railControls button{padding:.55em .25em;min-height:3.3em}
+.sectorEvent .railControls .dial span{display:inline;margin-left:1em}
+.sectorEvent .railControls .guess{grid-column:span 2}
+.sectorEvent .railControls button.on:disabled{opacity:1;color:var(--mint)}
+.sectorEvent .railControls .on:is(.clip,.switch) b::before{content:'✓ ';color:var(--mint)}
+.sectorEvent .railControls .epMotif{margin:0}
+.sectorRelic{border-radius:20%;box-shadow:inset 0 0 0 1px #fdd088a3}
+.sectorPick{position:absolute;inset:0;z-index:32;display:grid;place-items:center;padding:3%;background:#03091ad1}
+.sectorPick>section{max-height:100%;overflow:auto;width:min(94%,75em);padding:1.3em 1.6em;border:1px solid #558993;border-radius:1em;background:#10162b;color:#f0ebdd;box-shadow:0 1em 5em #04051999}
+.sectorPick header,.sectorPick h2{display:flex;align-items:center;gap:.65em;margin:0}
+.sectorPick h2{font-size:1.35em}
+.sectorPick header{justify-content:space-between}
+.sectorPick header button{flex-shrink:0;padding:.7em 1em;border-color:#79d2d4}
+.sectorPick .list.catalog{justify-content:center;display:flex;flex-wrap:wrap;gap:1em;padding:.6em 0}
+.sectorPick .relicIcon{height:2em;width:2em;display:inline-block}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ .venue.sectorEvent .epBoard{padding:11px;gap:.35em;font-size:13px;line-height:1.35}
+ .sectorEvent .epBoard p{line-height:1.45}
+ .epFilm{padding:.6em 0;border-width:.4em;gap:.25em}
+ .epClues span,.epShadows div{padding:.25em 0}
+ .epShadows svg{max-height:62px}
+ .sectorPick{padding:1.5%}
+ .sectorPick>section{padding:12px;font-size:14px;width:100%}
+ .sectorPick h2{font-size:1.1em}
+ .sectorPick header button{padding:.6em}
+ .sectorEvent .railControls .chip{grid-column:span 2}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .venue.sectorEvent.withGame .scene .scene-art{height:auto;min-height:270px}
+ .venue.sectorEvent.withGame .epBoard{min-height:270px;padding:9px}
+}

@@ -1,0 +1,93 @@
+.card.framed.riCard{--metal:#83d8ee;--dark:#10283e}
+.riCard .art{filter:saturate(.68) drop-shadow(0 0 .2em #92f6ff)}
+.card.riFinish,.card.riSky{--metal:#f4df9f;--dark:#213c5b}
+.hand .card.riFinish:not(:disabled){box-shadow:0 0 .6cqw #5bffff,0 0 1.25cqw #308cffaa}
+/* Keep the ice rim visible in a full hand, even where the next card covers its halo. */
+.card.framed.riCard.riConditionMet:not(:disabled){
+ --metal:#adf6ff;
+ border-color:#e6feff;
+ box-shadow:0 0 0 1px #65eaff,0 0 7px 2px #31dfff,0 0 clamp(12px,1.45cqw,25px) #30adffbd,
+  inset 0 0 9px 1px #57dfff99
+}
+.card.riCard.riConditionMet:not(:disabled) strong{color:#e3fcff;text-shadow:0 1px 3px #021b34,0 0 6px #37d5ff}
+.riCount,.fx.riPlace{color:#a3faff;text-shadow:0 0 .36em #167eb4}
+/* Keep the final damage number at contact during the 112 ms stop. */
+@keyframes riSlamRise{
+ 0%{transform:translate(-50%,-35%);opacity:0}
+ 1.5%,15.56%{transform:translate(-50%,-35%);opacity:1}
+ 100%{transform:translate(-50%,-150%);opacity:0}
+}
+.foe .sprite:has(>.riSuspended){position:relative}
+/* Blades belong to this caster. The tag keeps the exact count on crowded boards. */
+.riSuspended{
+ position:absolute;left:0;top:0;width:100%;height:23%;pointer-events:none;
+ filter:drop-shadow(0 0 .24cqw #4dd9ff);
+}
+.riSuspended i{
+ position:absolute;width:7.2%;height:100%;left:calc(46.4% + var(--side)*(21% + var(--rank)*8%));
+ top:calc(-50% + var(--rank)*23%);transform:rotate(calc(var(--side)*(13deg + var(--rank)*6deg)));
+ transform-origin:50% 96%;animation:riHover 2.2s ease-in-out infinite alternate;
+ animation-delay:calc(var(--phase)*-.28s);
+}
+.riSuspended i::before,.riSuspended i::after{content:"";position:absolute;inset:0}
+.riSuspended i::before{
+ background:linear-gradient(to right,#0061c7 9%,#adfdff 47%,white 49%,#2da6ea 55%,#86f6ff);
+ clip-path:polygon(50% 100%,16% 69%,30% 22%,50% 15%,70% 22%,84% 69%);
+}
+.riSuspended i::after{
+ background:linear-gradient(#fff9d5,#ffcf81);
+ clip-path:polygon(40% 0,60% 0,60% 17%,100% 13%,93% 22%,50% 26%,7% 22%,0 13%,40% 17%);
+}
+@keyframes riHover{from{translate:0 -4%}to{translate:0 5%}}
+@media (prefers-reduced-motion:reduce){.riSuspended i{animation:none}}
+@media (max-width:760px) and (orientation:portrait){
+ .battle[data-hero=rime] .rack .hand .card[aria-pressed="true"]::after{
+  width:max-content;white-space:nowrap;font-size:clamp(10px,2.85vw,11px)
+ }
+ .riSuspended{top:-51%;height:26%}
+ .riSuspended i{left:calc(46% + var(--lane)*11%);width:8%;top:0;transform:rotate(calc(var(--lane)*6deg))}
+ /* The stacked enemy plates otherwise shrink the frost count to about 3px. */
+ .battle[data-hero=rime] .enemies:has(.foe:nth-child(2)){
+  & .foe .statusIcon:is([data-status="凍結"],[data-status="脱力"]){
+   display:inline-flex;align-items:center;aspect-ratio:auto;width:auto;padding:1px 2px;gap:2px;border-radius:4px;
+   & img{width:13px;height:13px}
+   & i{position:static;font-size:10px;padding:0;background:none}
+  }
+  & .riSuspended{top:-32%;height:30%}
+  & .riSuspended i{width:12%;left:calc(44% + var(--lane)*12%)}
+ }
+}
+.hero .alFighter.riFighter>.riRest{
+ position:absolute;left:-40%;bottom:0;width:180%;height:120%;pointer-events:none;
+ filter:drop-shadow(0 .25cqw .3cqw #091528)
+}
+.hero .alFighter.riFighter.riExposed>.riRest{filter:drop-shadow(0 0 .42cqw #84faff)}
+.riFighter>.riReaction{
+ position:absolute;bottom:-10%;left:-50%;width:200%;height:150%;pointer-events:none
+}
+.riFighter:is([data-ri-react],[data-ri-swing])>.riRest{visibility:hidden}
+.riCompare .riRank{padding:.55em .8em;margin:.65em 0;border-left:3px solid #4b5476;background:#12162b}
+.riCompare .riRank.current{border-left-color:#88eaff;background:#172942}
+.riCompare .riRank b{font-size:.95em;color:#b6eeff}
+.riCompare .riRank+.riRank b{color:#83ffd5}
+.riCompare .riRank p{margin:.22em 0 0;line-height:1.55}
+.riCompare>article{flex:1;min-width:0}
+.riCompare>article>h3{margin:.35em 0 .65em}
+.card.riCard .desc{text-wrap:pretty}
+.card.riPolaris.bossPower .desc.dense{font-size:.76cqw;line-height:1.18;left:.3cqw;right:.3cqw;letter-spacing:-.02em}
+.card.riCard .predictedDamage{font-variant-numeric:tabular-nums}
+@media (max-width:700px) and (orientation:portrait){
+ :is(dialog[open],.phonePreview,.summary .offers) .riPolaris .desc br:not(i+br){display:none}
+ dialog[open] .riCompare.detail:has(>.card) article{flex:none}
+ .riCompare .riRank{margin:.55em 0}
+ /* Keep totals above the controls, clear of the enemy plates and the player's finger. */
+ .castLayer .castHint.riAim{
+  z-index:30;top:var(--ri-bar,64dvh)!important;transform:translate(-50%,calc(-100% - 5px));
+  width:max-content;max-width:calc(100vw - 18px);white-space:pre-line;text-align:center;
+  padding:.45em .9em;border-radius:12px;background:#0c1229f7;border-color:#a5eaff;
+  color:#e0eeff;font-size:clamp(11px,3.1vw,14px);line-height:1.4
+ }
+ .castLayer .castHint.riAim::first-line{
+  color:#a0f6ff;font-size:1.2em;font-weight:bold;font-variant-numeric:tabular-nums
+ }
+}

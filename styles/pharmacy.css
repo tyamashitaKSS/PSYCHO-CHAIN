@@ -55,6 +55,9 @@ dialog>.detailVial .relicCopy small{display:block;margin:0 0 .32em}
  .rxOffer [data-view-vial] .rxFlask{width:2em;height:2.3em}
 }
 .rxPick{flex-wrap:wrap;max-width:70vw}
+.pickList.rxCardPick .card{zoom:2.12}
+dialog:has(>.rxCardPick)>.pickConfirm{justify-content:center;gap:1em}
+dialog:has(>.rxCardPick)>p{text-align:center;color:#ded6ff;margin:.35em 0}
 .rxBin,.rxMessage,.rxSeats{position:fixed;z-index:9999;background:#0c0d22f5;border:1px solid #c3a9ff;padding:.7em 1em;border-radius:.5em;box-shadow:0 4px 18px #0007}
 .rxMessage{pointer-events:none}
 .castLayer.rxCast{z-index:10000}

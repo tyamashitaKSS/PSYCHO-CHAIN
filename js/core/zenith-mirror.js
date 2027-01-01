@@ -223,11 +223,13 @@ function createZenithMirror(cards,enemyRules,helpers){
    const amounts=hits.map(n=>adjust(g,e,n,team));
    return g.queenForge?queenForgeKit.packets(g.queenForge,e,amounts,g.legacyQueenOrdersReplay):amounts;
  }
+ function notice(packets,guard){
+   return [packets.length?'攻撃 '+text(packets):'',guard?'防御 '+guard:''].filter(Boolean).join(' ・ ')||'構え';
+ }
  function plan(g,e,team){
    const m=e.mirror,packets=adjustedHits(g,e,m.hits,team),guard=m.block;
-   const notice=[packets.length?'攻撃 '+text(packets):'',guard?'防御 '+guard:''].filter(Boolean).join(' ・ ')||'構え';
    return {value:packets.length?packets[0]:-guard,base:m.hits[0]||0,attack:packets[0]||0,hits:packets.length,
-     packets,guard,defense:guard,strength:0,index:0,delay:0,drain:0,heal:0,tax:0,move:{name:'鏡像の手札'},notice};
+     packets,guard,defense:guard,strength:0,index:0,delay:0,drain:0,heal:0,tax:0,move:{name:'鏡像の手札'},notice:notice(packets,guard)};
  }
  function execute(e,team,forecasts,Run){
    const m=e.mirror,sim=Run.restore(m.save);
@@ -255,6 +257,6 @@ function createZenithMirror(cards,enemyRules,helpers){
    if(e.down)e.down--;if(e.weak)e.weak--;
    m.save=compact(sim);
  }
- return {hp,spawn,plan,execute,next,text,adjust};
+ return {hp,spawn,plan,execute,next,text,adjust,notice};
 }
 if(typeof module!=='undefined')module.exports=createZenithMirror;

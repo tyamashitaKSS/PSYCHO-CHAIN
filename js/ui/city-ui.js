@@ -32,13 +32,17 @@ function cityHeader(g,onMap=g.phase==='map'){
 }
 function nodeName(node){
  if(game?.formationVersion&&node.type==='fight'){
+   if(game.onRailway||game.onBroadcast||game.onMutation){
+     if(game.path.includes(node.id))return encounters[node.stage].name;
+     return !game.encounterBag?.count&&game.options.includes(node.id)?'初戦 ・ '+encounters[(game.onRailway?railKit:game.onBroadcast?broadcastKit:mutationKit).normal[0]].name:'';
+   }
    if(node.lineup)return node.lineup+' '+formationRules.sets[node.lineup].title;
    if(!game.encounterBag?.count&&game.options.includes(node.id))return '初戦 ・ '+formationRules.sets[game.sector+'-01'].title;
    return '';
  }
  if(node.type==='shop')return '冷泉の個室';
  if(node.type==='rest'&&game?.sector>1)return game.sector===2?'減圧室':'修復カプセル';
- if(node.stage!==null)return encounters[node.stage].name;
+ if(node.stage!==null)return encounters[game.routeStage(node)].name;
  return {rest:'屋上の隠れ家',treasure:'封印された宝箱',event:'未知の遭遇'}[node.type];
 }
 function routeLabel(node){
@@ -72,7 +76,7 @@ function routeChart(g,preview=false){
    const [label,symbol,color]=routeTypes[n.type];
    const bosses=n.type==='boss'?g.bossStages(n.stage):[];
    const cls='stop '+n.type+(bosses.length===2?' doubleBoss':'')+(here?' here':done?' done':active?' available':future.has(n.id)?'':' unreachable');
-   const desc=n.floor+'　'+routeLabel(n)+(g.formationVersion&&n.type==='fight'?(n.lineup?'　／　'+formationUI.summary(n.lineup):''):n.stage!==null?'　／　'+enemyGuide.brief(n.stage):'')+
+   const desc=n.floor+'　'+routeLabel(n)+(g.formationVersion&&n.type==='fight'?(n.lineup?'　／　'+(g.onRailway||g.onBroadcast||g.onMutation?encounters[n.stage].tip:formationUI.summary(n.lineup)):''):n.stage!==null?'　／　'+enemyGuide.brief(g.routeStage(n)):'')+
      (bosses.length===2?'　→　第2戦　'+encounters[bosses[1]].name+'　／　'+enemyGuide.brief(bosses[1]):'');
    const mark=n.type==='boss'
      ?bosses.map(id=>'<span class="bossPortrait" aria-hidden="true"><span class="foeArt" style="'+foeArt(id,null,false,null,true)+'"></span></span>').join('')+icon('boss')
@@ -115,7 +119,7 @@ async function selectDestination(city,arg){
 function legend(){
  return '<div class="legend">'+Object.values(routeTypes).map(([name,symbol,color])=>'<span style="color:'+color+'">'+icon(symbol)+name+'</span>').join('')+'</div>';
 }
-function sectorName(g){return ['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
+function sectorName(g){return g.onMutation?'変異実験棟':g.onBroadcast?'残響放送局':g.onRailway?'暴走鉄道':['','封鎖市街地','水没地下都市','天頂管理区画'][g.sector]||'封鎖都市'}
 function cityMap(g,host=main){
  const choices=g.options.map(id=>{
    const n=g.map[id],[,symbol,color,desc]=routeTypes[n.type];
@@ -123,12 +127,12 @@ function cityMap(g,host=main){
    const bonus=n.type==='event'&&g.compact?'　戦闘 '+g.eventRisk+'％'+(g.eventShops?'　ショップ '+g.eventShopChance(n)+'％':''):g.owns('cat')&&['fight','elite'].includes(n.type)?' ＋15 G':'';
    return btn('visit:'+id,icon(symbol)+'<span><b>'+routeLabel(n)+'</b><small>'+desc+bonus+'</small></span>'+icon('arrow'),'destination','style="--tone:'+color+'"');
  }).join('');
- host.innerHTML=`<section class="city">${cityHeader(g,true)}
+ host.innerHTML=`<section class="city${g.onMutation?' mutationMap':g.onBroadcast?' broadcastMap':g.onRailway?' railMap':''}">${cityHeader(g,true)}
  <div class="map-title"><h2>${sectorName(g)}</h2>${g.bossStages(g.map.at(-1).stage).map((id,i,ids)=>btn('foe:'+id,icon('boss')+(ids.length===2?'第'+(i+1)+'戦　':g.sector<3?'エリアボス　':'最終ボス　')+encounters[id].name,'bossIntel')).join('')}${legend()}</div>
  ${routeChart(g)}
  ${seaUI.mapNote(g)}
  <div class="directions"><div><b>${g.floor?'次の行き先を選択':'出発地点を選択'}</b>
- ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回</span>':''}<span>${g.note||'光っている地点から都市中枢を目指そう'}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
+ ${g.compact?'<span class="riskLabel">イベント訪問 '+(g.eventVisits||0)+'回</span>':''}<span>${g.note||(g.onMutation?'HPバーの印が変異ライン。連撃も追撃も、全て終わった直後に変異する':g.onBroadcast?'最後に使ったカードを次のターンに再放送。受信する敵の反応を確認しよう':g.onRailway?'青 → 黄 → 赤　黄信号で次の大技を予告':'光っている地点から都市中枢を目指そう')}${g.boost?'　◆ 次戦の初手強化':''}</span></div>
  <nav>${choices}</nav></div></section>`;
  routeInk.mount(host,g);
  const toggle=host.querySelector('.mapToolsToggle');
@@ -220,7 +224,7 @@ function cityChoiceArt(g,c,prize){
 function cityPanel(g,n,title,story,options){
  const art='<img alt="" fetchpriority="high" src="assets/images/'+battleArt.eventPicture(1,g.phase==='event'?g.city:{n})+'">';
  main.innerHTML='<section class="venue event firstCity">'+cityHeader(g)+'<div class="scene"><div class="scene-art">'+art+'</div><div class="story">'+
-   '<small>封鎖市街地　／　'+String(n).padStart(2,'0')+'　　HP '+g.hp+' / '+g.max+'　　'+g.gold+' G</small><h2>'+title+'</h2><p>'+story+'</p>'+options+'</div></div></section>';
+   '<small>'+sectorName(g)+'　／　'+String(n).padStart(2,'0')+'　　HP '+g.hp+' / '+g.max+'　　'+g.gold+' G</small><h2>'+title+'</h2><p>'+story+'</p>'+options+'</div></div></section>';
 }
 function cranePrizes(s){
  return [...s.prizes.map(id=>cards[id]),relics.s1_bear];
@@ -244,7 +248,7 @@ function cityIncident(g){
    const loot=s.loot[s.opened.at(-1)];
    if(loot.card)story=prizeText(story,false,[cards[loot.card]]);
  }
- cityPanel(g,s.n,s.title,story+(vote?'　投票済み。ほかの参加者を待っています。':''),choices);
+ cityPanel(g,s.railWindow?15:s.n,s.title,story+(vote?'　投票済み。ほかの参加者を待っています。':''),choices);
 }
 function playCrane(g){
  const s=g.city;
@@ -279,6 +283,8 @@ function playCrane(g){
  };
 }
 function cityRoom(g){
+ if(g.phase==='event'&&g.storyEvent)return sectorEventUI.room(g);
+ if(g.phase==='event'&&g.railEvent)return railwayEventUI.room(g);
  if(g.phase==='event'&&g.zen)return zenUI.room(g);
  if(g.phase==='event'&&g.sea)return seaUI.room(g);
  if(g.phase==='event'&&g.city)return cityIncident(g);

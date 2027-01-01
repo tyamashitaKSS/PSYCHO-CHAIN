@@ -11,6 +11,12 @@ const alcorStyle=(()=>{
    alF31:['white',656,1006,524],alF32:['flow',669,1024,544],alF34:['draw',625,934,482],
    alS36:['ash',575,852,436],alInferno:['inferno',613,1285,555]
  };
+ // 灰葬 and 氷葬 share the same opening, one wave per offering and release.
+ function burial(count){
+   const [,cutMs,first,tail]=techniques.alS36;
+   const step=Math.min(126,1050/Math.max(1,count-1));
+   return {cutMs,tail,beats:Array.from({length:count},(_,i)=>Math.round(first+i*step))};
+ }
  const art=kind=>kind==='draw'?'alcor-cut.png':asset(kind);
  const fields=fire=>asset(fire?'furnace':'roof');
  const extras=[...Object.values(techniques).map(([kind])=>art(kind)).filter(f=>f.endsWith('.webp')),
@@ -49,9 +55,9 @@ const alcorStyle=(()=>{
    }
    return rows;
  }
- function pattern(c,fire){
+ function pattern(c,fire,attack){
    if(c.type==='パワー')return 'power';
-   if(c.type!=='攻撃')return c.value<0||c.def?'guard':'charge';
+   if(!attack)return c.value<0||c.def?'guard':'charge';
    if(fire&&[1,3,4,16,20,-4].includes(c.n))return 'spark';
    if([2,11,16,23].includes(c.n))return 'thrust';
    if(c.n===19)return 'flash';
@@ -77,15 +83,16 @@ const alcorStyle=(()=>{
    const fire=c.fused?false:c.pair?!!c.fire:prior;
    const critical=!c.fused&&!fire&&(before!=null?before>=alcorKit.criticalStart:
      shift!=='臨界'&&(shift==='オーバーヒート'||a.invasion>=alcorKit.criticalStart));
-   const attack=c.type==='攻撃'||c.n===36&&!!rows.length;
+   const attack=c.type==='攻撃'&&(id!=='alS36'||rows.length>0);
    const cinematic=attack&&rows.length&&c.rarity==='rare'&&!reduced;
    const [rare,cutMs,contact,tail]=cinematic?(techniques[id]||['visor',478,729,341]):[];
    const shield=events.some(e=>e[0]===-1&&e[2]==='shield');
-   const kind=rare||(!attack&&shield&&c.type!=='パワー'?'guard':pattern(c,fire)),heavy=kind==='heavy'||kind==='flash';
+   const kind=rare||(!attack&&shield&&c.type!=='パワー'?'guard':pattern(c,fire,attack)),heavy=kind==='heavy'||kind==='flash';
    const first=reduced?90:contact??(heavy?302:kind==='power'?333:kind==='charge'?226:rows.length>1?201:239);
-   const gap=rare==='shadow'?205:rare==='halo'?220:rare==='ash'?126:rare?181:kind==='spark'?85:125;
+   const gap=rare==='shadow'?205:rare==='halo'?220:rare?181:kind==='spark'?85:125;
    const step=Math.min(reduced?54:gap,(reduced?370:1050)/Math.max(1,rows.length-1));
-   const beats=Array.from({length:Math.max(1,rows.length)},(_,j)=>Math.round(first+j*step));
+   const beats=rare==='ash'?burial(rows.length).beats:
+     Array.from({length:Math.max(1,rows.length)},(_,j)=>Math.round(first+j*step));
    const last=beats.at(-1),end=last+(reduced?166:tail??(heavy?303:kind==='power'?315:attack?241:208));
    const forge=!!fusion?.id&&actor.phase==='battle'&&!reduced;
    const notice=shift||(heat?'白熱':null);
@@ -203,5 +210,5 @@ const alcorStyle=(()=>{
    flight.alcorPosition=position;
    return paint;
  }
- return {baseFiles,fireFiles,extras,techniques,portraitFiles,rareAssets,select,schedule,live,timing};
+ return {baseFiles,fireFiles,extras,techniques,portraitFiles,rareAssets,select,schedule,live,timing,burial};
 })();

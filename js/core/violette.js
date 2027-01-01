@@ -155,7 +155,9 @@ function createViolette(heroes,cards){
    const k=arg[1];
    if(q.kind==='search'){
      if(!Number.isInteger(k)||k<0||k>=g.draw.length)return false;
+     const slot=g.hand.length;
      fetch(g,k);
+     if(g.hand.length>slot)g.railSelected(slot);
      if(--q.count&&g.draw.length&&g.hand.length<g.handLimit)return true;
      v.pending.shift();
      g.vContinue();

@@ -309,7 +309,7 @@ function createConcert(heroes,cards){
    const h=g.concert;
    if(!h||g.legacyConcert||g.phase!=='battle'||!g.hp||!cmd||h.closing)return false;
    if(cmd.kind==='cancel'&&(h.offer||h.queue))return stop(g,'手動演奏に戻りました');
-   if(g.justiceForced()||g.wheelPending||g.citySwap||g.zen?.transition)return false;
+   if(g.labCardsFull()||g.justiceForced()||g.wheelPending||g.citySwap||g.zen?.transition)return false;
    if(cmd.kind==='queue'&&!h.queue){
      const q=plan(g,cmd.slots);
      if(!q)return false;
@@ -357,7 +357,7 @@ function createConcert(heroes,cards){
    q.at++;
    q.selected.push(...(h.last?.selectedKeys||[]));
    if(q.at>=q.list.length||g.phase!=='battle'||g.turn!==q.turn||g.stage!==q.stage||
-     g.justiceForced()||g.wheelPending||g.citySwap||g.zen?.transition||!g.hasActiveEnemies())h.queue=null;
+     g.labCardsFull()||g.justiceForced()||g.wheelPending||g.citySwap||g.zen?.transition||!g.hasActiveEnemies())h.queue=null;
    return {id,target};
  }
 

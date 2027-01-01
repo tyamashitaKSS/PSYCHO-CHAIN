@@ -116,7 +116,7 @@ const handFX=(()=>{
    layer.inert=true;
    const total=origins.length;
    layer.innerHTML='<div class="fusionTitle"><b>灰燼 × '+total+'　→　極光剣'+(plan?.heat?'・白熱':'')+'</b><span>'+
-     '＋'+total*(g.awake==='alcor2'?11:3)+'　計'+g.alcor.sword.damage+'ダメージ　成長＋'+g.alcor.sword.ashes*2+(g.alcor.pending.length?'　・　手札待機':'')+'</span></div>'+
+     '＋'+total*(g.awake==='alcor2'?11:3)+'　計'+g.alcor.sword.damage+'ダメージ　成長＋'+g.alcor.sword.ashes*2+(slot==null?'　・　捨て札へ':'')+'</span></div>'+
      '<div class="fusionCore"></div>'+tile(id,'','fusionResult')+
      origins.map(()=>tile('alAsh','','fusionAsh')).join('');
    stage.append(layer);
@@ -154,7 +154,7 @@ const handFX=(()=>{
    sequence(layer.querySelector('.fusionCore'),[
      {opacity:0,scale:.15,offset:.37},{opacity:1,scale:1.12,offset:.54},{opacity:0,scale:1.6,offset:.78}
    ]);
-   const target=destination||stage.querySelector('.alGauge');
+   const target=destination||(slot==null&&stage.querySelector('[data-do=discard]'))||stage.querySelector('.alGauge');
    const end=target.getBoundingClientRect(),[x,y]=center(end);
    sequence(result,[
      {transform:at(0,0,.2),opacity:0,offset:0},
@@ -216,6 +216,14 @@ const handFX=(()=>{
    const same=old.stage&&old.turn===g.turn;
    if(same)seals.change(old,g);
    if(!old.stage&&(g.turn!==1||g.played))return;
+   // The last blade can turn in place without a draw. Retained cards get new keys each turn.
+   if(g.rime){
+     const finish=els.find(el=>el.dataset.face===rimeKit.finish);
+     const previous=old.stage?.querySelector('.hand .riFinish');
+     if(finish&&(!previous||same&&previous.dataset.slot!==finish.dataset.slot)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+       flash(finish,'inset 0 0 1.2cqw #46baffcc, 0 0 1.1cqw .16cqw #328affbd',420,0,{background:'#318aff36'});
+     }
+   }
    const fresh=els.filter(el=>+el.dataset.slot>(same?old.serial:0)&&!forged?.includes(+el.dataset.slot)).reverse();
    if(!fresh.length)return;
    // Keep the mobile hit areas fixed on every turn, including mid-turn draws.

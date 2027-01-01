@@ -1,5 +1,6 @@
 'use strict';
 function selectionPortrait(key,small=false){
+ if(key==='rime')return 'background:'+battleArt.background('alcor/rime.webp')+(small?' 17% 5% / 258% auto no-repeat':' 15% center / cover no-repeat');
  if(key==='steam')return 'background:'+battleArt.background('steam/select.webp')+(small?' 77% 9% / cover no-repeat':' 82% center / cover no-repeat');
  if(key==='sumire')return 'background:'+battleArt.background('sumire/select.webp')+' 64% center / cover no-repeat';
  const focus={queen:56,concert:45,alcor:50,chain:70,blood:75,koga:50,ice:65,eye:90,yato:74,jeff:36,violette:28,elias:68}[key];
@@ -11,12 +12,12 @@ function selectionPortrait(key,small=false){
  return 'background:'+(small?preview:layer(file)+','+preview);
 }
 function heroBetaLabel(key){
- return ['sumire','steam','yato','koga','concert','queen'].includes(key)?'（ベータ版）':'';
+ return ['rime','sumire','steam','yato','koga','concert','queen'].includes(key)?'（ベータ版）':'';
 }
 // 操作難易度はスタイルごとの目安。アセンションの制約には連動しない。
 const heroDifficulty={
  chain:1,blood:1,ice:2,eye:2,alcor:3,kanade:3,jeff:3,violette:4,elias:4,
- koga:5,queen:5,yato:5,concert:4,sumire:3,steam:4
+ rime:4,koga:5,queen:5,yato:5,concert:4,sumire:3,steam:4
 };
 function difficultyStars(key){
  const n=heroDifficulty[key];
@@ -27,6 +28,12 @@ function difficultyLabel(key){
 }
 function difficultyMeter(key){
  return `<span class="heroDifficulty" role="img" aria-label="${difficultyLabel(key)}">操作難易度<i class="heroStars" aria-hidden="true">${difficultyStars(key)}</i></span>`;
+}
+function rosterStarter(key,source){
+ const id='starter_'+(key==='koga'?'blood':key==='queen'?'queenForge':key),r=relics[id];
+ return `<div class="rosterStarter">${relicIcon(id)}
+   <div><h3><small>初期レリック</small>${r.name}</h3><div>${terms(r.desc,key,source)}</div></div>
+ </div>`;
 }
 function rosterStartingDeck(card,returnTo){
  const root=main.querySelector('.roster'),key=root?.dataset.style;
@@ -53,22 +60,26 @@ function rosterStartingDeck(card,returnTo){
 function rosterActions(key,confirm){
  return '<div class="rosterActions">'+confirm+
    btn('startingDeck',icon('deck')+'初期デッキ','','aria-haspopup="dialog"')+
-   (key==='yato'?btn('ytLobby','ビルドを試す','ytEntry'):'')+'</div>';
+   '</div>';
 }
 function selectHero(key){
  const h=heroes[key],root=main.querySelector('.roster');
- const family={steam:'elias',sumire:'violette',queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
- const starter=key==='koga'?'blood':key==='queen'?'queenForge':key;
+ const family={rime:'alcor',steam:'elias',sumire:'violette',queen:'ice',concert:'kanade',yato:'eye',koga:'blood'}[key]||key;
+ const source=key==='queen'?{qf:true}:undefined;
+ const hint=terms(h.hint,key,source);
+ const confirm=btn('hero:'+key,'決定　'+icon('arrow'),'primary');
  const switchFocus=root.querySelector('.yaSwitch')?.contains(document.activeElement);
  battleArt.select(key);
  root.dataset.style=key;
  root.style.setProperty('--accent',h.color);
  root.querySelector('.heroDetails').innerHTML=`
    <div class="heroImage" style="${selectionPortrait(key)}"></div>
-   <article>${['eye','blood','kanade','ice','violette','elias'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
+   <article>${['alcor','eye','blood','kanade','ice','violette','elias'].includes(family)?yatoUI.switcher(key):''}<small>${h.kana}</small><h1>${h.selectionName??h.name}<small>${heroBetaLabel(key)}</small></h1>
    <div class="heroStats"><span><b>HP ${Number(root.querySelector("#level")?.value)>=2?Math.floor(h.max*4/5)+" / ":""}${h.max}</b>　${h.skill}</span>${difficultyMeter(key)}</div>
-   <h3>初期レリック　<span data-relic="starter_${starter}" data-hint="">${relics["starter_"+starter].name}</span></h3><p>${terms(h.hint,key,key==='queen'?{qf:true}:undefined)}</p>
-   ${rosterActions(key,btn('hero:'+key,'決定　'+icon('arrow'),'primary'))}</article>`;
+   <p>${hint}</p>
+   ${rosterStarter(key,source)}
+   ${rosterActions(key,confirm)}
+   </article>`;
  if(switchFocus)root.querySelector('.yaSwitch [aria-pressed=true]')?.focus({preventScroll:true});
  for(const tile of root.querySelectorAll('.heroIcons button')){
    const slot=tile.dataset.do.split(':')[1];
@@ -189,16 +200,16 @@ const duetUI=(()=>{
  }
  function glow(c,i,disabled,held=false){
    if(disabled)return;
-   const selectable=held?c.form==null:c.actor===2;
-   const selected=held?c.form:c.duetArt!=null?c.actor:undefined;
+   const selectable=c.ultimate?c.form==null:c.actor===2;
+   const selected=c.ultimate?c.form:c.duetArt!=null?c.actor:undefined;
    const options=selectable?[0,1]:[selected];
    const lines=[],badges=new Map(),owners=new Set();
    let cls='',next='',solo='';
    for(const actor of options){
-     const s=held?{}:duetKit.mode(game,c,actor);
+     const s=c.ultimate?{}:duetKit.mode(game,c,actor);
      const sim=simulate(i,held,actor);
      if(!sim)continue;
-     const prefix=options.length>1?(held?(actor?'攻撃型':'防御型'):duetKit.roles[actor])+' ':'';
+     const prefix=options.length>1?(c.ultimate?(actor?'攻撃型':'防御型'):duetKit.roles[actor])+' ':'';
      if(s.relay||s.solo){
        if(s.relay)cls='relayGlow';
        else if(!cls)cls='soloGlow';
@@ -291,24 +302,24 @@ const duetUI=(()=>{
      commitCard(i,c.id,held,actor==null&&slot==null?undefined:{actor,slot});
    }
    function compare(){
-     const faces=[0,1].map(a=>held?game.finaleCard(a):duetKit.perform(c,a));
+     const faces=[0,1].map(a=>c.ultimate?game.finaleCard(a):duetKit.perform(c,a));
      const disabled=!game.canPlay(i,held);
      const columns=faces.map((face,a)=>{
-       const label=held?(a?'攻撃型':'防御型'):duetKit.roles[a];
+       const label=c.ultimate?(a?'攻撃型':'防御型'):duetKit.roles[a];
        return `<div class="partChoice" data-card-mode>${tile(c.id,'','performCard',{...face,cost:game.cost(i,held)},disabled)}
          <div class="partResult" data-mode-preview></div>
          <button class="partName" data-option="${a}" ${disabled?'disabled':''}>${label}で使う</button></div>`;
      });
      function forecast(a,target){
        if(disabled)return '発動にはエネルギー'+game.cost(i,held)+'が必要です';
-       const s=held?{}:duetKit.mode(game,c,a);
+       const s=c.ultimate?{}:duetKit.mode(game,c,a);
        const tag=s.relay?'掛け合い':s.solo?'独奏':s.change?'交代':'';
        return (tag?'<b>'+tag+'</b> ':'')+summary(simulate(i,held,a,target),i,held);
      }
-     cardModeDialog(c.name+'　／　'+(held?'合体技を選択':'使用者を選択'),
+     cardModeDialog(c.name+'　／　'+(c.ultimate?'合体技を選択':'使用者を選択'),
        '<div class="partCompare">'+columns.join('')+'</div>',faces,initialTarget,forecast,(a,target)=>{
          if(!current())return;
-         gameAudio.play(held?(a?'chooseStrike':'chooseGuard'):(a?'chooseS':'chooseK'));
+         gameAudio.play(c.ultimate?(a?'chooseStrike':'chooseGuard'):(a?'chooseS':'chooseK'));
          next(a,target);
        });
    }
@@ -318,7 +329,7 @@ const duetUI=(()=>{
      for(const b of dialog.querySelectorAll('[data-option]'))b.onclick=()=>callback(+b.dataset.option);
    }
    function next(actor,target=game.target){
-     const q=held?null:duetKit.choices(game,i,actor);
+     const q=c.ultimate?null:duetKit.choices(game,i,actor);
      if(!q?.slots.length)return commit(actor,undefined,target);
      if(c.n===19){selected=i;return battle(true)}
      if(c.n!==21&&c.n!==26)return chooseInHand(c.name,{
@@ -331,7 +342,7 @@ const duetUI=(()=>{
      menu('手札に戻す',items,j=>commit(actor,j,target));
    }
    if(c.actor===2)return performer==null?compare():next(performer);
-   if(held)return compare();
+   if(c.ultimate)return compare();
    next();
  }
  const cutDuration=3200;

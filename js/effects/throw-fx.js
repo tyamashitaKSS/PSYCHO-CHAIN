@@ -281,7 +281,9 @@ const throwFX=(()=>{
      matchMedia('(prefers-reduced-motion: reduce)').matches);
    const elias=actor.key==='elias'&&card?.rarity==='rare'&&typeof eliasStyle!=='undefined'&&
      !matchMedia('(prefers-reduced-motion: reduce)').matches&&eliasStyle.select(card,events);
-   const spec=elias||duet||divine||(actor.key==='blood'?bloodStyle.select(cardFX.get(cardId),actor,events,card):
+   const rime=actor.key==='rime'&&typeof rimeStyle!=='undefined'&&
+     rimeStyle.select(events,matchMedia('(prefers-reduced-motion: reduce)').matches,card);
+   const spec=elias||duet||divine||rime||(actor.key==='blood'?bloodStyle.select(cardFX.get(cardId),actor,events,card):
      actor.key==='alcor'?alcorStyle.select(card,actor,events,matchMedia('(prefers-reduced-motion: reduce)').matches,
        main.querySelector(selector+' .alFighter')?.dataset.invasion):
      actor.key==='ice'?iceStyle.select(cardId,card,events,cardFX.get(cardId),matchMedia('(prefers-reduced-motion: reduce)').matches):
@@ -390,6 +392,7 @@ const throwFX=(()=>{
    const drawStand=stand&&sumireFX.castStand(stand,flight,from,units,rect);
    const drawCard=elias?eliasStyle.live(elias,selector,events,units,flight,rect):
      duet?duetFX.live(duet,selector,units,flight,rect):
+     spec?.rime?rimeStyle.live(spec,events,units,flight,selector,rect,ally):
      spec?.alcor?alcorStyle.live(spec,events,targetIndex,units,flight,selector,actor,rect):
      spec?.ice?iceStyle.live(spec,events,targetIndex,units,flight,selector,actor,rect):
      spec?.jeff?jeffStyle.live(spec,events,units,flight,selector,rect,from):
@@ -408,12 +411,28 @@ const throwFX=(()=>{
        if(sprite.dataset.slam!==next)sprite.dataset.slam=next;
      }
    }
+   const rimeOnly=!!spec?.rime&&!drawStand&&!jobs.length&&!bursts.length&&!lanceJobs.length&&!bloodJobs.length&&!strikes.length;
+   // Reduced Rime uses a still pose. The hit clock and UI updates remain
+   // live, but there is no stage artwork to composite.
+   if(rimeOnly&&spec.reduced){
+     if(drawCard?.cleanup){
+       const begin=performance.now();
+       const tick=now=>{
+         const time=Math.max(0,now-(flight.fxStart??begin))*effectSpeed();
+         if(!motion||time>=spec.ms||!main.querySelector('.battle'))return drawCard.cleanup();
+         drawCard(null,time);
+         if(!drawCard.finished)requestAnimationFrame(tick);
+       };
+       requestAnimationFrame(tick);
+     }
+     return flight;
+   }
    let canvas=document.createElement('canvas');
    if(spec)canvas.dataset.card=spec.id;
    if(drawStand)canvas.dataset.bjStand=stand.data.sum;
    if(spec?.bloodArt)canvas.dataset.blood=spec.bloodArt;
    let foreground=!!spec?.cutMs||!!(spec?.alcor&&(spec.notice||spec.focus)&&!spec.reduced);
-   const height=drawStand||elias||duet||spec?.jeff||spec?.form!=null||spec?.eye||spec?.ice||spec?.alcor||spec?.bloodArt?Math.round(rect.height/scale):720;
+   const height=drawStand||rime||elias||duet||spec?.jeff||spec?.form!=null||spec?.eye||spec?.ice||spec?.alcor||spec?.bloodArt?Math.round(rect.height/scale):720;
    // The ninth cut reads the completed lake twice through rotating clips.
    // Keep both surfaces on the same backend, as in the ending sequence.
    const split=actor.key==='yato'&&spec?.form===4;
@@ -426,6 +445,23 @@ const throwFX=(()=>{
      canvas.height=Math.round(resolution*height);
    }
    canvas.style.cssText='position:fixed;pointer-events:none;z-index:8;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px';
+   // Crop in backing pixels so the position and density match the full
+   // surface. A hand redraw can move the actor while an effect is live.
+   const fullWidth=canvas.width,fullHeight=canvas.height;
+   let bounds,ox=0,oy=0;
+   function fit(){
+     bounds=drawCard.bounds;
+     const [l,t,r,b]=bounds||[0,0,1280,height];
+     ox=Math.max(0,Math.floor(l*resolution));
+     oy=Math.max(0,Math.floor(t*resolution));
+     const w=Math.max(1,Math.min(fullWidth,Math.ceil(r*resolution))-ox);
+     const h=Math.max(1,Math.min(fullHeight,Math.ceil(b*resolution))-oy);
+     if(canvas.width!==w)canvas.width=w;
+     if(canvas.height!==h)canvas.height=h;
+     const sx=rect.width/fullWidth,sy=rect.height/fullHeight;
+     Object.assign(canvas.style,{left:rect.left+ox*sx+'px',top:rect.top+oy*sy+'px',width:w*sx+'px',height:h*sy+'px'});
+   }
+   if(rimeOnly&&drawCard?.bounds)fit();
    // A hovered card or sticky header must not cover the illustration.
    // Keep the full field in front of the HUD until the art completes.
    if(foreground)canvas.style.zIndex='89';
@@ -437,7 +473,7 @@ const throwFX=(()=>{
    function frame(now){
      // The first RAF timestamp can predate this cast if it started mid-frame.
      const elapsed=Math.max(0,now-(flight.eliasStart??flight.jeffStart??flight.alcorStart??flight.fxStart??begin))*effectSpeed();
-     if(foreground&&(spec.alcor?elapsed>=spec.ms:spec.ice?spec.land==null&&elapsed>=spec.cutMs:
+     if(foreground&&(spec.alcor||spec.rime?elapsed>=spec.ms:spec.ice?spec.land==null&&elapsed>=spec.cutMs:
        spec.rare?elapsed>=spec.beats[0]:!(spec.form>=0||spec.eye||duet)&&elapsed>=spec.cutMs)){canvas.style.zIndex='8';foreground=false}
      if(drawCard?.finished||elapsed>Math.max(spec?.ms||0,flight.impact+305)||!motion||!canvas.isConnected||!main.querySelector('.battle')){pose(2);drawCard?.cleanup?.();canvas.remove();return}
      // Browsers can discard a canvas while the tab is out of view. Resume
@@ -447,10 +483,16 @@ const throwFX=(()=>{
        if(!ctx){pose(2);drawCard?.cleanup?.();canvas.remove();return}
        next.fxHeight=canvas.fxHeight;
        canvas.replaceWith(next);canvas=next;c=ctx;
+       if(rimeOnly)drawCard.holdUntil=0;
+     }
+     if(rimeOnly){
+       if(bounds!==drawCard.bounds)fit();
+       if(drawCard.reuse?.(elapsed)){requestAnimationFrame(frame);return}
      }
      if(cast)pose((elapsed-cast.start)/cast.duration);
      c.clearRect(0,0,canvas.width,canvas.height);
-     if(resolution!==1){c.save();c.scale(resolution,resolution)}
+     const transform=resolution!==1||ox||oy;
+     if(transform){c.save();if(ox||oy)c.translate(-ox,-oy);c.scale(resolution,resolution)}
      for(const job of lanceJobs){
        drawLance(c,job,elapsed);
      }
@@ -462,7 +504,7 @@ const throwFX=(()=>{
      if(drawCard)drawCard(c,elapsed);
      else for(const hit of flight.hits)if(!hit.lightning)hitFX.draw(c,hit,units,elapsed);
      if(drawStand)drawStand(c,elapsed);
-     if(resolution!==1)c.restore();
+     if(transform)c.restore();
      requestAnimationFrame(frame);
    }
    requestAnimationFrame(frame);

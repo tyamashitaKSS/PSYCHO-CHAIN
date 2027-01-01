@@ -144,6 +144,21 @@ const battleIcons=(()=>{
    status[id]=['afffdf','135448',dot(32,32,28,'url(#paint)')+[ray,moon,star,waves,slash,heart,chain,hand,flame,eye,turn(90,chain)][i]];
  });
  status.stGuard=['a9f9dd','286a60',path('M32 3Q45 13 58 12Q57 47 32 61Q7 47 6 12Q20 13 32 3Z')+dot(32,29,15,ink)+line('M24 27l7 7 10-11',mint,5)];
+ const crystal=path('M32 2L51 20 42 49 32 62 22 49 13 20Z')+line('M14 20H50M32 4L24 20 32 59 40 20Z',white,2.4);
+ const frost=(art)=>['f1ffff','188ada',art];
+ status.riHeart=frost(heart+at(14,11,.55,ice));
+ status.riEngine=frost(ray+dot(32,32,21,ink)+at(13,11,.65,bolt));
+ status.riStars=frost(turn(30,line('M3 32Q25 3 61 32Q25 61 3 32Z',blue,4))+at(0,0,.6,star)+at(24,24,.62,star));
+ status.riChime=frost(line('M13 13Q-4 32 13 51M51 13Q68 32 51 51',blue,5)+blade);
+ status.riCrystal=frost(crystal+at(32,0,.5,star));
+ status.riTrace=frost(eye+at(18,14,.48,crystal));
+ status.riHorizon=frost(turn(45,blade)+path('M2 20Q28 61 61 14Q35 73 2 20Z',mint,2));
+ status.riTorrent=frost(at(5,5,.85,blade)+line('M10 44A25 25 0 1 1 54 44M43 41L54 47L59 34',mint,5));
+ status.riPolish=frost(turn(25,blade)+at(29,-2,.53,star)+at(4,20,.38,star));
+ status.riCharge=frost(ray+at(10,0,.83,blade));
+ status.riCircuit=frost(line('M12 44A24 24 0 1 1 52 44M44 38L52 46L60 36',mint,5)+at(14,12,.65,bolt));
+ status.riRitual=frost(turn(-15,crystal)+at(16,19,.5,heart));
+ status.POLARIS=frost(ray+dot(32,32,23,ink)+turn(45,at(9,9,.72,star))+blade);
  status.stTwin=['ffb886','e31b3b',at(0,0,.72,heart)+at(18,17,.72,heart)+line('M8 32h13l4-9 7 20 5-11h17',white,3)];
  status.stVigil=['b6ffff','009b92',path('M23 14V9a9 9 0 0 1 18 0v5H54L48 52h4v7H12v-7h4l-6-38Z',gold)+path('M17 20h30l-5 31H22Z',ink)+at(15,18,.53,flame)];
  status.stDrive=['ffda95','93351b',dot(32,32,29,'url(#paint)')+path('M36 5 13 36H27L23 59 52 24H36Z',ink)];
@@ -191,6 +206,13 @@ const battleIcons=(()=>{
    return 'data:image/svg+xml,'+encodeURIComponent(svg);
  }
  const icons=Object.fromEntries(Object.entries(status).map(([id,art])=>[id,image(art)]));
+ Object.defineProperties(icons,{
+   airNG:{value:image(['ffd7a4','ea7149',path('M5 22H59V57H5ZM4 11L54 2L57 12L7 21Z')+line('M21 29L43 50M43 29L21 50',ink,5)])},
+   labPulse:{value:image(['f3ffbf','25c698',heart+line('M4 31H18L25 19L32 45L39 25L45 31H60',ink,4)])},
+   railLights:{value:image(['fff3ad','c77d25',dot(32,32,29,ink)+at(4,4,.86,moon)+at(34,6,.36,star)])},
+   宛先指定:{value:image(['ffeaad','b46217',path('M5 18L32 4L59 18V47L32 60L5 47Z')+line('M5 18L32 32L59 18M32 32V60M20 11L47 24V37',ink,4)])},
+   天地無用:{value:image(['c6ffff','00868f',shield+path('M19 15H45Q45 29 34 33V43H42V47H22V43H30V33Q19 29 19 15Z',white,2)])}
+ });
  Object.defineProperty(icons,'OMNISCIENCE',{value:image(['ffffff','95969f',dot(32,32,29,'#fff')+dot(32,32,25,ink)+path('M3 32Q32 4 61 32Q32 60 3 32Z')+dot(32,32,12,ink)+path('M32 21L35 29 43 32 35 35 32 43 29 35 21 32 29 29Z','#fff',0)])});
  // 旧ライブの記録も同じ絵で再生する。
  for(const id of Object.keys(icons)){
@@ -304,16 +326,23 @@ function powerIcons(g){
      if(id==='stBelt')text='ミニガンの1発ごとのダメージ＋'+total+'。蘇生・再利用・フラッシュバック・追加攻撃にも有効';
      if(id==='stVow')text='ミラが攻撃するたび、その敵に弱体'+total+'と脱力'+total+'を付与';
    }
+   else if(id==='POLARIS'){
+     text='付与した凍結は攻撃で減らない。自己凍結による被ダメージ増加なし。氷閃剣（落下を含む）と極光反転の全段の威力＋'+(g.rime?.frost||0);
+   }
    else if(cards[id].bossPower){
      const active=cards[id].shared?g.omniscience:g.bossPower===id;
      const lines=id==='FORTISSIMO'&&g.key==='concert'&&!g.concertRules?['クレッシェンドのたびに',cards[id].lines[1]]:cards[id].lines;
      text=(active?'':'次のターンから発動。')+lines.join('').replace(/。$/,'');
      if(id==='BERSERK'&&g.bossPower===id)badge=g.berserkUsed?'済':'可';
    }
+   else if(g.rime&&copies[0].rime){
+     text=rimeKit.powerHint(g,copies);
+     if(id==='riTorrent')badge=String(g.rime.turn.refill);
+   }
    else if(copies[0].liveSong)text=copies[0].powerText;
    else text=copies[0].desc.replace(/^戦闘終了まで、/,'').replace(/。$/,'');
    const title=cards[id].name+'　×'+n;
-   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1&&!copies[0].liveSong?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
+   const hint=text+(values[0].insurance?'。発動後に消滅。':'。戦闘終了まで持続。')+(n>1&&!copies[0].liveSong&&!copies[0].rime?'\n'+copies.map(c=>c.name+'　'+c.desc).join('\n'):'');
    const glow=copies[0].owner==='jeff'&&copies[0].reproduced?' jfMegaPower':'';
    return '<span class="powerToken'+glow+'" role="img" aria-label="'+title+' '+hint+'" data-power="'+id+'" data-title="'+title+'" data-hint="'+hint+'"><img alt="" draggable="false" src="'+(id==='s1wish'?'assets/images/events/s1-wish.webp':battleIcons[id])+'">'+(n>1?'<sup>×'+n+'</sup>':'')+(badge?'<i>'+badge+'</i>':'')+'</span>';
  }).join('');
@@ -336,12 +365,12 @@ function unitEffects(g,e,unit){
  const add=(list,title,hint=activeTerm(title))=>list.push({title,hint});
  const actor=e||g;
  if(actor.block)buffs.push({source:unit.querySelector('.blockShield'),title:'ブロック　'+actor.block,hint:'受けるダメージをこの数値分だけ肩代わりします。'});
- for(const node of unit.querySelectorAll('.tags [data-status],.tags [data-eye-cuts],.powerRow [data-power]')){
+ for(const node of unit.querySelectorAll('.tags [data-status],.tags [data-eye-cuts],.powerRow [data-power],.a10Meter:not(.released)')){
    const {status,title,hint,power,eyeCuts}=node.dataset;
    let list=buffs;
    if(power)list=powers;
    else if(eyeCuts!=null||status==='強制終了'||status==='終了時ダメージ'||(status==='連射'&&g.volley===1))list=other;
-   else if(['弱体','脱力','凍結','傷','拘束','音紋'].includes(status)||
+   else if(['弱体','脱力','凍結','傷','拘束','音紋','宛先指定'].includes(status)||
      (status==='筋力'&&(e?e.str:g.strength)<=0)||(status==='敏捷'&&g.dexterity<=0))list=debuffs;
    list.push({source:node,title,hint,img:node.querySelector('img')?.src});
  }
@@ -352,7 +381,7 @@ function unitEffects(g,e,unit){
    if(e.extraHits)add(buffs,'連撃　＋'+e.extraHits+'回','攻撃のヒット数が増えます。');
    if(e.spectral)add(buffs,'霊体化');
    if(e.parrying&&e.block)add(buffs,'反撃　3','ブロックが残っている間、攻撃カードに反撃します。');
-   if(g.stage===17&&e.brokenOn!=null)add(debuffs,'体勢崩壊','受けるダメージが1.5倍になります。');
+   if(g.stage===17&&e.brokenOn!=null)add(debuffs,'体勢崩壊','受けるダメージが1.3倍になります。');
    if(g.foe.drive&&!e.device&&e.coolOn===g.turn)add(debuffs,'強制冷却','このターン、受けるダメージが1.5倍になります。');
    if(g.lineup){
      if(e.role==='exposed'&&g.tide===0)add(debuffs,'露出','干潮の間、受けるダメージが1.5倍になります。');

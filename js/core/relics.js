@@ -147,6 +147,7 @@ for(const [owner,name,desc,glyph] of [
  ['kanade','呼応','毎ターン最初の交代で8ブロックを得て、1枚引く。','響'],
  ['concert','二本のサイリウム','熱狂3で開幕、手札1枚ごとに＋1（上限6）。熱狂3を払って曲を本奏に。シオンは攻撃に追撃2、それ以外に2ブロック。応援札をデッキに加えると応援が強くなる。本奏2回でラストコードが使え、5回で最大。','♫'],
  ['elias','死者の手記','毎ターン開始時に山札から3枚捨てる。毎ターン1回、捨て札から蘇生できる。蘇生したカードは使用後に廃棄する。捨て札からカードを使用するたび、または埋葬が発動するたび、ミラの筋力を5上げる。','糸'],
+ ['rime','極光の芯','最後の氷閃剣が極光反転に変わる。保留すると連撃数と再結晶・蓄光の強化を引き継ぐ。','剣'],
  ['steam','蒸気心臓','毎ターン1回、0コストで蘇生。2連鎖でミラが追撃。3連鎖目以降、1枚の発動後ごとにこの戦闘中ミラの筋力＋1。','♥'],
  ['sumire','勝負師の招待状','各戦闘の最初のターンに手札＋2枚、エネルギー＋2。','♣'],
  ['violette','怪盗の予告状','戦闘開始時、敏捷−3。初手＋2枚、エネルギー＋2。','♠'],
@@ -190,6 +191,11 @@ const kuonSkills={
   ['鏡花水月','毎ターン最初の返し刃で選ばなかった技を','次のターンだけコストを1下げて手札に加える','追加した技に返し刃は付かない']
  ],
  elias:[['六本目の指','ミラの初期筋力＋5'],['交霊会','毎ターン蘇生回数＋1'],['補強縫合','ミラの筋力が上がるたびに5ブロック']],
+ rime:[
+   ['高速回転','毎ターン、3枚目の氷閃剣を使うとエネルギー1を得て1枚引く'],
+   ['極光増幅','反転解除するたび、その連撃の極光反転の最終段＋4'],
+   ['重層外殻','極光反転の基本ブロック＋2']
+ ],
  steam:[
    ['赤い弁','ミラの初期筋力＋6'],
    ['銀の胸当て','蘇生するたび8ブロックを得る'],
@@ -340,6 +346,13 @@ Object.defineProperty(relics,'starter_queen',{enumerable:false});
 Object.defineProperty(relics,'starter_queenForge',{enumerable:true,value:{...relics.starter_queen,
  id:'starter_queenForge',name:'玉座の双剣',glyph:'剣',
  desc:'戦闘開始時に花弁3枚。最初の鍛造で白と黒の巨剣を作る。毎ターン最初の鍛造に＋8、4ブロック。鍛造50以上で巨剣の基礎威力が3倍。'}});
+// Each row matches relics-starter.webp. The last tile is for older Queen saves.
+[
+ 'chain','blood','ice','eye',
+ 'kanade','concert','elias','violette',
+ 'alcor','rime','jeff','yato',
+ ,,'queenForge','queen'
+].forEach((key,tile)=>{relics['starter_'+key].starterArt=tile});
 Object.defineProperty(kuonSkills,'queenForge',{value:[
  ['白黒の戴冠','毎ターン最初の鍛造にさらに＋5。交差斬りのコスト−1。形態進化時、山札・捨て札の巨剣を手札へ',
   '鍛造100で《紅の巨剣》に融合。全体に鍛造値の9倍。進化を3回分温存すると初撃はさらに4倍',
@@ -393,12 +406,46 @@ Object.entries(itomeRepairs).forEach(([key,[name,desc]],tile)=>{
  const art=tile<9?{encounterArt:6+tile,sheet:'itome-repairs'}:{supportArt:tile-3};
  relics[id]={id,name,desc,tile,source:'鋳留',rarity:'rare',...art};
 });
+// The same text is used by the offer, inventory and battle badge.
+const supportTreatments=[[
+ ['youth','肉体の若返り','毎ターン、エネルギー＋3。','施術時に最大HPが30％減る。'],
+ ['nerve','神経伝達の最適化','毎ターン、追加で4枚引く。','毎ターン、エネルギー－1。'],
+ ['cycle','周期投薬','奇数ターンの最初の2枚はコスト0。Xは通常通り支払う。','偶数ターンのエネルギー－1。'],
+ ],[
+ ['copy','魂の転写実験','選んだ1枚の複製2枚を毎戦闘の初手に加える。初ターンはどちらもコスト0。','毎ターン、通常のドローが1枚減る。'],
+ ['stitch','交差縫合','同じターンに攻撃とスキルを交互に使うと、後のカードのコスト－2（下限0）。','攻撃同士かスキル同士を続けると後のカードのコスト＋1。'],
+ ['burn','記憶焼灼','毎ターン最初の攻撃かスキル1枚が、1回分のコストで2回発動。再発動・廃棄できない札は対象外。','そのカードを戦闘中だけ廃棄する。'],
+ ],[
+ ['regen','過剰再生','自分のターン終了時にHPを15回復する。','カードで得るブロックが半減する。'],
+ ['rebirth','不死の肉体','毎戦闘1回、戦闘不能時に最大HP減少後のHPを全回復して蘇生する。','この施術で蘇生するたびに現在の最大HPが20％減る。'],
+ ['arms','異形の腕','攻撃カードのダメージが2倍になる。','自動使用を含めて毎ターン合計4枚までしか使えない。']
+]];
+const supportOracles=[
+ ['light','裁きの光','同じターンにスキルの後で攻撃カードを使う。','攻撃後、残りHPが最も少ない敵1体に《光の銃》で24ダメージ。'],
+ ['grace','庇護の祈り','同じターンに攻撃カードの後でスキルを使う。','次の自分のターンまで、初めてブロックを貫く敵の攻撃を最大24軽減する。'],
+ ['guide','導きの声','同じターンに、支払ったコストが同じカードを2枚連続で使う。','山札の上から最大5枚を見て1枚を手札に加える。そのカードはこのターン中コスト0。'],
+ ['sin','罪の宣告','同じターンに攻撃カードを2枚連続で使う。','敵全体に10ダメージを与え、弱体2を付与する。'],
+ ['return','応報の光','敵の攻撃1発をブロックで完全に防ぐ。','攻撃してきた敵に《光の銃》で32ダメージ。'],
+ ['silence','沈黙の誓い','攻撃カードを使わずにターンを終える。','敵全体に脱力1。次の自分のターン開始時にエネルギー＋2、追加で1枚引く。'],
+ ['echo','祈りの残響','同じターンにスキルを2枚連続で使う。','次の自分のターン開始時に、2枚目の使用直後のブロック＋8を得る（最大24）。'],
+ ['seal','封じた御言葉','保留可能なカード1枚だけを手札に残してターンを終える。','その1枚を保留し、次のターン中はコスト0。次のターン開始時に追加で2枚引く。'],
+ ['rain','恵みの雨','カード1枚にエネルギーを2以上支払う。','1枚引き、手札のコスト1以上のカードをランダムに最大2枚、このターン中コスト－1。']
+];
+for(const [key,name,condition,benefit] of supportOracles){
+ const id='subaru_'+key,desc='【条件】'+condition+' 【恩恵】'+benefit+' 【発動制限】毎ターン1回まで。';
+ relics[id]={id,name:'神託・'+name,desc,condition,benefit,source:'雨宮 昴',rarity:'rare'};
+}
+for(const [group,rows] of supportTreatments.entries())for(const [key,name,benefit,risk] of rows){
+ const id='berkano_'+key,desc='【恩恵】'+benefit+' 【副作用】'+risk;
+ relics[id]={id,name,desc,benefit,risk,group,source:'ベルカーノ',rarity:'rare'};
+}
 const awakeningArt={elias:39,violette:36,jeff:33,chain:15,blood:18,ice:21,eye:24,kanade:27,alcor:30};
 for(const [owner,options] of Object.entries(kuonSkills)){
  options.forEach(([name,...effects],i)=>{
    const sheet=owner+i,id='kuon_'+sheet;
    const art=owner==='queen'?{illustration:'queen/'+['white','black','revoke'][i]+'.webp'}:
      owner==='concert'?{illustration:'kanade-another-live.png'}:
+     owner==='rime'?{illustration:'web/alcor/rime.webp'}:
      owner==='steam'?{illustration:'web/steam/'+sheet+'.webp'}:
      owner==='yato'||owner==='koga'||owner==='sumire'?{illustration:'web/awakening/'+sheet+'.webp'}:{encounterArt:awakeningArt[owner]+i,sheet};
    relics[id]={id,name,desc:effects.join('。')+'。',owner,...art,source:'八神',rarity:'rare'};

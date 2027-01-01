@@ -107,7 +107,7 @@ const queenForgeUI=(()=>{
   9:'《花時雨》を選ぶ。花弁を全て使ってランダムに連撃する。',
   39:'《白よ、散れ》を選ぶ。白の巨剣を砕くと花弁を獲得し、敵全体に威圧5。',
   62:'《黒よ、散れ》か《枯れぬ薔薇》を選んで花弁を貯める。',
-  7:'花弁を得る《跪け》か、花弁4枚で大ダメージを狙う《一言で十分だ》を選ぶ。'
+  7:'花弁を得る《跪け》か、花弁'+cards.qfD12.petalCost+'枚で大ダメージを狙う《一言で十分だ》を選ぶ。'
  };
  function seedNote(){
   const seed=main.querySelector('#qfSeed').value,level=main.querySelector('#qfDifficulty').value;
@@ -193,8 +193,9 @@ const queenForgeUI=(()=>{
   }catch{}
  }
  function compareBuilds(){
+  const silence=cards['qfC12+'].tune,block=F.firstForgeBlock+silence.intentBlock;
   const examples=[
-   ['forge','二振りを残す','《耳障りだ＋》と《深紅の研磨》を使う。','被害'+Math.max(0,flurryPower(5)*hits-4)+'。鍛造24で、白の巨剣と黒の巨剣を手札に残す。'],
+   ['forge','二振りを残す','《耳障りだ＋》と《深紅の研磨》を使う。',block+'ブロックで被害'+Math.max(0,flurryPower(silence.amount)*hits-block)+'。鍛造24で、白の巨剣と黒の巨剣を手札に残す。'],
    ['shard','白の巨剣を砕く','《深紅の研磨》《別れの一片》で白の巨剣を砕く。','威圧5で連斬を'+volley(5)+'に抑え、4ブロック。花弁は6枚、鍛造は44。0コストの《花時雨》で追撃できる。'],
    ['audience','花弁を連撃に変える','《こちらを見よ》《ひとひら》で引き直し、《こちらを見よ》をもう一度使う。','18ダメージを与えて花弁8枚。0コストの《花時雨》を重ねるか、防御に使うか。']
   ];
@@ -423,6 +424,7 @@ const queenForgeUI=(()=>{
     const from=show(before),to=show(after);
     let change=from===to?from:from+' → '+to;
     if(e.str!==t.str)change='筋力'+e.str+'→'+t.str+'<br>'+change;
+    if(c.tune.intentBlock&&sim.block>g.block)change+='<br>自分のブロック＋'+(sim.block-g.block);
     if(c.code==='B07'){
      const status='弱体'+e.weak+'→'+t.weak+'　脱力'+e.down+'→'+t.down;
      change=status+(from===to?'':'<br>攻撃 '+change);
@@ -441,7 +443,7 @@ const queenForgeUI=(()=>{
   if(F.isForge(c)){
    const hit=c.tune.hit?(c.target?'単':'全')+c.tune.hit+(c.tune.hits?'×'+c.tune.hits:''):'';
    const bonus=F.forgeBonus(g),amount=F.forgeValue(g,c)+bonus;
-   const extra=hit||(c.code==='G06'?'防御'+n:c.code==='C02'?'次＋1':'');
+   const extra=hit||(c.openingEnergy&&!g.played?'⚡＋'+c.openingEnergy:c.code==='G06'?'防御'+n:c.code==='C02'?'次＋1':'');
    return '鍛造'+amount+(bonus?' 防'+F.firstForgeBlock:'')+(extra?'<br>'+extra:'');
   }
   // Give the full blade name and its effect their own lines on narrow cards.
@@ -460,7 +462,7 @@ const queenForgeUI=(()=>{
   return ({B07:'弱・脱'+n+' 花＋2',B08:'防御 '+n,B03:'防御 '+n,B04:'初撃−'+n,B05:'各−'+n,B06:'全員−'+n,
       A04:'次＋'+n,G01:'防御 '+n,H08:names.white+'<br>防御'+n,G08:names.black+'<br>威力＋'+n,
       F06:names.white+'<br>＋'+c.tune.bonus+' 弱体'+n,L09:'再使用',C05:names.white+'<br>筋力−'+n,C06:names.black+'<br>引'+n+' ⚡＋2',
-      C10:'全筋力−'+n,C11:'防'+n+' 次'+c.tune.nextShield,C12:'筋力−'+n+' 引1',C13:'筋・防−'+n,
+      C10:'全筋力−'+n,C11:'防'+n+' 次'+c.tune.nextShield,C12:'筋力−'+n+' 引1'+(c.tune.intentBlock?'<br>攻撃予告で防'+c.tune.intentBlock:''),C13:'筋・防−'+n,
       C14:'防'+n+' 次引'+c.tune.nextDraw,C17:'花＋1 引'+n,C18:'単'+n+' 花＋2',C19:'花＋1 次＋3',
       U10:n+'枚から'+c.tune.limit+'枚',
       U16:'防'+n+' 引1',U17:'乱 '+n+'×'+g.queenForge.petals,U18:'単'+n+' 花＋2',
@@ -475,7 +477,7 @@ const queenForgeUI=(()=>{
    const extra=c.code==='U14'?'残った巨剣はこのターン0コスト。':'';
    return '<h4>'+blade+'</h4><p>'+F.breakText(g.queenForge,color,g)+extra+'</p><nav>'+btn('qfPiece:'+j,blade+'を砕く')+'</nav>';
   }).join('');
-  modal(c.name,'<div class="qfChoice qfPieces">'+buttons+'<nav>'+btn('close','戻る')+'</nav></div>');
+  modal(c.name,'<div class="qfChoice qfPieces">'+buttons+'<nav>'+btn('close','戻る')+'</nav></div>',choice.source);
   for(const b of dialog.querySelectorAll('.qfPieces [data-do^="qfPiece:"]'))b.onclick=()=>{
    const j=Number(b.dataset.do.split(':')[1]),next=g.cardChoice(i);
    if(busy||game!==g||g.turn!==turn||g.handKeys[i]!==key||g.hand[i]!==c.id||
@@ -500,7 +502,7 @@ const queenForgeUI=(()=>{
   if(!keep.length)return false;
   phoneBattle.close();pick=null;
   allocation={g,run:game,stamp,keep,keys:[],turn:g.turn};
-  modal('保留する手札を選ぶ',allocationPanel());
+  modal('保留する手札を選ぶ',allocationPanel(),'hand');
   return true;
  }
  function allocate(cmd,index){

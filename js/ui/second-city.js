@@ -20,7 +20,7 @@ const seaUI=(()=>{
  }
  function emblem(id){
    const {name,desc,art}=relics[id],tip=hint(id),count=tip.match(/[0-9]+/)?.[0];
-   return '<span class="relicIcon emblem seaRelic rare" style="'+treasure(art)+'" data-relic="'+id+'" data-hint="'+tip+'" role="img" aria-label="水没地下都市限定　'+name+'　'+desc+tip+'">'+(count?'<i>'+count+'</i>':'')+'</span>';
+   return '<span class="relicIcon emblem seaRelic rare" style="'+treasure(art)+'" data-relic="'+id+'" data-hint="'+tip+'" role="img" aria-label="第2面限定　'+name+'　'+desc+tip+'">'+(count?'<i>'+count+'</i>':'')+'</span>';
  }
  function choicePrize(c,g){
    const d=c.data;
@@ -84,6 +84,7 @@ const seaUI=(()=>{
    const same=main.firstElementChild?.dataset.sea===key;
    const offset=same?main.querySelector('.seaOptions')?.scrollTop||0:0;
    let extra='';
+   if(s.sectorHood&&s.step==='main')extra='<div class="seaPrice">'+sectorEvents.history(g)+'</div>';
    if(s.auction)extra=auction(s);
    if(s.n===3)extra='<div class="seaPrice">水没醤油ラーメン　30G ＋ トッピング '+s.tops.length+' / 5　<b>全部乗せ 150G</b></div>';
    if(s.step==='stakes'||s.step==='ready')extra=stakes(s,g);
@@ -93,7 +94,7 @@ const seaUI=(()=>{
    const optionsList=options(g);
    main.innerHTML='<section class="venue event seaRoom" data-sea="'+key+'">'+cityHeader(g)+
      '<div class="seaScene'+(wide?' wide':'')+'"><div class="seaArt"><img src="assets/images/'+battleArt.eventPicture(2,s)+'" fetchpriority="high" alt=""></div>'+
-     '<article><div class="seaCaption">水没地下都市　／　'+String(s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
+     '<article><div class="seaCaption">'+sectorName(g)+'　／　'+String(s.sectorHood?15:s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
      '<h2>'+s.title+'</h2><p>'+prizeText(s.story,false,s.step==='loot'?[cards[g.deck.at(-1)]]:[])+'</p>'+extra+mini+
      (optionsList?'<div class="seaOptions'+(g.choices.length>6?' compact':'')+'">'+optionsList+'</div>':'')+'</article></div></section>';
    if(offset)main.querySelector('.seaOptions').scrollTop=offset;

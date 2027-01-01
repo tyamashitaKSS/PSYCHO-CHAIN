@@ -2,6 +2,7 @@
 const kogaGuardRules='番犬の札にブロック＋2（強化後＋3）。\n札1枚につき、命令前に1回発動。\n「強撃解放」が手札にあればさらに＋2。\n重複せず、強化版を優先。';
 const echoRule='このターン、ブロックで防いだ分だけ攻撃してきた敵に反撃します。';
 const glossary={
+ 'すり替え':'《仕込み》などで回数を増やせます。勝負開始時にめくった2枚目やヒット直後の札を、手札の数字札と交換できます。手札を選ぶと交換後の合計を確認できます。確定で1回消費し、取消は無料です。21を超えたときも、バースト確定前なら交換できます。',
  '予約':'起動札を使ったら光る手札を演奏順に選び、2曲以上で「まとめて演奏」。金色の↗は次にクレッシェンドが発動する札、水色はその他の候補です。1曲目に前奏があれば本奏と選べます。「手動へ」で取り消せます。記録を3以上から1ずつ伸ばすたびラストコードの追撃＋2。毎ターン最初の2回は各4ブロック。',
  '空白':'予約の途中で届く攻撃の支払額を指定します。選曲を優先し、届かなければ直前で停止。',
  '反響':echoRule+'12ブロックで8防ぐと威力8、残りの4で次の攻撃も防げます。後から得たブロックも対象です。反響を重ねても1発につき1回だけです。',
@@ -46,6 +47,7 @@ const glossary={
  ブロック無視:'ブロックを減らさず、直接HPを削ります。装甲破壊の条件は満たせません。',
  エネルギー:'カードを使うための資源。毎ターン基本3に戻り、余りは持ち越せません。',
  コスト:'カードの使用に必要なエネルギー。左上の数字が現在の消費量です。',
+ Xコスト:'使用時の残りエネルギーをすべて支払います。支払った数がXになります。エネルギーが0でも使えます。',
  時間加速:'カードの効果で山札から引いたその1枚だけ、このターン中は矢印の右のコストになります。初手・ターン開始時・異常物品によるドローは対象外です。',
  ドロー:'山札から手札にカードを引きます。山札が尽きると捨て札を混ぜて補充します。',
  手札:'通常は上限10枚。氷弾は別に5枚まで保留できます。ターン終了時に保留以外のカードは捨て札に移ります。',
@@ -78,6 +80,7 @@ const glossary={
  傷:'敵のHPが傷の値以下になると即座に撃破します。傷はターン経過や傷を参照する攻撃では減りません。HPゲージ左の金色が傷の範囲です。',
  咆哮:'戦闘中、自傷するたびに表示値だけ筋力が上がります。',
  保留:'ターン終了時に捨てず手札に残します。氷弾は通常の手札上限とは別に最大5枚。ターン開始時に1段階成長し、敵へのドラッグで無料発射できます。合成氷塊は成長しません。',
+ 反転解除:'連撃数が1以上のとき、氷閃剣を手札に加えて極光反転を氷閃剣に戻すことです。自動生成でも発動し、連撃数と最終段の強化は残ります。連撃数が0なら、氷閃剣に戻っても反転解除の効果は発動しません。',
  凍結:'1段階ごとに攻撃の威力が'+combatRules.frostPercent+'％上昇。攻撃ごとに'+combatRules.frostLoss+'減少。上限の'+combatRules.frostLimit+'では砕氷して0に戻ります。連撃はまとめて1回、再演は別の攻撃として数えます。',
  砕氷:'凍結'+combatRules.frostLimit+'で攻撃すると、その攻撃の全ヒットが'+frostMultiplier(combatRules.frostLimit)+'倍になり、凍結が0に戻ります。',
  合成氷塊:'左から2個を合成した氷塊。威力は合計の1.5倍で、これ以上成長しません。',
@@ -278,16 +281,37 @@ function prizeFaceLabel(c,i){
 }
 // Keep existing object, ice and soul explanations, including battle-specific values.
 const generatedRefs={
+ rime:new Map([['氷閃剣',['riSlash','riFinish']],['極光反転',['riFinish']],['大剣氷装',['riCoat']]]),
  chain:new Map([['速射鎖槍',['reverse']],['目眩',['dizzy']]]),
  jeff:new Map(Object.values(cards).filter(c=>c.owner==='jeff'&&c.weapon!=null).map(c=>[c.name,[c.id]])),
  koga:new Map([['命令札3種',['kgG1','kgG2','kgG3']],['強撃解放',['kgG4']],['必殺技',['kgS1','kgS2','kgS3']]]),
  yato:new Map([['同属性奥義',['yaArt0','yaArt1','yaArt2']]])
 };
 generatedRefs.jeff.set('ハーディス',['jHades']);
+// These rules belong to the blade even when its entries are opened from another hero's catalog.
+const rimeTerms={
+ 氷閃剣属性:'《氷閃剣》《極光反転》《空を埋める剣群》《満天の極光》の4種です。どれも多段攻撃や全体攻撃で使用数は1枚分。生成や反転で姿が変わるのは最初の2種だけです。',
+ 通常の氷閃剣:'カード名が《氷閃剣》のときだけを指します。《極光反転》の本体は含みません。',
+ 連撃数:'生成した剣がある間に使った氷閃剣属性のカード1枚につき＋1。天に掲げるで移しても増えません。連撃数が2なら、極光反転は自身の1段を加えて3回攻撃します。',
+ 連撃:'狙う敵を替えても連撃は続きます。極光反転を使うか、生成した剣がすべて手札からなくなると終了します。',
+ 最終段:'極光反転の最後の1撃です。例えば3連撃なら、最終段の強化が乗るのは3撃目だけです。',
+ 反転回数:'この戦闘で既に《極光反転》を使った回数です。毎ターン最初の1枚は、1回につき最終段とブロックが各＋4（最大＋16）。同じターンの2枚目以降も回数に含みます。多段攻撃や自動再発動でも1枚につき1回です。',
+ 基本ブロック:'極光反転の基本値は4です。毎ターン最初の1枚は反転回数に応じて最大＋16。《受け太刀》で＋6、強化版なら＋9。さらに《受け太刀》使用時の自己凍結1につき＋4。《再結晶》の強化や敏捷も加わります。',
+ 生成数:'この戦闘で作った氷閃剣の合計です。手札に入らず捨て札に生成した分や、敵の頭上に作った分も数えます。引き直し、手札から頭上への移動、落下、極光反転への変化では増えません。',
+ 使用数:'このターンに使った氷閃剣属性のカードの枚数です。何段当たっても1枚と数えます。頭上への移動や落下では増えません。',
+ 落下:'自分の攻撃がその敵に1ヒットするたび、頭上の氷閃剣が1本落ちて追加攻撃します。残りは次の攻撃に持ち越します。落下で別の剣は落ちません。凍結の倍率は攻撃開始時と同じです。',
+ 空を埋める剣群:'この戦闘での氷閃剣の生成数と同じ回数だけ攻撃します。使い終えた剣も数えます。',
+ 満天の極光:'全エネルギーを支払い、攻撃中だけ自己凍結＋10。上限を超えた値にXを足した威力で、この戦闘の極光反転の回数だけ攻撃します。自己凍結は攻撃後に元の値へ戻ります。反転0回では攻撃せず、通常の上限まで自己凍結が残ります。',
+ 凍結:'凍結1につき、この敵が攻撃で受けるダメージが'+combatRules.frostPercent+'％増えます。多段攻撃や落下も含めて全段が同じ倍率になり、攻撃1回につき凍結を'+combatRules.frostLoss+'だけ消費します。凍結'+combatRules.frostLimit+'では全段が'+frostMultiplier(combatRules.frostLimit)+'倍になり、攻撃後に0に戻ります。',
+ 自己凍結:'凍結1につき敵の攻撃が'+combatRules.frostPercent+'％強くなります。敵1体の攻撃後、全段を防いでも'+combatRules.frostLoss+'減ります。多段でも1回です。凍結'+combatRules.frostLimit+'では全段が'+frostMultiplier(combatRules.frostLimit)+'倍になり、攻撃後に0に戻ります。共通と一閃の防御札は、使用時の自己凍結1につきブロック＋4。自己凍結は消費しません。《満天の極光》の攻撃中だけ上限を超えます。',
+ 保留:'このカードを手札に残して次のターンに持ち越します。極光反転なら連撃数と《再結晶》《蓄光刀身》の強化も残ります。「このターン」の効果は終了します。',
+ 消滅:'生成したコスト0の大剣氷装は、使っても捨てても捨て札に入りません。手札に残った通常の氷閃剣はターン終了時に廃棄、極光反転は保留されます。'
+};
 const generatedKeywords={};
 for(const [owner,refs] of Object.entries(generatedRefs)){
  generatedKeywords[owner]=new RegExp('<[^>]+>|'+[...refs.keys()].join('|')+'|'+keywords.source,'g');
 }
+generatedKeywords.rime=new RegExp('<[^>]+>|'+Object.keys(rimeTerms).join('|')+'|'+generatedKeywords.rime.source,'g');
 function terms(text,owner,source){
  const elias=owner==='elias';
  const generating=owner==='violette'&&text.includes('生成');
@@ -299,11 +323,21 @@ function terms(text,owner,source){
  return text.replace(pattern,word=>{
   if(word.startsWith('<'))return word;
   if(live||owner==='jeff'&&source?.weapon===1)return '<u data-term="'+word+'" data-tap-term="'+owner+'">'+word+'</u>';
+  if(owner==='rime'&&word==='氷閃剣'&&text.endsWith('攻撃・氷閃剣'))
+   return '<u data-term="氷閃剣属性" data-rime-term>'+word+'</u>';
+  if(owner==='rime'&&word==='凍結'&&['Ritual','Sky','Arc'].includes(source?.rime))
+   return '<u data-term="自己凍結" data-rime-term>'+word+'</u>';
+  if(owner==='rime'&&Object.hasOwn(rimeTerms,word))return '<u data-term="'+word+'" data-rime-term>'+word+'</u>';
   if(forge&&Object.hasOwn(forgeWords,word))return '<u data-term="'+word+'" data-forge-term>'+word+'</u>';
   if(generating||generatedRefs[owner]){
    const refs=generating?violetRefs.get(word):
+     owner==='rime'&&word==='大剣氷装'&&source?.rime==='Engine'?['riFree']:
      word==='ハーディス'&&source?.id==='jf43+'?['jHades+']:generatedRefs[owner].get(word);
-   if(refs)generated.push(...refs);
+   if(refs){
+     // A condition can name both blades before a second reference to the generated one.
+     if(owner==='rime')generated.length=0;
+     generated.push(...refs);
+   }
    const ids=word==='生成'?generated:refs;
    if(ids?.length){
      // Grouped club ranks share one illustration.
@@ -358,7 +392,7 @@ function setupTooltips(){
    }else if(node.dataset.generated){
      const prize=node.hasAttribute('data-prize');
      const list=prize?prizeFaces(cards[node.dataset.generated]):node.dataset.generated.split(' ').map(id=>cards[id]);
-     heading.textContent=list.length===1||prize?list[0].name:'生成カード';
+     heading.textContent=list.length===1||prize?list[0].name:list[0].owner==='rime'?'氷閃剣属性':'生成カード';
      if(prize&&node.closest('.event'))heading.insertAdjacentHTML('afterbegin',cardFace.eventPip(list[0]));
      body.replaceChildren(...list.map((c,i)=>{
        const row=document.createElement('div');
@@ -366,7 +400,8 @@ function setupTooltips(){
        const details=document.createElement('span');
        const name=list.length===1||prize&&!i?'':c.name+'　';
        const face=prize&&list.length>1?prizeFaceLabel(c,i)+'　':'';
-       details.textContent=face+name+c.type+(c.unusable?'・使用不可':'・コスト '+(c.xCost?'X':c.cost))+'\n'+c.desc;
+       const type=c.owner==='rime'?cardFace.label(c):c.type;
+       details.textContent=face+name+type+(c.unusable?'・使用不可':'・コスト '+(c.xCost?'X':c.cost))+'\n'+c.desc;
        if(c.keep&&!c.desc.includes('保留'))details.textContent+=' 保留';
        if(c.exile&&!c.desc.includes('廃棄'))details.textContent+=' 廃棄';
        if(prize&&c.ethereal&&!c.desc.includes('エセリアル'))details.textContent+=' エセリアル';
@@ -387,6 +422,13 @@ function setupTooltips(){
      const word=node.dataset.term;
      heading.textContent=word;
      body.textContent=(node.dataset.tapTerm==='concert'&&concertTerms[word])||glossary[word]||activeTerm(word);
+   }else if(node.hasAttribute('data-rime-term')){
+     heading.textContent=node.dataset.term;
+     body.textContent=rimeTerms[node.dataset.term];
+     if(node.closest('.riPolaris')||game?.bossPower==='POLARIS'){
+       if(node.dataset.term==='凍結')body.textContent+='《POLARIS》で付与した凍結は攻撃を受けても減りません。';
+       if(node.dataset.term==='自己凍結')body.textContent='《POLARIS》使用後は被ダメージが増えず、攻撃を受けても凍結が減りません。自己凍結1につき氷閃剣と極光反転の全段の威力が1上がります。防御札のブロック強化も有効です。';
+     }
    }else if(node.hasAttribute('data-forge-term')){
      const word=node.dataset.term;
      heading.textContent=word;
@@ -402,7 +444,7 @@ function setupTooltips(){
      body.textContent=text;
    }else if(item){
      heading.textContent=rarityName(item.id)+'　'+item.name;
-     body.textContent=(item.id==='starter_concert'&&game?.key==='concert'&&!game.concertRules?concertKit.classicHero.hint:item.desc)+node.dataset.hint;
+     body.textContent=(item.id==='starter_concert'&&game?.key==='concert'&&!game.concertRules?concertKit.classicHero.hint:item.desc)+(node.dataset.hint||'');
    }else{
      heading.textContent=node.dataset.term;
      const blood=node.closest('.bloodSeal');

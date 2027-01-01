@@ -308,7 +308,6 @@ dialog:has(.kgBook)>nav .tool{order:1}
  .kgOutcome .kgStat svg{display:none}
  dialog:has(.catalog) .filters:not(.catalogCharacters){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:5px}
  dialog:has(.catalog) .filters button{min-width:0;padding:.48em .18em;font-size:12px;line-height:1.3;overflow-wrap:anywhere;min-height:38px}
- dialog:has(.catalog) .catalogCharacters{grid-template-columns:repeat(4,minmax(0,1fr))}
  dialog:has(.catalog) nav:first-child{min-width:0;white-space:normal}
  .battle .hand .kgBadge{font-size:10px;top:2%;left:auto;right:1%;translate:0;gap:1px;padding:1px 3px}
  :is(.phonePreview,.summary .offers) .kgCard{--kg-sheet-height:87%}

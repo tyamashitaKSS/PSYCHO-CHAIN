@@ -295,7 +295,7 @@ const incidentFX=(()=>{
  }
  function snapshot(g,s,sector){
    const head=g.enemies?.[0];
-   return {sector,n:s.n,step:s.step,phase:g.phase,seed:g.seed,floor:g.floor,key:g.key,title:s.title,
+   return {sector,n:s.n,area:s.area,sectorHood:s.sectorHood,rail:!!g.railEvent,railWindow:s.railWindow,step:s.step,phase:g.phase,seed:g.seed,floor:g.floor,key:g.key,title:s.title,
      gold:g.gold,hp:g.hp,max:g.max,relics:g.relics.slice(),deck:g.deck.slice(),
      vote:s.vote,wins:s.wins,opened:s.opened?.length,attempt:s.attempt,playing:s.playing,
      lots:s.auction?.results.length,stops:s.train?.stops.length,fish:s.fish?.rounds.length,
@@ -349,7 +349,11 @@ const incidentFX=(()=>{
    if(icon)box.append(icon);
    else{
      const image=element('img','incPortrait');
-     image.alt='';image.src='assets/images/'+battleArt.eventPicture(prev.sector,{n:prev.n,wins:prev.wins});box.append(image);
+     image.alt='';
+     image.src='assets/images/'+(prev.rail?(prev.n<=8?railwayEventUI.illustration(prev.n):
+       prev.n>=12?'web/'+railwayUI.file(railKit.eventFoes[prev.n].railUnits[0][0]):'web/railway/rooftop.webp'):
+       battleArt.eventPicture(prev.sector,prev));
+     box.append(image);
    }
    const words=element('div','incWords');
    const names=items.map(id=>'《'+relics[id].name+'》');
@@ -358,7 +362,7 @@ const incidentFX=(()=>{
      for(const id of new Set(hand))names.push(cards[id].name+(hand.filter(k=>k===id).length>1?' ×'+hand.filter(k=>k===id).length:''));
      if(changed&&!items.length)names.unshift('デッキ変更');
    }
-   const label=(prev.phase==='battle'?'戦闘勝利　':'')+prev.title;
+   const label=(prev.phase==='battle'?(prev.rail&&g.enemies?.[0]?.escaped?'逃走　':'戦闘勝利　'):'')+prev.title;
    words.append(element('span','incLabel',label));
    if(names.length||simple||!loot.deltas.length||prev.sector===1&&prev.n===3)
      words.append(element('strong','incName',names.join('　')||g.note||label));
@@ -503,7 +507,7 @@ const incidentFX=(()=>{
  let previous;
  function render(g,from,root){
    if(!g||!root||from===root)return;
-   const s=g.zen||g.sea||g.city;
+   const s=g.storyEvent||g.railEvent||g.zen||g.sea||g.city;
    const prev=previous;
    previous=null;
    const same=prev&&prev.key===g.key&&prev.floor===g.floor&&prev.seed===g.seed&&
@@ -512,9 +516,11 @@ const incidentFX=(()=>{
      if(same&&g.phase==='map'&&!reduce())settlement(g,prev,root);
      return;
    }
-   const sector=g.zen?3:g.sea?2:1;
+   const sector=g.storyEvent?g.sector:g.zen?3:g.sea?2:1;
    const now=snapshot(g,s,sector);
    previous=now;
+   // The railway uses a live route diagram or its own illustration and HUD.
+   if(g.railEvent||g.storyEvent)return;
    const before=same&&s.n===prev.n?prev:null;
    if(g.phase==='event')scene(g,s,root,before,now,from);
    else if(!g.coop)battle(g,s,root,before,now);

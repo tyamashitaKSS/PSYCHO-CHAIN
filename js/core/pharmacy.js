@@ -1,6 +1,12 @@
 'use strict';
 // Data stays serializable. Runs store ids and counters, never callbacks.
 const pharmacy=(()=>{
+ const cardRareChance=.05;
+ const cardVials=[
+  ['attack_card','猛攻薬','攻撃'],['skill_card','技巧薬','スキル'],
+  ['power_card','異能薬','パワー'],['colorless','無色薬','共通']
+ ].map(([id,name,type])=>[id,name,
+   (type==='共通'?'共通':'自分の'+type)+'カードからランダムに3枚提示。1枚選んで手札に加え、このターンのみコストを0にする',0,undefined,type]);
  const list=[
   ["blast","爆薬瓶","敵1体に25ダメージ",0],
   ["scatter","散弾瓶","敵全体に15ダメージ",0],
@@ -12,6 +18,7 @@ const pharmacy=(()=>{
   ["down","弛緩剤","敵1体に脱力2",0],
   ["draw","集中薬","3枚引く",0],
   ["energy","活力薬","エネルギーを2得る",0],
+  ...cardVials,
   ["thorn","反応装甲液","戦闘終了まで茨4を付与する",1],
   ["repeat","過負荷薬","このターン、次に使用する攻撃カードの発動回数を1本につき1回増やす。2本なら合計3回発動し、次のカードには持ち越さない",1],
   ["charge","蓄力薬","次の2ターンの開始時にエネルギーを2ずつ得る",1],
@@ -51,14 +58,17 @@ const pharmacy=(()=>{
   ["duet","二重奏薬","奏とシオンの追奏をそれぞれ＋3、2枚引く",1,"kanade"],
   ["finale","終曲薬","共鳴を上限まで上げ、合体技を保留",2,"kanade"],
   ["bribe","賄賂","敵1体に脱力1・弱体1。冷泉の個室で100Gに換金できる。",3]
- ].map(([id,name,desc,tier,owner],index)=>{
+ ].map(([id,name,desc,tier,owner,cardType],index)=>{
    const mode='blast weak down bind wound zero cut bribe'.split(' ').includes(id)?'enemy':
      'scatter mist calm suppress chains crimson frost'.split(' ').includes(id)?'area':
      'dex shield sustain power thorn flash fury heal life wall'.split(' ').includes(id)?'ally':
      id==='revive'?'auto':'self';
-   return {id,name,desc,tier,owner,index,mode,price:[50,100,150][tier]};
+   return {id,name,desc,tier,owner,cardType,index,mode,price:[50,100,150][tier]};
  });
  const book=Object.fromEntries(list.map(x=>[x.id,x]));
+ // Older recordings shuffled fewer bottles, consuming fewer campaign RNG draws.
+ const oldList=list.filter(v=>!v.cardType);
+ function poolFor(g){return g.legacyCardVialReplay||g.legacyReviveVialReplay?oldList:list}
  const places=[
   ['放棄された調剤室','棚に残る薬瓶の奥に、封印された保管庫がある。',3,
    ['薬品棚を調べる','薬瓶を2本獲得',{vials:2}],['保管庫をこじ開ける','HP −8 ／ レア薬瓶1本',{hp:-8,rare:true}],['立ち去る','何もせずに進む',{}]],
@@ -77,7 +87,7 @@ const pharmacy=(()=>{
    }
    return picks.map(v=>v.id);
  }
- function install(Run,{cards,steamKit,alcorKit,duetKit,combatRules}){
+ function install(Run,{cards,sharedTiers,seededOrder,steamKit,alcorKit,duetKit,combatRules}){
  Object.assign(Run.prototype,{
   enableVials(){
    this.vials={slots:Array(this.ascent>=4?2:3).fill(null),chance:40,pending:[],shop:[],serial:0};
@@ -86,7 +96,7 @@ const pharmacy=(()=>{
   rollVial(tier,exclude=[]){
    const rng=this.randomOrder.random;
    if(tier==null){const n=rng();tier=n<.55?0:n<.85?1:2}
-   const pool=list.filter(v=>v.tier===tier&&!exclude.includes(v.id));
+   const pool=poolFor(this).filter(v=>v.tier===tier&&!exclude.includes(v.id));
    const special=pool.find(v=>v.owner===(this.key==='koga'?'blood':this.key));
    if(rng()<.2&&special)return special.id;
    return drawVials(this,pool.filter(v=>!v.owner),1)[0];
@@ -107,7 +117,7 @@ const pharmacy=(()=>{
   vialShop(){
    if(!this.oldMarket){
      const hero=this.key==='koga'?'blood':this.key;
-     const pool=list.filter(v=>v.tier<3&&(!v.owner||v.owner===hero));
+     const pool=poolFor(this).filter(v=>v.tier<3&&(!v.owner||v.owner===hero));
      this.vials.shop=drawVials(this,pool,3);
      return;
    }
@@ -143,7 +153,7 @@ const pharmacy=(()=>{
    const index=Number.isInteger(i)&&i>=0;
    const item=index&&slots[i]===id&&id&&book[id];
    const free=slots.indexOf(null),battle=this.phase==='battle';
-   if(!this.hp||this.wheelPending||this.bj?.pending||this.bj?.round||this.queen?.choices.length||this.queenForge?.closing||this.queenForge?.settled||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon'].includes(this.phase))return false;
+   if(!this.hp||this.eventPick||this.guidePending||this.labPending||this.wheelPending||this.bj?.pending||this.bj?.round||this.queen?.choices.length||this.queenForge?.closing||this.queenForge?.settled||!['battle','map','event','rest','reward','shop','aliceCards','alice','kuze','itome','amane','kuon','subaru','berkano'].includes(this.phase))return false;
    switch(op){
     case 'drop':
      if(!item)return false;
@@ -179,6 +189,7 @@ const pharmacy=(()=>{
      }else if(op!=='next'||pending.length)return false;
    }
    v.serial++;
+   this.railEventRefresh?.();
    if(loot)this.finishLoot(op==='next');
    return true;
   },
@@ -217,6 +228,7 @@ const pharmacy=(()=>{
    return true;
   },
   vialTriggers(){
+   if(this.phase==='battle')this.railVial?.();
    if(this.owns('rx_recycle'))this.gold+=10;
    if(this.owns('rx_metabolism'))this.hp=Math.min(this.max,this.hp+3);
    const v=this.vialBattle;
@@ -231,7 +243,26 @@ const pharmacy=(()=>{
    }
    if(this.owns('rx_needle'))for(const e of this.enemies)if(e.hp)this.hurt(e,5,false,'effect');
   },
-  applyVial({id,mode,owner},target,picks,team,i){
+  vialCardOffers(i){
+   const type=book[this.vials?.slots[i]]?.cardType;
+   if(!type||this.phase!=='battle'||this.hand.length>=this.handLimit)return [];
+   // Opening or cancelling the picker must not reroll cards or advance the run RNG.
+   const order=seededOrder({state:this.seed^Math.imul(this.vials.serial+1,0x9e3779b9)^Math.imul(i+1,0x85ebca6b)});
+   const pool=type==='共通'?Object.values(sharedTiers).flat():this.hero.pool
+     .map(id=>this.alcor?alcorKit.form(this,id):id).filter(id=>cards[id].type===type);
+   const regular=pool.filter(id=>cards[id].rarity!=='rare');
+   const rare=pool.filter(id=>cards[id].rarity==='rare');
+   const offers=[];
+   for(let j=0;j<3;j++){
+     let choices=rare.length&&order.random()<cardRareChance?rare:regular;
+     // Some heroes have only two non-rare powers. Don't force a rare in slot three.
+     if(!choices.length)choices=offers.map(id=>cards[id].upgrade).filter(id=>id&&cards[id].rarity!=='rare'&&!offers.includes(id));
+     if(!choices.length)break;
+     offers.push(choices.splice(Math.floor(order.random()*choices.length),1)[0]);
+   }
+   return order(offers);
+  },
+  applyVial({id,mode,owner,cardType},target,picks,team,i){
    const battle=this.phase==='battle',v=this.vialBattle,k=this.owns('rx_catalyst')?2:1;
    const p=mode==='ally'&&target!=null?team[target]:this;
    const e=mode==='enemy'&&Number.isInteger(target)?this.enemies?.[target]:null;
@@ -239,10 +270,11 @@ const pharmacy=(()=>{
    if(!p?.hp||p!==this&&(!Number.isInteger(target)||battle!==(p.phase==='battle')))return false;
    if(id==='heal'&&p.hp>=p.max)return false;
    const source={seek:'draw',recover:'discard',redraw:'hand'}[id];
-   if(source){
-    const max={seek:2,recover:1,redraw:3}[id]*k;
+   const options=cardType?this.vialCardOffers(i):source&&this[source];
+   if(options){
+    const max=(cardType?1:{seek:2,recover:1,redraw:3}[id])*k;
     if(!Array.isArray(picks)||picks.length>max||new Set(picks).size!==picks.length||
-      !picks.every(j=>Number.isInteger(j)&&this[source][j]&&!steamKit.generated(this[source][j]))||
+      !Array.from(picks).every(j=>Number.isInteger(j)&&options[j]&&!steamKit.generated(options[j]))||
       source!=='hand'&&(!picks.length||this.hand.length+picks.length>this.handLimit))return false;
    }
    this.vials.slots[i]=null;
@@ -252,7 +284,7 @@ const pharmacy=(()=>{
    const all=fn=>this.enemies.filter(x=>x.hp).forEach(fn);
    const hit=x=>this.hurt(x,(id==='blast'?25:15)*k,false,'effect');
    const timer=(kind,value,left)=>p.vialBattle.timers.push({kind,value:value*k,left});
-   switch(id){
+   switch(cardType?'generate':id){
     case 'blast':hit(e);break;
     case 'scatter':all(hit);break;
     case 'flash':p.vialBattle.dex+=8*k;p.dexterity+=8*k;break;
@@ -267,16 +299,19 @@ const pharmacy=(()=>{
     case 'repeat':v.repeat+=k;break;
     case 'charge':timer('energy',2,2);break;
     case 'mist':case 'calm':all(x=>this.debuff(x,id==='mist'?'weak':'down',3*k));break;
-    case 'recover':case 'seek':{
-     const chosen=picks.map(j=>this[source][j]);
-     for(const j of [...picks].sort((a,b)=>b-a)){
+    case 'generate':case 'recover':case 'seek':{
+     const chosen=picks.map(j=>options[j]);
+     if(source)for(const j of [...picks].sort((a,b)=>b-a)){
       const offset=j-this.draw.length+this.prepared.length;
       if(source==='draw'&&offset>=0)this.prepared.splice(offset,1);
       this.removePileCard(source,j);
      }
      for(const card of chosen){
+      const slot=this.hand.length;
       this.give(card);
-      this.discounts[this.hand.length-1]=99;
+      if(this.hand.length===slot)continue;
+      if(source==='draw')this.railSelected(slot);
+      this.discounts[slot]=99;
      }
      break;
     }
@@ -326,6 +361,6 @@ const pharmacy=(()=>{
   }
  });
  }
- return {book,list,places,install};
+ return {book,list,poolFor,places,install};
 })();
 if(typeof module!=='undefined')module.exports=pharmacy;

@@ -133,13 +133,14 @@ function createZenithCombat(cards,encounters,city,zen,enemyRules){
      if(g.yato)delete g.yato.turn.faces[key];
      const [id]=g.hand.splice(j,1);
      const picked=removeDraw(g,ch.refs[indices[1]].slot);
-     g.discardCard(id);grant(g,picked,c.base?2:1);
+     const slot=g.hand.length;
+     g.discardCard(id);grant(g,picked,c.base?2:1);if(g.hand.length>slot)g.railSelected(slot);
    }else{
      const [id,...next]=indices.map(i=>g.draw[i]);
      g.draw.splice(-indices.length,indices.length,...next.reverse());
      const n=Math.max(next.length,g.prepared.length-1);
      g.prepared=n?g.draw.slice(-n):[];
-     grant(g,id,1);
+     const slot=g.hand.length;grant(g,id,1);if(g.hand.length>slot)g.railSelected(slot);
    }
  }
  function action(g,c){

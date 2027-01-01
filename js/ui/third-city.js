@@ -14,7 +14,7 @@ const zenUI=(()=>{
  }
  function emblem(id){
    const r=relics[id],extra=hint(id);
-   return '<span class="relicIcon emblem zenRelic rare" style="'+atlas('relics',r.art,4,3)+'" data-relic="'+id+'" data-hint="'+extra+'" role="img" aria-label="天頂管理区画限定　'+r.name+'　'+r.desc+extra+'"></span>';
+   return '<span class="relicIcon emblem zenRelic rare" style="'+atlas('relics',r.art,4,3)+'" data-relic="'+id+'" data-hint="'+extra+'" role="img" aria-label="第3面限定　'+r.name+'　'+r.desc+extra+'"></span>';
  }
  function choicePrize(g,c){
    const w=c.op==='hood'?zenKit.wish(g,c.data):{};
@@ -50,7 +50,7 @@ const zenUI=(()=>{
      return (s.step==='panels'?'遮光板の枚数':s.step==='climb'?'上へ進むか':'戦うかどうか')+'を多数決で決めます。同票なら抽選。';
    if(s.step==='main'&&s.n===11){
      const names={route:'道',card:'力',get:'男の正体'};
-     return '今までの願い　交差点 ／ '+(names[g.cityAnswer]||'―')+'　　海の底 ／ '+(names[g.seaAnswer]||'―');
+     return '今までの願い　'+(g.railWindow?'走る車窓':'交差点')+' ／ '+(names[g.cityAnswer]||'―')+'　　'+(g.airWindow?'未来の再放送':'海の底')+' ／ '+(names[g.seaAnswer]||'―');
    }
    if(s.step==='pick'&&s.pick==='linkSkill'){
      const first=cards[g.deck[s.first]];
@@ -77,7 +77,7 @@ const zenUI=(()=>{
    const dense=g.choices.length>6||s.step==='pick'&&g.choices.length>4;
    main.innerHTML='<section class="venue event seaRoom zenRoom" data-zen="'+key+'" data-step="'+s.step+'">'+cityHeader(g)+
     '<div class="seaScene'+(wide?' wide':'')+'"><div class="seaArt"><img src="assets/images/'+battleArt.eventPicture(3,s)+'" fetchpriority="high" alt=""></div>'+
-    '<article><div class="seaCaption">天頂管理区画　／　'+String(s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
+    '<article><div class="seaCaption">'+sectorName(g)+'　／　'+String(s.sectorHood?15:s.n).padStart(2,'0')+(s.n===11?'　・　白フードの男':'')+'</div>'+
     '<h2>'+s.title+'</h2><p>'+prizeText(story)+'</p>'+(notice?'<div class="zenInfo" role="status">'+notice+'</div>':'')+mini+
     (list?'<div class="seaOptions'+(dense?' compact':'')+'">'+list+'</div>':'')+
     (bar?'<div class="zenBar">'+bar+'</div>':'')+'</article></div></section>';

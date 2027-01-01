@@ -515,4 +515,4 @@ main .field .enemies[data-group=true]:is([data-count="3"],[data-count="4"]) .pla
 .hound:not(:hover):not(.target):not(.castTarget) .sprite{filter:drop-shadow(0 0 .46cqw var(--fang))}
 
 .relicIcon.starter{background:radial-gradient(circle,#32314b,#090919);box-shadow:inset 0 0 0 1px currentColor}
-.relicIcon.starter svg{display:block;width:100%;height:auto;margin:0;font-weight:700}
+.relicIcon.starterTile{background:#090e1d url(../assets/images/relics-starter.webp) 0 0/400% 400% no-repeat}

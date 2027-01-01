@@ -347,7 +347,7 @@ class CityRoute{
  get seaRoute(){return this.sector===2&&this.newRoutes&&!this.oldCity&&!this.oldSea}
  get seaCanMove(){return this.seaRoute&&this.seaFree>0&&this.floor>=6&&this.floor<12&&(this.seaFlexible||this.floor===6)}
  get options(){
-   if(this.zenCanMove||this.seaCanMove||this.cityFree&&this.floor===6&&this.sector===1)return this.map.filter(n=>n.floor===this.floor+1).map(n=>n.id);
+   if(this.labDoor||this.zenCanMove||this.seaCanMove||this.cityFree&&this.floor===6&&this.sector===1)return this.map.filter(n=>n.floor===this.floor+1).map(n=>n.id);
    return this.node?this.node.next:this.map.filter(n=>n.floor===1).map(n=>n.id);
  }
  get elite(){if(this.zenShadow||this.zen?.fighting||this.sea?.fighting)return true;if(this.city?.fighting)return this.stage!==0;return this.node?.type==='elite'}
@@ -434,7 +434,9 @@ class CityRoute{
    delete this.seaAward;
    if(this.zenCanMove&&(this.zenRouteRank===1||this.zenRouteRank===2&&!this.node.next.includes(id)))this.zenFree--;
    if(this.seaCanMove&&(!this.seaFlexible||!this.node.next.includes(id)))this.seaFree--;
-   this.path.push(id);delete this.cityFree;this.note='';
+   const destination=this.map[id];
+   destination.stage=this.routeStage(destination);
+   this.path.push(id);delete this.cityFree;delete this.labDoor;delete this.labDoorPaid;this.note='';
    if(this.node.type==='event'&&this.compact){
      const fight=this.node.riskRoll<this.eventRisk;
      this.eventVisits=(this.eventVisits||0)+1;
@@ -446,8 +448,9 @@ class CityRoute{
      if(this.node.riskRoll>=100-shopChance)this.node.type='shop';
    }
    if(this.sector===1&&this.newRoutes&&!this.oldCity&&this.node.type==='event'){
-     this.cityStart();return true;
+     if(this.railwayRoute)this.railEventStart();else this.cityStart();return true;
    }
+   if(this.storyRoute&&this.node.type==='event'){this.storyStart();return true}
    if(this.seaRoute&&this.node.type==='event'){this.seaStart();return true}
    if(this.zenRoute&&this.node.type==='event'){this.zenStart();return true}
    if(this.vials&&this.node.type==='event'){
@@ -496,9 +499,10 @@ class CityRoute{
  finishRoom(note){
    if(this.phase==='shop')delete this.cityCoupon;
    this.note=note;this.phase='map';
-   if(this.sector===1&&this.newRoutes&&!this.oldCity&&this.floor===6&&!this.cityMet){this.cityMet=true;this.cityStart(12)}
-   if(this.seaRoute&&this.floor===6&&!this.seaMet){this.seaMet=true;this.seaStart(11)}
-   if(this.zenRoute&&this.floor===6&&!this.zenMet){this.zenMet=true;this.zenStart(11)}
+   if(this.childPrize&&this.storyEscort())return;
+   if(this.sector===1&&this.newRoutes&&!this.oldCity&&this.floor===6&&!this.cityMet){this.cityMet=true;if(this.railwayRoute)this.railEventStart(15);else this.cityStart(12)}
+   if(this.seaRoute&&this.floor===6&&!this.seaMet){this.seaMet=true;if(this.storyRoute)this.storyStart(15);else this.seaStart(11)}
+   if(this.zenRoute&&this.floor===6&&!this.zenMet){this.zenMet=true;if(this.storyRoute)this.storyStart(15);else this.zenStart(11)}
    if(this.seaVaultReward&&!this.sea&&!this.zen)this.seaVault();
  }
  completeRest(action,note){
@@ -522,6 +526,8 @@ class CityRoute{
    return !!change&&!change.locked&&this.gold+(change.gold||0)>=0&&this.hp+(change.hp||0)>0;
  }
  respond(i){
+   if(this.phase==='event'&&this.storyEvent)return this.storyRespond(i);
+   if(this.phase==='event'&&this.railEvent)return this.railEventRespond(i);
    if(this.phase==='event'&&this.zen)return this.zenRespond(i);
    if(this.phase==='event'&&this.sea)return this.seaRespond(i);
    if(this.citySwap||this.phase==='event'&&this.city)return this.cityRespond(i);
@@ -553,7 +559,8 @@ class CityRoute{
    if(this.phase!=='shop'||this.removed||this.gold<this.removalCost||this.deck[i]==='ascentCurse'||!this.deck[i]||this.deck.length<=5)return;
    this.beforeZenRemove?.(i);
    this.seaSpent(this.removalCost);
-   this.gold-=this.removalCost;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;this.deck.splice(i,1);this.note='デッキから1枚削除しました';
+   this.gold-=this.removalCost;this.removed=true;if(this.priority===i)delete this.priority;else if(this.priority>i)this.priority--;const [deleted]=this.deck.splice(i,1);this.note='デッキから1枚削除しました';
+   this.railRefund?.(deleted);
    this.shopAction='remove';
  }
  leave(){
