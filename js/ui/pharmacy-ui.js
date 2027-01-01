@@ -53,14 +53,40 @@ const vialUI=(()=>{
   const root=main.firstElementChild;
   if(until>performance.now()){root.inert=true;setTimeout(()=>root.inert=false,until-performance.now())}
  }
+ // Match Run.vial: confirming a swap can leave the same round in progress.
+ function sumireLock(g){
+   return g.bj?.round?'勝負中':g.bj?.pending?'選択中':'';
+ }
  function rack(g,bar){
    const v=g.vials;
    const div=document.createElement('div');
    div.className='rxRack';
    div.innerHTML=v.slots.map((id,i)=>id?'<button class="rxSlot t'+book[id].tier+'" data-slot="'+i+'" aria-haspopup="dialog" aria-label="'+info(id)+'">'+flask(id)+'<sup>'+seals[book[id].tier]+'</sup></button>':'<span class="rxSlot empty">◇</span>').join('');
+   const lock=sumireLock(g),count=lock&&v.slots.filter(Boolean).length;
+   if(count){
+     div.insertAdjacentHTML('beforeend','<span class="rxLockNote" role="status">ポーション '+count+'本所持<br><b>'+lock+'は使用不可</b></span>');
+     div.onpointerdown=ev=>{
+       if(!ev.isPrimary||ev.button!==0)return;
+       // Keep battlefield tooltips from covering the notice during a drag.
+       div.setPointerCapture(ev.pointerId);
+       notifyLock();
+     };
+   }
    bar.insertBefore(div,bar.querySelector(':scope > .line'));
    const hp=bar.querySelector('.life');
    if(hp)hp.dataset.rxSeat=window.online?.seatIndex??0;
+ }
+ function handLocked(){
+   return game?.phase==='battle'&&!!sumireLock(game);
+ }
+ // The battle header is built before the hand picker is bound.
+ function syncRack(){
+   if(game?.phase!=='battle'||!game.vials)return;
+   const locked=handLocked();
+   for(const slot of main.querySelectorAll('.rxRack button'))slot.disabled=locked;
+   if(!locked)return;
+   document.querySelector('.padPotionPanel[open]')?.close();
+   cancel();
  }
  function attach(g){
   const v=g.vials,root=main.firstElementChild;
@@ -80,8 +106,13 @@ const vialUI=(()=>{
   const el=document.createElement('div');el.className='rxMessage';el.textContent=msg;
   main.firstElementChild.append(el);setTimeout(()=>el.remove(),2300);
  }
+ function notifyLock(){
+   const lock=sumireLock(game);
+   if(lock&&game.vials?.slots.some(Boolean))notify(lock+'は使用できません。ポーションは残っています。');
+ }
  function act(a){
   if(busy||!game?.vials)return;
+  if((a.op==='use'||a.op==='drop')&&handLocked())return;
   a.serial??=game.vials.serial;
   if(dialog.open)dialog.close();
   if((a.op==='use'||a.op==='drop')&&(a.serial!==game.vials.serial||game.vials.slots[a.i]!==a.id)){
@@ -182,6 +213,7 @@ const vialUI=(()=>{
  });
 
  function resolveVial(a){
+   if(handLocked())return;
    if(a.op==='drop'){
      modal(book[a.id].name+'を捨てますか？','<nav>'+btn('close','戻る')+'<button id="rxDrop">捨てる</button></nav>');
      dialog.querySelector('#rxDrop').onclick=()=>act(a);
@@ -225,7 +257,7 @@ const vialUI=(()=>{
    return {i,id,item,choices,note,targets,run,drop:{op:'drop',i,id,serial}};
  }
  function select(slot){
-   if(!game?.vials||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||
+   if(!game?.vials||slot.disabled||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||handLocked()||
       game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
    const bottle=vialActions(slot);
    if(!bottle)return;
@@ -235,7 +267,7 @@ const vialUI=(()=>{
    dialog.querySelector('[data-dispose-vial]').onclick=()=>bottle.run(bottle.drop);
  }
  function potions(){
-   if(game?.phase!=='battle'||drag)return;
+   if(game?.phase!=='battle'||drag||handLocked())return;
    // Keep an underlying card/performer dialog intact until an action commits.
    const panel=padPanel.open('ポーション');
    panel.classList.add('padPotionPanel');
@@ -396,7 +428,7 @@ const vialUI=(()=>{
  document.addEventListener('pointerdown',ev=>{
   const slot=ev.target.closest('[data-slot].rxSlot');
   if(ev.isPrimary)pointerSlot=slot;
-  if(!slot||!ev.isPrimary||ev.button!==0||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||
+  if(!slot||slot.disabled||!ev.isPrimary||ev.button!==0||busy||pendingEnd||dialog.open||drag||handSelection||game.wheelPending||handLocked()||
     game.phase==='battle'&&(window.online?.finished||selected>=0||main.querySelector('.dealing')))return;
   ev.preventDefault();ev.stopPropagation();
   const i=+slot.dataset.slot,id=game.vials.slots[i];
@@ -413,5 +445,5 @@ const vialUI=(()=>{
   if(ev.pointerId===drag?.pointer)cancel();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
- return {emblem,shelf,rewards,rack,attach,select,potions};
+ return {emblem,shelf,rewards,rack,attach,select,potions,handLocked,syncRack,notifyLock};
 })();

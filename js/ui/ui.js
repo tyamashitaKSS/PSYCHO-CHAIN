@@ -340,7 +340,7 @@ function paintTitle(){
  ${btn('catalog',icon('deck')+' カード図鑑','plain')}
  </div><footer>
  <a class="prologueLink" href="opening.html${journal.isPreview?'?trial=sumire':''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 1 15 8 3 15Z"/></svg>オープニング</a>
- <a href="patch-notes.html?v=ascent110-effectTap1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
+ <a href="patch-notes.html?v=ascent110-effectTap1-bjVial1">パッチノート</a><span></span> 選択可能 ${String(Object.keys(heroes).length).padStart(2,'0')}組　／　全 3 面・45 地点</footer></section>`;
 }
 function art(i){
  const sheet=i>=16?'skills':'cards';
@@ -1423,6 +1423,7 @@ function battle(skipDeal=false,inlineChoice=null){
  if(choice)bindHandChoice(hand,g,choice);
  else if(g.concert&&selected<0&&concertUI.arranging(g))handSelection=concertUI.bindScore(hand,g,handSelection);
  else handSelection=null;
+ vialUI.syncRack();
  if(g.violette)violetteUI.bindRanks(g);
  if(g.bj)sumireUI.mount(g);
  if(g.coop&&window.online?.duo)partyBattleControls(g);

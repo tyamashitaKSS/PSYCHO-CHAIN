@@ -303,6 +303,7 @@
    if(!cmd)return false;
    const current=root===dialog&&dialog.querySelector('h3')?.dataset.padShortcut;
    const potion=cmd==='potions';
+   if(potion&&vialUI.handLocked()){vialUI.notifyLock();return true}
    if(root.matches('.padPotionPanel')){
      if(potion){
        const back=root.querySelector('[data-vial-back]');
@@ -428,10 +429,8 @@
      else if(root?.matches('dialog')||notes)add('右スティック','スクロール');
      else add(lt+' / '+rt,'前後');
    }
-   if(playing){
-     add(x,'ポーション');add(lt,'残り山札');add(rt,'捨て札');
-   }
-   if(battlefield()&&root===dialog)add(x,'ポーション');
+   if((playing||battlefield()&&root===dialog)&&!vialUI.handLocked())add(x,'ポーション');
+   if(playing){add(lt,'残り山札');add(rt,'捨て札')}
    if(!notes&&root===body&&!heldWheel&&!ink){
      if(main.querySelector('[data-do=peek]'))add(select,'マップ');
      if(main.querySelector('[data-do=settings]'))add(start,'設定');
@@ -444,7 +443,7 @@
    if(!active)return;
    if(dirty)sync();
    if(pendingPotions){
-     if(!battle()||game!==pendingPotions.actor||game.turn!==pendingPotions.turn||pendingEnd)pendingPotions=null;
+     if(!battle()||game!==pendingPotions.actor||game.turn!==pendingPotions.turn||pendingEnd||vialUI.handLocked())pendingPotions=null;
      else if(!busy&&!main.querySelector('.dealing')){
        pendingPotions=null;
        shortcut('info');

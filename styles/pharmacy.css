@@ -5,6 +5,12 @@ header:has(.rxRack) .turnNumber{white-space:nowrap}
 .rxRack{display:flex;align-items:center;gap:.19cqw;flex:none;position:relative;z-index:5}
 .rxRack .rxSlot{position:relative;display:grid;place-items:center;width:2.75cqw;height:3.36cqw;touch-action:none;padding:0;border:1px solid color-mix(in srgb,currentColor 50%,transparent);background:linear-gradient(155deg,#2c2546,#090c1c);border-radius:.48cqw;cursor:grab}
 .rxRack .empty{cursor:default;color:#918cac85;background:#100e203d;border-style:dashed}
+.rxRack .rxSlot:disabled{pointer-events:none;opacity:.45}
+.rxRack:has(.rxLockNote){cursor:not-allowed;user-select:none}
+.rxRack:has(.rxLockNote) .rxSlot:disabled{opacity:.8}
+.rxLockNote{margin-left:.35em;color:#e1dcf6;font-size:clamp(11px,.9cqw,15px);line-height:1.3;white-space:nowrap;text-align:center}
+.rxLockNote b{color:#ffdc88}
+.battle:has(.rxLockNote) .rxMessage{width:max-content;max-width:94vw;text-align:center;text-wrap:balance}
 .rxSlot.t0,.rxFlask.t0{color:#d6ddf4}
 .rxSlot.t1,.rxFlask.t1{color:#69d5ff}
 .rxSlot.t2,.rxFlask.t2{color:#ffdb77}
